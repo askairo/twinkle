@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.system.mapper.SysUserDingtalkMapper">
+
+    <resultMap type="com.twinkle.system.domain.SysUserDingtalk" id="SysUserDingtalkResult">
+        <result property="userId" column="user_id"/>
+        <result property="dingtalkUserId" column="dingtalk_user_id"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="SysUserDingtalkResult">
+        select * from sys_user_dingtalk
+    </select>
+
+    <select id="selectByUserId" resultMap="SysUserDingtalkResult">
+        select * from sys_user_dingtalk where user_id = #{userId}
+    </select>
+
+</mapper>

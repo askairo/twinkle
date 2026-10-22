@@ -1,0 +1,29 @@
+package ${packageName}.service;
+
+import com.znder.activiti.domain.dto.ApprovalInfo2DTO;
+import ${packageName}.domain.dto.${ClassName}DTO;
+
+/**
+ * ${functionName}审批Service接口
+ * 
+ * @author ${author}
+ * @date ${datetime}
+ */
+public interface I${ClassName}ProcessService {
+
+  /**
+   * 提交采购计划
+   *
+   * @param ${className}DTO 入参
+   * @return 结果
+   */
+  public Integer submit(${ClassName}DTO ${className}DTO);
+
+  /**
+   * 审批
+   *
+   * @param approvalInfoDTO 入参
+   * @return 结果
+   */
+  public int approve(ApprovalInfo2DTO approvalInfoDTO);
+}

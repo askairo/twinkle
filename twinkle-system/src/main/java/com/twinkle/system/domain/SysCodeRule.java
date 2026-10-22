@@ -1,0 +1,160 @@
+package com.twinkle.system.domain;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+import com.twinkle.common.annotation.Excel;
+import com.twinkle.common.core.domain.BaseEntity;
+
+/**
+ * 系统编码规则对象 sys_code_rule
+ * 
+ * @author jacky
+ * @date 2024-07-23
+ */
+@Data
+public class SysCodeRule extends BaseEntity
+{
+    private static final long serialVersionUID = 1L;
+
+    /** 主键ID */
+    private Long id;
+
+    /** 序列ID */
+    @Excel(name = "序列ID")
+    private Long codeId;
+
+    /** 类型 */
+    @Excel(name = "类型")
+    private String type;
+
+    /** 模板 */
+    @Excel(name = "模板")
+    private String template;
+
+    /** 序列号 */
+    @Excel(name = "序列号")
+    private Long serialNumber;
+
+    /** 补零位数 */
+    @Excel(name = "补零位数")
+    private Integer zeroPadding;
+
+    @Excel(name = "长度")
+    private Integer length;
+
+    /** 步长 */
+    @Excel(name = "步长")
+    private Integer step;
+
+    /** 模式 */
+    @Excel(name = "模式")
+    private String model;
+
+    /** 循环 */
+    @Excel(name = "循环")
+    private String cycle;
+
+    /** 当前日期 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "当前日期", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date curDate;
+
+    /** 组合顺序 */
+    @Excel(name = "组合顺序")
+    private Integer sort;
+
+
+    public enum Type {
+        /**
+         * 常量
+         */
+        CONSTANT("10"),
+        /**
+         * 日期
+         */
+        DATE("20"),
+        /**
+         * 流水
+         */
+        SEQ("30"),
+        /**
+         * 自定义
+         */
+        CUSTOM("40");
+
+        private String value;
+
+        Type(String value) {
+            this.value = value;
+        }
+
+        public String value() {
+            return this.value;
+        }
+
+        public boolean equals(String anValue) {
+            return this.value.equals(anValue);
+        }
+    }
+
+    public enum CYCLETYPE {
+        DAY("day"),
+        MON("mon"),
+        YEAR("year"),
+        NOT("not");
+        private String value;
+        CYCLETYPE(String value) {
+            this.value = value;
+        }
+
+        public String value() {
+            return this.value;
+        }
+    }
+    public String dateString() {
+        return LocalDateTime.now().format(DateTimeFormatter.ofPattern(template));
+    }
+
+    public boolean randomMode() {
+        return "random".equals(model);
+    }
+    public boolean overLength() {
+        if(getLength()!=null){
+            return serialNumber.toString().length() > getLength();
+        }else{
+            return false;
+        }
+
+    }
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
+            .append("id", getId())
+            .append("codeId", getCodeId())
+            .append("type", getType())
+            .append("template", getTemplate())
+            .append("serialNumber", getSerialNumber())
+            .append("zeroPadding", getZeroPadding())
+            .append("step", getStep())
+            .append("model", getModel())
+            .append("cycle", getCycle())
+            .append("curDate", getCurDate())
+            .append("sort", getSort())
+            .append("isDel", getIsDel())
+            .append("createTime", getCreateTime())
+            .append("createBy", getCreateBy())
+            .append("createId", getCreateId())
+            .append("createName", getCreateName())
+            .append("updateTime", getUpdateTime())
+            .append("updateBy", getUpdateBy())
+            .append("updateId", getUpdateId())
+            .append("updateName", getUpdateName())
+            .toString();
+    }
+}
+

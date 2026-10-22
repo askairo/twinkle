@@ -1,0 +1,163 @@
+# Twinkle defaults. Secrets are required environment values, never repository defaults.
+twinkle:
+  name: Twinkle
+  version: 1.0.0
+  copyrightYear: 2026
+  website: ${TWINKLE_PUBLIC_URL:http://localhost:8080}
+  profile: ${TWINKLE_STORAGE_PATH:./.twinkle/storage}
+  addressEnabled: false
+  captchaType: math
+  bootstrap:
+    enabled: ${TWINKLE_BOOTSTRAP_ENABLED:false}
+    username: ${TWINKLE_ADMIN_USERNAME:admin}
+    password: ${TWINKLE_ADMIN_PASSWORD:}
+  thread-pool:
+    core-pool-size: 8
+    max-pool-size: 16
+    queue-capacity: 200
+    keep-alive-seconds: 120
+    scheduled-core-pool-size: 4
+
+server:
+  address: ${TWINKLE_BIND_ADDRESS:127.0.0.1}
+  port: ${TWINKLE_PORT:8080}
+  servlet:
+    context-path: /
+  compression:
+    enabled: true
+    min-response-size: 2KB
+
+user:
+  password:
+    maxRetryCount: 5
+    lockTime: 10
+
+token:
+  header: Authorization
+  secret: ${TWINKLE_TOKEN_SECRET}
+  expireTime: 120
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  messages:
+    basename: i18n/messages
+  devtools:
+    restart:
+      enabled: false
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    druid:
+      master:
+        url: jdbc:mysql://${TWINKLE_MYSQL_HOST:127.0.0.1}:${TWINKLE_MYSQL_PORT:13306}/${TWINKLE_MYSQL_DATABASE:twinkle}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=${TWINKLE_MYSQL_SSL:false}
+        username: ${TWINKLE_MYSQL_USER:twinkle}
+        password: ${TWINKLE_MYSQL_PASSWORD}
+      slave:
+        enabled: false
+      initialSize: 1
+      minIdle: 1
+      maxActive: 20
+      maxWait: 10000
+      connectTimeout: 10000
+      socketTimeout: 60000
+      timeBetweenEvictionRunsMillis: 60000
+      minEvictableIdleTimeMillis: 300000
+      maxEvictableIdleTimeMillis: 900000
+      validationQuery: SELECT 1
+      testWhileIdle: true
+      testOnBorrow: false
+      testOnReturn: false
+      statViewServlet:
+        enabled: false
+      webStatFilter:
+        enabled: false
+  data:
+    redis:
+      host: ${TWINKLE_REDIS_HOST:127.0.0.1}
+      port: ${TWINKLE_REDIS_PORT:16379}
+      database: 0
+      password: ${TWINKLE_REDIS_PASSWORD}
+      timeout: 5s
+  quartz:
+    job-store-type: memory
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    clean-disabled: true
+    fail-on-missing-locations: true
+  activiti:
+    database-schema-update: false
+    history-level: full
+    db-history-used: true
+    check-process-definitions: false
+  boot:
+    admin:
+      client:
+        enabled: false
+
+mybatis-plus:
+  typeAliasesPackage: com.twinkle.**.domain
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  configLocation: classpath:mybatis/mybatis-config.xml
+  global-config:
+    db-config:
+      logic-delete-field: isDel
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+pagehelper:
+  helperDialect: mysql
+  supportMethodsArguments: true
+  params: count=countSql
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+  default-flat-param-object: true
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+http:
+  client:
+    connect-timeout: 5000
+    read-timeout: 10000
+xss:
+  enabled: true
+  excludes: /system/notice
+  urlPatterns: /system/*,/monitor/*
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+  health:
+    mail:
+      enabled: false
+
+# Optional integrations are not configured with template credentials.
+oss:
+  provider: ${TWINKLE_STORAGE_PROVIDER:minio}
+alioss:
+  endpoint: ${ALIOSS_ENDPOINT:}
+  endpointPublic: ${ALIOSS_PUBLIC_ENDPOINT:}
+  accessKey: ${ALIOSS_ACCESS_KEY:}
+  secretKey: ${ALIOSS_SECRET_KEY:}
+  bucketName: ${TWINKLE_STORAGE_BUCKET:twinkle}
+minio:
+  endpoint: ${TWINKLE_MINIO_ENDPOINT:http://127.0.0.1:19000}
+  accessKey: ${TWINKLE_MINIO_ACCESS_KEY}
+  secretKey: ${TWINKLE_MINIO_SECRET_KEY}
+  bucketName: ${TWINKLE_STORAGE_BUCKET:twinkle}

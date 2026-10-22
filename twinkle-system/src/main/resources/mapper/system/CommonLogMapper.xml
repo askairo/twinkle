@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.system.mapper.CommonLogMapper">
+
+    <resultMap type="com.twinkle.system.domain.CommonLog" id="CommonLogResult">
+        <result property="id" column="id"/>
+        <result property="search" column="search"/>
+        <result property="bizModel" column="biz_model"/>
+        <result property="level" column="level"/>
+        <result property="content" column="content"/>
+        <result property="exception" column="exception"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <resultMap type="com.twinkle.system.domain.vo.CommonLogVO" id="CommonLogVOResult">
+        <result property="id" column="id"/>
+        <result property="search" column="search"/>
+        <result property="bizModel" column="biz_model"/>
+        <result property="level" column="level"/>
+        <result property="content" column="content"/>
+        <result property="exception" column="exception"/>
+    </resultMap>
+
+    <sql id="selectCommonLog">
+        select id, search, biz_model, level, content, exception, create_time, update_time from sys_common_log
+    </sql>
+
+    <sql id="selectCommonLogVo">
+        select a.id, a.search, a.biz_model, a.level, a.content, a.exception, a.create_time, a.update_time from sys_common_log a
+    </sql>
+
+    <select id="list" parameterType="com.twinkle.system.domain.dto.CommonLogQueryDTO" resultMap="CommonLogVOResult">
+        <include refid="selectCommonLogVo"/>
+        <where>
+            <if test="search != null  and search != ''">and a.search like concat('%', #{search},'%')</if>
+            <if test="bizModel != null  and bizModel != ''">and a.biz_model = #{bizModel}</if>
+            <if test="level != null  and level != ''">and a.level = #{level}</if>
+            <if test="beginTime != null and beginTime != ''">
+                AND date_format(a.create_time,'%y%m%d') &gt;= date_format(#{beginTime},'%y%m%d')
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND date_format(a.create_time,'%y%m%d')  &lt;= date_format(#{endTime},'%y%m%d')
+            </if>
+        </where>
+    </select>
+
+    <update id="batchUpdate" parameterType="java.util.List">
+        update sys_common_log
+        <trim prefix="SET" suffixOverrides=",">
+            <trim prefix="id = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.id != null">
+                        when id = #{item.id} then #{item.id}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="search = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.search != null">
+                        when id = #{item.id} then #{item.search}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="biz_model = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.bizModel != null">
+                        when id = #{item.id} then #{item.bizModel}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="level = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.level != null">
+                        when id = #{item.id} then #{item.level}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="content = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.content != null">
+                        when id = #{item.id} then #{item.content}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="exception = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.exception != null">
+                        when id = #{item.id} then #{item.exception}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="create_time = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.createTime != null">
+                        when id = #{item.id} then #{item.createTime}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="update_time = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.updateTime != null">
+                        when id = #{item.id} then #{item.updateTime}
+                    </if>
+                </foreach>
+            </trim>
+        </trim>
+        where id in
+        <foreach close=")" collection="list" item="item" open="(" separator=", ">
+            #{item.id}
+        </foreach>
+    </update>
+</mapper>

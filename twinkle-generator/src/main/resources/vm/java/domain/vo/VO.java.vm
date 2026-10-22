@@ -1,0 +1,47 @@
+package ${packageName}.domain.vo;
+
+#foreach ($import in $importList)
+import ${import};
+#end
+import com.fasterxml.jackson.annotation.JsonFormat;
+import java.time.LocalDateTime;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * 描述: ${functionName} VO
+ *
+ * <p>创建日期: ${datetime}
+ *
+ * @author ${author}
+ */
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Schema(title = "${functionName} VO")
+public class ${ClassName}VO {
+
+#foreach ($column in $columns)
+#if(!$table.isSuperColumn($column.javaField))
+  /** $column.columnComment */
+#if($column.javaType == 'LocalDate')
+  @JsonFormat(pattern = "yyyy-MM-dd")
+#elseif($column.javaType == 'LocalDateTime')
+  @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+#end
+  @Schema(description = "${column.columnComment}")
+  private $column.javaType $column.javaField;
+#end
+#end
+
+  @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+  @Schema(description = "创建时间")
+  private LocalDateTime createTime;
+
+  @Schema(description = "创建人")
+  private String createName;
+}

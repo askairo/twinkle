@@ -1,0 +1,76 @@
+package ${packageName}.controller;
+
+import cn.hutool.extra.cglib.CglibUtil;
+import com.znder.activiti.domain.dto.ApprovalInfo2DTO;
+import com.znder.common.BizTabFetcher;
+import com.znder.common.annotation.Log;
+import com.znder.common.annotation.RepeatSubmit;
+import com.znder.common.core.controller.BaseController;
+import com.znder.common.core.domain.AjaxResultNew;
+import com.znder.common.core.page.TableDataInfo;
+import com.znder.common.domain.VO.TabVO;
+import com.znder.common.enums.BusinessType;
+import com.znder.common.utils.file.FileUtils;
+import com.znder.common.utils.poi.ExcelUtil;
+import ${packageName}.domain.dto.${ClassName}QueryDTO;
+import ${packageName}.domain.vo.${ClassName}ExportVO;
+import ${packageName}.domain.vo.${ClassName}VO;
+import ${packageName}.service.I${ClassName}ProcessService;
+import ${packageName}.service.I${ClassName}Service;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import java.io.UnsupportedEncodingException;
+import java.time.LocalDateTime;
+import java.util.List;
+
+
+/**
+ * ${functionName}审批Controller
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+@Tag(name ="${functionName}-审批")
+@RestController
+@RequestMapping("/${moduleName}/${lowercaseBizSign}/process")
+public class ${ClassName}ProcessController extends BaseController {
+  @Autowired private I${ClassName}Service ${className}Service;
+  @Autowired private I${ClassName}ProcessService ${className}ProcessService;
+
+  @Operation(summary = "列表")
+  @PostMapping("/list")
+  public TableDataInfo<${ClassName}VO> list(@Valid @RequestBody ${ClassName}QueryDTO ${className}QueryDTO) {
+    startPage();
+    List<${ClassName}VO> list = ${className}Service.processList(${className}QueryDTO);
+    return getDataTable(list);
+  }
+
+  @Operation(summary = "导出")
+  @Log(title = "${functionName}", businessType = BusinessType.EXPORT)
+  @PostMapping("/export")
+  public void export(HttpServletResponse response, ${ClassName}QueryDTO ${className}QueryDTO) throws UnsupportedEncodingException {
+    List<${ClassName}VO> list = ${className}Service.processList(${className}QueryDTO);
+    ExcelUtil<${ClassName}ExportVO> util = new ExcelUtil<${ClassName}ExportVO>(${ClassName}ExportVO.class);
+    FileUtils.setAttachmentResponseHeader(response, String.format("${functionName}审批数据_%s.xlsx", LocalDateTime.now()));
+    util.exportExcel(response, CglibUtil.copyList(list, ${ClassName}ExportVO::new), "${functionName}审批数据");
+  }
+
+  @GetMapping(value = "/tabs")
+  @Operation(summary = "tab标签")
+  public TableDataInfo<TabVO> getTabs() {
+    List<TabVO> list = BizTabFetcher.fetchApproveTabs(${ClassName}QueryDTO.class, ${className}Service::processList);
+    return getDataTable(list);
+  }
+
+  @PostMapping("/approval")
+  @Operation(summary = "审批")
+  @RepeatSubmit
+  @Log(title = "${functionName}", businessType = BusinessType.APPROVE)
+  public AjaxResultNew<Integer> approval(@Valid @RequestBody ApprovalInfo2DTO approvalInfoDTO) {
+    return toAjaxNew(${className}ProcessService.approve(approvalInfoDTO));
+  }
+}

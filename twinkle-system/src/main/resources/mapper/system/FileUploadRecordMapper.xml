@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.system.mapper.FileUploadRecordMapper">
+    
+    <resultMap type="FileUploadRecord" id="FileUploadRecordResult">
+        <result property="id"    column="id"    />
+        <result property="fileId"    column="file_id"    />
+        <result property="fileName"    column="file_name"    />
+        <result property="bucketName"    column="bucket_name"    />
+        <result property="isDel"    column="is_del"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="contentType"    column="content_type"    />
+    </resultMap>
+
+    <sql id="selectFileUploadRecordVo">
+        select id, file_id, file_name, bucket_name, content_type, is_del, create_time, create_by, update_time,
+        update_by from
+        sys_file_upload_record
+    </sql>
+
+    <select id="selectFileUploadRecordList" parameterType="FileUploadRecord" resultMap="FileUploadRecordResult">
+        <include refid="selectFileUploadRecordVo"/>
+        <where>
+            is_del = 0
+            <if test="fileId != null  and fileId != ''"> and file_id = #{fileId}</if>
+            <if test="fileName != null  and fileName != ''"> and file_name = #{fileName}</if>
+            <if test="bucketName != null  and bucketName != ''"> and bucket_name = #{bucketName}</if>
+        </where>
+    </select>
+    
+    <select id="selectFileUploadRecordById" parameterType="Long" resultMap="FileUploadRecordResult">
+        <include refid="selectFileUploadRecordVo"/>
+        where id = #{id} and is_del = 0
+    </select>
+
+    <select id="selectFileUploadRecordByFileId" parameterType="String" resultMap="FileUploadRecordResult">
+        <include refid="selectFileUploadRecordVo"/>
+        where file_id = #{id} and is_del = 0
+    </select>
+
+    <insert id="insertFileUploadRecord" parameterType="FileUploadRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_file_upload_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="fileId != null and fileId != ''">file_id,</if>
+            <if test="fileName != null and fileName != ''">file_name,</if>
+            <if test="bucketName != null and bucketName != ''">bucket_name,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="fileId != null and fileId != ''">#{fileId},</if>
+            <if test="fileName != null and fileName != ''">#{fileName},</if>
+            <if test="bucketName != null and bucketName != ''">#{bucketName},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFileUploadRecord" parameterType="FileUploadRecord">
+        update sys_file_upload_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="fileName != null and fileName != ''">file_name = #{fileName},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteFileUploadRecordById" parameterType="Long">
+        update sys_file_upload_record set is_del = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteFileUploadRecordByFileId" parameterType="String">
+        update sys_file_upload_record set is_del = 1 where file_id = #{fileId}
+    </delete>
+
+    <delete id="deleteFileUploadRecordByIds" parameterType="String">
+        update sys_file_upload_record set is_del=1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

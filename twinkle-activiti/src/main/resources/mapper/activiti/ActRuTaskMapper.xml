@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.activiti.mapper.ActRuTaskMapper">
+
+    <resultMap type="ActRuTaskVO" id="ActRuTaskResult">
+        <result property="taskId" column="taskId"/>
+        <result property="processInstanceId" column="processInstanceId"/>
+        <result property="node" column="node"/>
+        <result property="name" column="name"/>
+        <result property="approverBy" column="approverBy"/>
+        <result property="createTime" column="createTime"/>
+    </resultMap>
+
+
+    <select id="selectActRuTaskVo" parameterType="string" resultMap="ActRuTaskResult">
+        SELECT
+        a.ID_ AS taskId,
+        a.PROC_INST_ID_ AS processInstanceId,
+        a.TASK_DEF_KEY_ AS node,
+        a.NAME_ AS NAME,
+        a.CREATE_TIME_ AS createTime,
+        b.USER_ID_ AS approverBy
+        FROM
+        act_ru_task a
+        LEFT JOIN act_ru_identitylink b ON a.ID_ = b.TASK_ID_
+        WHERE
+        a.PROC_INST_ID_ = #{processInstanceId}
+    </select>
+
+    <select id="selectApprovedTaskList" parameterType="string" resultType="ApprovalRecordVO">
+        SELECT
+            task.PROC_INST_ID_ AS processInstanceId,
+            task.TASK_DEF_KEY_ AS taskDefKey,
+            task.name_ AS taskDefName,
+            d.dept_name AS deptName,
+            u.nick_name AS approvedName,
+            u.user_id AS approvedId,
+            sc.MESSAGE_ AS state,
+            ifnull( c.FULL_MSG_ , task.remark ) AS remark,
+            ifnull( vc.MESSAGE_, task.VARIABLES ) AS VARIABLES,
+            DATE_FORMAT( task.START_TIME_, '%Y-%m-%d %H:%i:%s' ) AS taskStartTime,
+            DATE_FORMAT( task.END_TIME_, '%Y-%m-%d %H:%i:%s' ) AS approvedTime,
+            task.ID_ AS taskId,
+            task.id
+        FROM
+            (
+            SELECT
+                null AS id,
+                id_,
+                PROC_INST_ID_,
+                TASK_DEF_KEY_,
+                NAME_,
+                ASSIGNEE_,
+                START_TIME_,
+                END_TIME_,
+                NULL AS remark,
+                NULL AS VARIABLES
+            FROM
+                act_hi_taskinst
+            WHERE
+                PROC_INST_ID_ = #{processInstanceId}
+            UNION
+            SELECT
+                id,
+                task_id AS ID_,
+                PROC_INST_ID AS PROC_INST_ID_,
+                TASK_KEY AS TASK_DEF_KEY_,
+                task_name AS NAME_,
+                approver AS ASSIGNEE_,
+                approved_time AS START_TIME_,
+                approved_time AS END_TIME_,
+                remark,
+                VARIABLES
+            FROM
+                biz_workflow_approval_record
+            WHERE
+                PROC_INST_ID = #{processInstanceId}
+            ) task
+            LEFT JOIN act_hi_comment sc ON task.id_ = sc.task_id_
+            AND sc.type_ = 'state'
+            LEFT JOIN act_hi_comment c ON task.id_ = c.task_id_
+            AND c.type_ = 'comment'
+            LEFT JOIN act_hi_comment vc ON task.id_ = vc.task_id_
+            AND vc.type_ = 'variables'
+            LEFT JOIN sys_user u ON task.ASSIGNEE_ = u.user_name
+            LEFT JOIN sys_dept d ON u.dept_id = d.dept_id
+        WHERE
+            task.END_TIME_ IS NOT NULL
+            AND task.ASSIGNEE_ IS NOT NULL
+            AND (sc.MESSAGE_ IS NOT NULL or task.remark IS NOT NULL)
+        ORDER BY
+        task.START_TIME_
+    </select>
+
+    <select id="selectApprovedTaskListIncludeApplyNode" parameterType="string" resultType="ApprovalRecordVO">
+        SELECT
+            task.PROC_INST_ID_ AS processInstanceId,
+            task.TASK_DEF_KEY_ AS taskDefKey,
+            task.name_ AS taskDefName,
+            d.dept_name AS deptName,
+            u.nick_name AS approvedName,
+            u.user_id AS approvedId,
+            sc.MESSAGE_ AS state,
+            ifnull( c.FULL_MSG_ , task.remark ) AS remark,
+            ifnull( vc.MESSAGE_, task.VARIABLES ) AS VARIABLES,
+            DATE_FORMAT( task.START_TIME_, '%Y-%m-%d %H:%i:%s' ) AS taskStartTime,
+            DATE_FORMAT( task.END_TIME_, '%Y-%m-%d %H:%i:%s' ) AS approvedTime,
+            task.ID_ AS taskId,
+            task.id
+        FROM
+            (
+            SELECT
+                null AS id,
+                id_,
+                PROC_INST_ID_,
+                TASK_DEF_KEY_,
+                NAME_,
+                ASSIGNEE_,
+                START_TIME_,
+                END_TIME_,
+                NULL AS remark,
+                NULL AS VARIABLES
+            FROM
+                act_hi_taskinst
+            WHERE
+                PROC_INST_ID_ = #{processInstanceId}
+            UNION
+            SELECT
+                id,
+                task_id AS ID_,
+                PROC_INST_ID AS PROC_INST_ID_,
+                TASK_KEY AS TASK_DEF_KEY_,
+                task_name AS NAME_,
+                approver AS ASSIGNEE_,
+                approved_time AS START_TIME_,
+                approved_time AS END_TIME_,
+                remark,
+                VARIABLES
+            FROM
+                biz_workflow_approval_record
+            WHERE
+                PROC_INST_ID = #{processInstanceId}
+            ) task
+            LEFT JOIN act_hi_comment sc ON task.id_ = sc.task_id_
+            AND sc.type_ = 'state'
+            LEFT JOIN act_hi_comment c ON task.id_ = c.task_id_
+            AND c.type_ = 'comment'
+            LEFT JOIN act_hi_comment vc ON task.id_ = vc.task_id_
+            AND vc.type_ = 'variables'
+            LEFT JOIN sys_user u ON task.ASSIGNEE_ = u.user_name
+            LEFT JOIN sys_dept d ON u.dept_id = d.dept_id
+        WHERE
+            task.END_TIME_ IS NOT NULL
+            AND task.ASSIGNEE_ IS NOT NULL
+            AND (
+                sc.MESSAGE_ IS NOT NULL
+                OR task.remark IS NOT NULL
+                OR task.TASK_DEF_KEY_ = 'task_applicant_node'
+            )
+        ORDER BY
+        task.START_TIME_
+    </select>
+
+    <select id="selectApprovedTaskSimpleList" parameterType="string" resultType="ApprovalRecordVO">
+        select task.PROC_INST_ID_ as processInstanceId,task.TASK_DEF_KEY_ as taskDefKey,task.name_ as taskDefName,
+        d.dept_name as deptName,ifnull(u.nick_name,'未分配') as approvedName,u.user_id as approvedId,
+        ifnull(sc.MESSAGE_,1) as state,c.MESSAGE_ as remark,DATE_FORMAT(task.START_TIME_, '%Y-%m-%d %H:%i:%s')  as
+        taskStartTime,
+        DATE_FORMAT(task.END_TIME_, '%Y-%m-%d %H:%i:%s') as approvedTime,task.ID_ as taskId from act_hi_taskinst task
+        left join act_hi_comment sc on task.id_ = sc.task_id_ and sc.type_='state'
+        left join act_hi_comment c on task.id_ = c.task_id_ and c.type_ = 'comment'
+        left join sys_user u on task.ASSIGNEE_ = u.user_name
+        left join sys_dept d on u.dept_id = d.dept_id
+        where
+        task.END_TIME_ IS NOT NULL
+        and task.ASSIGNEE_ IS NOT NULL
+        and task.DELETE_REASON_ IS NULL
+        and task.PROC_INST_ID_=#{processInstanceId}
+        order by task.START_TIME_
+    </select>
+
+    <select id="selectLatestApprovedTaskSimpleList" resultType="ApprovalRecordVO">
+        <!--
+            列表场景批量获取最新审批记录。
+            口径与 /activiti/workflow/approval/record 保持一致：同时读取 Activiti 历史任务和业务补充审批记录。
+            同一流程同一时间存在多条记录时，优先返回驳回记录，避免列表漏掉驳回原因。
+        -->
+        SELECT
+            records.processInstanceId,
+            records.state,
+            records.remark,
+            DATE_FORMAT(records.approvedTime, '%Y-%m-%d %H:%i:%s') AS approvedTime,
+            records.taskId
+        FROM (
+            SELECT
+                task.PROC_INST_ID_ AS processInstanceId,
+                IFNULL(sc.MESSAGE_, 1) AS state,
+                c.MESSAGE_ AS remark,
+                task.END_TIME_ AS approvedTime,
+                task.ID_ AS taskId
+            FROM act_hi_taskinst task
+            LEFT JOIN act_hi_comment sc ON task.ID_ = sc.task_id_ AND sc.type_ = 'state'
+            LEFT JOIN act_hi_comment c ON task.ID_ = c.task_id_ AND c.type_ = 'comment'
+            WHERE task.END_TIME_ IS NOT NULL
+              AND task.ASSIGNEE_ IS NOT NULL
+              AND task.PROC_INST_ID_ IN
+              <foreach collection="processInstanceIds" item="item" open="(" close=")" separator=",">
+                  #{item}
+              </foreach>
+            UNION ALL
+            SELECT
+                record.PROC_INST_ID AS processInstanceId,
+                IFNULL(sc.MESSAGE_, 1) AS state,
+                IFNULL(c.FULL_MSG_, record.remark) AS remark,
+                record.approved_time AS approvedTime,
+                record.task_id AS taskId
+            FROM biz_workflow_approval_record record
+            LEFT JOIN act_hi_comment sc ON record.task_id = sc.task_id_ AND sc.type_ = 'state'
+            LEFT JOIN act_hi_comment c ON record.task_id = c.task_id_ AND c.type_ = 'comment'
+            WHERE record.is_del = 0
+              AND record.approved_time IS NOT NULL
+              AND record.PROC_INST_ID IN
+              <foreach collection="processInstanceIds" item="item" open="(" close=")" separator=",">
+                  #{item}
+              </foreach>
+        ) records
+        ORDER BY records.processInstanceId, records.approvedTime DESC, CASE WHEN records.state = 0 THEN 0 ELSE 1 END
+    </select>
+
+    <select id="selectAttachmentList" parameterType="string" resultType="AttachmentVO">
+        select URL_ as fileId,name_ as fileName,task_id_ as taskId from act_hi_attachment where
+        proc_inst_id_=#{processInstanceId}
+    </select>
+
+
+
+    <select id="selectActRuTaskVoList" parameterType="list" resultMap="ActRuTaskResult">
+        SELECT
+        a.ID_ AS taskId,
+        a.PROC_INST_ID_ AS processInstanceId,
+        a.TASK_DEF_KEY_ AS node,
+        a.NAME_ AS NAME,
+        a.CREATE_TIME_ AS createTime,
+        b.USER_ID_ AS approverBy
+        FROM
+        act_ru_task a
+        LEFT JOIN act_ru_identitylink b ON a.ID_ = b.TASK_ID_
+        WHERE
+        a.PROC_INST_ID_  in
+        <foreach collection="list" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </select>
+
+
+</mapper> 
+

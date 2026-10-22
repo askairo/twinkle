@@ -1,0 +1,30 @@
+package ${packageName}.appservice;
+
+import cn.hutool.core.bean.BeanUtil;
+#if($table.sub)
+import java.util.ArrayList;
+import com.znder.common.utils.StringUtils;
+import org.springframework.transaction.annotation.Transactional;
+import ${packageName}.domain.${subClassName};
+#end
+import ${packageName}.service.I${ClassName}Service;
+import ${packageName}.domain.dto.${ClassName}QueryDTO;
+import ${packageName}.domain.vo.${ClassName}VO;
+import ${packageName}.domain.vo.${ClassName}ExportVO;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class ${ClassName}AppService {
+  @Autowired private I${ClassName}Service ${className}Service;
+
+  public List<${ClassName}VO> list(${ClassName}QueryDTO ${className}QueryDTO){
+    return ${className}Service.list(${className}QueryDTO);
+  }
+
+  public List<${ClassName}ExportVO> exportList(${ClassName}QueryDTO ${className}QueryDTO){
+   List<${ClassName}VO> list = ${className}Service.list(${className}QueryDTO);
+   return BeanUtil.copyToList(list, ${ClassName}ExportVO.class);
+  }
+}

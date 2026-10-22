@@ -1,0 +1,103 @@
+package ${packageName}.domain.assembler;
+
+import com.github.pagehelper.Page;
+import com.znder.common.utils.PageUtils;
+import ${packageName}.domain.${ClassName};
+import ${packageName}.domain.dto.${ClassName}DTO;
+import ${packageName}.domain.vo.${ClassName}ExportVO;
+import ${packageName}.domain.vo.${ClassName}VO;
+import org.springframework.beans.BeanUtils;
+import org.springframework.util.CollectionUtils;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * 描述: ${functionName} Assembler
+ *
+ * <p>创建日期: ${datetime}
+ *
+ * @author ${author}
+ */
+public class ${ClassName}Assembler {
+
+  /**
+   * ${functionName}Entity TO VO
+   *
+   * @param  ${className} Entity
+   * @return ${className}VO VO
+   */
+  public static ${ClassName}VO toVO(${ClassName} ${className}) {
+    if (${className} == null) {
+      return null;
+    }
+    ${ClassName}VO ${className}VO = new ${ClassName}VO();
+    BeanUtils.copyProperties(${className}, ${className}VO);
+    return ${className}VO;
+  }
+
+  /**
+   * ${functionName}Entity TO VO
+   *
+   * @param  ${className}s Entity集合
+   * @return ${className}VOs VO集合
+   */
+  public static List<${ClassName}VO> toVOs(List<${ClassName}> ${className}s) {
+    if (CollectionUtils.isEmpty(${className}s)) {
+      return Collections.emptyList();
+    }
+    List<${ClassName}VO> ${className}VOs = new ArrayList<${ClassName}VO>(${className}s.size());
+    for (${ClassName} entity : ${className}s) {
+      ${className}VOs.add(toVO(entity));
+    }
+    return PageUtils.toPage(${className}s, ${className}VOs);
+  }
+
+  /**
+   * ${functionName}DTO TO Entity
+   *
+   * @param  ${className}DTO DTO
+   * @return ${className} Entity
+   */
+  public static ${ClassName} toEntity(${ClassName}DTO ${className}DTO) {
+    if (${className}DTO == null) {
+      return null;
+    }
+    ${ClassName} ${className} = new ${ClassName}();
+    BeanUtils.copyProperties(${className}DTO, ${className});
+    return ${className};
+  }
+
+  /**
+   * ${functionName}Entity TO ExportVO
+   *
+   * @param  ${className} Entity
+   * @return ${className}ExportVO ExportVO
+   */
+  public static ${ClassName}ExportVO toExportVO(${ClassName} ${className}) {
+    if (${className} == null) {
+      return null;
+    }
+    ${ClassName}ExportVO ${className}ExportVO = new ${ClassName}ExportVO();
+    BeanUtils.copyProperties(${className}, ${className}ExportVO);
+    return ${className}ExportVO;
+  }
+
+  /**
+   * ${functionName}Entity TO ExportVO
+   *
+   * @param  ${className}s Entity集合
+   * @return ${className}ExportVOs ExportVO集合
+   */
+  public static List<${ClassName}ExportVO> toExportVOs(List<${ClassName}> ${className}s) {
+    if (CollectionUtils.isEmpty(${className}s)) {
+      return Collections.emptyList();
+    }
+    List<${ClassName}ExportVO> ${className}ExportVOs = new ArrayList<${ClassName}ExportVO>(${className}s.size());
+    for (${ClassName} entity : ${className}s) {
+      ${className}ExportVOs.add(toExportVO(entity));
+    }
+    return ${className}ExportVOs;
+  }
+}

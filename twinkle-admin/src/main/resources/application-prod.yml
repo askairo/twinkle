@@ -1,0 +1,15 @@
+# Twinkle production profile. Schema changes must be reviewed before deployment.
+spring:
+  config:
+    import: classpath:application-scaffold.yml
+  activiti:
+    database-schema-update: false
+server:
+  address: ${TWINKLE_BIND_ADDRESS:127.0.0.1}
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+knife4j:
+  enable: false

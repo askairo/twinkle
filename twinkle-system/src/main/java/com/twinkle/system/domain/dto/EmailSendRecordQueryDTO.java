@@ -1,0 +1,84 @@
+package com.twinkle.system.domain.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * 描述: 邮件发送记录 QueryDTO
+ *
+ * <p>创建日期: 2025-07-09
+ *
+ * @author dingsheng
+ */
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Schema(title = "邮件发送记录")
+public class EmailSendRecordQueryDTO {
+
+  /** 主键ID */
+  @Schema(description = "主键ID")
+  private Long id;
+
+  /** 业务ID关联业务主键 */
+  @Schema(description = "业务ID关联业务主键")
+  private Long bizId;
+
+  /** 业务模块跟实体表名一样，字典：biz_model */
+  @Schema(description = "业务模块跟实体表名一样，字典：biz_model")
+  private String bizModel;
+
+  /** 主题 */
+  @Schema(description = "主题")
+  private String subject;
+
+  /** 内容 */
+  @Schema(description = "内容")
+  private String content;
+
+  /** 发件人 */
+  @Schema(description = "发件人")
+  private String sender;
+
+  /** 收件人 */
+  @Schema(description = "收件人")
+  private String recipient;
+
+  /** 抄送人 */
+  @Schema(description = "抄送人")
+  private String cc;
+
+  /** 密送人 */
+  @Schema(description = "密送人")
+  private String bcc;
+
+  /** 状态0：失败 1：成功 */
+  @Schema(description = "状态0：失败1：成功")
+  private Integer status;
+
+  /** 错误信息 */
+  @Schema(description = "错误信息")
+  private String errorMsg;
+
+  /** 当前记录起始索引 */
+  @Schema(description = "当前记录起始索引")
+  public String pageNum;
+
+  /** 每页显示记录数 */
+  @Schema(description = "每页显示记录数")
+  public String pageSize;
+
+  /** 排序列 */
+  @Schema(description = "排序字段")
+  public String orderByColumn;
+
+  /** 排序的方向 "desc" 或者 "asc" */
+  @Schema(description = "排序的方向(asc-顺序 desc-倒序 默认asc)")
+  public String isAsc;
+}
+

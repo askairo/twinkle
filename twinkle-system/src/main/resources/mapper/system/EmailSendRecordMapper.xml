@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.system.mapper.EmailSendRecordMapper">
+    
+    <resultMap type="com.twinkle.system.domain.EmailSendRecord" id="EmailSendRecordResult">
+        <result property="id"    column="id"    />
+        <result property="bizId"    column="biz_id"    />
+        <result property="bizModel"    column="biz_model"    />
+        <result property="subject"    column="subject"    />
+        <result property="content"    column="content"    />
+        <result property="sender"    column="sender"    />
+        <result property="recipient"    column="recipient"    />
+        <result property="cc"    column="cc"    />
+        <result property="bcc"    column="bcc"    />
+        <result property="status"    column="status"    />
+        <result property="errorMsg"    column="error_msg"    />
+        <result property="remark"    column="remark"    />
+        <result property="isDel"    column="is_del"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createId"    column="create_id"    />
+        <result property="createName"    column="create_name"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateId"    column="update_id"    />
+        <result property="updateName"    column="update_name"    />
+    </resultMap>
+
+    <resultMap type="com.twinkle.system.domain.vo.EmailSendRecordVO" id="EmailSendRecordVOResult">
+        <result property="id"    column="id"    />
+        <result property="bizId"    column="biz_id"    />
+        <result property="bizModel"    column="biz_model"    />
+        <result property="subject"    column="subject"    />
+        <result property="content"    column="content"    />
+        <result property="sender"    column="sender"    />
+        <result property="recipient"    column="recipient"    />
+        <result property="cc"    column="cc"    />
+        <result property="bcc"    column="bcc"    />
+        <result property="status"    column="status"    />
+        <result property="errorMsg"    column="error_msg"    />
+    </resultMap>
+
+    <sql id="selectEmailSendRecord">
+        select id, biz_id, biz_model, subject, content, sender, recipient, cc, bcc, status, error_msg, remark, is_del, create_time, create_by, create_id, create_name, update_time, update_by, update_id, update_name from sys_email_send_record
+    </sql>
+
+    <sql id="selectEmailSendRecordVo">
+        select a.id, a.biz_id, a.biz_model, a.subject, a.content, a.sender, a.recipient, a.cc, a.bcc, a.status, a.error_msg, a.remark, a.is_del, a.create_time, a.create_by, a.create_id, a.create_name, a.update_time, a.update_by, a.update_id, a.update_name from sys_email_send_record a
+    </sql>
+
+    <select id="list" parameterType="com.twinkle.system.domain.dto.EmailSendRecordQueryDTO" resultMap="EmailSendRecordVOResult">
+        <include refid="selectEmailSendRecordVo"/>
+        <where>
+            <if test="bizId != null "> and a.biz_id = #{bizId}</if>
+            <if test="bizModel != null  and bizModel != ''"> and a.biz_model = #{bizModel}</if>
+            <if test="subject != null  and subject != ''"> and a.subject = #{subject}</if>
+            <if test="content != null  and content != ''"> and a.content = #{content}</if>
+            <if test="sender != null  and sender != ''"> and a.sender = #{sender}</if>
+            <if test="recipient != null  and recipient != ''"> and a.recipient = #{recipient}</if>
+            <if test="cc != null  and cc != ''"> and a.cc = #{cc}</if>
+            <if test="bcc != null  and bcc != ''"> and a.bcc = #{bcc}</if>
+            <if test="status != null "> and a.status = #{status}</if>
+            <if test="errorMsg != null  and errorMsg != ''"> and a.error_msg = #{errorMsg}</if>
+        </where>
+    </select>
+
+    <select id="errorMsgList" resultType="string">
+        SELECT
+            DISTINCT error_msg
+        FROM
+            sys_email_send_record
+        WHERE
+            biz_id = #{bizId}
+            AND biz_model = #{bizModel}
+            AND STATUS = 0
+    </select>
+
+    <update id="batchUpdate" parameterType="java.util.List">
+        update sys_email_send_record
+        <trim prefix="SET" suffixOverrides=",">
+            <trim prefix="id = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.id != null">
+                        when id = #{item.id} then #{item.id}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="biz_id = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.bizId != null">
+                        when id = #{item.id} then #{item.bizId}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="biz_model = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.bizModel != null">
+                        when id = #{item.id} then #{item.bizModel}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="subject = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.subject != null">
+                        when id = #{item.id} then #{item.subject}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="content = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.content != null">
+                        when id = #{item.id} then #{item.content}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="sender = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.sender != null">
+                        when id = #{item.id} then #{item.sender}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="recipient = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.recipient != null">
+                        when id = #{item.id} then #{item.recipient}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="cc = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.cc != null">
+                        when id = #{item.id} then #{item.cc}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="bcc = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.bcc != null">
+                        when id = #{item.id} then #{item.bcc}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="status = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.status != null">
+                        when id = #{item.id} then #{item.status}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="error_msg = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.errorMsg != null">
+                        when id = #{item.id} then #{item.errorMsg}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="remark = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.remark != null">
+                        when id = #{item.id} then #{item.remark}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="is_del = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.isDel != null">
+                        when id = #{item.id} then #{item.isDel}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="create_time = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.createTime != null">
+                        when id = #{item.id} then #{item.createTime}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="create_by = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.createBy != null">
+                        when id = #{item.id} then #{item.createBy}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="create_id = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.createId != null">
+                        when id = #{item.id} then #{item.createId}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="create_name = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.createName != null">
+                        when id = #{item.id} then #{item.createName}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="update_time = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.updateTime != null">
+                        when id = #{item.id} then #{item.updateTime}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="update_by = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.updateBy != null">
+                        when id = #{item.id} then #{item.updateBy}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="update_id = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.updateId != null">
+                        when id = #{item.id} then #{item.updateId}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="update_name = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.updateName != null">
+                        when id = #{item.id} then #{item.updateName}
+                    </if>
+                </foreach>
+            </trim>
+        </trim>
+        where id in
+        <foreach close=")" collection="list" item="item" open="(" separator=", ">
+          #{item.id}
+        </foreach>
+    </update>
+</mapper>

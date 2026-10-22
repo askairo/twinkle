@@ -1,0 +1,66 @@
+package ${packageName}.service;
+
+import java.util.List;
+import com.baomidou.mybatisplus.extension.service.IService;
+import ${packageName}.domain.${ClassName};
+import ${packageName}.domain.dto.${ClassName}DTO;
+import ${packageName}.domain.dto.${ClassName}QueryDTO;
+import ${packageName}.domain.vo.${ClassName}VO;
+import ${packageName}.domain.vo.${ClassName}DetailVO;
+
+/**
+ * ${functionName}Service接口
+ * 
+ * @author ${author}
+ * @date ${datetime}
+ */
+public interface I${ClassName}Service extends IService<${ClassName}> {
+
+  /**
+   * 查询${functionName}列表
+   *
+   * @param  ${className}QueryDTO 查询入参
+   * @return ${functionName}
+   */
+  public List<${ClassName}VO> list(${ClassName}QueryDTO ${className}QueryDTO);
+
+  /**
+   * 查询${functionName}审批列表
+   *
+   * @param  ${className}QueryDTO 查询入参
+   * @return ${functionName}
+   */
+  public List<${ClassName}VO> processList(${ClassName}QueryDTO ${className}QueryDTO);
+
+  /**
+   * 查询${functionName}详情
+   *
+   * @param ${pkColumn.javaField} 主键
+   * @return ${functionName}详情
+   */
+  public ${ClassName}DetailVO getInfo(${pkColumn.javaType} ${pkColumn.javaField});
+
+  /**
+   * 新增${functionName}
+   *
+   * @param ${className}DTO 入参
+   * @return 结果
+   */
+  public Integer add(${ClassName}DTO ${className}DTO);
+
+  /**
+   * 修改${functionName}
+   *
+   * @param ${className}DTO 入参
+   * @return 结果
+   */
+  public Integer edit(${ClassName}DTO ${className}DTO);
+
+  /**
+   * 删除${functionName}
+   *
+   * @param id ${functionName}id
+   * @return 结果
+   */
+  public Integer remove(${pkColumn.javaType} ${pkColumn.javaField});
+}

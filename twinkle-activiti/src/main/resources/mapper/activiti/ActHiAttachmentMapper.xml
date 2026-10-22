@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.activiti.mapper.ActHiAttachmentMapper">
+    
+    <resultMap type="com.twinkle.activiti.domain.ActHiAttachment" id="ActHiAttachmentResult">
+        <result property="id"    column="ID_"    />
+        <result property="rev"    column="REV_"    />
+        <result property="userId"    column="USER_ID_"    />
+        <result property="name"    column="NAME_"    />
+        <result property="description"    column="DESCRIPTION_"    />
+        <result property="type"    column="TYPE_"    />
+        <result property="taskId"    column="TASK_ID_"    />
+        <result property="procInstId"    column="PROC_INST_ID_"    />
+        <result property="url"    column="URL_"    />
+        <result property="contentId"    column="CONTENT_ID_"    />
+        <result property="time"    column="TIME_"    />
+    </resultMap>
+
+    <resultMap type="com.twinkle.activiti.domain.vo.ActHiAttachmentVO" id="ActHiAttachmentVOResult">
+        <result property="id"    column="ID_"    />
+        <result property="rev"    column="REV_"    />
+        <result property="userId"    column="USER_ID_"    />
+        <result property="name"    column="NAME_"    />
+        <result property="description"    column="DESCRIPTION_"    />
+        <result property="type"    column="TYPE_"    />
+        <result property="taskId"    column="TASK_ID_"    />
+        <result property="procInstId"    column="PROC_INST_ID_"    />
+        <result property="url"    column="URL_"    />
+        <result property="contentId"    column="CONTENT_ID_"    />
+        <result property="time"    column="TIME_"    />
+    </resultMap>
+
+    <sql id="selectActHiAttachment">
+        select ID_, REV_, USER_ID_, NAME_, DESCRIPTION_, TYPE_, TASK_ID_, PROC_INST_ID_, URL_, CONTENT_ID_, TIME_ from act_hi_attachment
+    </sql>
+
+    <sql id="selectActHiAttachmentVo">
+        select a.ID_, a.REV_, a.USER_ID_, a.NAME_, a.DESCRIPTION_, a.TYPE_, a.TASK_ID_, a.PROC_INST_ID_, a.URL_, a.CONTENT_ID_, a.TIME_ from act_hi_attachment a
+    </sql>
+
+    <select id="list" parameterType="com.twinkle.activiti.domain.dto.ActHiAttachmentQueryDTO" resultMap="ActHiAttachmentVOResult">
+        <include refid="selectActHiAttachmentVo"/>
+        <where>
+            <if test="rev != null "> and a.REV_ = #{rev}</if>
+            <if test="userId != null  and userId != ''"> and a.USER_ID_ = #{userId}</if>
+            <if test="name != null  and name != ''"> and a.NAME_ = #{name}</if>
+            <if test="description != null  and description != ''"> and a.DESCRIPTION_ = #{description}</if>
+            <if test="type != null  and type != ''"> and a.TYPE_ = #{type}</if>
+            <if test="taskId != null  and taskId != ''"> and a.TASK_ID_ = #{taskId}</if>
+            <if test="procInstId != null  and procInstId != ''"> and a.PROC_INST_ID_ = #{procInstId}</if>
+            <if test="url != null  and url != ''"> and a.URL_ = #{url}</if>
+            <if test="contentId != null  and contentId != ''"> and a.CONTENT_ID_ = #{contentId}</if>
+            <if test="time != null "> and a.TIME_ = #{time}</if>
+        </where>
+    </select>
+
+    <update id="batchUpdate" parameterType="java.util.List">
+        update act_hi_attachment
+        <trim prefix="SET" suffixOverrides=",">
+            <trim prefix="ID_ = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.id != null">
+                        when ID_ = #{item.id} then #{item.id}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="REV_ = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.rev != null">
+                        when ID_ = #{item.id} then #{item.rev}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="USER_ID_ = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.userId != null">
+                        when ID_ = #{item.id} then #{item.userId}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="NAME_ = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.name != null">
+                        when ID_ = #{item.id} then #{item.name}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="DESCRIPTION_ = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.description != null">
+                        when ID_ = #{item.id} then #{item.description}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="TYPE_ = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.type != null">
+                        when ID_ = #{item.id} then #{item.type}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="TASK_ID_ = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.taskId != null">
+                        when ID_ = #{item.id} then #{item.taskId}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="PROC_INST_ID_ = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.procInstId != null">
+                        when ID_ = #{item.id} then #{item.procInstId}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="URL_ = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.url != null">
+                        when ID_ = #{item.id} then #{item.url}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="CONTENT_ID_ = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.contentId != null">
+                        when ID_ = #{item.id} then #{item.contentId}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="TIME_ = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.time != null">
+                        when ID_ = #{item.id} then #{item.time}
+                    </if>
+                </foreach>
+            </trim>
+        </trim>
+        where ID_ in
+        <foreach close=")" collection="list" item="item" open="(" separator=", ">
+          #{item.id}
+        </foreach>
+    </update>
+</mapper>

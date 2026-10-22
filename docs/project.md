@@ -1,0 +1,57 @@
+# Twinkle 架构与共享能力
+
+**Build something bright.** Java 17 / Spring Boot 3.5.4，独立配套 Twinkle Vue。编码约定见根目录 AGENTS.md，初始化见 initialization.md。
+
+## 模块
+
+| 模块 | 职责 |
+|---|---|
+| twinkle-admin | 启动、HTTP、环境、Flyway、首次管理员/流程、存储健康 |
+| twinkle-framework | JWT、无状态 Spring Security、方法权限、数据源、缓存、Web |
+| twinkle-system | 人员、组织、岗位、角色、菜单、字典、配置、文件元数据 |
+| twinkle-common | 通用模型、异常、上下文并发、文件/Excel 基础工具 |
+| twinkle-activiti | 统一审批、授权、历史目标筛选、流程定义管理 |
+| twinkle-quartz | 任务定义、执行与日志（内存调度器） |
+| twinkle-generator | 代码生成基础设施（全部模板规范仍需继续收敛） |
+| twinkle-biz | 通用申请示例、共享附件/导入导出/工作台扩展 |
+
+旧行业业务示例和含硬编码账号的演示入口已移出仓库，替换为 `com.twinkle.demo` 通用申请。新示例按 Controller -> AppService -> Service -> Mapper、DTO/Assembler/VO 落地。存量系统控制器仍需逐步统一，不能把规范文件更新当成全仓架构验收。
+
+## 通用申请
+
+- `ApplicationDTO` 只接收可编辑内容，不能注入身份/业务状态。
+- 申请人可编辑草稿/退回申请；已启动流程不允许改审批人和跳过规则。
+- 流程变量由服务器生成，审批请求不能改写示例的跳过规则或审批人。
+- `AbstractWorkflowService` 只调用业务状态钩子；推进由统一引擎完成。
+- `WorkflowEntryAppService` 在钩子之前验证当前办理人和驳回目标；历史/进度验证参与人可见范围。
+- 不传目标时回最近已办理节点；显式目标只允许当前实例已完成的前置节点，拒绝当前/未来/未执行节点。
+- 进度读取依据实际历史和节点顺序，不在查询时重新执行任意 BPMN 表达式；跳过显示为独立状态。
+- 顺序流程的表达式 true/false、上一/历史驳回、重新提交和完成均已真实验证。复杂并行/会签没有全面认证。
+
+BPMN `processes/twinkle-application.bpmn20.xml`：申请 -> 可跳过初审 -> 审批，含 DI；变量 applicant/reviewer/approver/skipReview。
+
+## 权限与存储
+
+- 登录、验证码、受控健康和开发 API 文档可公开；文件、流程及管理 API 默认认证。
+- 方法权限生效；人员修改不接受普通资料接口改写密码；密码/历史密码不序列化回前端。
+- 流程定义管理需 `activiti:definition:manage`，底层引擎接口需 `activiti:engine:manage`，不能让普通账号绕过通用审批入口。
+- MinIO 私有桶仅创建缺失桶，不改已有桶策略。文件标识有数据库元数据；本人或管理员可读，签名链接短期有效。
+- 前端默认不执行服务端任意组件路径；只注册已实现页面，界面权限不能替代后端校验。
+- 远程 URL 导入默认禁用；阿里专属预览和旧分片功能不伪装成 MinIO 能力。
+
+## 共享能力索引
+
+- ContextAwareAsyncExecutor / AsyncSecurityExecutor：SecurityContext、RequestContext、TTL 传播；已有线程复用清理测试。
+- BatchExecutor.parallelMapInBatches：分片并发。
+- EasyExcelUtil / EasyExcelAppService / ImportAppService / ReportTaskAppService：导入导出与结果跟踪。
+- ISysCodeService.generateCode：业务编码。
+- CommonAttachmentQueryAppService：bizModel + bizId 关联附件。
+- TodoCountFetcher / BizTabFetcher：待办扩展与状态计数。没有业务 fetcher 时空工作台也能启动。
+
+通用能力存在不代表所有旧工具接口都已做端到端验收。验证码开关、空字典、默认存储、密码策略等启动和联调发现的问题已补充验证。
+
+## 验证与边界
+
+Java 21 项、工具 12 项、前端 6 项、真实 HTTP 12 组、Chrome 7 组、主工作区只读浏览器 3 组，及重复初始化数据/密码/进程保持验证。
+
+本次在 Windows + MySQL 5.7.31 + 本地 MinIO 运行，不自动安装系统服务或修改远程机器。生产安全、SQL/实体全面审计、旧 Git 历史与第三方许可、所有存量模板/接口及跨平台验收仍需单独完成。

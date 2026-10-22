@@ -1,0 +1,59 @@
+# Twinkle — Agent 开发规范
+
+Twinkle 是 Java 17 / Spring Boot 3 的通用后端脚手架，不是行业 ERP。项目介绍和共享能力见 `docs/project.md`。本文优先于其他 Agent 文件。
+
+## 架构
+
+`Controller -> AppService -> Service -> Mapper`。
+
+- Controller 只调用 AppService；AppService 负责编排、权限、跨实体校验和事务。
+- 同模块 AppService 调用 Service；跨模块经对方公开 AppService，禁止环依赖和跨模块直调 Mapper/Service。
+- Service 接收 Entity，不接收 DTO，不反向调用 AppService。
+- DTO/QueryDTO/ImportDTO 只在 Controller、AppService、Assembler 边界使用。
+- 全部 Entity/DTO/VO、集合/Map 等纯数据结构转换归入 `domain/assembler/XxxAssembler`；业务规则不能塞进 Assembler。
+- 禁止在业务层使用 BeanUtils/BeanUtil.copyProperties 或散落手写映射。
+- 包结构：`com.twinkle.<module>/{controller,appservice,service/impl,mapper,domain/{dto,vo,assembler},config}`。
+
+## 编码与数据
+
+- 一个方法只负责业务规则或流程编排；复杂方法拆分，不新增无需求的抽象、依赖或兼容层。
+- 所有新增/修改的显式方法补最小 Javadoc，含参数语义；有返回值时包含 `@return`。
+- DTO 本地校验；AppService 做数据库、权限、跨行、远程校验。错误指出对象、当前情况和可行动作。
+- 写操作必须有事务；跨实体事务在 AppService；查询优先只读事务。
+- Entity/DTO/VO 对外字段补 OpenAPI 说明。状态用语义化字符串；前端可见枚举同步字典。
+- 主键 bigint；逻辑删除 `is_del`；业务表主从表均包含 BaseEntity 的审计、remark 和逻辑删除列。
+- 引用数据保留 ID + 必要历史快照；不随基础资料更名改写历史。
+- 列表时间范围包含时分秒，注意可索引的边界比较；多选用 List，批量主键用 ids；明细筛选优先 exists。
+- BaseController 统一分页；Controller 不手动调用 PageHelper.startPage。
+
+## 共享能力与流程
+
+优先复用 `docs/project.md` 中的现有能力，不再造工具。
+
+- 异步：ContextAwareAsyncExecutor / AsyncSecurityExecutor；批处理：BatchExecutor。不得跨线程泄漏用户上下文。
+- 审批业务继承 AbstractWorkflowService，只实现业务钩子；推进、驳回、作废走通用审批入口。
+- 跳过节点通过 BPMN skipExpression 和流程变量，不用业务状态模拟。
+- 驳回尊重 toTaskDefinitionKey；不传则回上一历史节点。显式目标必须属于当前实例已执行历史。
+- BPMN 标识与 ProcessConstants 一致，含可展示的 DI；不支持任意前向跳转。
+- 流程状态与业务状态分离，不重复维护审批记录。
+
+## 安全、品牌与初始化
+
+- 统一 Twinkle 品牌，禁止公司名称、内部域名、私有 IP、真实人员/客户/业务数据进入模板。
+- 保留第三方许可证及必要版权声明，不伪造原创归属。
+- 配置从环境变量/被忽略的本地文件注入；不提交密码、Token、云密钥，不在日志中打印它们。
+- 本地存储默认可用；云存储可选，未配置不能阻断基础启动。
+- 初始化不得覆盖已有配置或删除数据库；重置必须单独明确授权。
+- 新项目生成不复制 .git、缓存、日志、node_modules、target、本地配置和历史业务 SQL。
+
+## 日志、SQL 与验证
+
+- 日志：`[业务标识] 描述, key={}`；批量记录成功失败数；异常带上下文而不带秘密。
+- SQL 任务暂存在 `sql/features/{branch}.sql`；正式初始化基线与增量迁移分离，不扫描历史公司补丁。
+- 单测不启动 Spring、不连接真实服务；容器/集成测试位于 admin，使用明确隔离环境。
+- DoD：行为、分层、命名、Javadoc、事务和权限正确；检查全部调用方；清理死代码；执行与改动相匹配的验证并记录未验证项。
+- 禁止用跳过测试的构建声明完整验收通过。
+
+## 工作区
+
+保留用户已有修改；不修改来源项目。项目管理文档放在外部 Obsidian，不混入运行文档。分支使用 feat-/fix-/task-/perf-；未明确授权不提交或推送。

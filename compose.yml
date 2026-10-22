@@ -1,0 +1,51 @@
+# Development dependencies only. Configure via scripts/bootstrap.ps1 configure first.
+# Bootstrap injects local secrets into Compose without putting them in CLI arguments.
+services:
+  mysql:
+    image: mysql:8.4
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ${TWINKLE_MYSQL_DATABASE:?Run Twinkle configure}
+      MYSQL_USER: ${TWINKLE_MYSQL_USER:?Run Twinkle configure}
+      MYSQL_PASSWORD: ${TWINKLE_MYSQL_PASSWORD:?Run Twinkle configure}
+      MYSQL_ROOT_PASSWORD: ${TWINKLE_MYSQL_ROOT_PASSWORD:?Run Twinkle configure}
+    ports:
+      - "127.0.0.1:${TWINKLE_MYSQL_PORT:-13306}:3306"
+    volumes:
+      - twinkle-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --user=\"$$MYSQL_USER\" --database=\"$$MYSQL_DATABASE\" --execute='SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${TWINKLE_REDIS_PASSWORD:?Run Twinkle configure}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    ports:
+      - "127.0.0.1:${TWINKLE_REDIS_PORT:-16379}:6379"
+    volumes:
+      - twinkle-redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  minio:
+    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
+    command: server /data --console-address ':9001'
+    environment:
+      MINIO_ROOT_USER: ${TWINKLE_MINIO_ACCESS_KEY:?Run Twinkle configure}
+      MINIO_ROOT_PASSWORD: ${TWINKLE_MINIO_SECRET_KEY:?Run Twinkle configure}
+    ports:
+      - "127.0.0.1:19000:9000"
+      - "127.0.0.1:19001:9001"
+    volumes:
+      - twinkle-minio:/data
+    # Readiness is checked from the Node bootstrap, without assuming curl exists in this image.
+volumes:
+  twinkle-mysql:
+  twinkle-redis:
+  twinkle-minio:

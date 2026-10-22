@@ -1,0 +1,24 @@
+package com.twinkle.common.service;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.twinkle.common.domain.CommonAttachment;
+import com.twinkle.common.domain.DTO.CommonAttachmentQueryDTO;
+import com.twinkle.common.domain.VO.CommonAttachmentVO;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 描述: 业务通用附件Service接口
+ *
+ * <p>创建日期: 2025-06-07
+ *
+ * @author xukangcong
+ */
+public interface ICommonAttachmentService extends IService<CommonAttachment> {
+
+  public List<CommonAttachmentVO> list(CommonAttachmentQueryDTO commonAttachmentQueryDTO);
+
+
+  public Map<Long, List<CommonAttachment>> map(List<Long> bizIds, String bizModel);
+}
+

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.system.mapper.BizOperationLogMapper">
+
+    <resultMap type="BizOperationLog" id="BizOperationLogResult">
+        <result property="id" column="id"/>
+        <result property="bizId" column="biz_id"/>
+        <result property="bizModel" column="biz_model"/>
+        <result property="operator" column="operator"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="operatorName" column="operator_name"/>
+        <result property="operateTime" column="operate_time"/>
+        <result property="content" column="content"/>
+        <result property="isDel" column="is_del"/>
+        <result property="operateType" column="operate_type"/>
+    </resultMap>
+
+    <sql id="selectBizOperationLogVo">
+        select id, biz_id, biz_model,operate_type, operator, operator_id, operator_name, operate_time, content, is_del
+        from
+        biz_operation_log
+    </sql>
+
+    <select id="selectBizOperationLogList" parameterType="BizOperationLog" resultMap="BizOperationLogResult">
+        <include refid="selectBizOperationLogVo"/>
+        <where>
+            is_del = 0
+            <if test="bizId != null ">and biz_id = #{bizId}</if>
+            <if test="bizModel != null  and bizModel != ''">and biz_model = #{bizModel}</if>
+            <if test="operatorId != null ">and operator_id = #{operatorId}</if>
+        </where>
+        order by operate_time desc
+    </select>
+
+    <select id="selectBizOperationLogById" parameterType="Long" resultMap="BizOperationLogResult">
+        <include refid="selectBizOperationLogVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizOperationLog" parameterType="BizOperationLog" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_operation_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="bizId != null">biz_id,</if>
+            <if test="bizModel != null and bizModel != ''">biz_model,</if>
+            <if test="operator != null and operator != ''">operator,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operateType != null">operate_type,</if>
+            <if test="operatorName != null and operatorName != ''">operator_name,</if>
+            <if test="content != null and content != ''">content,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="bizId != null">#{bizId},</if>
+            <if test="bizModel != null and bizModel != ''">#{bizModel},</if>
+            <if test="operator != null and operator != ''">#{operator},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operateType != null">#{operateType},</if>
+            <if test="operatorName != null and operatorName != ''">#{operatorName},</if>
+            <if test="content != null and content != ''">#{content},</if>
+        </trim>
+    </insert>
+
+    <delete id="deleteBizOperationLogById" parameterType="Long">
+        update biz_operation_log set is_del = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteBizOperationLogByIds" parameterType="String">
+        update biz_operation_log set is_del = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

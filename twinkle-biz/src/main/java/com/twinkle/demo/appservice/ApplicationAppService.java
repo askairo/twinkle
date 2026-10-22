@@ -1,0 +1,184 @@
+package com.twinkle.demo.appservice;
+
+import com.twinkle.activiti.appservice.IProcessAppService;
+import com.twinkle.activiti.appservice.WorkflowAccessAppService;
+import com.twinkle.activiti.constants.ProcessConstants;
+import com.twinkle.activiti.domain.dto.ApprovalInfo2DTO;
+import com.twinkle.activiti.domain.dto.StartWorkflowDTO;
+import com.twinkle.activiti.utils.ProcessHelper;
+import com.twinkle.common.exception.ServiceException;
+import com.twinkle.common.utils.SecurityUtils;
+import com.twinkle.demo.domain.Application;
+import com.twinkle.demo.domain.assembler.ApplicationAssembler;
+import com.twinkle.demo.domain.dto.ApplicationDTO;
+import com.twinkle.demo.domain.vo.ApplicationVO;
+import com.twinkle.demo.service.ApplicationService;
+import com.twinkle.system.appservice.UserReferenceAppService;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** 通用申请编排；身份、状态和流程变量只能来自服务器。 */
+@Service
+@RequiredArgsConstructor
+public class ApplicationAppService {
+  public static final String BIZ_MODEL = "biz_application";
+  private final ApplicationService applications;
+  private final UserReferenceAppService users;
+  private final IProcessAppService processes;
+  private final WorkflowAccessAppService access;
+
+  /**
+   * 查询当前用户可见申请。
+   * @return 稳定视图列表
+   */
+  @Transactional(readOnly = true)
+  public List<ApplicationVO> list() {
+    return ApplicationAssembler.toVOs(applications.visible(SecurityUtils.getUserId(), SecurityUtils.getUsername(), SecurityUtils.isAdmin(SecurityUtils.getUserId())));
+  }
+
+  /**
+   * 查询可见申请详情。
+   * @param id 申请 ID
+   * @return 申请视图
+   */
+  @Transactional(readOnly = true)
+  public ApplicationVO detail(Long id) { return ApplicationAssembler.toVO(requireVisible(id)); }
+
+  /**
+   * 保存新申请，不能直接创建已审批状态。
+   * @param dto 可编辑字段
+   * @return 新申请 ID
+   */
+  @Transactional(rollbackFor = Exception.class)
+  public Long create(ApplicationDTO dto) {
+    Application entity = ApplicationAssembler.toEntity(dto);
+    users.requireActive(entity.getReviewer()); users.requireActive(entity.getApprover());
+    entity.setApplicantId(SecurityUtils.getUserId()); entity.setStatus("draft"); entity.setIsDel(0);
+    entity.setCreateId(SecurityUtils.getUserId()); entity.setCreateBy(SecurityUtils.getUsername());
+    entity.setCreateName(SecurityUtils.getNickName()); entity.setCreateTime(new Date());
+    applications.save(entity);
+    return entity.getId();
+  }
+
+  /**
+   * 修改本人未提交或退回申请；已启动流程不允许改写审批人。
+   * @param id 申请 ID
+   * @param dto 表单
+   */
+  @Transactional(rollbackFor = Exception.class)
+  public void update(Long id, ApplicationDTO dto) {
+    Application old = requireOwner(id);
+    if (!List.of("draft", "returned").contains(old.getStatus())) throw new ServiceException("当前申请不可编辑，请等待审批或作废。");
+    Application entity = ApplicationAssembler.toEntity(dto);
+    if ("returned".equals(old.getStatus()) && (!Objects.equals(old.getReviewer(), entity.getReviewer())
+        || !Objects.equals(old.getApprover(), entity.getApprover()) || !Objects.equals(old.getSkipReview(), entity.getSkipReview()))) {
+      throw new ServiceException("已启动流程不能更换审批人或跳过规则，请保留原设置。");
+    }
+    users.requireActive(entity.getReviewer()); users.requireActive(entity.getApprover());
+    entity.setId(id); entity.setUpdateId(SecurityUtils.getUserId()); entity.setUpdateBy(SecurityUtils.getUsername());
+    entity.setUpdateTime(new Date()); applications.updateById(entity);
+  }
+
+  /**
+   * 删除本人草稿；已发起流程不得直接删除。
+   * @param id 申请 ID
+   */
+  @Transactional(rollbackFor = Exception.class)
+  public void delete(Long id) {
+    Application entity = requireOwner(id);
+    if (!"draft".equals(entity.getStatus())) throw new ServiceException("只有草稿可删除，已提交申请请使用流程作废。");
+    applications.removeById(id);
+  }
+
+  /**
+   * 发起流程或重新提交退回申请，不创建重复流程实例。
+   * @param id 申请 ID
+   */
+  @Transactional(rollbackFor = Exception.class)
+  public void submit(Long id) {
+    Application entity = requireOwner(id);
+    users.requireActive(entity.getReviewer()); users.requireActive(entity.getApprover());
+    if ("draft".equals(entity.getStatus())) {
+      HashMap<String, Object> variables = new HashMap<>();
+      variables.put(ProcessConstants.APPLICANT_ASSIGNEE_VARIABLE, SecurityUtils.getUsername());
+      variables.put("reviewer", entity.getReviewer()); variables.put("approver", entity.getApprover());
+      variables.put("skipReview", Boolean.TRUE.equals(entity.getSkipReview()));
+      processes.submit(StartWorkflowDTO.builder().bizModel(BIZ_MODEL).bizId(id)
+          .processDefinitionKey("twinkleApplication").variables(variables).build());
+    } else if ("returned".equals(entity.getStatus())) {
+      access.requireTask(BIZ_MODEL, id);
+      ApprovalInfo2DTO approval = new ApprovalInfo2DTO();
+      approval.setBizModel(BIZ_MODEL); approval.setBizId(id); approval.setState(1);
+      processes.approval(approval);
+    } else throw new ServiceException("当前申请已提交或结束，请勿重复发起流程。");
+    changeStatus(id, "in_review");
+  }
+
+  /**
+   * 审批业务钩子同步状态，流程推进仍由通用引擎执行。
+   * @param dto 审批请求
+   * @param rejected 是否驳回
+   */
+  @Transactional(rollbackFor = Exception.class)
+  public void approvalResult(ApprovalInfo2DTO dto, boolean rejected) {
+    String status;
+    if (rejected) {
+      String target = dto.getToTaskDefinitionKey();
+      if (target == null || target.isBlank()) {
+        var task = access.requireTask(BIZ_MODEL, dto.getBizId());
+        target = com.twinkle.activiti.utils.RollbackTargets.find(task.getProcessInstanceId(), task).stream().findFirst().orElse("");
+      }
+      status = ProcessConstants.TASK_APPLY_NODE.equals(target) ? "returned" : "in_review";
+    } else {
+      var workflow = access.requireReadable(BIZ_MODEL, dto.getBizId());
+      status = ProcessHelper.isProcessInstanceEnded(workflow.getProcInstId()) ? "approved" : "in_review";
+    }
+    changeStatus(dto.getBizId(), status);
+  }
+
+  /**
+   * 作废钩子更新业务生命周期。
+   * @param id 申请 ID
+   */
+  @Transactional(rollbackFor = Exception.class)
+  public void invalidate(Long id) { changeStatus(id, "invalid"); }
+
+  /**
+   * 读取并校验可见范围。
+   * @param id 申请 ID
+   * @return 当前用户可见实体
+   */
+  private Application requireVisible(Long id) {
+    Application entity = applications.getById(id);
+    if (entity == null) throw new ServiceException("申请不存在，请刷新列表。");
+    boolean visible = SecurityUtils.isAdmin(SecurityUtils.getUserId()) || SecurityUtils.getUserId().equals(entity.getApplicantId())
+        || SecurityUtils.getUsername().equals(entity.getReviewer()) || SecurityUtils.getUsername().equals(entity.getApprover());
+    if (!visible) throw new ServiceException("当前账号无权访问该申请。");
+    return entity;
+  }
+
+  /**
+   * 只允许申请人修改、提交和删除其单据。
+   * @param id 申请 ID
+   * @return 本人申请
+   */
+  private Application requireOwner(Long id) {
+    Application entity = requireVisible(id);
+    if (!SecurityUtils.getUserId().equals(entity.getApplicantId())) throw new ServiceException("只有申请人可以修改或提交该申请。");
+    return entity;
+  }
+
+  /**
+   * 更新业务状态，不修改引擎历史。
+   * @param id 申请 ID
+   * @param status 语义化状态
+   */
+  private void changeStatus(Long id, String status) {
+    applications.lambdaUpdate().eq(Application::getId, id).set(Application::getStatus, status).update();
+  }
+}

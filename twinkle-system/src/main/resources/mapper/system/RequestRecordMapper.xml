@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.system.mapper.RequestRecordMapper">
+    
+    <resultMap type="com.twinkle.system.domain.RequestRecord" id="RequestRecordResult">
+        <result property="id"    column="id"    />
+        <result property="functionCode"    column="function_code"    />
+        <result property="sourceSystem"    column="source_system"    />
+        <result property="targetSystem"    column="target_system"    />
+        <result property="status"    column="status"    />
+        <result property="data"    column="data"    />
+        <result property="result"    column="result"    />
+        <result property="requestId"    column="request_id"    />
+        <result property="remark"    column="remark"    />
+        <result property="isDel"    column="is_del"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap type="com.twinkle.system.domain.vo.RequestRecordVO" id="RequestRecordVOResult">
+        <result property="id"    column="id"    />
+        <result property="functionCode"    column="function_code"    />
+        <result property="sourceSystem"    column="source_system"    />
+        <result property="targetSystem"    column="target_system"    />
+        <result property="status"    column="status"    />
+        <result property="data"    column="data"    />
+        <result property="result"    column="result"    />
+        <result property="requestId"    column="request_id"    />
+    </resultMap>
+
+    <sql id="selectRequestRecord">
+        select id, function_code, source_system, target_system, status, data, result, request_id, remark, is_del, create_time, update_time from sys_request_record
+    </sql>
+
+    <sql id="selectRequestRecordVo">
+        select a.id, a.function_code, a.source_system, a.target_system, a.status, a.data, a.result, a.request_id, a.remark, a.is_del, a.create_time, a.update_time from sys_request_record a
+    </sql>
+
+    <select id="selectRequestRecordVOList" parameterType="com.twinkle.system.domain.dto.RequestRecordQueryDTO" resultMap="RequestRecordVOResult">
+        <include refid="selectRequestRecordVo"/>
+        <where>
+            <if test="functionCode != null  and functionCode != ''"> and a.function_code = #{functionCode}</if>
+            <if test="sourceSystem != null  and sourceSystem != ''"> and a.source_system = #{sourceSystem}</if>
+            <if test="targetSystem != null  and targetSystem != ''"> and a.target_system = #{targetSystem}</if>
+            <if test="status != null "> and a.status = #{status}</if>
+            <if test="data != null  and data != ''"> and a.data = #{data}</if>
+            <if test="result != null  and result != ''"> and a.result = #{result}</if>
+            <if test="requestId != null  and requestId != ''"> and a.request_id = #{requestId}</if>
+        </where>
+    </select>
+
+
+    <!-- Batch Update -->
+    <update id="batchUpdateRequestRecord" parameterType="java.util.List">
+        update sys_request_record
+            <trim prefix="SET" suffixOverrides=",">
+                    <trim prefix="id = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.id}
+                        </foreach>
+                    </trim>
+                    <trim prefix="function_code = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.functionCode}
+                        </foreach>
+                    </trim>
+                    <trim prefix="source_system = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.sourceSystem}
+                        </foreach>
+                    </trim>
+                    <trim prefix="target_system = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.targetSystem}
+                        </foreach>
+                    </trim>
+                    <trim prefix="status = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.status}
+                        </foreach>
+                    </trim>
+                    <trim prefix="data = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.data}
+                        </foreach>
+                    </trim>
+                    <trim prefix="result = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.result}
+                        </foreach>
+                    </trim>
+                    <trim prefix="request_id = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.requestId}
+                        </foreach>
+                    </trim>
+                    <trim prefix="remark = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.remark}
+                        </foreach>
+                    </trim>
+                    <trim prefix="is_del = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.isDel}
+                        </foreach>
+                    </trim>
+                    <trim prefix="create_time = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.createTime}
+                        </foreach>
+                    </trim>
+                    <trim prefix="update_time = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.updateTime}
+                        </foreach>
+                    </trim>
+            </trim>
+        where id in
+            <foreach close=")" collection="list" item="item" open="(" separator=", ">
+              #{item.id}
+            </foreach>
+    </update>
+</mapper>

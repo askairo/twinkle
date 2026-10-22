@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.activiti.mapper.WorkflowApprovalRecordMapper">
+    
+    <resultMap type="com.twinkle.activiti.domain.WorkflowApprovalRecord" id="WorkflowApprovalRecordResult">
+        <result property="id"    column="id"    />
+        <result property="bizId"    column="biz_id"    />
+        <result property="bizModel"    column="biz_model"    />
+        <result property="procInstId"    column="proc_inst_id"    />
+        <result property="taskId"    column="task_id"    />
+        <result property="taskKey"    column="task_key"    />
+        <result property="taskName"    column="task_name"    />
+        <result property="approvedTime"    column="approved_time"    />
+        <result property="approver"    column="approver"    />
+        <result property="relateOrderNo"    column="relate_order_no"    />
+        <result property="variables"    column="variables"    />
+        <result property="remark"    column="remark"    />
+        <result property="isDel"    column="is_del"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <resultMap type="com.twinkle.activiti.domain.vo.WorkflowApprovalRecordVO" id="WorkflowApprovalRecordVOResult">
+        <result property="id"    column="id"    />
+        <result property="bizId"    column="biz_id"    />
+        <result property="bizModel"    column="biz_model"    />
+        <result property="procInstId"    column="proc_inst_id"    />
+        <result property="taskId"    column="task_id"    />
+        <result property="taskKey"    column="task_key"    />
+        <result property="taskName"    column="task_name"    />
+        <result property="approvedTime"    column="approved_time"    />
+        <result property="approver"    column="approver"    />
+        <result property="relateOrderNo"    column="relate_order_no"    />
+        <result property="variables"    column="variables"    />
+        <result property="remark"    column="remark"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createName"    column="create_name"    />
+        <result property="approvedName"    column="approved_name"    />
+        <result property="approverName"    column="approver_name"    />
+        <result property="approvedTime"    column="approved_time"    />
+        <result property="workflowStatus"    column="workflow_status"    />
+    </resultMap>
+
+    <sql id="selectWorkflowApprovalRecord">
+        select id, biz_id, biz_model, proc_inst_id, task_id, task_key, task_name, approved_time, approver, relate_order_no, variables, remark, is_del, create_time from biz_workflow_approval_record
+    </sql>
+
+    <sql id="selectWorkflowApprovalRecordVo">
+        select  DISTINCT
+            a.id,
+            a.biz_id,
+            a.biz_model,
+            a.proc_inst_id,
+            a.task_id,
+            a.task_key,
+            a.task_name,
+            a.approved_time,
+            a.approver,
+            a.relate_order_no,
+            a.variables,
+            a.remark, a.create_time, a.create_name,
+            b.approved_name, b.approver_name, b.approved_time, b.workflow_status
+        FROM biz_workflow_approval_record a
+            LEFT JOIN biz_workflow b ON a.id = b.biz_id and b.biz_model = 'biz_workflow_approval_record'
+    </sql>
+
+    <sql id="createPermissionSelect">
+        LEFT JOIN sys_user u ON (a.create_id = u.user_id) <!--创建人权限 -->
+        LEFT JOIN sys_dept d ON u.dept_id = d.dept_id
+    </sql>
+
+    <sql id="approverPermissionSelect">
+        LEFT JOIN sys_user u ON FIND_IN_SET(u.user_id, b.approver_id) > 0 <!--待审批权限 -->
+        LEFT JOIN sys_dept d ON u.dept_id = d.dept_id
+    </sql>
+
+    <sql id="approvedPermissionSelect">
+        LEFT JOIN act_hi_taskinst hi ON hi.PROC_INST_ID_ = b.proc_inst_id AND hi.END_TIME_ IS NOT NULL <!--已审批人权限 -->
+        LEFT JOIN sys_user u ON u.user_name = hi.ASSIGNEE_
+        LEFT JOIN sys_dept d ON u.dept_id = d.dept_id
+    </sql>
+
+    <select id="selectWorkflowApprovalRecordVOList" parameterType="com.twinkle.activiti.domain.dto.WorkflowApprovalRecordQueryDTO" resultMap="WorkflowApprovalRecordVOResult">
+        <include refid="selectWorkflowApprovalRecordVo"/>
+        <include refid="createPermissionSelect"/>
+        <where>
+            <if test="bizId != null "> and a.biz_id = #{bizId}</if>
+            <if test="bizModel != null  and bizModel != ''"> and a.biz_model = #{bizModel}</if>
+            <if test="procInstId != null  and procInstId != ''"> and a.proc_inst_id = #{procInstId}</if>
+            <if test="taskId != null  and taskId != ''"> and a.task_id = #{taskId}</if>
+            <if test="taskKey != null  and taskKey != ''"> and a.task_key = #{taskKey}</if>
+            <if test="taskName != null  and taskName != ''"> and a.task_name like concat('%', #{taskName}, '%')</if>
+            <if test="approvedTime != null "> and a.approved_time = #{approvedTime}</if>
+            <if test="approver != null  and approver != ''"> and a.approver = #{approver}</if>
+            <if test="relateOrderNo != null  and relateOrderNo != ''"> and a.relate_order_no = #{relateOrderNo}</if>
+            <if test="variables != null  and variables != ''"> and a.variables = #{variables}</if>
+            <if test="createId != null "> and a.create_id = #{createId}</if>
+            <if test="approvedId != null "> and b.approved_id = #{approvedId}</if>
+            <if test="approverId != null "> and FIND_IN_SET(#{approverId}, b.approver_id) > 0</if>
+            <if test="beginTime != null">
+                <if test="timeTag == null or timeTag == 0">
+                    AND date_format(a.create_time,'%y%m%d') &gt;= date_format(#{beginTime},'%y%m%d')
+                </if>
+                <if test="timeTag == 1">
+                    AND date_format(b.approved_time,'%y%m%d') &gt;= date_format(#{beginTime},'%y%m%d')
+                </if>
+            </if>
+            <if test="endTime != null">
+                <if test="timeTag == null or timeTag == 0">
+                    AND date_format(a.create_time,'%y%m%d') &lt;= date_format(#{endTime},'%y%m%d')
+                </if>
+                <if test="timeTag == 1">
+                    AND date_format(b.approved_time,'%y%m%d') &lt;= date_format(#{endTime},'%y%m%d')
+                </if>
+            </if>
+            <if test="workflowStatus != null"> and b.workflow_status = #{workflowStatus}</if>
+            <if test="workflowStatus == null"> and b.workflow_status = 0</if>
+            and a.is_del = 0
+            and b.is_del = 0
+            ${params.dataScope}
+        </where>
+    </select>
+
+    <select id="selectWorkflowApprovalRecordVOProcessList" parameterType="com.twinkle.activiti.domain.dto.WorkflowApprovalRecordQueryDTO" resultMap="WorkflowApprovalRecordVOResult">
+        <include refid="selectWorkflowApprovalRecordVo"/>
+        <if test="workflowStatus == null or workflowStatus == 0">
+            <include refid="approverPermissionSelect"/>
+        </if>
+        <if test="workflowStatus == 1">
+            <include refid="approvedPermissionSelect"/>
+        </if>
+        <where>
+            <if test="bizId != null "> and a.biz_id = #{bizId}</if>
+            <if test="bizModel != null  and bizModel != ''"> and a.biz_model = #{bizModel}</if>
+            <if test="procInstId != null  and procInstId != ''"> and a.proc_inst_id = #{procInstId}</if>
+            <if test="taskId != null  and taskId != ''"> and a.task_id = #{taskId}</if>
+            <if test="taskKey != null  and taskKey != ''"> and a.task_key = #{taskKey}</if>
+            <if test="taskName != null  and taskName != ''"> and a.task_name like concat('%', #{taskName}, '%')</if>
+            <if test="approvedTime != null "> and a.approved_time = #{approvedTime}</if>
+            <if test="approver != null  and approver != ''"> and a.approver = #{approver}</if>
+            <if test="relateOrderNo != null  and relateOrderNo != ''"> and a.relate_order_no = #{relateOrderNo}</if>
+            <if test="variables != null  and variables != ''"> and a.variables = #{variables}</if>
+            <if test="createId != null "> and a.create_id = #{createId}</if>
+            <if test="approvedId != null "> and b.approved_id = #{approvedId}</if>
+            <if test="approverId != null "> and FIND_IN_SET(#{approverId}, b.approver_id) > 0</if>
+            <if test="beginTime != null">
+                <if test="timeTag == null or timeTag == 0">
+                    AND date_format(a.create_time,'%y%m%d') &gt;= date_format(#{beginTime},'%y%m%d')
+                </if>
+                <if test="timeTag == 1">
+                    AND date_format(b.approved_time,'%y%m%d') &gt;= date_format(#{beginTime},'%y%m%d')
+                </if>
+            </if>
+            <if test="endTime != null">
+                <if test="timeTag == null or timeTag == 0">
+                    AND date_format(a.create_time,'%y%m%d') &lt;= date_format(#{endTime},'%y%m%d')
+                </if>
+                <if test="timeTag == 1">
+                    AND date_format(b.approved_time,'%y%m%d') &lt;= date_format(#{endTime},'%y%m%d')
+                </if>
+            </if>
+            <if test="workflowStatus == null or workflowStatus == 0">
+                AND b.workflow_status &gt; 1 and b.workflow_status &lt; 4
+            </if>
+            <if test="workflowStatus == 1">AND b.workflow_status &gt; 2</if>
+            and a.is_del = 0
+            and b.is_del = 0
+            ${params.dataScope}
+        </where>
+    </select>
+
+    <!-- Batch Update -->
+    <update id="batchUpdateWorkflowApprovalRecord" parameterType="java.util.List">
+        update biz_workflow_approval_record
+            <trim prefix="SET" suffixOverrides=",">
+                    <trim prefix="id = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.id}
+                        </foreach>
+                    </trim>
+                    <trim prefix="biz_id = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.bizId}
+                        </foreach>
+                    </trim>
+                    <trim prefix="biz_model = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.bizModel}
+                        </foreach>
+                    </trim>
+                    <trim prefix="proc_inst_id = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.procInstId}
+                        </foreach>
+                    </trim>
+                    <trim prefix="task_id = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.taskId}
+                        </foreach>
+                    </trim>
+                    <trim prefix="task_key = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.taskKey}
+                        </foreach>
+                    </trim>
+                    <trim prefix="task_name = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.taskName}
+                        </foreach>
+                    </trim>
+                    <trim prefix="approved_time = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.approvedTime}
+                        </foreach>
+                    </trim>
+                    <trim prefix="approver = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.approver}
+                        </foreach>
+                    </trim>
+                    <trim prefix="relate_order_no = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.relateOrderNo}
+                        </foreach>
+                    </trim>
+                    <trim prefix="variables = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.variables}
+                        </foreach>
+                    </trim>
+                    <trim prefix="remark = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.remark}
+                        </foreach>
+                    </trim>
+                    <trim prefix="is_del = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.isDel}
+                        </foreach>
+                    </trim>
+                    <trim prefix="create_time = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.createTime}
+                        </foreach>
+                    </trim>
+            </trim>
+        where id in
+            <foreach close=")" collection="list" item="item" open="(" separator=", ">
+              #{item.id}
+            </foreach>
+    </update>
+</mapper>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.system.mapper.SysRoleColumnMapper">
+    
+    <resultMap type="com.twinkle.system.domain.SysRoleColumn" id="SysRoleColumnResult">
+        <result property="roleId"    column="role_id"    />
+        <result property="permissionColumn"    column="permission_column"    />
+    </resultMap>
+
+
+    <sql id="selectSysRoleColumn">
+        select role_id, permission_column from sys_role_column
+    </sql>
+
+    <select id="selectColumnByRoleId" parameterType="long" resultType="string">
+        SELECT
+            permission_column AS permissionColumn
+        FROM
+            sys_role_column
+        WHERE
+            role_id = #{roleId}
+    </select>
+
+    <select id="selectColumnByUserId" parameterType="long" resultType="string">
+        SELECT DISTINCT
+            permission_column AS permissionColumn
+        FROM
+            sys_role_column a
+            LEFT JOIN sys_user_role b ON a.role_id = b.role_id
+        WHERE
+            b.user_id = #{userId}
+    </select>
+
+</mapper>

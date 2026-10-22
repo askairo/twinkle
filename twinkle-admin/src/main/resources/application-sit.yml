@@ -1,0 +1,4 @@
+# Twinkle integration profile. Supply secrets through the deployment environment.
+spring:
+  config:
+    import: classpath:application-scaffold.yml

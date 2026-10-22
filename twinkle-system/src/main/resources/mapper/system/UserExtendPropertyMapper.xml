@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.system.mapper.UserExtendPropertyMapper">
+    
+    <resultMap type="com.twinkle.system.domain.UserExtendProperty" id="UserExtendPropertyResult">
+        <result property="userId"    column="user_id"    />
+        <result property="type"    column="type"    />
+        <result property="value"    column="value"    />
+    </resultMap>
+
+    <resultMap type="com.twinkle.system.domain.vo.UserExtendPropertyVO" id="UserExtendPropertyVOResult">
+        <result property="userId"    column="user_id"    />
+        <result property="type"    column="type"    />
+        <result property="value"    column="value"    />
+    </resultMap>
+
+    <sql id="selectUserExtendProperty">
+        select user_id, type, value from sys_user_extend_property
+    </sql>
+
+    <sql id="selectUserExtendPropertyVo">
+        select a.user_id, a.type, a.value from sys_user_extend_property a
+    </sql>
+
+    <select id="list" parameterType="com.twinkle.system.domain.dto.userextend.UserExtendPropertyQueryDTO" resultMap="UserExtendPropertyVOResult">
+        <include refid="selectUserExtendPropertyVo"/>
+        <where>
+            <if test="userId != null "> and a.user_id = #{userId}</if>
+            <if test="type != null  and type != ''"> and a.type = #{type}</if>
+            <if test="value != null  and value != ''"> and a.value = #{value}</if>
+        </where>
+    </select>
+
+    <select id="selectEmailClientAuthCode" parameterType="string" resultType="string">
+        SELECT
+            b.value
+        FROM
+            sys_user a
+            LEFT JOIN sys_user_extend_property b ON b.user_id = a.user_id AND b.type = 'emailClientAuthCode'
+        WHERE
+            a.email = #{email}
+            LIMIT 1
+    </select>
+
+    <select id="isDepartmentManager" resultType="boolean">
+        SELECT
+        count(1)
+        FROM
+        sys_user a
+        LEFT JOIN sys_user_extend_property b ON b.user_id = a.user_id
+        WHERE
+        a.user_id = #{userId}
+        AND b.type = #{type}
+        AND b.value = "1"
+    </select>
+
+    <select id="selectByUserAndType" resultType="string">
+        SELECT
+            b.value
+        FROM
+            sys_user a
+            LEFT JOIN sys_user_extend_property b ON b.user_id = a.user_id
+        WHERE
+            a.user_id = #{userId}
+            AND b.type = #{type}
+            LIMIT 1
+    </select>
+
+    <update id="batchUpdate" parameterType="java.util.List">
+        update sys_user_extend_property
+        <trim prefix="SET" suffixOverrides=",">
+            <trim prefix="user_id = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.userId != null">
+                        when user_id = #{item.userId} then #{item.userId}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="type = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.type != null">
+                        when user_id = #{item.userId} then #{item.type}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="value = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.value != null">
+                        when user_id = #{item.userId} then #{item.value}
+                    </if>
+                </foreach>
+            </trim>
+        </trim>
+        where user_id in
+        <foreach close=")" collection="list" item="item" open="(" separator=", ">
+          #{item.userId}
+        </foreach>
+    </update>
+</mapper>

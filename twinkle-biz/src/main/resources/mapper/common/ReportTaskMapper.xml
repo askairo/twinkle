@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.common.mapper.ReportTaskMapper">
+    
+    <resultMap type="com.twinkle.common.domain.ReportTask" id="ReportTaskResult">
+        <result property="id"    column="id"    />
+        <result property="reportName"    column="report_name"    />
+        <result property="bizModel"    column="biz_model"    />
+        <result property="status"    column="status"    />
+        <result property="fileId"    column="file_id"    />
+        <result property="fileName"    column="file_name"    />
+        <result property="fileType"    column="file_type"    />
+        <result property="remark"    column="remark"    />
+        <result property="isDel"    column="is_del"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createId"    column="create_id"    />
+        <result property="createName"    column="create_name"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateId"    column="update_id"    />
+        <result property="updateName"    column="update_name"    />
+    </resultMap>
+
+    <sql id="selectReportTask">
+        select id, report_name, biz_model, status, file_id, file_name, file_type, remark, is_del, create_time, create_by, create_id, create_name, update_time, update_by, update_id, update_name from biz_report_task
+    </sql>
+
+    <sql id="selectReportTaskVo">
+        select a.id,
+        a.report_num,
+        a.report_name, a.biz_model, a.status, a.file_id, a.file_name, a.file_type,
+        a.tc,
+        a.remark, a.is_del,
+        a.create_time, a.create_by, a.create_id, a.create_name, a.update_time, a.update_by, a.update_id, a.update_name
+        from biz_report_task a
+    </sql>
+
+    <select id="list" parameterType="com.twinkle.common.domain.DTO.ReportTaskQueryDTO" resultType="com.twinkle.common.domain.VO.ReportTaskVO">
+        <include refid="selectReportTaskVo"/>
+        <where>
+            and a.is_del = 0
+            <if test="createId != null"> and a.create_id = #{createId}</if>
+            <if test="status != null and status.size() > 0">
+                and a.status in
+                <foreach item="item" collection="status" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="fileName != null  and fileName != ''"> and a.file_name like concat('%', #{fileName}, '%')</if>
+            <if test="beginTime != null and beginTime != ''">
+                <if test="timeTag == 'createTime'">
+                    AND date_format(a.create_time, '%y%m%d' ) &gt;= date_format(#{beginTime},'%y%m%d')
+                </if>
+            </if>
+            <if test="endTime != null and endTime != ''">
+                <if test="timeTag == 'createTime'">
+                    AND date_format(a.create_time, '%y%m%d' ) &lt;= date_format(#{endTime},'%y%m%d')
+                </if>
+            </if>
+        </where>
+    </select>
+
+    <update id="batchUpdate" parameterType="java.util.List">
+        update biz_report_task
+        <trim prefix="SET" suffixOverrides=",">
+            <trim prefix="id = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.id != null">
+                        when id = #{item.id} then #{item.id}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="report_name = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.reportName != null">
+                        when id = #{item.id} then #{item.reportName}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="biz_model = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.bizModel != null">
+                        when id = #{item.id} then #{item.bizModel}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="status = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.status != null">
+                        when id = #{item.id} then #{item.status}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="file_id = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.fileId != null">
+                        when id = #{item.id} then #{item.fileId}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="file_name = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.fileName != null">
+                        when id = #{item.id} then #{item.fileName}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="file_type = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.fileType != null">
+                        when id = #{item.id} then #{item.fileType}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="remark = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.remark != null">
+                        when id = #{item.id} then #{item.remark}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="is_del = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.isDel != null">
+                        when id = #{item.id} then #{item.isDel}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="create_time = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.createTime != null">
+                        when id = #{item.id} then #{item.createTime}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="create_by = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.createBy != null">
+                        when id = #{item.id} then #{item.createBy}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="create_id = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.createId != null">
+                        when id = #{item.id} then #{item.createId}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="create_name = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.createName != null">
+                        when id = #{item.id} then #{item.createName}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="update_time = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.updateTime != null">
+                        when id = #{item.id} then #{item.updateTime}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="update_by = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.updateBy != null">
+                        when id = #{item.id} then #{item.updateBy}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="update_id = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.updateId != null">
+                        when id = #{item.id} then #{item.updateId}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="update_name = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.updateName != null">
+                        when id = #{item.id} then #{item.updateName}
+                    </if>
+                </foreach>
+            </trim>
+        </trim>
+        where id in
+        <foreach close=")" collection="list" item="item" open="(" separator=", ">
+          #{item.id}
+        </foreach>
+    </update>
+</mapper>

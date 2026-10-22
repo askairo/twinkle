@@ -1,0 +1,28 @@
+# Build / IDE
+**/target/
+**/node_modules/
+**/dist/
+.idea/
+.vscode/
+.claude/
+.gemini/
+.qoder/
+.junie/
+.playwright-mcp/
+tools/
+*.iml
+*.class
+.gradle/
+
+# Machine-local state / secrets
+.env
+.env.*
+!.env.example
+.twinkle/
+logs/
+*.log
+.tmp*/
+.DS_Store
+Thumbs.db
+
+# Never ignore shared contributor and runtime documentation.

@@ -1,0 +1,165 @@
+package ${packageName}.service.impl;
+
+import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.ObjectUtil;
+import com.znder.activiti.constants.ProcessConstants;
+import com.znder.activiti.domain.Workflow;
+import com.znder.activiti.domain.dto.ApprovalInfo2DTO;
+import com.znder.activiti.domain.dto.StartWorkflowDTO;
+import com.znder.activiti.service.IProcessService;
+import com.znder.activiti.service.IWorkflowService;
+import com.znder.common.annotation.FeatureScope;
+import com.znder.common.enums.*;
+import com.znder.common.utils.AutoFillUtil;
+import com.znder.common.utils.SecurityUtils;
+import com.znder.common.utils.spring.SpringUtils;
+import ${packageName}.domain.dto.${ClassName}DTO;
+import ${packageName}.service.I${ClassName}ProcessService;
+import ${packageName}.service.I${ClassName}Service;
+import com.znder.workbench.service.TodoCountFetcher;
+import com.znder.workbench.vo.TodoVO;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * ${functionName}Service业务层处理
+ * 
+ * @author ${author}
+ * @date ${datetime}
+ */
+@Service
+public class ${ClassName}ProcessServiceImpl implements I${ClassName}ProcessService, TodoCountFetcher {
+  @Autowired private IProcessService processService;
+  @Autowired private IWorkflowService workflowService;
+  @Autowired private I${ClassName}Service ${className}Service;
+
+  @Override
+  @Transactional(rollbackFor = Exception.class)
+  public Integer submit(${ClassName}DTO ${className}DTO) {
+    if (ObjectUtil.isNotNull(${className}DTO.get${pkColumn.capJavaField}())) {
+      // 修改
+      ${className}Service.edit(${className}DTO);
+    } else {
+      // 新增
+      ${className}Service.add(${className}DTO);
+      Workflow workflow = workflowService.getOne(BizTypeEnum.${bizSign}.getModel(), ${className}DTO.get${pkColumn.capJavaField}());
+      if (BizApplyStatus.TO_BE_REITERATED.getCode() == workflow.getWorkflowStatus()) {
+        // 待重申 自动审批通过
+        approveAfterUpdate(${className}DTO.get${pkColumn.capJavaField}());
+      } else {
+        // 初次提交 提交流程
+        processService.submit(StartWorkflowDTO.builder()
+                                              .bizId(${className}DTO.get${pkColumn.capJavaField}())
+                                              .bizModel(BizTypeEnum.${bizSign}.getModel())
+                                              .processDefinitionKey(BizTypeEnum.${bizSign}.getFlowKey())
+                                              .variables(buildApplicantVariables())
+                                              .build());
+      }
+    }
+    return 1;
+  }
+
+  @Override
+  @Transactional(rollbackFor = Exception.class)
+  public int approve(ApprovalInfo2DTO approvalInfoDTO) {
+    AutoFillUtil.autoFill(approvalInfoDTO, BusinessType.APPROVE);
+    approvalInfoDTO.setBizModel(BizTypeEnum.${bizSign}.getModel());
+    if (approvalInfoDTO.getState() == YesNoState.YES.getCode()) {
+      // 处理业务数据
+      processingBusinessData(approvalInfoDTO);
+      // 审批
+      processService.approval(approvalInfoDTO);
+    } else {
+      // 驳回
+      processService.rollback(approvalInfoDTO);
+    }
+    return 1;
+  }
+
+  @Override
+  public TodoVO fetchTodoCounts() {
+    ${ClassName}ProcessServiceImpl ${className}ProcessService = SpringUtils.getBean(${ClassName}ProcessServiceImpl.class);
+    return TodoVO.builder()
+                 .businessKey(BizTypeEnum.${bizSign}.getKey())
+                 .businessName(BizTypeEnum.${bizSign}.getName())
+                 .pendingCount(${className}ProcessService.getPendingCount(BizDataTypeEnum.MY_DATA.getCode()))
+                 .reiteratedCount(${className}ProcessService.getReiteratedCount(BizDataTypeEnum.MY_DATA.getCode()))
+                 .dataType(BizDataTypeEnum.MY_DATA.getCode())
+                 .sn(BizTypeEnum.${bizSign}.getSn())
+                 .build();
+  }
+
+  @Override
+  public TodoVO otherTodoCounts() {
+    ${ClassName}ProcessServiceImpl ${className}ProcessService = SpringUtils.getBean(${ClassName}ProcessServiceImpl.class);
+    return TodoVO.builder()
+                 .businessKey(BizTypeEnum.${bizSign}.getKey())
+                 .businessName(BizTypeEnum.${bizSign}.getName())
+                 .pendingCount(${className}ProcessService.getPendingCount(BizDataTypeEnum.OTHER_DATA.getCode()))
+                 .reiteratedCount(${className}ProcessService.getReiteratedCount(BizDataTypeEnum.OTHER_DATA.getCode()))
+                 .dataType(BizDataTypeEnum.OTHER_DATA.getCode())
+                 .sn(BizTypeEnum.${bizSign}.getSn())
+                 .build();
+  }
+
+  @FeatureScope(permission = "${lowercaseBizSign}:apply")
+  public Integer getReiteratedCount(int dataType) {
+    return workflowService.selectCountByParam(
+        Collections.singletonList(BizApplyStatus.TO_BE_REITERATED.getCode()),
+        SecurityUtils.getUserId(),
+        dataType,
+        BizTypeEnum.${bizSign}.getModel());
+  }
+
+  @FeatureScope(permission = "${lowercaseBizSign}:approve")
+  public Integer getPendingCount(int dataType) {
+    return workflowService.selectCountByParam(
+        BizApplyStatus.getApprovalStatus(),
+        SecurityUtils.getUserId(),
+        dataType,
+        BizTypeEnum.${bizSign}.getModel());
+  }
+
+  /**
+   * 发起人节点修改后审批
+   *
+   * @param bizId 业务id
+   */
+  private void approveAfterUpdate(Long bizId) {
+    this.approve(ApprovalInfo2DTO.builder()
+                                 .bizId(bizId)
+                                 .bizModel(BizTypeEnum.${bizSign}.getModel())
+                                 .remark("重新申请")
+                                 .state(YesNoState.YES.getCode())
+                                 .variables(buildApplicantVariables())
+                                 .build());
+  }
+
+  /**
+   * 构建流程发起人流程变量
+   *
+   * @return 变量信息
+   */
+  private Map<String, Object> buildApplicantVariables() {
+    Map<String, Object> variables = new HashMap<String, Object>();
+    variables.put(ProcessConstants.APPLICANT_ASSIGNEE_VARIABLE, SecurityUtils.getUsername());
+    // 根据实际需求添加其他流程参数
+    return variables;
+  }
+
+  /**
+   * 审批时处理业务数据及流程变量
+   *
+   * @param approvalInfoDTO 入参
+   */
+  private void processingBusinessData(ApprovalInfo2DTO approvalInfoDTO) {
+    Workflow workflow = workflowService.getOne(BizTypeEnum.${bizSign}.getModel(), approvalInfoDTO.getBizId());
+    Assert.notNull(workflow, "流程不存在");
+    // 根据实际情况处理业务数据
+  }
+}

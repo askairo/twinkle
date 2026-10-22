@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.system.mapper.SysCodeRuleMapper">
+
+    <resultMap type="SysCodeRule" id="SysCodeRuleResult">
+        <result property="id" column="id"/>
+        <result property="codeId" column="code_id"/>
+        <result property="type" column="type"/>
+        <result property="template" column="template"/>
+        <result property="serialNumber" column="serial_number"/>
+        <result property="zeroPadding" column="zero_padding"/>
+        <result property="length" column="length"/>
+        <result property="step" column="step"/>
+        <result property="model" column="model"/>
+        <result property="cycle" column="cycle"/>
+        <result property="curDate" column="cur_date"/>
+        <result property="sort" column="sort"/>
+        <result property="isDel" column="is_del"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createId" column="create_id"/>
+        <result property="createName" column="create_name"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateId" column="update_id"/>
+        <result property="updateName" column="update_name"/>
+    </resultMap>
+
+    <sql id="selectSysCodeRuleVo">
+        select id, code_id, type, template, serial_number, zero_padding, length, step, model, cycle, cur_date, sort, is_del,
+        create_time, create_by, create_id, create_name, update_time, update_by, update_id, update_name from
+        sys_code_rule
+    </sql>
+
+    <select id="selectSysCodeRuleList" parameterType="SysCodeRule" resultMap="SysCodeRuleResult">
+        <include refid="selectSysCodeRuleVo"/>
+        <where>
+            <if test="codeId != null ">and code_id = #{codeId}</if>
+            <if test="isDel != null ">and is_del = #{isDel}</if>
+        </where>
+    </select>
+
+    <select id="selectSysCodeRuleByCodeList" parameterType="string" resultMap="SysCodeRuleResult">
+        select r.id, r.code_id, r.type, r.template, r.serial_number, r.zero_padding,r.length,
+        r.step, r.model, r.cycle, r.cur_date
+        from sys_code_rule r left join sys_code c on r.code_id = c.id
+        where r.is_del = 0 and c.code = #{code} order by r.sort ASC
+    </select>
+
+
+    <select id="selectSysCodeRuleById" parameterType="Long" resultMap="SysCodeRuleResult">
+        <include refid="selectSysCodeRuleVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertSysCodeRule" parameterType="SysCodeRule" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_code_rule
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="codeId != null">code_id,</if>
+            <if test="type != null and type != ''">type,</if>
+            <if test="template != null">template,</if>
+            <if test="serialNumber != null">serial_number,</if>
+            <if test="zeroPadding != null">zero_padding,</if>
+            <if test="step != null">step,</if>
+            <if test="model != null">model,</if>
+            <if test="cycle != null">cycle,</if>
+            <if test="curDate != null">cur_date,</if>
+            <if test="sort != null">sort,</if>
+            <if test="isDel != null">is_del,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createId != null">create_id,</if>
+            <if test="createName != null">create_name,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="codeId != null">#{codeId},</if>
+            <if test="type != null and type != ''">#{type},</if>
+            <if test="template != null">#{template},</if>
+            <if test="serialNumber != null">#{serialNumber},</if>
+            <if test="zeroPadding != null">#{zeroPadding},</if>
+            <if test="step != null">#{step},</if>
+            <if test="model != null">#{model},</if>
+            <if test="cycle != null">#{cycle},</if>
+            <if test="curDate != null">#{curDate},</if>
+            <if test="sort != null">#{sort},</if>
+            <if test="isDel != null">#{isDel},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createId != null">#{createId},</if>
+            <if test="createName != null">#{createName},</if>
+        </trim>
+    </insert>
+
+    <update id="updateSysCodeRule" parameterType="SysCodeRule">
+        update sys_code_rule
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="codeId != null">code_id = #{codeId},</if>
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="template != null">template = #{template},</if>
+            <if test="serialNumber != null">serial_number = #{serialNumber},</if>
+            <if test="zeroPadding != null">zero_padding = #{zeroPadding},</if>
+            <if test="step != null">step = #{step},</if>
+            <if test="model != null">model = #{model},</if>
+            <if test="cycle != null">cycle = #{cycle},</if>
+            <if test="curDate != null">cur_date = #{curDate},</if>
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="isDel != null">is_del = #{isDel},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateId != null">update_id = #{updateId},</if>
+            <if test="updateName != null">update_name = #{updateName},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+    <delete id="deleteSysCodeRuleById" parameterType="Long">
+        delete from sys_code_rule where id = #{id}
+    </delete>
+
+    <delete id="deleteSysCodeRuleByIds" parameterType="String">
+        delete from sys_code_rule where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="updateSerialNumber">
+        update sys_code_rule
+        set serial_number=serial_number + IF(model='seq',1, step) * #{count}
+        where id = #{id}
+        and serial_number = #{oldSerialNumber};
+    </update>
+
+    <update id="updateCurdate">
+        update sys_code_rule
+        set cur_date = CURDATE()
+        where id = #{id}
+    </update>
+
+    <update id="resetSerialNumber">
+        update sys_code_rule
+        set serial_number = template,
+        cur_date = CURDATE()
+        where id = #{id}
+    </update>
+
+</mapper>

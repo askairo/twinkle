@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.system.mapper.SysUserSupplierMapper">
+    
+    <resultMap type="com.twinkle.system.domain.SysUserSupplier" id="SysUserSupplierResult">
+        <result property="userId"    column="user_id"    />
+        <result property="userName"    column="user_name"    />
+        <result property="supplierCode"    column="supplier_code"    />
+        <result property="supplierName"    column="supplier_name"    />
+        <result property="supplierNature"    column="supplier_nature"    />
+    </resultMap>
+
+    <sql id="selectSysUserSupplier">
+        select user_id, user_name, supplier_code, supplier_name, supplier_nature from sys_user_supplier
+    </sql>
+
+    <select id="list" parameterType="com.twinkle.system.domain.SysUserSupplier" resultMap="SysUserSupplierResult">
+        <include refid="selectSysUserSupplier"/>
+        <where>
+            <if test="userName != null "> and a.user_name like concat('%', #{userName}, '%')</if>
+            <if test="supplierCode != null  and supplierCode != ''"> and a.supplier_code = #{supplierCode}</if>
+            <if test="supplierName != null  and supplierName != ''"> and a.supplier_name like concat('%', #{supplierName}, '%')</if>
+            <if test="supplierNature != null  and supplierNature != ''"> and a.supplier_nature = #{supplierNature}</if>
+        </where>
+    </select>
+
+    <update id="batchUpdate" parameterType="java.util.List">
+        update sys_user_supplier
+        <trim prefix="SET" suffixOverrides=",">
+            <trim prefix="user_id = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.userId != null">
+                        when user_id = #{item.userId} then #{item.userId}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="user_name = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.userName != null">
+                        when user_id = #{item.userId} then #{item.userName}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="supplier_code = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.supplierCode != null">
+                        when user_id = #{item.userId} then #{item.supplierCode}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="supplier_name = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.supplierName != null">
+                        when user_id = #{item.userId} then #{item.supplierName}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="supplier_nature = case" suffix="end,">
+                <foreach collection="list" index="index" item="item">
+                    <if test="item.supplierNature != null">
+                        when user_id = #{item.userId} then #{item.supplierNature}
+                    </if>
+                </foreach>
+            </trim>
+        </trim>
+        where user_id in
+        <foreach close=")" collection="list" item="item" open="(" separator=", ">
+          #{item.userId}
+        </foreach>
+    </update>
+</mapper>

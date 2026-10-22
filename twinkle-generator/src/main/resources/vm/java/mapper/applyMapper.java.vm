@@ -1,0 +1,41 @@
+package ${packageName}.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import ${packageName}.domain.${ClassName};
+import ${packageName}.domain.dto.${ClassName}QueryDTO;
+import ${packageName}.domain.vo.${ClassName}VO;
+
+import java.util.List;
+
+/**
+ * ${functionName}Mapper接口
+ * 
+ * @author ${author}
+ * @date ${datetime}
+ */
+public interface ${ClassName}Mapper extends BaseMapper<${ClassName}> {
+
+  /**
+   * 查询${functionName}列表
+   *
+   * @param  ${className}QueryDTO 查询入参
+   * @return ${functionName}集合
+   */
+  public List<${ClassName}VO> select${ClassName}VOList(${ClassName}QueryDTO ${className}QueryDTO);
+
+  /**
+   * 查询${functionName}审批列表
+   *
+   * @param  ${className}QueryDTO 查询入参
+   * @return ${functionName}集合
+   */
+  public List<${ClassName}VO> select${ClassName}VOProcessList(${ClassName}QueryDTO ${className}QueryDTO);
+
+  /**
+   * 批量修改${functionName}
+   *
+   * @param ${className}s ${functionName}
+   * @return 结果
+   */
+  public int batchUpdate${ClassName}(List<${ClassName}> ${className}s);
+}

@@ -1,0 +1,67 @@
+package ${packageName}.domain.dto;
+
+#foreach ($import in $importList)
+import ${import};
+#end
+import io.swagger.v3.oas.annotations.media.Schema;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import com.znder.common.annotation.Excel;
+
+/**
+ * 描述: ${functionName} ImportDTO
+ *
+ * <p>创建日期: ${datetime}
+ *
+ * @author ${author}
+ */
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Schema(title = "${functionName}导入")
+public class ${ClassName}ImportDTO {
+
+#foreach ($column in $columns)
+#if(!$table.isSuperColumn($column.javaField) || $column.javaField == 'remark')
+  /** $column.columnComment */
+#if($column.list)
+#set($dictIndex=$column.columnComment.indexOf("字典："))
+#if($dictIndex != -1)
+#if($column.isRequired == 1)
+#set($comment=$column.columnComment.substring(0, $dictIndex)+"*")
+#else
+#set($comment=$column.columnComment.substring(0, $dictIndex))
+#end
+#else
+#if($column.isRequired == 1)
+#set($comment=$column.columnComment+"*")
+#else
+#set($comment=$column.columnComment)
+#end
+#end
+#if($dictIndex != -1)
+  @Excel(name = "${comment}", dictType = "$column.readConverterDict()", comboReadDict = true)
+#elseif($column.javaType == 'LocalDate')
+  @Excel(name = "${comment}", width = 30, dateFormat = "yyyy-MM-dd")
+  @JsonFormat(pattern = "yyyy-MM-dd")
+#elseif($column.javaType == 'LocalDateTime')
+  @Excel(name = "${comment}", width = 60, dateFormat = "yyyy-MM-dd HH:mm:ss")
+  @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+#else
+  @Excel(name = "${comment}")
+#end
+#end
+#if($column.isRequired == 1)
+  @Schema(description = "${column.columnComment}", requiredMode = Schema.RequiredMode.REQUIRED)
+#else
+  @Schema(description = "${column.columnComment}")
+#end
+  private $column.javaType $column.javaField;
+
+#end
+#end
+}

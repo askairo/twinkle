@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.system.mapper.SysCodeMapper">
+    
+    <resultMap type="SysCode" id="SysCodeResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="code"    column="code"    />
+        <result property="isDel"    column="is_del"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createId"    column="create_id"    />
+        <result property="createName"    column="create_name"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateId"    column="update_id"    />
+        <result property="updateName"    column="update_name"    />
+    </resultMap>
+
+    <sql id="selectSysCodeVo">
+        select id, name, code, is_del, create_time, create_by, create_id, create_name, update_time, update_by, update_id, update_name from sys_code
+    </sql>
+
+    <select id="selectSysCodeList" parameterType="SysCode" resultMap="SysCodeResult">
+        <include refid="selectSysCodeVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="code != null  and code != ''"> and code = #{code}</if>
+            <if test="isDel != null "> and is_del = #{isDel}</if>
+            <if test="createId != null "> and create_id = #{createId}</if>
+            <if test="createName != null  and createName != ''"> and create_name like concat('%', #{createName}, '%')</if>
+            <if test="updateId != null "> and update_id = #{updateId}</if>
+            <if test="updateName != null  and updateName != ''"> and update_name like concat('%', #{updateName}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectSysCodeById" parameterType="Long" resultMap="SysCodeResult">
+        <include refid="selectSysCodeVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertSysCode" parameterType="SysCode" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_code
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">name,</if>
+            <if test="code != null and code != ''">code,</if>
+            <if test="isDel != null">is_del,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createId != null">create_id,</if>
+            <if test="createName != null">create_name,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateId != null">update_id,</if>
+            <if test="updateName != null">update_name,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="isDel != null">#{isDel},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createId != null">#{createId},</if>
+            <if test="createName != null">#{createName},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateId != null">#{updateId},</if>
+            <if test="updateName != null">#{updateName},</if>
+         </trim>
+    </insert>
+
+    <!-- Batch Insert -->
+    <insert id="batchInsertSysCode" parameterType="java.util.List">
+        insert into sys_code
+            <trim prefix="(" suffix=") values" suffixOverrides=",">
+                    name,
+                    code,
+                    is_del,
+                    create_time,
+                    create_by,
+                    create_id,
+                    create_name,
+                    update_time,
+                    update_by,
+                    update_id,
+                    update_name,
+            </trim>
+        <foreach item="item" collection="list" index="index" separator=",">
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                        #{item.name},
+                        #{item.code},
+                        #{item.isDel},
+                        #{item.createTime},
+                        #{item.createBy},
+                        #{item.createId},
+                        #{item.createName},
+                        #{item.updateTime},
+                        #{item.updateBy},
+                        #{item.updateId},
+                        #{item.updateName},
+            </trim>
+        </foreach>
+    </insert>
+
+    <update id="updateSysCode" parameterType="SysCode">
+        update sys_code
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="isDel != null">is_del = #{isDel},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="createId != null">create_id = #{createId},</if>
+            <if test="createName != null">create_name = #{createName},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateId != null">update_id = #{updateId},</if>
+            <if test="updateName != null">update_name = #{updateName},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!-- Batch Update -->
+    <update id="batchUpdateSysCode" parameterType="java.util.List">
+        update sys_code
+            <trim prefix="SET" suffixOverrides=",">
+                    <trim prefix="id = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.id}
+                        </foreach>
+                    </trim>
+                    <trim prefix="name = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.name}
+                        </foreach>
+                    </trim>
+                    <trim prefix="code = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.code}
+                        </foreach>
+                    </trim>
+                    <trim prefix="is_del = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.isDel}
+                        </foreach>
+                    </trim>
+                    <trim prefix="create_time = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.createTime}
+                        </foreach>
+                    </trim>
+                    <trim prefix="create_by = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.createBy}
+                        </foreach>
+                    </trim>
+                    <trim prefix="create_id = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.createId}
+                        </foreach>
+                    </trim>
+                    <trim prefix="create_name = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.createName}
+                        </foreach>
+                    </trim>
+                    <trim prefix="update_time = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.updateTime}
+                        </foreach>
+                    </trim>
+                    <trim prefix="update_by = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.updateBy}
+                        </foreach>
+                    </trim>
+                    <trim prefix="update_id = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.updateId}
+                        </foreach>
+                    </trim>
+                    <trim prefix="update_name = case" suffix="end,">
+                        <foreach collection="list" index="index" item="item">
+                          when id = #{item.id} then #{item.updateName}
+                        </foreach>
+                    </trim>
+            </trim>
+        where id in
+            <foreach close=")" collection="list" item="item" open="(" separator=", ">
+              #{item.id}
+            </foreach>
+    </update>
+
+    <delete id="deleteSysCodeById" parameterType="Long">
+        delete from sys_code where id = #{id}
+    </delete>
+
+    <delete id="deleteSysCodeByIds" parameterType="String">
+        delete from sys_code where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

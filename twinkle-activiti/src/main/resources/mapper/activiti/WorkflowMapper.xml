@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.activiti.mapper.WorkflowMapper">
+    
+    <resultMap type="Workflow" id="WorkflowResult">
+        <result property="id"    column="id"    />
+        <result property="procInstId"    column="proc_inst_id"    />
+        <result property="bizId"    column="biz_id"    />
+        <result property="bizModel"    column="biz_model"    />
+        <result property="currentNodeName"    column="current_node_name"    />
+        <result property="currentNodeKey"    column="current_node_key"    />
+        <result property="applicant"    column="applicant"    />
+        <result property="applicantName"    column="applicant_name"    />
+        <result property="applicantId"    column="applicant_id"    />
+        <result property="applyDept"    column="apply_dept"    />
+        <result property="applyTime"    column="apply_time"    />
+        <result property="approverBy"    column="approver_by"    />
+        <result property="approverName"    column="approver_name"    />
+        <result property="approverId"    column="approver_id"    />
+        <result property="approvedBy"    column="approved_by"    />
+        <result property="approvedName"    column="approved_name"    />
+        <result property="approvedId"    column="approved_id"    />
+        <result property="approvedTime"    column="approved_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="isDel"    column="is_del"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateId"    column="update_id"    />
+        <result property="updateName"    column="update_name"    />
+    </resultMap>
+
+    <resultMap type="WorkflowVO" id="WorkflowVOResult">
+        <result property="id"    column="id"    />
+        <result property="procInstId"    column="proc_inst_id"    />
+        <result property="bizId"    column="biz_id"    />
+        <result property="bizModel"    column="biz_model"    />
+        <result property="currentNodeName"    column="current_node_name"    />
+        <result property="currentNodeKey"    column="current_node_key"    />
+        <result property="applicant"    column="applicant"    />
+        <result property="applicantName"    column="applicant_name"    />
+        <result property="applicantId"    column="applicant_id"    />
+        <result property="applyDept"    column="apply_dept"    />
+        <result property="applyTime"    column="apply_time"    />
+        <result property="approverBy"    column="approver_by"    />
+        <result property="approverName"    column="approver_name"    />
+        <result property="approverId"    column="approver_id"    />
+        <result property="approvedBy"    column="approved_by"    />
+        <result property="approvedName"    column="approved_name"    />
+        <result property="approvedId"    column="approved_id"    />
+        <result property="approvedTime"    column="approved_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="workflowStatus"    column="workflow_status"    />
+        <result property="flowKey"    column="KEY_"    />
+        <result property="flowName"    column="NAME_"    />
+    </resultMap>
+
+    <sql id="selectWorkflowVo">
+        SELECT
+            a.id,
+            a.proc_inst_id,
+            a.biz_id,
+            a.biz_model,
+            a.current_node_name,
+            a.current_node_key,
+            a.applicant,
+            a.applicant_name,
+            a.applicant_id,
+            a.apply_dept,
+            a.apply_time,
+            a.approver_by,
+            a.approver_name,
+            a.approver_id,
+            a.approved_by,
+            a.approved_name,
+            a.approved_id,
+            a.approved_time,
+            a.remark,
+            a.is_del,
+            a.update_time,
+            a.update_by,
+            a.update_id,
+            a.workflow_status,
+            a.update_name,
+            c.KEY_,
+            c.NAME_
+        FROM
+            biz_workflow a
+            LEFT JOIN act_hi_procinst b ON a.proc_inst_id = b.PROC_INST_ID_
+            LEFT JOIN act_re_procdef c ON b.PROC_DEF_ID_ = c.ID_
+    </sql>
+
+    <select id="selectWorkflowList" parameterType="com.twinkle.activiti.domain.dto.QueryWorkflowDTO" resultMap="WorkflowResult">
+        <include refid="selectWorkflowVo"/>
+        <where>
+            <if test="procInstId != null  and procInstId != ''"> and a.proc_inst_id = #{procInstId}</if>
+            <if test="bizId != null "> and biz_id = #{bizId}</if>
+            <if test="bizModel != null  and bizModel != ''"> and biz_model = #{bizModel}</if>
+            <if test="applicantId != null "> and applicant_id = #{applicantId}</if>
+            <if test="applyDept != null  and applyDept != ''"> and apply_dept = #{applyDept}</if>
+            <if test="approverId != null "> and approver_id = #{approverId}</if>
+            <if test="approvedId != null "> and approved_id = #{approvedId}</if>
+            <if test="workflowStatus != null"> and workflow_status = #{workflowStatus}</if>
+            <if test="flowKey != null and flowKey != ''"> and c.KEY_ = #{flowKey}</if>
+            <if test="flowName != null and flowName != ''"> and c.NAME_ = #{flowName}</if>
+            AND a.is_del = 0
+            AND a.proc_inst_id IS NOT NULL
+        </where>
+    </select>
+
+    <select id="selectCountByParam" resultType="int">
+        SELECT
+            count( 1 )
+        FROM
+            biz_workflow
+        <where>
+            is_del = 0
+            and biz_model = #{bizModel}
+            <if test="flowStatusList != null and flowStatusList.size() > 0">
+                and workflow_status in
+                <foreach collection="flowStatusList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dataType == 0 and approverId != null">
+                and FIND_IN_SET(#{approverId}, approver_id) &gt; 0
+            </if>
+            <if test="dataType == 1 and approverId != null">
+                and FIND_IN_SET(#{approverId}, approver_id) &lt; 1
+            </if>
+        </where>
+    </select>
+
+    <select id="selectNeedingHandover" resultType="com.twinkle.activiti.domain.Workflow">
+        SELECT
+            *
+        FROM
+            biz_workflow
+        WHERE
+            is_del = 0
+            AND workflow_status != -1
+            AND biz_model = #{bizModel}
+            AND
+            (
+                applicant_id = #{userId}
+                OR
+                FIND_IN_SET(#{userId}, approver_id) &gt; 0
+            )
+    </select>
+
+    <select id="getLastComment" resultType="com.twinkle.activiti.domain.vo.WorkflowCommentVO">
+        SELECT
+        b.biz_id bizId,
+        c.MESSAGE_ comment
+        FROM
+        biz_workflow b
+        INNER JOIN act_hi_comment c ON b.proc_inst_id = c.PROC_INST_ID_ and c.TYPE_ = 'comment'
+        AND biz_model = #{bizModel}
+        INNER JOIN (
+        SELECT PROC_INST_ID_, MAX(ID_) as max_id
+        FROM act_hi_comment
+        WHERE TYPE_ = 'comment'
+        GROUP BY PROC_INST_ID_
+        ) latest ON c.PROC_INST_ID_ = latest.PROC_INST_ID_ AND c.ID_ = latest.max_id
+        WHERE
+        b.is_del = 0
+        <if test="bizIds != null and bizIds.size() > 0">
+            and b.biz_id in
+            <foreach collection="bizIds" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+</mapper>

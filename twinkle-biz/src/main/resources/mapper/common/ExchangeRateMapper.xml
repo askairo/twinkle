@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.common.mapper.ExchangeRateMapper">
+    
+    <resultMap type="ExchangeRateDto" id="ExchangeRateResult">
+        <result property="id"    column="id"    />
+        <result property="currency"    column="currency"    />
+        <result property="exchangeRate"    column="exchange_rate"    />
+        <result property="remark"    column="remark"    />
+        <result property="isDel"    column="is_del"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createId"    column="create_id"    />
+        <result property="createName"    column="create_name"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateId"    column="update_id"    />
+        <result property="updateName"    column="update_name"    />
+    </resultMap>
+
+    <resultMap type="ExchangeRateVo" id="ExchangeRateResultVo">
+        <result property="id"    column="id"    />
+        <result property="currency"    column="currency"    />
+        <result property="exchangeRate"    column="exchange_rate"    />
+        <result property="remark"    column="remark"    />
+        <result property="isDel"    column="is_del"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createId"    column="create_id"    />
+        <result property="createName"    column="create_name"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateId"    column="update_id"    />
+        <result property="updateName"    column="update_name"    />
+    </resultMap>
+
+    <sql id="selectExchangeRateVo">
+        select id, currency, exchange_rate, remark, is_del, create_time, create_by, create_id, create_name, update_time, update_by, update_id, update_name from biz_exchange_rate
+    </sql>
+
+    <select id="selectExchangeRateList" parameterType="ExchangeRateQuery" resultMap="ExchangeRateResultVo">
+        <include refid="selectExchangeRateVo"/>
+        <where>
+            is_del = 0
+            <if test="currency != null  and currency != ''"> and currency = #{currency}</if>
+            <if test="createId != null "> and create_id = #{createId}</if>
+            <if test="beginTime != null">
+                AND date_format(create_time,'%Y-%m-%d') <![CDATA[>=]]>
+                #{beginTime,jdbcType=VARCHAR}
+            </if>
+            <if test="endTime != null">
+                AND date_format(create_time,'%Y-%m-%d') <![CDATA[<=]]>
+                #{endTime,jdbcType=VARCHAR}
+            </if>
+        </where>
+    </select>
+    
+    <select id="selectExchangeRateById" parameterType="Long" resultMap="ExchangeRateResultVo">
+        <include refid="selectExchangeRateVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectLatestExchangeRateByCurrency" parameterType="String" resultMap="ExchangeRateResultVo">
+        <include refid="selectExchangeRateVo"/>
+        where is_del = 0 and currency = #{currency} order by create_time desc limit 1;
+    </select>
+
+    <insert id="insertExchangeRate" parameterType="ExchangeRateDto" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_exchange_rate
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="currency != null and currency != ''">currency,</if>
+            <if test="exchangeRate != null">exchange_rate,</if>
+            <if test="remark != null">remark,</if>
+            <if test="isDel != null">is_del,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createId != null">create_id,</if>
+            <if test="createName != null">create_name,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateId != null">update_id,</if>
+            <if test="updateName != null">update_name,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="currency != null and currency != ''">#{currency},</if>
+            <if test="exchangeRate != null">#{exchangeRate},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="isDel != null">#{isDel},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createId != null">#{createId},</if>
+            <if test="createName != null">#{createName},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateId != null">#{updateId},</if>
+            <if test="updateName != null">#{updateName},</if>
+         </trim>
+    </insert>
+
+
+    <update id="updateExchangeRate" parameterType="ExchangeRateDto">
+        update biz_exchange_rate
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="currency != null and currency != ''">currency = #{currency},</if>
+            <if test="exchangeRate != null">exchange_rate = #{exchangeRate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateId != null">update_id = #{updateId},</if>
+            <if test="updateName != null">update_name = #{updateName},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+    <delete id="deleteExchangeRateById" parameterType="Long">
+        update biz_exchange_rate set is_del = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteExchangeRateByIds" parameterType="String">
+        update biz_exchange_rate set is_del = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
