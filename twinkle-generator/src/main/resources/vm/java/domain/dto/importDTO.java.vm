@@ -9,7 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import com.znder.common.annotation.Excel;
+import com.twinkle.common.annotation.Excel;
 
 /**
  * 描述: ${functionName} ImportDTO

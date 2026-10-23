@@ -1,6 +1,6 @@
 # Twinkle — Agent 开发规范
 
-Twinkle 是 Java 17 / Spring Boot 3 的通用后端脚手架，不是行业 ERP。项目介绍和共享能力见 `docs/project.md`。本文优先于其他 Agent 文件。
+Twinkle 是 Java 25 / Spring Boot 4.0.7 的通用后端脚手架，不是行业 ERP。固定 Activiti 9.1.0-alpha.98 为开发基线，不用于生产发布。项目介绍和共享能力见 `docs/project.md`。本文优先于其他 Agent 文件。
 
 ## 架构
 
@@ -43,6 +43,8 @@ Twinkle 是 Java 17 / Spring Boot 3 的通用后端脚手架，不是行业 ERP�
 - 保留第三方许可证及必要版权声明，不伪造原创归属。
 - 配置从环境变量/被忽略的本地文件注入；不提交密码、Token、云密钥，不在日志中打印它们。
 - 本地存储默认可用；云存储可选，未配置不能阻断基础启动。
+- 工具链检查必须核对实际 Java/javac/Maven JVM；只在子进程对齐项目 JDK25，不改系统环境。开发数据库为 MySQL9.7，不能覆盖旧3306或复用旧版本Docker卷。
+- 不重命名或编辑已应用的 V1—V7；新增修复用新迁移。原生 JSON 历史值可读是独立门禁，不能由普通审批接口成功代替。
 - 初始化不得覆盖已有配置或删除数据库；重置必须单独明确授权。
 - 新项目生成不复制 .git、缓存、日志、node_modules、target、本地配置和历史业务 SQL。
 

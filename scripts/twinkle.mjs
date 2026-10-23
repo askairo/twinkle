@@ -3,8 +3,10 @@ import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { audit, configure, planProject, createProject } from './lib/scaffold.mjs'
-import { settings, redisPing, database, localDependencies, startBackend, startFrontend, stop, waitFor } from './lib/runtime.mjs'
+import { settings, redisPing, database, localDependencies, startBackend, startFrontend, stop, waitFor, requireFreePort, localMinioPorts } from './lib/runtime.mjs'
+import { toolInvocation as invocation, toolEnvironment, inspectToolchain, requireToolchain } from './lib/toolchain.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
@@ -17,13 +19,6 @@ for (let index = 0; index < args.length; index++) {
   flags.set(key, value)
 }
 
-/** Invoke fixed Windows command scripts without shell:true or user-controlled shell syntax. */
-function invocation(tool, parameters) {
-  if (process.platform !== 'win32' || !['mvn', 'npm'].includes(tool)) return [tool, parameters]
-  if (parameters.some(value => !/^[a-zA-Z0-9_=.,:/-]+$/.test(value))) throw new Error('Unsafe tool arguments were rejected.')
-  return [process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', [`${tool}.cmd`, ...parameters].join(' ')]]
-}
-
 /** Spawn trusted tools; credentials remain environment-only. */
 function run(tool, toolArgs, env = process.env, cwd = root) {
   const [executable, parameters] = invocation(tool, toolArgs)
@@ -32,26 +27,38 @@ function run(tool, toolArgs, env = process.env, cwd = root) {
   if (result.status !== 0) throw new Error(`${tool} failed with exit ${result.status ?? 'unknown'}.`)
 }
 
-/** Report tool availability without connecting to databases or printing environment secrets. */
-function doctor() {
-  let missing = false
-  console.log(`Twinkle environment doctor · Node ${process.version}`)
-  const major = Number(process.versions.node.split('.')[0])
-  if (major < 22) { console.error('Use Node 22.12+ or Node 24 LTS.'); missing = true }
-  for (const [tool, parameters] of [['java', ['-version']], ['mvn', ['-version']], ['npm', ['--version']], ['docker', ['--version']]]) {
+/**
+ * Read settings without requiring configuration for offline builds; malformed existing files fail closed.
+ * @return {Promise<object>} Private settings or inherited environment, never printed.
+ */
+async function optionalEnvironment() {
+  try { return await settings(root) }
+  catch (error) {
+    try { await fs.access(path.join(root, '.twinkle/env.json')) }
+    catch (missing) { if (missing.code === 'ENOENT') return { ...process.env }; throw error }
+    throw error
+  }
+}
+
+/** Report actual JDK/compiler/Maven versions without connecting to databases or printing raw tool output. */
+async function doctor() {
+  const env = toolEnvironment(await optionalEnvironment())
+  const report = inspectToolchain(env)
+  console.log(`Twinkle environment doctor · Node ${process.version} · target JDK 25 LTS / Maven 3.9.x`)
+  for (const [name, result] of Object.entries(report.tools)) {
+    console.log(`${name}: ${result.available ? result.version || 'unknown version' : 'MISSING'}${name === 'maven' ? `; JVM ${result.javaVersion || 'unknown'}` : ''}`)
+  }
+  let missing = !report.supported
+  for (const message of report.problems) console.error(message)
+  for (const [tool, parameters] of [['npm', ['--version']], ['docker', ['--version']]]) {
     const [executable, args] = invocation(tool, parameters)
-    const result = spawnSync(executable, args, { encoding: 'utf8', windowsHide: true })
+    const result = spawnSync(executable, args, { env, encoding: 'utf8', timeout: 20_000, windowsHide: true })
     const available = !result.error && result.status === 0
     console.log(`${tool}: ${available ? 'available' : tool === 'docker' ? 'optional / not found (use existing services)' : 'MISSING'}`)
     if (!available && tool !== 'docker') missing = true
-    if (available && tool === 'mvn') {
-      const version = `${result.stdout || ''}\n${result.stderr || ''}`.match(/Java version:\s*([^,\r\n]+)/i)?.[1]
-      if (version) console.log(`Maven JVM: ${version} (target: Java 17)`)
-      if (version && Number(version.split('.')[0]) < 17) missing = true
-    }
   }
   if (missing) process.exitCode = 1
-  console.log('No database connections were made. Run configure, then review .twinkle/env.json locally.')
+  console.log('No database connections were made. Configure TWINKLE_JAVA_HOME locally; the system environment is never changed.')
 }
 
 /** Load local configuration, allowing environment variables to override non-repository secrets. */
@@ -61,13 +68,13 @@ async function environment() {
 
 /** Initialize only after dependency checks, then verify real database and engine readiness. */
 async function initialize() {
-  const env = await environment()
+  const env = requireToolchain(await environment(), { build: !flags.has('skip-build') })
   await fs.access(path.join(root, 'twinkle-admin/src/main/resources/db/migration/V1__twinkle_foundation.sql'))
   if (flags.has('local-deps')) await localDependencies(root, env)
   await redisPing(env)
   if (!['minio', 'ali'].includes(env.TWINKLE_STORAGE_PROVIDER)) throw new Error('Supported storage providers are minio and ali.')
   if (env.TWINKLE_STORAGE_PROVIDER === 'minio') await waitFor(`${env.TWINKLE_MINIO_ENDPOINT}/minio/health/live`, 5000)
-  const db = await database(env, true)
+  const db = await database(env, true, { expectedMysqlSeries: '9.7' })
   console.log(`MySQL ${db.version}; selected schema ${env.TWINKLE_MYSQL_DATABASE}. Other schemas are untouched.`)
   await db.connection.end()
   if (!flags.has('skip-build')) { await stop(root); run('mvn', ['clean', 'verify'], env) }
@@ -77,9 +84,9 @@ async function initialize() {
 
 try {
   switch (command) {
-    case 'doctor': doctor(); break
+    case 'doctor': await doctor(); break
     case 'configure': {
-      const result = await configure(root, { port: flags.get('port'), dbHost: flags.get('db-host'), dbPort: flags.get('db-port'), redisHost: flags.get('redis-host'), redisPort: flags.get('redis-port') })
+      const result = await configure(root, { port: flags.get('port'), dbHost: flags.get('db-host'), dbPort: flags.get('db-port'), redisHost: flags.get('redis-host'), redisPort: flags.get('redis-port'), frontendPort: flags.get('frontend-port'), javaHome: flags.get('java-home') })
       console.log(result.created ? 'Created .twinkle/env.json with random local secrets. Review locally; do not share or commit.' : 'Existing .twinkle/env.json preserved; no values were changed.')
       console.log('On Windows, restrict the .twinkle directory ACL to your account. Never put credentials in CLI arguments.')
       break
@@ -95,16 +102,27 @@ try {
       const env = await environment()
       if (env.TWINKLE_MYSQL_USER === 'root') throw new Error('This configuration targets an existing MySQL administrator connection. Use deps-local; Docker will not replace the existing database.')
       if (![env.TWINKLE_MYSQL_HOST, env.TWINKLE_REDIS_HOST].every(host => host === '127.0.0.1' || host === 'localhost')) throw new Error('Docker dependencies require local hosts; external services must be managed separately.')
-      run('docker', ['compose', '-p', 'twinkle-dev', '-f', 'compose.yml', 'up', '-d', '--wait'], env)
-      await waitFor(`${env.TWINKLE_MINIO_ENDPOINT}/minio/health/live`, 60_000)
+      if (Number(env.TWINKLE_MYSQL_PORT) === 3306) throw new Error('Docker development dependencies must not replace a database on3306. Choose a separate development port.')
+      const minio = localMinioPorts(env)
+      if (minio.endpoint.protocol !== 'http:') throw new Error('The local Compose template uses loopback HTTP; existing TLS services must be managed separately.')
+      for (const port of [env.TWINKLE_MYSQL_PORT, env.TWINKLE_REDIS_PORT, minio.apiPort, minio.consolePort]) await requireFreePort(port)
+      const project = `twinkle-dev-${createHash('sha256').update(root).digest('hex').slice(0, 10)}`
+      run('docker', ['compose', '-p', project, '-f', 'compose.yml', 'up', '-d', '--wait'], {
+        ...env, TWINKLE_MINIO_PORT: String(minio.apiPort), TWINKLE_MINIO_CONSOLE_PORT: String(minio.consolePort),
+      })
+      await waitFor(`${minio.endpoint.origin}/minio/health/live`, 60_000)
       break
     }
     case 'build':
       console.log('Clean verification and packaging. Runtime database initialization is a separate acceptance gate.')
-      run('mvn', ['clean', 'verify'])
+      run('mvn', ['clean', 'verify'], requireToolchain(await optionalEnvironment()))
       break
     case 'test':
-      run('mvn', ['test'])
+      run('mvn', ['test'], requireToolchain(await optionalEnvironment()))
+      break
+    case 'integration':
+      console.log('Explicit compatibility integration tests; only guarded local verification schemas are accepted.')
+      run('mvn', ['clean', 'verify', '-Pcompatibility-it'], requireToolchain(await environment()))
       break
     case 'deps-local':
       await localDependencies(root, await environment())
@@ -114,9 +132,13 @@ try {
       await initialize()
       console.log('Twinkle initialization verified. Administrator credentials remain in .twinkle/env.json.')
       break
-    case 'start':
-      await startBackend(root, await environment())
+    case 'start': {
+      const env = requireToolchain(await environment(), { build: false })
+      const selected = await database(env, false, { expectedMysqlSeries: '9.7' })
+      await selected.connection.end()
+      await startBackend(root, env)
       break
+    }
     case 'frontend':
       await startFrontend(root, await environment())
       break
@@ -136,7 +158,7 @@ try {
       break
     }
     default:
-      console.log('Twinkle scaffold\n\nCommands: doctor | configure | audit | deps | deps-local | build | test | init | start | frontend | up | stop\ncreate --name my-app --package com.example.app --target <new-path> [--dry-run]\n\nConfiguration: configure [--port 8080] [--db-port 13306] [--redis-port 16379]\nNo reset command is provided. Existing databases and configuration are never deleted.')
+      console.log('Twinkle scaffold\n\nCommands: doctor | configure | audit | deps | deps-local | build | test | integration | init | start | frontend | up | stop\ncreate --name my-app --package com.example.app --target <new-path> [--dry-run]\n\nConfiguration: configure [--java-home <JDK25>] [--port 8080] [--frontend-port 5173] [--db-port 13306] [--redis-port 16379]\nNo reset command is provided. Existing databases and configuration are never deleted.')
   }
 } catch (error) {
   console.error(`[Twinkle] ${error.message}`)

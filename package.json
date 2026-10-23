@@ -8,6 +8,7 @@
     "bootstrap": "node scripts/twinkle.mjs",
     "test": "node --test scripts/tests/*.test.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "test:integration": "node scripts/twinkle.mjs integration",
     "verify:init": "node scripts/verify-initialization.mjs"
   },
   "dependencies": { "mysql2": "3.24.6" }

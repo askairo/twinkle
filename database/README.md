@@ -11,6 +11,8 @@
 | V3__activiti_8_history.sql | Activiti 8 官方 MySQL 历史 DDL，8 张表 |
 | V4__foundation_alignment.sql | 旧实体兼容列补齐，保留已有数据 |
 | V5__twinkle_workspace_menus.sql | 通用申请、流程定义、文件及显式引擎管理权限 |
+| V6__isolated_activiti_9_1_upgrade.sql | 固定官方升级步骤：列/索引、运行JSON类名及schema元数据升级到9.1.1 |
+| V7__isolated_activiti_historic_json_metadata.sql | 项目补充：只转换历史json/longJson的Jackson类名，不改正文或Blob |
 
 应用基础表 41 + 引擎表 25 + Flyway 历史表 1 = 67。组织根节点为 Twinkle，下设通用研发/运营示例部门，不包含原公司组织和人员。仅首次启动通过 Java 创建管理员及角色/岗位关系，SQL 不固化密码或密码散列。
 
@@ -20,7 +22,9 @@
 - 非空且没有 Flyway 历史的库拒绝接管，不自动 baseline、不清库。
 - `clean-disabled=true`，生产和开发均不提供默认 reset/drop。
 - Activiti 自动改表关闭；引擎版本升级必须同步审查官方 DDL。
-- 已应用的迁移不可修改。修复通过新增迁移交付，不能因为空库验证方便而重置已有实例。
+- 已应用的迁移不可修改、重命名或重新格式化。V6/V7保留原实验时文件名，以免已有验证历史失配；修复只能新增迁移。
+- V2/V3仍为8.0官方初始DDL，随后由V6升级；文件名含8不表示最终引擎仍是8。最终schema9.1.1与artifact9.1.0-alpha.98不同。
+- 项目JDK/实际MySQL9.7检查在CLI写入之前完成；不通过改Flyway历史或schema.version绕过兼容性。
 
 ## 种子与管理员
 
@@ -32,6 +36,10 @@
 
 ## 版本与验收边界
 
-实际验证：本地 MySQL 5.7.31、从空库应用全部迁移、重复运行、完整接口与浏览器联调。语法兼容 5.7/8.4，但当前机器未运行 8.4；新部署推荐 8.4 LTS。
+当前是固定Activiti9.1.0-alpha.98开发基线，不用于生产发布。数据库目标MySQL9.7 LTS（已实测9.7.4），驱动9.7.0；不再把旧MySQL5.7启动成功当成兼容证明，实际历史查询需要窗口函数。
+
+已用自建旧8完成/在途/退回实例在9.7上演练真实V1—V5→V6/V7，验证密码/配置/定义/旧会话/变量/历史/续批与完整重启。JSON必须通过原生HistoryService验证ObjectNode/ArrayNode/longJson和VariableUpdate，不以普通审批成功代替。
+
+该演练源/目标数据库均9.7，未认证真正5.7→9.7数据库搬迁。原3306/真实数据切换、备份/导入/回滚、其他数据库版本、Docker及生产必须单独授权和验收。派生项目使用新schema，不混用原项目数据/迁移历史。
 
 Activiti 官方脚本版权与许可见 THIRD-PARTY-NOTICES.md。测试不得读取或修改其他业务数据库。

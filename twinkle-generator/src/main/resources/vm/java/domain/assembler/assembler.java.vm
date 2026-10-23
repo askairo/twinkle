@@ -1,7 +1,7 @@
 package ${packageName}.domain.assembler;
 
 import com.github.pagehelper.Page;
-import com.znder.common.utils.PageUtils;
+import com.twinkle.common.utils.PageUtils;
 import ${packageName}.domain.${ClassName};
 import ${packageName}.domain.dto.${ClassName}DTO;
 import ${packageName}.domain.vo.${ClassName}ExportVO;

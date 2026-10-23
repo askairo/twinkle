@@ -1,13 +1,10 @@
 package com.twinkle.common.config.serializer;
 
-import java.io.IOException;
 import java.util.Objects;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.BeanProperty;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.ContextualSerializer;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.BeanProperty;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
 import com.twinkle.common.annotation.Sensitive;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.enums.DesensitizedType;
@@ -18,12 +15,18 @@ import com.twinkle.common.utils.SecurityUtils;
  *
  * @author twinkle
  */
-public class SensitiveJsonSerializer extends JsonSerializer<String> implements ContextualSerializer
+public class SensitiveJsonSerializer extends ValueSerializer<String>
 {
     private DesensitizedType desensitizedType;
 
+    /**
+     * Writes a value using the current user's masking boundary.
+     * @param value original field value
+     * @param gen Jackson 3 output generator
+     * @param serializers active serialization context
+     */
     @Override
-    public void serialize(String value, JsonGenerator gen, SerializerProvider serializers) throws IOException
+    public void serialize(String value, JsonGenerator gen, SerializationContext serializers)
     {
         if (desensitization())
         {
@@ -35,17 +38,24 @@ public class SensitiveJsonSerializer extends JsonSerializer<String> implements C
         }
     }
 
+    /**
+     * Creates field-local state so cached serializers do not mix masking strategies.
+     * @param prov active serialization context
+     * @param property annotated property, or null for root values
+     * @return serializer bound to this property
+     */
     @Override
-    public JsonSerializer<?> createContextual(SerializerProvider prov, BeanProperty property)
-            throws JsonMappingException
+    public ValueSerializer<?> createContextual(SerializationContext prov, BeanProperty property)
     {
+        if (property == null) return this;
         Sensitive annotation = property.getAnnotation(Sensitive.class);
         if (Objects.nonNull(annotation) && Objects.equals(String.class, property.getType().getRawClass()))
         {
-            this.desensitizedType = annotation.desensitizedType();
-            return this;
+            SensitiveJsonSerializer contextual = new SensitiveJsonSerializer();
+            contextual.desensitizedType = annotation.desensitizedType();
+            return contextual;
         }
-        return prov.findValueSerializer(property.getType(), property);
+        return prov.findPrimaryPropertySerializer(property.getType(), property);
     }
 
     /**

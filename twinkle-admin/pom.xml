@@ -11,6 +11,11 @@
     <packaging>jar</packaging>
     <artifactId>twinkle-admin</artifactId>
 
+    <properties>
+        <!-- Database-writing integration tests require an explicit, isolated profile. -->
+        <skipITs>true</skipITs>
+    </properties>
+
     <description>
         web服务入口
     </description>
@@ -30,6 +35,17 @@
             <scope>test</scope>
         </dependency>
 
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
          <!-- Mysql驱动包 -->
         <dependency>
             <groupId>com.mysql</groupId>
@@ -39,12 +55,11 @@
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-mysql</artifactId>
         </dependency>
-        <!-- Spring Boot Admin Client -->
         <dependency>
-            <groupId>de.codecentric</groupId>
-            <artifactId>spring-boot-admin-starter-client</artifactId>
-            <version>3.5.2</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
+        <!-- Remote Boot Admin client is not included in the Boot4 development baseline. -->
         <!-- Actuator（暴露监控端点） -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -100,17 +115,32 @@
                     </execution>
                 </executions>
             </plugin>
-            <plugin>   
-                <groupId>org.apache.maven.plugins</groupId>   
-                <artifactId>maven-war-plugin</artifactId>   
-                <version>3.1.0</version>   
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
-                    <failOnMissingWebXml>false</failOnMissingWebXml>
-                    <warName>${project.artifactId}</warName>
-                </configuration>   
-           </plugin>   
+                    <skipITs>${skipITs}</skipITs>
+                    <failIfNoTests>true</failIfNoTests>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals><goal>integration-test</goal><goal>verify</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
         <finalName>${project.artifactId}</finalName>
     </build>
 
+    <profiles>
+        <profile>
+            <id>compatibility-it</id>
+            <properties><skipITs>false</skipITs></properties>
+        </profile>
+        <!-- Keep the recorded experiment command valid; it must not silently skip ITs. -->
+        <profile>
+            <id>boot4-spike-it</id>
+            <properties><skipITs>false</skipITs></properties>
+        </profile>
+    </profiles>
 </project>

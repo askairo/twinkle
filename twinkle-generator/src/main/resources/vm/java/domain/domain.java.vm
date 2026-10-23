@@ -9,9 +9,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 #if($table.crud || $table.sub)
-import com.znder.common.core.domain.BaseEntity;
+import com.twinkle.common.core.domain.BaseEntity;
 #elseif($table.tree)
-import com.znder.common.core.domain.TreeEntity;
+import com.twinkle.common.core.domain.TreeEntity;
 #end
 
 /**

@@ -1,7 +1,7 @@
 package com.twinkle.common.core.domain.entity;
 
 import static org.junit.jupiter.api.Assertions.*;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.twinkle.common.constant.UserConstants;
 import com.twinkle.common.utils.SecurityUtils;
 import org.junit.jupiter.api.Test;
@@ -11,7 +11,7 @@ class SysUserSecurityTest {
   /** 用户仍可提交新密码，但序列化永远不回传当前或历史密码。 */
   @Test
   void acceptsPasswordInputWithoutSerializingCredentials() throws Exception {
-    ObjectMapper mapper = new ObjectMapper();
+    JsonMapper mapper = JsonMapper.builder().build();
     SysUser user = mapper.readValue("{\"userName\":\"sample\",\"password\":\"synthetic-test-value\",\"historyPwd\":\"synthetic-history\"}", SysUser.class);
     assertEquals("synthetic-test-value", user.getPassword());
     String json = mapper.writeValueAsString(user);

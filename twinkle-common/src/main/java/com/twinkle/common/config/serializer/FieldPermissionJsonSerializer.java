@@ -1,11 +1,9 @@
 package com.twinkle.common.config.serializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.BeanProperty;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.ContextualSerializer;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.BeanProperty;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
 import com.twinkle.common.annotation.field.JsonFieldPermission;
 import com.twinkle.common.annotation.field.OwnerUser;
 import com.twinkle.common.constant.CacheConstants;
@@ -15,7 +13,6 @@ import com.twinkle.common.utils.ConfigUtils;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.spring.SpringUtils;
-import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Collections;
@@ -32,8 +29,7 @@ import java.util.Set;
  *
  * @author dingsheng
  */
-public class FieldPermissionJsonSerializer extends JsonSerializer<Object>
-    implements ContextualSerializer {
+public class FieldPermissionJsonSerializer extends ValueSerializer<Object> {
 
   private static final String FIELD_PERMISSION_LEADER_VISIBLE = "fieldPermissionLeaderVisible";
   private static final String LEGACY_FIELD_PERMISSION_MODEL = "fieldPermissionModel";
@@ -46,27 +42,38 @@ public class FieldPermissionJsonSerializer extends JsonSerializer<Object>
     this.fieldKey = fieldKey;
   }
 
+  /**
+   * Applies column permission and owner visibility before writing a field.
+   * @param value original field value
+   * @param gen Jackson 3 output generator
+   * @param serializers active serialization context
+   */
   @Override
-  public void serialize(Object value, JsonGenerator gen, SerializerProvider serializers)
-      throws IOException {
+  public void serialize(Object value, JsonGenerator gen, SerializationContext serializers) {
     if (!SecurityUtils.isAdmin()
         && fieldKey != null
         && !SecurityUtils.getColumnPermissions().contains(fieldKey)
-        && !hasOwnerPermission(gen.getCurrentValue())) {
+        && !hasOwnerPermission(gen.currentValue())) {
       gen.writeString(ConfigUtils.getConfigCache(CacheConstants.MASK));
     } else {
-      gen.writeObject(value); // 原样输出
+      gen.writePOJO(value); // 原样输出
     }
   }
 
+  /**
+   * Resolves the field permission key without changing the shared serializer.
+   * @param prov active serialization context
+   * @param property annotated property, or null at the root
+   * @return property-local serializer
+   */
   @Override
-  public JsonSerializer<?> createContextual(SerializerProvider prov, BeanProperty property)
-      throws JsonMappingException {
+  public ValueSerializer<?> createContextual(SerializationContext prov, BeanProperty property) {
+    if (property == null) return this;
     JsonFieldPermission anno = property.getAnnotation(JsonFieldPermission.class);
     if (anno != null) {
       return new FieldPermissionJsonSerializer(anno.value());
     }
-    return prov.findValueSerializer(property.getType(), property);
+    return prov.findPrimaryPropertySerializer(property.getType(), property);
   }
 
   private boolean hasOwnerPermission(Object currentObject) {

@@ -1,6 +1,6 @@
 package ${packageName}.service;
 
-import com.znder.activiti.domain.dto.ApprovalInfo2DTO;
+import com.twinkle.activiti.domain.dto.ApprovalInfo2DTO;
 import ${packageName}.domain.dto.${ClassName}DTO;
 
 /**

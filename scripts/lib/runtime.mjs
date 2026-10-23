@@ -31,8 +31,26 @@ export async function redisPing(config) {
   })
 }
 
-/** Connect only to the configured schema; refuse to adopt an unrelated non-Flyway database. */
-export async function database(config, create = false) {
+/**
+ * Reject an unsupported server series before schema creation or application startup.
+ * @param {string} version Actual server VERSION(), not a configured claim.
+ * @param {string} expected Required MySQL release series.
+ * @return {void} Throws on mismatch without changing the server.
+ */
+export function requireMysqlSeries(version, expected = '9.7') {
+  if (!String(version).startsWith(expected + '.') || /mariadb/i.test(version)) {
+    throw new Error(`MySQL ${version} is outside the selected ${expected} LTS development baseline; no schema was created. Use a separate compatible instance, never replace an existing server automatically.`)
+  }
+}
+
+/**
+ * Connect only to the selected schema, checking an optional release policy before any CREATE.
+ * @param {object} config Private connection configuration.
+ * @param {boolean} create Whether to create only the explicitly selected schema if missing.
+ * @param {object} options Optional MySQL series policy; read-only preservation probes may omit it.
+ * @return {Promise<object>} Owned connection, actual version and selected schema table names.
+ */
+export async function database(config, create = false, options = {}) {
   const name = config.TWINKLE_MYSQL_DATABASE
   if (!/^[a-z][a-z0-9_]{0,63}$/.test(name)) throw new Error('Invalid MySQL schema name.')
   const { default: mysql } = await import('mysql2/promise')
@@ -43,6 +61,7 @@ export async function database(config, create = false) {
   })
   try {
     const [version] = await connection.query('SELECT VERSION() AS version')
+    if (options.expectedMysqlSeries) requireMysqlSeries(version[0].version, options.expectedMysqlSeries)
     if (create) await connection.query(`CREATE DATABASE IF NOT EXISTS \`${name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`)
     const [tables] = await connection.execute('SELECT TABLE_NAME AS name FROM information_schema.TABLES WHERE TABLE_SCHEMA=?', [name])
     if (create && tables.length && !tables.some(table => table.name === 'flyway_schema_history')) {
@@ -113,31 +132,95 @@ export async function waitFor(url, timeoutMs = 120_000, jsonHealth = false, aliv
   throw new Error(`Service did not become healthy: ${new URL(url).origin}. Check .twinkle/*-error.log and backend.log.`)
 }
 
+/**
+ * Resolve separate local MinIO API/console bindings without exposing URL credentials.
+ * @param {object} config Private endpoint and optional console-port settings.
+ * @return {object} Validated loopback endpoint and distinct port numbers.
+ */
+export function localMinioPorts(config) {
+  let endpoint
+  try { endpoint = new URL(config.TWINKLE_MINIO_ENDPOINT) }
+  catch { throw new Error('Set a valid credential-free loopback MinIO endpoint.') }
+  if (!['127.0.0.1', 'localhost'].includes(endpoint.hostname) || endpoint.username || endpoint.password
+      || !['http:', 'https:'].includes(endpoint.protocol) || !['', '/'].includes(endpoint.pathname) || endpoint.search || endpoint.hash) {
+    throw new Error('deps-local only manages credential-free loopback MinIO origins.')
+  }
+  const apiPort = Number(endpoint.port || (endpoint.protocol === 'https:' ? 443 : 80))
+  const consolePort = Number(config.TWINKLE_MINIO_CONSOLE_PORT ?? apiPort + 1)
+  if (![apiPort, consolePort].every(port => Number.isInteger(port) && port >= 1 && port <= 65535) || apiPort === consolePort) {
+    throw new Error('Set distinct valid MinIO API and TWINKLE_MINIO_CONSOLE_PORT ports.')
+  }
+  return { endpoint, apiPort, consolePort }
+}
+
+/**
+ * Create a local Redis configuration once, or validate and preserve an existing bounded one.
+ * @param {string} root Workspace whose private data directory must own Redis persistence.
+ * @param {object} config Selected loopback port and private password.
+ * @return {Promise<string>} Configuration filename, never its credential-bearing contents.
+ */
+export async function prepareRedisConfig(root, config) {
+  const port = Number(config.TWINKLE_REDIS_PORT)
+  if (!Number.isInteger(port) || port < 1 || port > 65535 || typeof config.TWINKLE_REDIS_PASSWORD !== 'string' || !config.TWINKLE_REDIS_PASSWORD) {
+    throw new Error('Select a valid local Redis port and non-empty password before configuration creation.')
+  }
+  const filename = path.join(root, '.twinkle/redis.conf')
+  const directory = path.join(root, '.twinkle').replaceAll('\\', '/')
+  await fs.mkdir(directory, { recursive: true, mode: 0o700 })
+  if ((await fs.lstat(directory)).isSymbolicLink()) throw new Error('Refusing a linked local dependency directory.')
+  const generated = `bind 127.0.0.1\nport ${Number(config.TWINKLE_REDIS_PORT)}\nrequirepass ${JSON.stringify(config.TWINKLE_REDIS_PASSWORD)}\ndir ${JSON.stringify(directory)}\nappendonly no\n`
+  try { await fs.writeFile(filename, generated, { flag: 'wx', mode: 0o600 }) }
+  catch (error) { if (error.code !== 'EEXIST') throw error }
+  if ((await fs.lstat(filename)).isSymbolicLink()) throw new Error('Refusing a linked Redis configuration.')
+  const fields = new Map(), allowed = new Set(['bind', 'port', 'requirepass', 'dir', 'appendonly', 'save', 'protected-mode'])
+  try {
+    for (const line of (await fs.readFile(filename, 'utf8')).split(/\r?\n/)) {
+      const text = line.trim(); if (!text || text.startsWith('#')) continue
+      const matched = text.match(/^(\S+)\s+(.+)$/)
+      if (!matched || !allowed.has(matched[1]) || (fields.has(matched[1]) && matched[1] !== 'save')) throw new Error('Unsupported directive')
+      fields.set(matched[1], matched[2])
+    }
+    const decode = value => value?.startsWith('"') ? JSON.parse(value) : value
+    const normalize = value => process.platform === 'win32' ? path.resolve(value).toLowerCase() : path.resolve(value)
+    const binds = String(fields.get('bind') || '').split(/\s+/)
+    if (!binds.includes('127.0.0.1') || !binds.every(host => ['127.0.0.1', '::1'].includes(host))
+        || Number(fields.get('port')) !== Number(config.TWINKLE_REDIS_PORT)
+        || decode(fields.get('requirepass')) !== config.TWINKLE_REDIS_PASSWORD
+        || normalize(decode(fields.get('dir'))) !== normalize(directory)) throw new Error('Configuration mismatch')
+  } catch { throw new Error('Existing Redis configuration is not compatible with this owned loopback instance; it was preserved. Review it locally or manage the service separately.') }
+  return filename
+}
+
 /** Start installed local Redis/MinIO binaries; never install services or change remote machines. */
 export async function localDependencies(root, config) {
   const local = host => host === '127.0.0.1' || host === 'localhost'
   if (!local(config.TWINKLE_REDIS_HOST)) throw new Error('deps-local only manages loopback dependencies.')
+  const { endpoint, apiPort, consolePort } = localMinioPorts(config)
   try { await redisPing(config) } catch {
     const redis = config.TWINKLE_REDIS_COMMAND
     if (!redis) throw new Error('Set TWINKLE_REDIS_COMMAND locally to an installed redis-server binary, or use Docker Compose.')
-    const filename = path.join(root, '.twinkle/redis.conf')
-    const directory = path.join(root, '.twinkle').replaceAll('\\', '/')
-    await fs.writeFile(filename, `bind 127.0.0.1\nport ${Number(config.TWINKLE_REDIS_PORT)}\nrequirepass ${JSON.stringify(config.TWINKLE_REDIS_PASSWORD)}\ndir ${JSON.stringify(directory)}\nappendonly no\n`, { mode: 0o600 })
+    // An authentication failure on an occupied port is not permission to replace its config or process.
+    await requireFreePort(config.TWINKLE_REDIS_PORT)
+    const filename = await prepareRedisConfig(root, config)
     const pid = await launch(root, 'redis', redis, [filename], config)
     await fs.writeFile(path.join(root, '.twinkle/redis-runtime.json'), JSON.stringify({ pid, identity: filename }))
     await delay(1000)
     await redisPing(config)
   }
-  const endpoint = new URL(config.TWINKLE_MINIO_ENDPOINT)
-  if (!local(endpoint.hostname)) throw new Error('deps-local never manages a remote MinIO server.')
   let running = false
   try { running = (await fetch(`${endpoint.origin}/minio/health/live`, { signal: AbortSignal.timeout(2000) })).ok } catch { /* start below */ }
   if (!running) {
+    await requireFreePort(apiPort)
+    await requireFreePort(consolePort)
     const binary = config.TWINKLE_MINIO_COMMAND || path.join(root, '.twinkle/bin', process.platform === 'win32' ? 'minio.exe' : 'minio')
     await fs.access(binary).catch(() => { throw new Error('MinIO binary not found. Set TWINKLE_MINIO_COMMAND locally, or use Docker Compose. No untrusted binary is downloaded automatically.') })
     const directory = path.join(root, '.twinkle/minio-data')
+    for (const managed of [path.join(root, '.twinkle'), directory]) {
+      try { if ((await fs.lstat(managed)).isSymbolicLink()) throw new Error('Refusing linked local MinIO data directories.') }
+      catch (error) { if (error.code !== 'ENOENT') throw error }
+    }
     await fs.mkdir(directory, { recursive: true })
-    const pid = await launch(root, 'minio', binary, ['server', directory, '--address', `127.0.0.1:${endpoint.port || 19000}`, '--console-address', '127.0.0.1:19001'], {
+    const pid = await launch(root, 'minio', binary, ['server', directory, '--address', `127.0.0.1:${apiPort}`, '--console-address', `127.0.0.1:${consolePort}`], {
       ...config, MINIO_ROOT_USER: config.TWINKLE_MINIO_ACCESS_KEY, MINIO_ROOT_PASSWORD: config.TWINKLE_MINIO_SECRET_KEY,
     })
     await fs.writeFile(path.join(root, '.twinkle/minio-runtime.json'), JSON.stringify({ pid, identity: directory }))
@@ -150,7 +233,7 @@ export async function requireFreePort(port) {
   if (!Number.isInteger(Number(port)) || Number(port) < 1 || Number(port) > 65535) throw new Error('Invalid backend port.')
   await new Promise((resolve, reject) => {
     const server = net.createServer()
-    server.once('error', () => reject(new Error(`Port ${port} is occupied; configure another TWINKLE_PORT. No existing process was stopped.`)))
+    server.once('error', () => reject(new Error(`Port ${port} is occupied; configure the corresponding Twinkle service port. No existing process was stopped.`)))
     server.listen(Number(port), '127.0.0.1', () => server.close(resolve))
   })
 }
@@ -203,6 +286,8 @@ export async function startBackend(root, config) {
 /** Start a real Vite frontend pointing at this backend, not a mock API. */
 export async function startFrontend(root, config) {
   const frontend = config.TWINKLE_FRONTEND_DIR || path.resolve(root, '../twinkle-vue')
+  const port = Number(config.TWINKLE_FRONTEND_PORT ?? 5173)
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid frontend port; no owned process was stopped.')
   const identity = path.join(frontend, 'node_modules/vite/bin/vite.js')
   try { await fs.access(identity) } catch {
     await fs.access(path.join(frontend, 'package-lock.json')).catch(() => { throw new Error('Twinkle Vue workspace or lockfile is missing. Set TWINKLE_FRONTEND_DIR locally.') })
@@ -216,19 +301,19 @@ export async function startFrontend(root, config) {
   const filename = path.join(root, '.twinkle/frontend-runtime.json')
   let previous
   try { previous = JSON.parse(await fs.readFile(filename, 'utf8')) } catch { /* first start */ }
-  if (previous && (previous.backendPort !== Number(config.TWINKLE_PORT) || previous.identity !== identity)) {
+  if (previous && (previous.port !== port || previous.backendPort !== Number(config.TWINKLE_PORT) || previous.identity !== identity)) {
     await stop(root, 'frontend'); previous = undefined
   }
   if (!previous || !await ownsProcess(previous)) {
-    await requireFreePort(5173)
-    const pid = await launch(root, 'frontend', process.execPath, [identity, '--host', '127.0.0.1', '--port', '5173'], {
+    await requireFreePort(port)
+    const pid = await launch(root, 'frontend', process.execPath, [identity, '--host', '127.0.0.1', '--port', String(port)], {
       ...process.env, TWINKLE_API_TARGET: `http://127.0.0.1:${config.TWINKLE_PORT}`,
     }, frontend)
-    await fs.writeFile(filename, JSON.stringify({ pid, identity, port: 5173, backendPort: Number(config.TWINKLE_PORT) }))
-    console.log(`Twinkle Vue started: PID ${pid}, http://127.0.0.1:5173`)
+    await fs.writeFile(filename, JSON.stringify({ pid, identity, port, backendPort: Number(config.TWINKLE_PORT) }))
+    console.log(`Twinkle Vue started: PID ${pid}, http://127.0.0.1:${port}`)
   }
   const runtime = JSON.parse(await fs.readFile(filename, 'utf8'))
-  await waitFor('http://127.0.0.1:5173', 30_000, false, async () => {
+  await waitFor(`http://127.0.0.1:${port}`, 30_000, false, async () => {
     try { process.kill(runtime.pid, 0); return true } catch { return false }
   })
 }

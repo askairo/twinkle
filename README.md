@@ -2,68 +2,79 @@
 
 **Build something bright.**
 
-一个基于 Java 17 / Spring Boot 3 的通用脚手架，配套现代 Vue 3 / TypeScript / Tailwind CSS 4 工作空间。
+Java 25 / Spring Boot 4 通用后端脚手架，配套独立 Vue 3 / TypeScript / Tailwind 工作空间。
 
-## 已验证的开发闭环
+> **开发基线：固定 Activiti 9.1.0-alpha.98。该预发布依赖已接受用于开发，但尚未批准生产使用或发布。** 不使用浮动版本，不切换流程引擎。
 
-- 人员、公司/部门组织树、岗位、角色、菜单、字典、配置和权限。
-- 干净 Flyway 初始化：41 张应用基础表、25 张 Activiti 引擎表、Flyway 历史表，共 67 张。
-- 首次管理员随机密码与 BCrypt 散列；重复运行不重置账号、不重复种子。
-- 通用申请：草稿、提交、表达式跳过、上一/指定历史节点驳回、重新提交、审批结束和作废。
-- 私有 MinIO：上传、授权下载、短期签名链接；默认不开放匿名桶。
-- 上下文感知并发、分片工具、Excel、附件、业务编码、Quartz 与代码生成基础模块。
+## 核心能力与边界
 
-**验证范围是本地开发环境，不等于生产就绪。** 当前已通过 Java 21 项测试、工具 12 项测试、前端 6 项测试、12 组真实接口场景、7 组真实浏览器场景与初始化幂等验证。Docker、真实 macOS/Linux、复杂并行会签以及所有存量工具接口未做全量验收。
+- 人员、公司/部门、岗位、角色、菜单、字典、配置、方法权限与字段脱敏。
+- 非破坏性 Flyway V1—V7：67 张持久表；保留已有账号、密码、配置、流程版本和数据。
+- 通用申请：草稿、提交、表达式跳过、上一/指定历史节点驳回、重提、完成与作废。
+- 私有 MinIO：授权上传下载、短期签名链接、对象归属检查，不开放匿名桶。
+- 上下文感知并发、Excel、附件、业务编码、Quartz 与代码生成基础模块。
+
+本体的本地验证包括真实 MySQL、事务回滚、权限、审批、MinIO、Chrome、重复初始化及旧 Activiti8 数据/在途/JSON历史演练；不是生产、安全、全平台或全部旧工具/模板认证。派生工程必须单独验证，不能继承本体的通过结论。
+
+## 固定平台
+
+| 项目 | 开发基线 |
+| --- | --- |
+| JDK / Maven | JDK 25 LTS / Maven 3.9.x |
+| Spring Boot / Activiti | 4.0.7 / 9.1.0-alpha.98 |
+| MySQL / JDBC | 9.7 LTS（已实测9.7.4）/ Connector9.7.0 |
+| 默认 HTTP / Spring cache JSON | Jackson3；旧第三方链仍保留Jackson2 |
+| MyBatis-Plus | 3.5.16，暂不混入3.5.17的包名迁移 |
+
+完整说明见[开发基线与兼容约束](docs/development-baseline.md)。
 
 ## 快速开始
 
-准备 Java 17、Maven 3.9+、Node 22.12+（推荐 Node 24 LTS）。后端和 `twinkle-vue` 通常放在同级目录；其他位置可在本地配置设置 `TWINKLE_FRONTEND_DIR`。
+准备可信 JDK25、Maven3.9.x、Node22.12+（推荐Node24 LTS），以及独立 MySQL9.7、Redis、MinIO。工具不安装系统软件、不修改全局环境、不注册服务。
 
 ```powershell
+.\scripts\bootstrap.ps1 configure --java-home "D:\tools\jdk-25"
 .\scripts\bootstrap.ps1 doctor
-.\scripts\bootstrap.ps1 configure
-# 本机编辑 .twinkle/env.json，配置已有 MySQL 和本地 Redis/MinIO 二进制路径
+# 在本机编辑 .twinkle/env.json：选择独立数据库、端口与可信 Redis/MinIO 路径
 .\scripts\bootstrap.ps1 up --local-deps
 ```
 
 ```sh
+sh scripts/bootstrap.sh configure --java-home /opt/jdk-25
 sh scripts/bootstrap.sh doctor
-sh scripts/bootstrap.sh configure
 sh scripts/bootstrap.sh up --local-deps
 ```
 
-- 凭据只存被忽略的 `.twinkle/env.json`；不要提交、截图或分享该文件。
-- 已有 MySQL 仅创建/使用配置指定的独立数据库，不修改其他库。
-- `up` 默认执行 `mvn clean verify`，等待真实数据库、管理员、流程、存储和 HTTP 健康后才报告成功。
-- 首次缺少项目依赖时安装锁定的 npm 依赖；不会自动安装系统软件或注册系统服务。
-- 已完成构建的开发重启可用 `up --skip-build --local-deps`。
-- `stop` 只停止身份核验后的本工作区前后端进程；保留数据库、存储和依赖。
+- `TWINKLE_JAVA_HOME`仅对工具子进程生效；doctor核对java、javac和Maven实际JVM，不能用PATH的Java25掩盖Maven17。
+- 本地秘密仅存被忽略的`.twinkle/env.json`，不要提交、分享、截图或放入前端`VITE_*`。
+- Windows限制`.twinkle` ACL为当前用户和SYSTEM；Unix新文件使用600。
+- MySQL9.7系列在建库前检查；不替换或升级原数据库，也不自动接管非Flyway非空库。
+- `up`默认完整`mvn clean verify`；就绪需要本进程、数据库/迁移、管理员、流程及存储健康均通过。
+- 已验证产物重启可用`up --skip-build --local-deps`；旧配置、密码与数据不重置。
+- `stop`只停止身份确认的本工作区前后端，不删数据、不停其他应用或依赖。
 
-默认前端 `http://127.0.0.1:5173`；后端端口由 `TWINKLE_PORT` 指定。以启动输出为准。管理员账号为本地 `TWINKLE_ADMIN_USERNAME`，初始密码见 `TWINKLE_ADMIN_PASSWORD`，不内置公开演示密码。
+默认前端5173，可用`--frontend-port`或`TWINKLE_FRONTEND_PORT`调整；后端由`TWINKLE_PORT`指定。前端通常是同级`twinkle-vue`，其他位置配置`TWINKLE_FRONTEND_DIR`。端口占用时失败关闭，不杀占用进程。
 
-## 数据库与验证
-
-[数据库说明](database/README.md) · [初始化手册](docs/initialization.md) · [架构与共享能力](docs/project.md) · [开发约定](AGENTS.md)
+## 检查与生成
 
 ```sh
 npm test
+node scripts/twinkle.mjs build
+npm run test:integration
 npm run verify:init
+node scripts/twinkle.mjs create --name my-app --package com.example.app --target <new-path> --dry-run
 ```
 
-写入式接口/浏览器测试仅允许显式命名的 `_verify_` / `_accept_` 隔离库，不能指向主工作库或生产库。主工作区可使用浏览器测试的 `--read-only` 模式。
+集成/写入式测试只接受专用验证库与端点，先阅读[初始化手册](docs/initialization.md)。默认构建不连接数据库；显式集成验证才运行真实服务测试。
 
-本机实际使用 MySQL 5.7 验证；脚本采用 5.7/8.4 兼容语法，推荐新部署使用 MySQL 8.4 LTS。不要为运行脚手架擅自升级已有数据库。
+项目生成不复制配置、密码、数据、Git或缓存；会重写Java/Velocity包引用、模块名及独立数据库/桶/缓存默认值。业务代码生成器的全部旧模板与分层规范尚未完成全面验收，不等于新增了前后端成对生成器。
 
-## 安全与品牌
+## 文档与安全
 
-产品品牌为 **Twinkle**。旧业务示例与硬编码演示账号已移出；不把公司标识、私有端点、真实人员或秘密配置作为模板数据。内置审计输出仅包含文件路径和规则，不显示秘密值。
+[初始化](docs/initialization.md) · [数据库与升级](database/README.md) · [开发基线](docs/development-baseline.md) · [架构](docs/project.md) · [约定](AGENTS.md)
 
-第三方许可证及必要版权保留。Activiti 官方 SQL 的来源及 Apache 2.0 许可见 [数据库第三方声明](database/THIRD-PARTY-NOTICES.md)。已有 Git 历史未重写，公开发布前仍需历史、数据、依赖与许可复核，详见 [LICENSE](LICENSE)。
-
----
+保留第三方许可及版权。官方SQL及项目自有补充迁移来源见[第三方说明](database/THIRD-PARTY-NOTICES.md)。当前快照扫描不等于Git历史、所有依赖、许可证或生产安全认证；已有历史不自动重写。参见[LICENSE](LICENSE)。
 
 ## English
 
-Twinkle is a modular Spring Boot scaffold with a Vue / TypeScript / Tailwind workspace. Clean database provisioning, private MinIO storage, reusable approval flows and the core administration screens have been exercised against real local services and Chrome, not mocked success responses.
-
-Initialization is non-destructive and repeatable. Credentials stay in ignored local configuration. The tested local-development scope is documented above; it is not a production-readiness or cross-platform certification.
+Twinkle is a Java25 / Spring Boot4 scaffold with a separate Vue/TypeScript/Tailwind workspace. Activiti9.1.0-alpha.98 is a fixed **development-only** baseline, not production-approved. Initialization preserves existing configuration, credentials, data and process versions. Tests against new instances do not substitute for legacy-data migration verification or cross-platform certification.

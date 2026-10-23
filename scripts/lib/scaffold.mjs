@@ -1,10 +1,10 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
-import { randomBytes } from 'node:crypto'
+import { randomBytes, createHash } from 'node:crypto'
 
 export const excludedNames = new Set(['.git', '.idea', '.vscode', '.twinkle', 'node_modules', 'target', 'dist', 'logs', 'tools', 'bin'])
 const excluded = name => excludedNames.has(name) || name.startsWith('.tmp') || name === '.env' || (name.startsWith('.env.') && name !== '.env.example') || /\.(log|class|jar|zip|xlsx|pdf)$/i.test(name)
-const textExtensions = new Set(['.java', '.xml', '.yml', '.yaml', '.properties', '.sql', '.md', '.json', '.mjs', '.ts', '.vue', '.css', '.html', '.txt', '.ps1', '.sh', '.svg', '.bpmn'])
+const textExtensions = new Set(['.java', '.xml', '.yml', '.yaml', '.properties', '.sql', '.md', '.json', '.mjs', '.ts', '.vue', '.css', '.html', '.txt', '.ps1', '.sh', '.svg', '.bpmn', '.vm'])
 
 /** Validate template parameters before touching the output directory. */
 export function validateIdentity(name, packageName) {
@@ -70,6 +70,8 @@ export async function configure(root, options = {}) {
     TWINKLE_REDIS_PASSWORD: randomBytes(24).toString('hex'),
     TWINKLE_TOKEN_SECRET: randomBytes(48).toString('hex'),
     TWINKLE_PORT: String(options.port || '8080'),
+    TWINKLE_FRONTEND_PORT: String(options.frontendPort || '5173'),
+    TWINKLE_JAVA_HOME: options.javaHome || '',
     TWINKLE_STORAGE_PROVIDER: 'minio',
     TWINKLE_STORAGE_BUCKET: 'twinkle',
     TWINKLE_MINIO_ENDPOINT: 'http://127.0.0.1:19000',
@@ -78,9 +80,14 @@ export async function configure(root, options = {}) {
     TWINKLE_ADMIN_USERNAME: 'admin',
     TWINKLE_ADMIN_PASSWORD: randomBytes(18).toString('hex'),
   }
-  for (const key of ['TWINKLE_MYSQL_PORT', 'TWINKLE_REDIS_PORT', 'TWINKLE_PORT']) {
+  for (const key of ['TWINKLE_MYSQL_PORT', 'TWINKLE_REDIS_PORT', 'TWINKLE_PORT', 'TWINKLE_FRONTEND_PORT']) {
     const port = Number(config[key])
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(`Invalid port: ${key}`)
+  }
+  if (typeof config.TWINKLE_JAVA_HOME !== 'string' || (config.TWINKLE_JAVA_HOME && (
+    !path.isAbsolute(config.TWINKLE_JAVA_HOME) || /[\0\r\n"]/.test(config.TWINKLE_JAVA_HOME)
+    || (process.platform === 'win32' ? /[;&|<>^%!]/.test(config.TWINKLE_JAVA_HOME) : config.TWINKLE_JAVA_HOME.includes(':'))))) {
+    throw new Error('JDK home must be an absolute local directory path; no configuration file was created.')
   }
   try {
     await fs.writeFile(filename, JSON.stringify(config, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
@@ -114,6 +121,37 @@ export async function planProject(source, target, name, packageName) {
   return { source: realSource, target: absoluteTarget, files: planned, name, packageName }
 }
 
+/**
+ * Render package/module references and independent defaults without changing upstream copyright credits.
+ * @param {string} relative Source-relative filename.
+ * @param {string} text Original template text.
+ * @param {object} plan Validated project identity and generation plan.
+ * @return {string} Text for a new project; existing databases/migrations are never edited in place.
+ */
+function renderProjectText(relative, text, plan) {
+  const databaseName = plan.name.replaceAll('-', '_')
+  const databaseUser = databaseName.length <= 32 ? databaseName : `${databaseName.slice(0, 24)}_${createHash('sha256').update(databaseName).digest('hex').slice(0, 6)}`
+  const accessKey = `app-${createHash('sha256').update(plan.name).digest('hex').slice(0, 16)}`
+  const filename = relative.replaceAll('\\', '/')
+  // Replace source references before inserting identity values that may themselves start with "twinkle-".
+  text = text.replaceAll('com.twinkle', plan.packageName)
+    .replaceAll('twinkle-', `${plan.name}-`)
+    .replaceAll('<artifactId>twinkle</artifactId>', `<artifactId>${plan.name}</artifactId>`)
+  if (filename === 'scripts/lib/scaffold.mjs') {
+    text = text.replaceAll("TWINKLE_MYSQL_DATABASE: 'twinkle'", `TWINKLE_MYSQL_DATABASE: '${databaseName}'`)
+      .replaceAll("TWINKLE_MYSQL_USER: 'twinkle'", `TWINKLE_MYSQL_USER: '${databaseUser}'`)
+      .replaceAll("TWINKLE_STORAGE_BUCKET: 'twinkle'", `TWINKLE_STORAGE_BUCKET: '${plan.name}-files'`)
+      .replaceAll(`TWINKLE_MINIO_ACCESS_KEY: '${plan.name}-local'`, `TWINKLE_MINIO_ACCESS_KEY: '${accessKey}'`)
+  }
+  if (filename.endsWith('/application.yml')) text = text.replace('    name: twinkle', `    name: ${plan.name}`)
+  if (filename.endsWith('/application-scaffold.yml')) text = text.replace('  name: Twinkle', `  name: ${plan.name}`)
+  return text.replaceAll('${TWINKLE_MYSQL_DATABASE:twinkle}', '${TWINKLE_MYSQL_DATABASE:' + databaseName + '}')
+    .replaceAll('${TWINKLE_MYSQL_USER:twinkle}', '${TWINKLE_MYSQL_USER:' + databaseUser + '}')
+    .replaceAll('${TWINKLE_STORAGE_BUCKET:twinkle}', '${TWINKLE_STORAGE_BUCKET:' + plan.name + '-files}')
+    .replaceAll('twinkle:cache:jackson3:v1::', `${plan.name}:cache:jackson3:v1::`)
+    .replaceAll('twinkle_boot4_verify_', `${databaseName}_boot4_verify_`)
+}
+
 /** Materialize a reviewed plan; exclusive writes prevent accidental overwrites. */
 export async function createProject(plan) {
   const findings = await audit(plan.source)
@@ -124,10 +162,7 @@ export async function createProject(plan) {
     await fs.mkdir(path.dirname(output), { recursive: true })
     let content = await fs.readFile(path.join(plan.source, file.source))
     if (textExtensions.has(path.extname(file.source))) {
-      content = Buffer.from(content.toString('utf8')
-        .replaceAll('com.twinkle', plan.packageName)
-        .replaceAll('twinkle-', `${plan.name}-`)
-        .replaceAll('<artifactId>twinkle</artifactId>', `<artifactId>${plan.name}</artifactId>`))
+      content = Buffer.from(renderProjectText(file.source, content.toString('utf8'), plan))
     }
     await fs.writeFile(output, content, { flag: 'wx' })
   }

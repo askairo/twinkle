@@ -1,6 +1,6 @@
 # Twinkle 架构与共享能力
 
-**Build something bright.** Java 17 / Spring Boot 3.5.4，独立配套 Twinkle Vue。编码约定见根目录 AGENTS.md，初始化见 initialization.md。
+**Build something bright.** Java25 / Spring Boot4.0.7 / 固定Activiti9.1.0-alpha.98开发基线，独立配套Twinkle Vue；不用于生产发布。编码约定见AGENTS.md，初始化见initialization.md，矩阵见development-baseline.md。
 
 ## 模块
 
@@ -52,6 +52,8 @@ BPMN `processes/twinkle-application.bpmn20.xml`：申请 -> 可跳过初审 -> �
 
 ## 验证与边界
 
-Java 21 项、工具 12 项、前端 6 项、真实 HTTP 12 组、Chrome 7 组、主工作区只读浏览器 3 组，及重复初始化数据/密码/进程保持验证。
+已做Windows/JDK25/MySQL9.7本地核心HTTP/Chrome、真实事务/权限/审批/MinIO、重复初始化及旧8在途/JSON历史迁移专项验证。当前改动必须重新跑相应测试；不沿用旧Java17/MySQL5.7阶段结果作为新基线证明。
 
-本次在 Windows + MySQL 5.7.31 + 本地 MinIO 运行，不自动安装系统服务或修改远程机器。生产安全、SQL/实体全面审计、旧 Git 历史与第三方许可、所有存量模板/接口及跨平台验收仍需单独完成。
+Spring cache采用版本化Jackson3协议及按reader Bean的资源隔离；RedisTemplate会话/配置不统一改键。V7只补历史JSON类型元数据转换，正文/Blob不变。详见development-baseline.md。
+
+不自动安装系统服务或修改远程机器。生产、5.7数据搬迁、SQL/实体全面审计、旧Git历史与第三方许可、所有存量模板/接口、完整派生成对工程和跨平台验收仍单独完成；不把项目生成器的包名/模块重写通过当成全部业务模板规范化通过。

@@ -4,7 +4,7 @@ package ${packageName}.domain.dto;
 import ${import};
 #end
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.znder.common.core.domain.DataScopeSQL;
+import com.twinkle.common.core.domain.DataScopeSQL;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import lombok.AllArgsConstructor;

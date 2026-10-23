@@ -1,7 +1,7 @@
 package com.twinkle.common.annotation.field;
 
 import com.fasterxml.jackson.annotation.JacksonAnnotationsInside;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 import com.twinkle.common.config.serializer.FieldPermissionJsonSerializer;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

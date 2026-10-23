@@ -3,7 +3,7 @@ package ${packageName}.appservice;
 import cn.hutool.core.bean.BeanUtil;
 #if($table.sub)
 import java.util.ArrayList;
-import com.znder.common.utils.StringUtils;
+import com.twinkle.common.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 import ${packageName}.domain.${subClassName};
 #end

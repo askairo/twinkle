@@ -1,4 +1,4 @@
-# Twinkle production profile. Schema changes must be reviewed before deployment.
+# Reserved production-style settings. The Activiti alpha development baseline is NOT approved for production.
 spring:
   config:
     import: classpath:application-scaffold.yml
@@ -11,5 +11,3 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
-knife4j:
-  enable: false

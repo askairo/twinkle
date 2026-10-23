@@ -87,6 +87,12 @@ spring:
     job-store-type: memory
   flyway:
     enabled: true
+    # Dedicated migration connections avoid Druid discarding a pooled connection when
+    # Flyway probes optional performance_schema privileges denied to the limited DB user.
+    # Runtime and migration credentials remain scoped to the same isolated schema.
+    url: ${spring.datasource.druid.master.url}
+    user: ${TWINKLE_MYSQL_USER:twinkle}
+    password: ${TWINKLE_MYSQL_PASSWORD}
     locations: classpath:db/migration
     baseline-on-migrate: false
     validate-on-migrate: true
@@ -97,10 +103,6 @@ spring:
     history-level: full
     db-history-used: true
     check-process-definitions: false
-  boot:
-    admin:
-      client:
-        enabled: false
 
 mybatis-plus:
   typeAliasesPackage: com.twinkle.**.domain
@@ -123,10 +125,6 @@ springdoc:
   api-docs:
     path: /v3/api-docs
   default-flat-param-object: true
-knife4j:
-  enable: true
-  setting:
-    language: zh_cn
 http:
   client:
     connect-timeout: 5000

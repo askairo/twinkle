@@ -1,81 +1,94 @@
 # Twinkle 初始化与运行
 
-## 1. 配置
+> 固定Activiti9.1.0-alpha.98开发基线，不用于生产发布。矩阵见[development-baseline.md](development-baseline.md)。
 
-运行 `scripts/bootstrap.ps1 configure`（Shell 使用 `sh scripts/bootstrap.sh configure`）。只在缺失时创建 `.twinkle/env.json`，重复不覆盖，端口与标识符先校验。
+## 1. 本地配置与工具链
 
-主要本地字段：
-
-- `TWINKLE_MYSQL_HOST/PORT/DATABASE/USER/PASSWORD`：已有 MySQL；初始化只操作专用库。
-- `TWINKLE_REDIS_HOST/PORT/PASSWORD`、`TWINKLE_REDIS_COMMAND`：已有隔离 Redis 或本地可执行文件。
-- `TWINKLE_MINIO_ENDPOINT/ACCESS_KEY/SECRET_KEY`、`TWINKLE_STORAGE_BUCKET`：私有 S3 存储。
-- `TWINKLE_MINIO_COMMAND`：可选，本地 MinIO 路径，默认 `.twinkle/bin/minio[.exe]`。
-- `TWINKLE_ADMIN_USERNAME/PASSWORD`：首次管理员，随机生成，不回显。
-- `TWINKLE_TOKEN_SECRET`：随机 JWT 密钥，不与其他环境共用。
-- `TWINKLE_PORT`：应用端口；`TWINKLE_FRONTEND_DIR`：非同级前端目录。
-
-不要通过 CLI 参数传密码，不要将秘密放入前端 VITE_*。Unix 新配置文件权限为 600；Windows 应将文件 ACL 限制为当前用户与 SYSTEM。当前已配置机器的凭据文件已做此限制。
-
-## 2. 依赖路径
-
-### 已有 MySQL + 本地 Redis/MinIO
+`configure`只在缺失时创建`.twinkle/env.json`，重复不覆盖；非法端口/JDK路径不写配置。
 
 ```powershell
-.\scripts\bootstrap.ps1 up --local-deps
+.\scripts\bootstrap.ps1 configure --java-home "D:\tools\jdk-25" --port 18081 --frontend-port 5174
+.\scripts\bootstrap.ps1 doctor
 ```
 
-不安装系统软件、不注册服务、不修改远程服务器。Redis 和 MinIO 使用本工作区数据目录及回环监听；已有可用依赖不会被覆盖。需事先准备可信二进制并设置路径。
+Shell入口为`sh scripts/bootstrap.sh`。Node22.12+（推荐24 LTS）、JDK25、Maven3.9.x；无需修改全局JAVA_HOME/PATH。项目选择顺序为`TWINKLE_JAVA_HOME`、显式`TWINKLE_JAVA_COMMAND`对应JDK、已有JAVA_HOME/PATH；存在冲突时实际版本检查拒绝，不默默混用。
 
-MinIO 社区 Windows 预编译下载已撤下。本次验证机器使用固定官方源码标签 `RELEASE.2025-09-07T16-13-09Z` 构建本地二进制；这不代表脚本会自动下载或执行任意第三方二进制。服务独立运行，不修改数据库服务器。
+Doctor不连接数据库，核对java/javac/Maven实际JVM。普通build/test和init构建在子进程选择项目JDK；start及`--skip-build`仍校验运行Java。直接调用Maven也受Enforcer约束；工具可用不等于版本正确。
 
-### Docker（可选，当前机器未执行）
+主要字段：
 
-默认配置为 MySQL 8.4 / Redis 7 / MinIO，运行 `deps`，再运行 `up`。Compose 仅监听回环地址并保留数据卷；MinIO 就绪由 Node 从外部健康检查，不假设镜像内含 curl。若配置使用现有 root 数据库连接，工具拒绝用 Docker 替换它。
+- `TWINKLE_JAVA_HOME`：可信JDK25绝对路径；`TWINKLE_JAVA_COMMAND`为可选Java可执行文件路径，不接受命令行参数。
+- `TWINKLE_MYSQL_HOST/PORT/DATABASE/USER/PASSWORD`：独立MySQL9.7与仅目标schema权限账号；不直接照搬root连接。
+- `TWINKLE_REDIS_HOST/PORT/PASSWORD/COMMAND`：独立Redis及可信可执行文件路径。默认原始键空间不应跨项目共用。
+- `TWINKLE_MINIO_ENDPOINT/ACCESS_KEY/SECRET_KEY`、`TWINKLE_STORAGE_BUCKET`：私有MinIO；`TWINKLE_MINIO_COMMAND`可指定可信本地二进制。
+- `TWINKLE_MINIO_CONSOLE_PORT`：可选，默认API端口+1；API/console必须不同，不能固定占用另一个实例19001。
+- `TWINKLE_PORT`、`TWINKLE_FRONTEND_PORT`、`TWINKLE_FRONTEND_DIR`：后端/前端端口及非同级前端路径。
+- `TWINKLE_ADMIN_USERNAME/PASSWORD`、`TWINKLE_TOKEN_SECRET`：首次管理员及独立环境JWT秘密。存在账号不重置密码。
 
-## 3. 初始化流程
+不通过CLI传密码，不放入VITE_*、截图或源代码。Unix新文件600，Windows应将`.twinkle` ACL限当前用户和SYSTEM；脚本不宣称POSIX mode可替代Windows ACL。
 
-1. 检查配置、依赖认证和存储健康。
-2. 验证数据库标识，创建独立库；拒绝接管非 Flyway 管理的非空库。
-3. 默认 `mvn clean verify`；避免跨模块常量内联及旧打包产物导致伪验证。
-4. 启动后等待本进程存活、HTTP 健康、Flyway 成功、管理员和流程定义实际存在。
-5. MinIO 仅创建缺失的私有桶，既有桶不改变权限和内容。
-6. 管理员存在则保留原密码；流程定义存在则不反复部署。
-7. 安装缺失的锁定前端项目依赖，启动真实 Vite 代理，不向前端进程传本地数据库凭据。
+## 2. 已有服务与本地二进制
 
-成功记录 `.twinkle/initialization.json`；进程记录 `*-runtime.json`；日志为 `.twinkle/backend.log`、`frontend.log` 等。凭据不进入这些结果文件。
+```sh
+node scripts/twinkle.mjs up --local-deps
+```
 
-## 4. 日常命令
+提前准备独立MySQL9.7、专用库/账号、可信Redis/MinIO二进制；工具不自动安装MySQL、下载任意程序、注册服务或改远程机器。MinIO默认路径`.twinkle/bin/minio[.exe]`，也可在本地配置指定。
 
-- `doctor`：工具链检查，不访问数据库。
-- `configure`：幂等创建本地配置。
-- `deps-local`：启动已有本地 Redis/MinIO 二进制。
-- `init`：迁移、构建、后端启动和实际验收。
-- `up`：init + 前端；已验证产物可加 `--skip-build`。
-- `start` / `frontend`：分别启动现有产物或前端。
-- `stop`：仅停止已核验命令身份的本工作区前后端，不删库、不停其他应用。
-- `audit`：只输出命中路径与规则，不输出秘密。
+本地依赖只管理回环地址。Redis认证失败且端口占用时拒绝，不改已有redis.conf或替换进程；MinIO启动前检查API和console端口。已可用服务不覆盖。MinIO健康检查不能代替最终私有桶认证；应用最终就绪还要通过存储健康。
 
-端口被占用时拒绝启动，不杀占用进程，也不把其他应用的健康响应当成功。改变端口后前端代理会重启并对齐。
+验证曾使用从官方固定标签`RELEASE.2025-09-07T16-13-09Z`构建的便携MinIO；这不是脚本自动下载/构建能力，也不是系统安装。
 
-## 5. 验证
+## 3. Docker开发模板（可选，未做实机验收）
+
+配置好本地秘密后运行`deps`，再`up`。模板固定MySQL9.7.4、Redis7与MinIO标签；仅回环端口和持久卷，不假设镜像内有curl。
+
+Docker项目按工作目录派生独立标识，MySQL使用新的mysql97卷名，不把旧MySQL8卷直接挂进9。工具拒绝root连接、3306、远程目标及端口占用，不停止/重建其他项目。已有旧服务/数据使用已有服务路线，不以`deps`作为原地升级命令。改配置或已有容器需要先人工核对，不自动清卷或修复数据库。
+
+MinIO容器端口由endpoint与console设置传入；已有TLS服务不由这个HTTP开发模板接管。Docker失败或部分创建不等于就绪，不能用此模板声称生产或跨平台通过。
+
+## 4. 初始化顺序与安全
+
+1. 校验适用JDK/编译器/Maven；旧JDK在启动依赖或写数据库前失败。
+2. 按显式`--local-deps`检查/准备本工作区依赖并认证；不杀占用者。
+3. 查询MySQL实际版本，9.7策略在任何CREATE之前检查；仅创建指定schema，非Flyway非空库拒绝接管。
+4. 默认完整`mvn clean verify`，不以旧target包或模块缓存假装新构建。
+5. 启动并核验本进程存活、HTTP健康、迁移、管理员和定义存在；MinIO仅创建缺失私有桶，不改既有策略/对象。
+6. 已有账号/密码/配置/数据/流程版本保留；没有reset/drop/repair默认命令。
+7. 前端安装锁定依赖、按指定端口代理当前后端，不传本地数据库配置给前端进程。
+
+记录`.twinkle/initialization.json`、`*-runtime.json`及本地日志。日志/结果不应含秘密。Windows进程退出与端口释放可能有短窗口；占用时仍失败关闭，确认本任务端口释放后重试，不扩大进程清理范围。
+
+## 5. 日常与验证命令
+
+| 命令 | 含义 |
+| --- | --- |
+| doctor / configure / audit | 工具实际版本、幂等本地配置、路径/规则形式审计 |
+| build / test | 项目JDK下完整clean verify / 单测，不自动连真实数据库 |
+| integration | `clean verify -Pcompatibility-it`，显式真实服务集成 |
+| init / up | 后端初始化 / 加前端；已验收产物可`--skip-build` |
+| start / frontend | 现有产物或前端，start仍检查运行JDK和DB版本 |
+| stop | 只停本工作区身份确认的前后端；依赖/数据保留 |
+| deps-local / deps | 已有可信二进制 / 新开发Docker依赖，不是版本升级命令 |
 
 ```sh
 npm test
+node scripts/twinkle.mjs build
+npm run test:integration
 npm run verify:init
+npm run smoke
 ```
 
-verify:init 验证重复启动不重复基础数据、不重置管理员、不重复后端、不改本地配置，非法输入安全失败。
+Java默认构建只运行单元测试；`compatibility-it`才显式启用真实IT，旧`boot4-spike-it`作为有效别名保留，不能因改名静默漏跑。测试在Spring刷新/Flyway前校验专用schema前缀、回环MySQL13384、Redis17379和MinIO19100；普通工作库/其他端点会被拒绝。不要关闭guard去测真实业务库。
 
-写入式 `npm run smoke` 只允许明确命名的 `_verify_` / `_accept_` 库，并核对正在运行的实例确实使用该库；覆盖人员/角色/组织/菜单/字典/配置、验证码开关、私有存储、完整审批/驳回与权限。验证样例仅留在新建隔离库，不清理用户原有库。
+Smoke和浏览器写入测试要求`_verify_`/`_accept_`库并核对实际运行目标。前端可用`test:e2e -- --read-only`做只读检查。验证不是清理用户数据的授权。
 
-前端 `npm run test:e2e` 同样限制隔离库；主工作库使用 `npm run test:e2e -- --read-only`。浏览器测试会真实操作配置、部署流程和申请，仅应在验证库运行。
+## 6. 新项目生成
 
-## 6. 派生工程
+```sh
+node scripts/twinkle.mjs create --name my-app --package com.example.app --target <new-path> --dry-run
+```
 
-`create --name my-app --package com.example.app --target <new-path> --dry-run` 可先规划后端输出。实际生成先过审计，不覆盖现有目录，不跟随符号链接，不复制机器配置/Git/缓存。
+实际生成先审计，不覆盖现有目录/源目录，不跟随符号链接，不复制`.git/.twinkle/node_modules/target`、环境文件或数据。Java与Velocity文本包引用、模块名、独立数据库/桶/缓存默认值被重写；新项目仍需配置独立服务、随机秘密与专属端口并重新验证。
 
-当前完整验收对象是 Twinkle 本体；派生新名称工程及前后端成对生成尚未完成端到端认证，不能把本体启动验收当作派生工程验收。
-
-## 7. 边界
-
-已验证 Windows + 本地 MySQL + 本地 MinIO。Shell、Docker、8.4 实机和复杂并行会签仍未验证。MinIO 默认禁用远程 URL 导入；阿里专属预览/图像处理与旧分片上传不是本次验证能力，不能伪装成通用 MinIO 功能。
+目前是从Twinkle模板派生后端项目；派生项目再次充当任意模板、全部业务生成模板、前后端成对生成、多平台与生产并非本轮承诺。

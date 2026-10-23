@@ -2,7 +2,7 @@
 # Bootstrap injects local secrets into Compose without putting them in CLI arguments.
 services:
   mysql:
-    image: mysql:8.4
+    image: mysql:9.7.4
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     environment:
       MYSQL_DATABASE: ${TWINKLE_MYSQL_DATABASE:?Run Twinkle configure}
@@ -12,7 +12,8 @@ services:
     ports:
       - "127.0.0.1:${TWINKLE_MYSQL_PORT:-13306}:3306"
     volumes:
-      - twinkle-mysql:/var/lib/mysql
+      # New volume identity: never mount an older MySQL8 data directory into MySQL9 automatically.
+      - twinkle-mysql97:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --user=\"$$MYSQL_USER\" --database=\"$$MYSQL_DATABASE\" --execute='SELECT 1' >/dev/null 2>&1"]
       interval: 5s
@@ -40,12 +41,12 @@ services:
       MINIO_ROOT_USER: ${TWINKLE_MINIO_ACCESS_KEY:?Run Twinkle configure}
       MINIO_ROOT_PASSWORD: ${TWINKLE_MINIO_SECRET_KEY:?Run Twinkle configure}
     ports:
-      - "127.0.0.1:19000:9000"
-      - "127.0.0.1:19001:9001"
+      - "127.0.0.1:${TWINKLE_MINIO_PORT:-19000}:9000"
+      - "127.0.0.1:${TWINKLE_MINIO_CONSOLE_PORT:-19001}:9001"
     volumes:
       - twinkle-minio:/data
     # Readiness is checked from the Node bootstrap, without assuming curl exists in this image.
 volumes:
-  twinkle-mysql:
+  twinkle-mysql97:
   twinkle-redis:
   twinkle-minio:

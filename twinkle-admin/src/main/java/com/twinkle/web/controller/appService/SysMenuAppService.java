@@ -1,6 +1,6 @@
 package com.twinkle.web.controller.appService;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.twinkle.common.core.domain.entity.SysMenu;
 import com.twinkle.common.utils.DateUtils;
 import com.twinkle.system.service.ISysMenuService;
@@ -19,6 +19,12 @@ import org.springframework.web.multipart.MultipartFile;
 public class SysMenuAppService {
   @Autowired private ISysMenuService menuService;
 
+  /**
+   * Exports a menu tree with the Jackson 3 JSON implementation.
+   * @param resp download response
+   * @param menuId optional subtree root
+   * @throws IOException response stream failure
+   */
   public void doGetFile(HttpServletResponse resp, Long menuId) throws IOException {
 
     List<SysMenu> allMenuList = menuService.selectMenuList(1L);
@@ -30,7 +36,7 @@ public class SysMenuAppService {
     } else {
       sysMenu = findMenuInTree(menuTrees, menuId);
     }
-    ObjectMapper objectMapper = new ObjectMapper();
+    JsonMapper objectMapper = JsonMapper.builder().build();
     // 设置响应头
     resp.setContentType("application/json");
     resp.setCharacterEncoding("UTF-8");
@@ -70,6 +76,13 @@ public class SysMenuAppService {
     return null; // 没有找到
   }
 
+  /**
+   * Imports a menu JSON subtree.
+   * @param file uploaded JSON document
+   * @param menuId optional parent menu
+   * @return operation result
+   * @throws Exception malformed input or persistence failure
+   */
   public String importData(MultipartFile file, Long menuId) throws Exception {
     if (file.isEmpty()) {
       return "上传的文件不能为空";
@@ -79,7 +92,7 @@ public class SysMenuAppService {
       return "请上传JSON格式的文件";
     }
 
-    SysMenu sysMenu = new ObjectMapper().readValue(file.getInputStream(), SysMenu.class);
+    SysMenu sysMenu = JsonMapper.builder().build().readValue(file.getInputStream(), SysMenu.class);
     sysMenu.setMenuId(null);
     if (menuId != null) {
       sysMenu.setParentId(menuId);

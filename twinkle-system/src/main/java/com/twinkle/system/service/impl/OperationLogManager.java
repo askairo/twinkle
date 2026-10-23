@@ -1,8 +1,7 @@
 package com.twinkle.system.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
+import tools.jackson.databind.json.JsonMapper;
 import com.twinkle.common.annotation.EnableOperateLog;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.SecurityUtils;
@@ -76,12 +75,17 @@ public class OperationLogManager implements IOperationLogManager {
         return result.toString();
     }
 
+    /**
+     * Converts an operation snapshot using Jackson 3.
+     * @param obj snapshot object
+     * @return string-valued snapshot fields
+     */
     private Map<String, String> objectToMap(Object obj) {
         Map<String, String> convertedMap = new HashMap<>();
         try {
-            ObjectMapper objectMapper = new ObjectMapper();
+            JsonMapper objectMapper = JsonMapper.builder().build();
             Map<String, Object> originalMap = objectMapper.convertValue(obj,
-                    TypeFactory.defaultInstance().constructMapType(Map.class, String.class, Object.class));
+                    objectMapper.getTypeFactory().constructMapType(Map.class, String.class, Object.class));
             Object value;
             for (String key : originalMap.keySet()) {
                 value = originalMap.get(key);

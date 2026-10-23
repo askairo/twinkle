@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
+import { pathToFileURL } from 'node:url'
 import { validateIdentity, configure, planProject, createProject, listFiles, audit } from '../lib/scaffold.mjs'
 
 async function fixture(t) {
@@ -24,6 +25,8 @@ test('configure is idempotent and creates random secrets without replacing local
   const original = await fs.readFile(filename, 'utf8')
   const settings = JSON.parse(original)
   assert.equal(settings.TWINKLE_MYSQL_PORT, '13306')
+  assert.equal(settings.TWINKLE_FRONTEND_PORT, '5173')
+  assert.equal(settings.TWINKLE_JAVA_HOME, '')
   assert.ok(settings.TWINKLE_TOKEN_SECRET.length >= 64)
   assert.notEqual(settings.TWINKLE_MYSQL_PASSWORD, settings.TWINKLE_MYSQL_ROOT_PASSWORD)
   assert.equal((await configure(root, { port: 9000 })).created, false)
@@ -33,7 +36,18 @@ test('configure is idempotent and creates random secrets without replacing local
 test('invalid ports cannot create a configuration file', async t => {
   const root = await fixture(t)
   await assert.rejects(configure(root, { dbPort: '3306;bad' }), /Invalid port/)
+  await assert.rejects(configure(root, { frontendPort: 'invalid' }), /Invalid port/)
+  await assert.rejects(configure(root, { javaHome: './relative-jdk' }), /absolute/)
   await assert.rejects(fs.stat(path.join(root, '.twinkle/env.json')), { code: 'ENOENT' })
+})
+
+test('configure stores a project JDK and frontend port only in ignored local settings', async t => {
+  const root = await fixture(t)
+  const javaHome = path.join(root, 'toolchains', 'jdk25')
+  await configure(root, { javaHome, frontendPort: 5174 })
+  const config = JSON.parse(await fs.readFile(path.join(root, '.twinkle/env.json'), 'utf8'))
+  assert.equal(config.TWINKLE_JAVA_HOME, javaHome)
+  assert.equal(config.TWINKLE_FRONTEND_PORT, '5174')
 })
 
 test('generation excludes credentials, caches and git and rewrites Java paths', async t => {
@@ -51,6 +65,44 @@ test('generation excludes credentials, caches and git and rewrites Java paths', 
   assert.equal(await fs.readFile(path.join(target, 'my-app-admin/src/main/java/org/example/app/App.java'), 'utf8'), 'package org.example.app;')
   assert.equal(await fs.readFile(path.join(target, 'pom.xml'), 'utf8'), '<artifactId>my-app</artifactId>')
   assert.deepEqual(await listFiles(target), ['my-app-admin/src/main/java/org/example/app/App.java'.split('/').join(path.sep), 'pom.xml'])
+})
+
+test('generated defaults and Velocity package references are independent of the source project', async t => {
+  const root = await fixture(t)
+  const source = path.join(root, 'source')
+  const generator = await fs.readFile(path.resolve(import.meta.dirname, '../lib/scaffold.mjs'), 'utf8')
+  for (const [relative, text] of Object.entries({
+    'scripts/lib/scaffold.mjs': generator,
+    'twinkle-generator/src/main/resources/vm/java/entity.java.vm': 'import com.twinkle.common.core.domain.BaseEntity;',
+    'twinkle-admin/src/main/resources/application.yml': 'spring:\n  application:\n    name: twinkle\n',
+    'twinkle-admin/src/main/resources/application-scaffold.yml': 'twinkle:\n  name: Twinkle\nurl: ${TWINKLE_MYSQL_DATABASE:twinkle}\n',
+    'twinkle-common/src/main/java/com/twinkle/Cache.java': 'String prefix="twinkle:cache:jackson3:v1::";'
+  })) {
+    const filename = path.join(source, relative)
+    await fs.mkdir(path.dirname(filename), { recursive: true })
+    await fs.writeFile(filename, text)
+  }
+  for (const name of ['amber-suite', 'twinkle-child']) {
+    const target = path.join(root, name)
+    await createProject(await planProject(source, target, name, 'org.example.amber'))
+    const generated = await import(pathToFileURL(path.join(target, 'scripts/lib/scaffold.mjs')))
+    await generated.configure(target)
+    const config = JSON.parse(await fs.readFile(path.join(target, '.twinkle/env.json'), 'utf8'))
+    assert.equal(config.TWINKLE_MYSQL_DATABASE, name.replaceAll('-', '_'))
+    assert.equal(config.TWINKLE_STORAGE_BUCKET, `${name}-files`)
+    assert.equal(config.TWINKLE_MINIO_ACCESS_KEY.length, 20)
+    const vm = await fs.readFile(path.join(target, `${name}-generator/src/main/resources/vm/java/entity.java.vm`), 'utf8')
+    assert.equal(vm, 'import org.example.amber.common.core.domain.BaseEntity;')
+    assert.match(await fs.readFile(path.join(target, `${name}-admin/src/main/resources/application.yml`), 'utf8'), new RegExp(`name: ${name}`))
+    assert.equal((await fs.readFile(path.join(target, `${name}-common/src/main/java/org/example/amber/Cache.java`), 'utf8')).includes(`${name}:cache:jackson3:v1::`), true)
+  }
+})
+
+test('Velocity resources are audited rather than silently copied as opaque bytes', async t => {
+  const root = await fixture(t)
+  const forbidden = ['com', String.fromCharCode(122, 110, 100, 101, 114)].join('.')
+  await fs.writeFile(path.join(root, 'entity.java.vm'), `import ${forbidden}.common.BaseEntity;`)
+  assert.deepEqual(await audit(root), [{ file: 'entity.java.vm', rule: 'brand-or-private-endpoint' }])
 })
 
 test('generation never writes inside the source or into an existing target', async t => {

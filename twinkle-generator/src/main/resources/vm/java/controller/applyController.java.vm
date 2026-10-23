@@ -1,16 +1,16 @@
 package ${packageName}.controller;
 
 import cn.hutool.extra.cglib.CglibUtil;
-import com.znder.common.BizTabFetcher;
-import com.znder.common.annotation.Log;
-import com.znder.common.annotation.RepeatSubmit;
-import com.znder.common.core.controller.BaseController;
-import com.znder.common.core.domain.AjaxResultNew;
-import com.znder.common.core.page.TableDataInfo;
-import com.znder.common.domain.VO.TabVO;
-import com.znder.common.enums.BusinessType;
-import com.znder.common.utils.file.FileUtils;
-import com.znder.common.utils.poi.ExcelUtil;
+import com.twinkle.common.BizTabFetcher;
+import com.twinkle.common.annotation.Log;
+import com.twinkle.common.annotation.RepeatSubmit;
+import com.twinkle.common.core.controller.BaseController;
+import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.domain.VO.TabVO;
+import com.twinkle.common.enums.BusinessType;
+import com.twinkle.common.utils.file.FileUtils;
+import com.twinkle.common.utils.poi.ExcelUtil;
 import ${packageName}.domain.dto.${ClassName}DTO;
 import ${packageName}.domain.dto.${ClassName}QueryDTO;
 import ${packageName}.domain.vo.${ClassName}VO;
