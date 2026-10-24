@@ -23,12 +23,13 @@
 - 申请人可编辑草稿/退回申请；已启动流程不允许改审批人和跳过规则。
 - 流程变量由服务器生成，审批请求不能改写示例的跳过规则或审批人。
 - `AbstractWorkflowService` 只调用业务状态钩子；推进由统一引擎完成。
+- 通用审批保留workflow_role字典角色→账号配置，启动与推进前刷新角色变量，再与受校验业务值融合；不要求每个业务硬编码审批账号。申请首节点按ProcessConstants.TASK_APPLY_NODE识别，显示名称不参与判断，前后端模板均做契约测试。
 - `WorkflowEntryAppService` 在钩子之前验证当前办理人和驳回目标；历史/进度验证参与人可见范围。
 - 不传目标时回最近已办理节点；显式目标只允许当前实例已完成的前置节点，拒绝当前/未来/未执行节点。
 - 进度读取依据实际历史和节点顺序，不在查询时重新执行任意 BPMN 表达式；跳过显示为独立状态。
-- 顺序流程的表达式 true/false、上一/历史驳回、重新提交和完成均已真实验证。复杂并行/会签没有全面认证。
+- 顺序流程保持兼容；新增有界并行会审（全员通过）/或审（任一通过），整轮驳回/取消/新轮、taskId和流程行事务锁、每人历史和权限。更多并行网关/串行多实例/加减签并未认证，完整规则和验证入口见multi-approval.md。
 
-BPMN `processes/twinkle-application.bpmn20.xml`：申请 -> 可跳过初审 -> 审批，含 DI；变量 applicant/reviewer/approver/skipReview。
+原BPMN `processes/twinkle-application.bpmn20.xml`和单人key保持；多人另用`twinkle-application-multi.bpmn20.xml`/`twinkleApplicationMulti`，名单由业务服务生成。V8新增业务输入字段、V9扩展摘要容量，不重复建投票记录表，旧迁移不编辑。
 
 ## 权限与存储
 

@@ -21,6 +21,9 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class WorkflowServiceImpl extends ServiceImpl<WorkflowMapper, Workflow> implements IWorkflowService {
+    /** @param model business model @param id business id @return transaction-locked workflow id */
+    @Override
+    public Long lockApproval(String model, Long id) { return baseMapper.lockApproval(model, id); }
 
     /**
      * 查询业务流程列表

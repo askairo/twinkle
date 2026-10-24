@@ -15,6 +15,9 @@ import org.apache.ibatis.annotations.Param;
  * @date 2024-08-21
  */
 public interface WorkflowMapper extends BaseMapper<Workflow> {
+  /** @param model business model @param id business id @return locked workflow id, or null */
+  @org.apache.ibatis.annotations.Select("SELECT id FROM biz_workflow WHERE biz_model=#{model} AND biz_id=#{id} AND is_del=0 FOR UPDATE")
+  Long lockApproval(@Param("model") String model, @Param("id") Long id);
 
   /**
    * 查询业务流程列表

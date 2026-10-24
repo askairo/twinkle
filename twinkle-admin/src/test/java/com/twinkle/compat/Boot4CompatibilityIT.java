@@ -56,6 +56,7 @@ class Boot4CompatibilityIT {
   @Autowired JdbcTemplate jdbc;
   @Autowired PlatformTransactionManager transactions;
   @Autowired ApplicationAppService applications;
+  @Autowired com.twinkle.activiti.appservice.IProcessAppService processes;
   @Autowired RuntimeService runtime;
   @Autowired HistoryService history;
   @Autowired ISysUserService users;
@@ -112,6 +113,51 @@ class Boot4CompatibilityIT {
     assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM biz_application WHERE id=?", Integer.class, created.get()));
     assertEquals(processCount, runtime.createProcessInstanceQuery().count());
     assertEquals(historicCount, jdbc.queryForObject("SELECT COUNT(*) FROM ACT_HI_PROCINST", Long.class));
+  }
+
+  /** Preserve dictionary-driven role assignment at start and refresh it before entering the next node; rollback every fixture row. */
+  @Test
+  void dictionaryRoleVariablesAssignTasksAndRefreshAtTransition() {
+    requireIsolation();
+    SysUser admin = users.selectUserById(1L);
+    LoginUser login = new LoginUser(1L, admin.getDeptId(), admin, Set.of("*:*:*"), List.of());
+    SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(login, null, List.of()));
+    String dictType = com.twinkle.activiti.constants.ProcessConstants.DICT_TYPE_WORKFLOW_ROLE;
+    String cacheKey = CacheConstants.SYS_DICT_KEY + dictType;
+    Object previous = redis.getCacheObject(cacheKey);
+    try {
+      new TransactionTemplate(transactions).execute(status -> {
+        var first = new com.twinkle.common.core.domain.entity.SysDictData(); first.setDictLabel("probeReviewRole"); first.setDictValue(administrator);
+        var last = new com.twinkle.common.core.domain.entity.SysDictData(); last.setDictLabel("probeFinalRole"); last.setDictValue("not-active-yet");
+        com.twinkle.common.utils.DictUtils.setDictCache(dictType, List.of(first, last));
+        String key = "twinkleRoleProbe" + System.nanoTime();
+        String applicantNode = com.twinkle.activiti.constants.ProcessConstants.TASK_APPLY_NODE;
+        String xml = "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:activiti=\"http://activiti.org/bpmn\" targetNamespace=\"urn:twinkle:role-probe\"><process id=\"" + key + "\" isExecutable=\"true\"><startEvent id=\"start\"/><userTask id=\"" + applicantNode + "\" name=\"Translated display name\" activiti:assignee=\"${applicant}\" activiti:formKey=\"1\"/><userTask id=\"task_review\" activiti:assignee=\"${probeReviewRole}\" activiti:formKey=\"2\"/><userTask id=\"task_approval\" activiti:assignee=\"${probeFinalRole}\" activiti:formKey=\"3\"/><endEvent id=\"end\"/><sequenceFlow id=\"a\" sourceRef=\"start\" targetRef=\"" + applicantNode + "\"/><sequenceFlow id=\"b\" sourceRef=\"" + applicantNode + "\" targetRef=\"task_review\"/><sequenceFlow id=\"c\" sourceRef=\"task_review\" targetRef=\"task_approval\"/><sequenceFlow id=\"d\" sourceRef=\"task_approval\" targetRef=\"end\"/></process></definitions>";
+        var engine = org.activiti.engine.ProcessEngines.getDefaultProcessEngine();
+        engine.getRepositoryService().createDeployment().addString(key + ".bpmn20.xml", xml).deploy();
+        ApplicationDTO dto = new ApplicationDTO(); dto.setTitle("dictionary-role-fixture"); dto.setReviewer(administrator); dto.setApprover(administrator);
+        Long id = applications.create(dto);
+        String instance = processes.submit(com.twinkle.activiti.domain.dto.StartWorkflowDTO.builder()
+            .bizModel("biz_application").bizId(id).processDefinitionKey(key)
+            .variables(java.util.Map.of("applicant", administrator, "task_review_mode", "single", "task_approval_mode", "single")).build());
+        var current = engine.getTaskService().createTaskQuery().processInstanceId(instance).singleResult();
+        assertEquals("task_review", current.getTaskDefinitionKey());
+        assertEquals(administrator, current.getAssignee());
+        last.setDictValue(administrator);
+        com.twinkle.common.utils.DictUtils.setDictCache(dictType, List.of(first, last));
+        var vote = new com.twinkle.activiti.domain.dto.ApprovalInfo2DTO(); vote.setBizModel("biz_application"); vote.setBizId(id); vote.setState(1); vote.setTaskId(current.getId());
+        processes.approval(vote);
+        current = engine.getTaskService().createTaskQuery().processInstanceId(instance).singleResult();
+        assertEquals("task_approval", current.getTaskDefinitionKey());
+        assertEquals(administrator, current.getAssignee());
+        assertEquals(administrator, runtime.getVariable(instance, "probeFinalRole"));
+        vote.setTaskId(current.getId()); processes.approval(vote);
+        assertNull(runtime.createProcessInstanceQuery().processInstanceId(instance).singleResult());
+        status.setRollbackOnly(); return null;
+      });
+    } finally {
+      if (previous == null) redis.deleteObject(cacheKey); else redis.setCacheObject(cacheKey, previous);
+    }
   }
 
   /** Only the engine's Optional.empty cache may accept null; business caches must still reject it. */

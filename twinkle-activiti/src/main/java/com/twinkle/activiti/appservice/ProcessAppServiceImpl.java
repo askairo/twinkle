@@ -15,14 +15,11 @@ import com.twinkle.activiti.service.DynamicJumpCmd;
 import com.twinkle.activiti.service.IWorkflowService;
 import com.twinkle.activiti.utils.ProcessHelper;
 import com.twinkle.activiti.utils.RollbackTargets;
-import com.twinkle.common.core.domain.entity.SysDictData;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.system.service.ISysDictTypeService;
-import com.twinkle.system.service.ISysUserService;
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,9 +39,10 @@ import org.springframework.stereotype.Service;
 public class ProcessAppServiceImpl implements IProcessAppService {
   @Autowired private ISysDictTypeService dictTypeService;
   @Autowired private IWorkflowService workflowService;
-  @Autowired private ISysUserService userService;
   @Autowired private WorkflowAppService workflowAppService;
   @Autowired private IProcessQueryAppService processQueryAppService;
+  @Autowired private com.twinkle.activiti.service.MultiApprovalService multiApproval;
+  @Autowired private com.twinkle.system.appservice.UserReferenceAppService participantUsers;
 
   @Override
   public String submit(StartWorkflowDTO startWorkflowDTO) {
@@ -181,21 +179,14 @@ public class ProcessAppServiceImpl implements IProcessAppService {
    */
   private String doSubmit(String processDefinitionKey, String businessKey, Map<String, Object> variables) {
     // 内部流程变量
-    Map<String, Object> variables_ = new HashMap<>();
+    Map<String, Object> variables_ = com.twinkle.activiti.domain.assembler.WorkflowVariableAssembler.merge(
+        dictTypeService.selectDictDataByType(ProcessConstants.DICT_TYPE_WORKFLOW_ROLE), variables);
     // 1:得到ProcessEngine对象
     ProcessEngine engine = ProcessEngines.getDefaultProcessEngine();
     // 2:获取RuntimeService服务
     RuntimeService runtimeService = engine.getRuntimeService();
-    List<SysDictData> list = dictTypeService.selectDictDataByType(ProcessConstants.DICT_TYPE_WORKFLOW_ROLE);
-    /*获取字典的工作流角色信息放到流程变量里*/
-    list.forEach(
-        sysDictData -> {
-          variables_.put(sysDictData.getDictLabel(), sysDictData.getDictValue());
-        });
-    // 添加方法参数variables放到到内部流程变量，原来相同key的会被覆盖
-    if (variables != null && !variables.isEmpty()) {
-      variables_.putAll(variables);
-    }
+    // Validate the effective dictionary + trusted business variables, not an incomplete DTO map.
+    multiApproval.validateBindings(processDefinitionKey, variables_);
     variables_.put(ProcessConstants._ACTIVITI_SKIP_EXPRESSION_ENABLED, Boolean.TRUE);
     // 3:根据KEY启动流程实例
     ProcessInstance processInstance =
@@ -218,19 +209,11 @@ public class ProcessAppServiceImpl implements IProcessAppService {
             .list();
     Assert.notEmpty(tasks, "您不是当前的审批人，无权限审批。");
     /* 提交审批时更新最新流程变量--start */
-    Map<String, Object> variables_ = new HashMap<>();
-    List<SysDictData> list = dictTypeService.selectDictDataByType(ProcessConstants.DICT_TYPE_WORKFLOW_ROLE);
-    /*获取字典的工作流角色信息放到流程变量里*/
-    list.forEach(
-        sysDictData -> {
-          variables_.put(sysDictData.getDictLabel(), sysDictData.getDictValue());
-        });
-    // 添加方法参数variables放到到内部流程变量，原来相同key的会被覆盖
-    if (approvalInfoDTO.getVariables() != null && !approvalInfoDTO.getVariables().isEmpty()) {
-      variables_.putAll(approvalInfoDTO.getVariables());
-    }
+    Map<String, Object> variables_ = com.twinkle.activiti.domain.assembler.WorkflowVariableAssembler.merge(
+        dictTypeService.selectDictDataByType(ProcessConstants.DICT_TYPE_WORKFLOW_ROLE), approvalInfoDTO.getVariables());
     /* 提交审批时更新最新流程变量--end */
     Task task = tasks.get(0);
+    multiApproval.decide(task, true);
     log.info("提交审批 当前任务 name:{},taskId:{}", task.getName(), task.getId());
     addComment(approvalInfoDTO, task.getId());
     ProcessHelper.getTaskService().complete(task.getId(), variables_, Boolean.FALSE);
@@ -254,6 +237,7 @@ public class ProcessAppServiceImpl implements IProcessAppService {
     }
     Assert.isTrue(allowedTargets.contains(toTaskDefinitionKey),
         "目标不是当前流程已办理的前置节点，请刷新历史节点后重新选择。");
+    multiApproval.decide(currentTask, false);
     addComment(approvalInfoDTO, currentTask.getId());
     log.info("流程跳转： 当前节点:{},目标节点:{}", currentTask.getTaskDefinitionKey(), toTaskDefinitionKey);
     // 调用流程跳转方法
@@ -357,28 +341,9 @@ public class ProcessAppServiceImpl implements IProcessAppService {
    * @param workflow 流程数据
    */
   private void setApproverData(List<Task> currentTasks, Workflow workflow) {
-    if (CollectionUtil.isNotEmpty(currentTasks)) {
-      String[] userNames = currentTasks.stream().map(Task::getAssignee).toArray(String[]::new);
-      List<SysUser> tempUsers = userService.selectUserByUserNames(userNames);
-      if (CollectionUtil.isNotEmpty(tempUsers)) {
-        String approverId = StrUtil.join(",", tempUsers.stream().map(SysUser::getUserId).collect(Collectors.toList()));
-        String approverName =
-            StrUtil.join(",", tempUsers.stream().map(SysUser::getNickName).collect(Collectors.toList()));
-        String approverBy =
-            StrUtil.join(",", tempUsers.stream().map(SysUser::getUserName).collect(Collectors.toList()));
-        workflow.setApproverBy(approverBy);
-        workflow.setApproverName(approverName);
-        workflow.setApproverId(approverId);
-      }
-      workflow.setCurrentNodeKey(currentTasks.get(0).getTaskDefinitionKey());
-      workflow.setCurrentNodeName(currentTasks.get(0).getName());
-    } else {
-      workflow.setCurrentNodeKey("");
-      workflow.setCurrentNodeName("");
-      workflow.setApproverName("");
-      workflow.setApproverBy("");
-      workflow.setApproverId("");
-    }
+    List<SysUser> users = currentTasks.stream().map(Task::getAssignee).distinct().map(participantUsers::requireActive).toList();
+    if (!currentTasks.isEmpty()) multiApproval.snapshot(currentTasks.get(0).getProcessInstanceId());
+    com.twinkle.activiti.domain.assembler.WorkflowApproverAssembler.apply(workflow, currentTasks, users);
   }
 
   /**

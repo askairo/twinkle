@@ -26,6 +26,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Schema(title = "审批信息", description = "用于提交审批数据传输，包括附件、流程变量。")
 public class ApprovalInfo2DTO {
+  @Schema(description = "当前办理任务ID，多人节点必传，防止重复或旧轮请求误办新任务")
+  private String taskId;
   /** 审批人 */
   @Schema(description = "审批人账号，默认当前用户", hidden = true)
   @Deprecated

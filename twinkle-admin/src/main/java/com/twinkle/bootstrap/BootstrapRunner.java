@@ -32,6 +32,10 @@ public class BootstrapRunner implements ApplicationRunner {
       repository.createDeployment().name("Twinkle application baseline")
           .addClasspathResource("processes/twinkle-application.bpmn20.xml").deploy();
     }
+    if (repository.createProcessDefinitionQuery().processDefinitionKey("twinkleApplicationMulti").count() == 0) {
+      repository.createDeployment().name("Twinkle multi-approver baseline")
+          .addClasspathResource("processes/twinkle-application-multi.bpmn20.xml").deploy();
+    }
     log.info("[Twinkle initialization] administratorCreated={}, workflowReady=true", created);
   }
 }

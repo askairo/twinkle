@@ -16,6 +16,8 @@ import com.twinkle.activiti.domain.vo.WorkflowVO;
  * @date 2024-08-21
  */
 public interface IWorkflowService extends IService<Workflow> {
+    /** @param model business model @param id business id @return locked workflow id */
+    Long lockApproval(String model, Long id);
 
 
     /**

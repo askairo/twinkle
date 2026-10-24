@@ -9,8 +9,8 @@ Java 25 / Spring Boot 4 通用后端脚手架，配套独立 Vue 3 / TypeScript 
 ## 核心能力与边界
 
 - 人员、公司/部门、岗位、角色、菜单、字典、配置、方法权限与字段脱敏。
-- 非破坏性 Flyway V1—V7：67 张持久表；保留已有账号、密码、配置、流程版本和数据。
-- 通用申请：草稿、提交、表达式跳过、上一/指定历史节点驳回、重提、完成与作废。
+- 非破坏性 Flyway V1—V9：67 张持久表（V8业务名单/模式、V9多人摘要容量）；保留已有账号、密码、配置、流程版本和数据。
+- 通用申请：草稿、提交、单人/并行会审/或审、表达式整组跳过、上一/指定历史节点驳回、重提、完成与作废。多人任一驳回退回整轮，重新进入全员重审；有界范围及任务身份/并发规则见[多人审批](docs/multi-approval.md)。
 - 私有 MinIO：授权上传下载、短期签名链接、对象归属检查，不开放匿名桶。
 - 上下文感知并发、Excel、附件、业务编码、Quartz 与代码生成基础模块。
 
@@ -61,6 +61,8 @@ sh scripts/bootstrap.sh up --local-deps
 npm test
 node scripts/twinkle.mjs build
 npm run test:integration
+# Only against an explicitly owned isolated 13384/18141 verification environment:
+npm run verify:multi
 npm run verify:init
 node scripts/twinkle.mjs create --name my-app --package com.example.app --target <new-path> --dry-run
 ```

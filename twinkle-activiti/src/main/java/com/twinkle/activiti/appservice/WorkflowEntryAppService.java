@@ -21,6 +21,8 @@ public class WorkflowEntryAppService {
   private final WorkflowAccessAppService access;
   private final IProcessQueryAppService queries;
   private final WorkflowServiceFactory factory;
+  private final com.twinkle.activiti.service.IWorkflowService workflows;
+  private final com.twinkle.activiti.service.MultiApprovalService multi;
 
   /**
    * 查询授权流程进度。
@@ -29,7 +31,11 @@ public class WorkflowEntryAppService {
    * @return 审批进度
    */
   public List<ApprovalProgressVO> progress(String model, Long id) {
-    return queries.selectApprovalProgressList(access.requireReadable(model, id).getProcInstId());
+    String processId = access.requireReadable(model, id).getProcInstId();
+    var progress = queries.selectApprovalProgressList(processId);
+    com.twinkle.activiti.domain.assembler.ApprovalTaskAssembler.enrich(progress,
+        com.twinkle.activiti.domain.assembler.ApprovalTaskAssembler.toVOs(multi.history(processId), multi.comments(processId)));
+    return progress;
   }
 
   /**
@@ -39,7 +45,17 @@ public class WorkflowEntryAppService {
    * @return 分组审批历史
    */
   public List<ApprovalRecordGroupVO> records(String model, Long id) {
-    return queries.selectApprovedRecords(access.requireReadable(model, id).getProcInstId());
+    String processId = access.requireReadable(model, id).getProcInstId();
+    var records = queries.selectApprovedRecords(processId);
+    var participants = com.twinkle.activiti.domain.assembler.ApprovalTaskAssembler.toVOs(multi.history(processId), multi.comments(processId));
+    com.twinkle.activiti.domain.assembler.ApprovalTaskAssembler.enrichRecords(records, participants);
+    return records;
+  }
+
+  /** @param model business model @param id business id @return every actual task/person/round, guarded by process visibility */
+  public java.util.List<com.twinkle.activiti.domain.vo.ApprovalTaskVO> tasks(String model, Long id) {
+    String processId = access.requireReadable(model, id).getProcInstId();
+    return com.twinkle.activiti.domain.assembler.ApprovalTaskAssembler.toVOs(multi.history(processId), multi.comments(processId));
   }
 
   /**
@@ -59,7 +75,10 @@ public class WorkflowEntryAppService {
    */
   @Transactional(rollbackFor = Exception.class)
   public void approval(ApprovalInfo2DTO dto) {
-    var task = access.requireTask(dto.getBizModel(), dto.getBizId());
+    if (workflows.lockApproval(dto.getBizModel(), dto.getBizId()) == null) throw new ServiceException("流程不存在，请刷新。");
+    var task = access.requireTask(dto.getBizModel(), dto.getBizId(), dto.getTaskId());
+    multi.snapshot(task.getProcessInstanceId());
+    if (multi.isMulti(task) && (dto.getTaskId() == null || dto.getTaskId().isBlank())) throw new ServiceException("多人审批必须指定当前任务ID，请刷新待办后重试。", 409);
     if (!List.of(0, 1).contains(dto.getState())) throw new ServiceException("请选择通过或驳回。");
     if (dto.getState() == 0) {
       List<String> targets = RollbackTargets.find(task.getProcessInstanceId(), task);
@@ -78,6 +97,7 @@ public class WorkflowEntryAppService {
    */
   @Transactional(rollbackFor = Exception.class)
   public void invalid(ApprovalInfo2DTO dto) {
+    workflows.lockApproval(dto.getBizModel(), dto.getBizId());
     Workflow workflow = access.requireReadable(dto.getBizModel(), dto.getBizId());
     if (!SecurityUtils.isAdmin(SecurityUtils.getUserId()) && !SecurityUtils.getUserId().equals(workflow.getApplicantId())) {
       throw new ServiceException("只有申请人可作废该流程。");

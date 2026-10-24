@@ -20,4 +20,8 @@ public class Application extends BaseEntity {
   private String reviewer;
   private String approver;
   private Boolean skipReview;
+  @io.swagger.v3.oas.annotations.media.Schema(description = "初审方式 single/all/any") private String reviewMode;
+  @io.swagger.v3.oas.annotations.media.Schema(description = "最终审批方式 single/all/any") private String approvalMode;
+  @io.swagger.v3.oas.annotations.media.Schema(description = "初审账号列表JSON，业务输入快照") private String reviewerList;
+  @io.swagger.v3.oas.annotations.media.Schema(description = "最终审批账号列表JSON，业务输入快照") private String approverList;
 }

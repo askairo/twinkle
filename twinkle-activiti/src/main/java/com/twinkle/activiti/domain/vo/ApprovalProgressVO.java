@@ -41,5 +41,8 @@ public class ApprovalProgressVO {
 
     @Schema(description = "排序号")
     private Integer sn;
+
+    @Schema(description = "本节点各轮每位审批人的待办/通过/驳回/取消明细")
+    private java.util.List<ApprovalTaskVO> participants;
 }
 

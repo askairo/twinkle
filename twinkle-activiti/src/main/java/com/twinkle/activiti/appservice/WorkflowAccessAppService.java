@@ -15,6 +15,10 @@ import org.springframework.stereotype.Service;
 public class WorkflowAccessAppService {
   private final IWorkflowService workflows;
 
+  /** Serialize process decisions before any repeatable-read snapshot in the caller transaction.
+   * @param model business model @param id business id */
+  public void lockWorkflow(String model, Long id) { workflows.lockApproval(model, id); }
+
   /**
    * 查询申请人、当前/历史办理人可读的流程。
    * @param bizModel 业务模型
@@ -39,10 +43,16 @@ public class WorkflowAccessAppService {
    * @return 当前用户的活动任务
    */
   public Task requireTask(String bizModel, Long bizId) {
+    return requireTask(bizModel, bizId, null);
+  }
+
+  /** @param bizModel business model @param bizId business id @param taskId expected task, optional for legacy single tasks @return owned active task */
+  public Task requireTask(String bizModel, Long bizId, String taskId) {
     Workflow workflow = requireReadable(bizModel, bizId);
-    Task task = ProcessHelper.getTaskService().createTaskQuery().processInstanceId(workflow.getProcInstId())
-        .taskAssignee(SecurityUtils.getUsername()).active().list().stream().findFirst().orElse(null);
-    if (task == null) throw new ServiceException("您不是当前节点的审批人，请刷新审批进度。", 403);
-    return task;
+    var matches = ProcessHelper.getTaskService().createTaskQuery().processInstanceId(workflow.getProcInstId())
+        .taskAssignee(SecurityUtils.getUsername()).active().list().stream()
+        .filter(task -> taskId == null || taskId.isBlank() || taskId.equals(task.getId())).toList();
+    if (matches.size() != 1) throw new ServiceException("任务已办结、已取消或不属于您，请刷新审批进度。", 403);
+    return matches.get(0);
   }
 }

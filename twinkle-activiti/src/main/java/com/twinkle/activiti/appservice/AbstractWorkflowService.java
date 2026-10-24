@@ -25,15 +25,18 @@ public abstract class AbstractWorkflowService implements WorkflowService {
   @Autowired private WorkflowAppService workflowAppService;
   @Autowired private IProcessAppService processAppService;
   @Autowired private CommonTagService commonTagService;
+  @Autowired private WorkflowAccessAppService workflowAccess;
+  @Autowired private com.twinkle.activiti.service.MultiApprovalService multiApproval;
 
   @Override
   @Transactional(rollbackFor = Exception.class)
   public void approval(ApprovalInfo2DTO dto) {
     AutoFillUtil.autoFill(dto, BusinessType.APPROVE);
     if (dto.getState() == YesNoState.YES.getCode()) {
-      doBizBeforeApproval(dto);
+      boolean completesNode = multiApproval.willAdvance(workflowAccess.requireTask(dto.getBizModel(), dto.getBizId(), dto.getTaskId()));
+      if (completesNode) doBizBeforeApproval(dto);
       processAppService.approval(dto);
-      doBizAfterApproval(dto);
+      if (completesNode) doBizAfterApproval(dto);
     } else {
       doBizRollback(dto);
       processAppService.rollback(dto);

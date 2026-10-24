@@ -15,7 +15,6 @@ import com.twinkle.demo.domain.vo.ApplicationVO;
 import com.twinkle.demo.service.ApplicationService;
 import com.twinkle.system.appservice.UserReferenceAppService;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -57,7 +56,7 @@ public class ApplicationAppService {
   @Transactional(rollbackFor = Exception.class)
   public Long create(ApplicationDTO dto) {
     Application entity = ApplicationAssembler.toEntity(dto);
-    users.requireActive(entity.getReviewer()); users.requireActive(entity.getApprover());
+    validateParticipants(entity);
     entity.setApplicantId(SecurityUtils.getUserId()); entity.setStatus("draft"); entity.setIsDel(0);
     entity.setCreateId(SecurityUtils.getUserId()); entity.setCreateBy(SecurityUtils.getUsername());
     entity.setCreateName(SecurityUtils.getNickName()); entity.setCreateTime(new Date());
@@ -76,10 +75,12 @@ public class ApplicationAppService {
     if (!List.of("draft", "returned").contains(old.getStatus())) throw new ServiceException("当前申请不可编辑，请等待审批或作废。");
     Application entity = ApplicationAssembler.toEntity(dto);
     if ("returned".equals(old.getStatus()) && (!Objects.equals(old.getReviewer(), entity.getReviewer())
-        || !Objects.equals(old.getApprover(), entity.getApprover()) || !Objects.equals(old.getSkipReview(), entity.getSkipReview()))) {
+        || !Objects.equals(old.getApprover(), entity.getApprover()) || !Objects.equals(old.getSkipReview(), entity.getSkipReview())
+        || !Objects.equals(old.getReviewMode(), entity.getReviewMode()) || !Objects.equals(old.getApprovalMode(), entity.getApprovalMode())
+        || !ApplicationAssembler.reviewers(old).equals(ApplicationAssembler.reviewers(entity)) || !ApplicationAssembler.approvers(old).equals(ApplicationAssembler.approvers(entity)))) {
       throw new ServiceException("已启动流程不能更换审批人或跳过规则，请保留原设置。");
     }
-    users.requireActive(entity.getReviewer()); users.requireActive(entity.getApprover());
+    validateParticipants(entity);
     entity.setId(id); entity.setUpdateId(SecurityUtils.getUserId()); entity.setUpdateBy(SecurityUtils.getUsername());
     entity.setUpdateTime(new Date()); applications.updateById(entity);
   }
@@ -101,21 +102,21 @@ public class ApplicationAppService {
    */
   @Transactional(rollbackFor = Exception.class)
   public void submit(Long id) {
+    access.lockWorkflow(BIZ_MODEL, id);
     Application entity = requireOwner(id);
-    users.requireActive(entity.getReviewer()); users.requireActive(entity.getApprover());
+    validateParticipants(entity);
     if ("draft".equals(entity.getStatus())) {
-      HashMap<String, Object> variables = new HashMap<>();
-      variables.put(ProcessConstants.APPLICANT_ASSIGNEE_VARIABLE, SecurityUtils.getUsername());
-      variables.put("reviewer", entity.getReviewer()); variables.put("approver", entity.getApprover());
-      variables.put("skipReview", Boolean.TRUE.equals(entity.getSkipReview()));
+      boolean multi = !"single".equals(entity.getReviewMode()) || !"single".equals(entity.getApprovalMode());
       processes.submit(StartWorkflowDTO.builder().bizModel(BIZ_MODEL).bizId(id)
-          .processDefinitionKey("twinkleApplication").variables(variables).build());
+          .processDefinitionKey(multi ? "twinkleApplicationMulti" : "twinkleApplication")
+          .variables(ApplicationAssembler.engineVariables(entity, SecurityUtils.getUsername())).build());
     } else if ("returned".equals(entity.getStatus())) {
-      access.requireTask(BIZ_MODEL, id);
+      var current = access.requireTask(BIZ_MODEL, id);
       ApprovalInfo2DTO approval = new ApprovalInfo2DTO();
+      approval.setTaskId(current.getId());
       approval.setBizModel(BIZ_MODEL); approval.setBizId(id); approval.setState(1);
       processes.approval(approval);
-    } else throw new ServiceException("当前申请已提交或结束，请勿重复发起流程。");
+    } else throw new ServiceException("当前申请已提交或结束，请勿重复发起流程。", 409);
     changeStatus(id, "in_review");
   }
 
@@ -148,6 +149,22 @@ public class ApplicationAppService {
   @Transactional(rollbackFor = Exception.class)
   public void invalidate(Long id) { changeStatus(id, "invalid"); }
 
+  /** Validate modes and every selected account before starting a round.
+   * @param entity normalized business inputs */
+  private void validateParticipants(Application entity) {
+    var reviewers = validatePanel(entity.getReviewMode(), ApplicationAssembler.reviewers(entity));
+    var approvers = validatePanel(entity.getApprovalMode(), ApplicationAssembler.approvers(entity));
+    ApplicationAssembler.canonicalParticipants(entity, reviewers, approvers);
+  }
+
+  /** @param mode single/all/any @param accounts normalized frozen participants @return canonical active distinct accounts */
+  private List<String> validatePanel(String mode, List<String> accounts) {
+    if (!List.of("single", "all", "any").contains(mode) || accounts.isEmpty() || accounts.size() > 30) throw new ServiceException("请选择有效审批方式和1至30名审批人。");
+    List<String> canonical = accounts.stream().map(users::requireActive).map(user -> user.getUserName()).distinct().toList();
+    if ("single".equals(mode) && canonical.size() != 1) throw new ServiceException("单人审批只能选择一人，请切换为会审或或审。");
+    return canonical;
+  }
+
   /**
    * 读取并校验可见范围。
    * @param id 申请 ID
@@ -157,7 +174,7 @@ public class ApplicationAppService {
     Application entity = applications.getById(id);
     if (entity == null) throw new ServiceException("申请不存在，请刷新列表。");
     boolean visible = SecurityUtils.isAdmin(SecurityUtils.getUserId()) || SecurityUtils.getUserId().equals(entity.getApplicantId())
-        || SecurityUtils.getUsername().equals(entity.getReviewer()) || SecurityUtils.getUsername().equals(entity.getApprover());
+        || ApplicationAssembler.reviewers(entity).contains(SecurityUtils.getUsername()) || ApplicationAssembler.approvers(entity).contains(SecurityUtils.getUsername());
     if (!visible) throw new ServiceException("当前账号无权访问该申请。");
     return entity;
   }

@@ -13,6 +13,8 @@
 | V5__twinkle_workspace_menus.sql | 通用申请、流程定义、文件及显式引擎管理权限 |
 | V6__isolated_activiti_9_1_upgrade.sql | 固定官方升级步骤：列/索引、运行JSON类名及schema元数据升级到9.1.1 |
 | V7__isolated_activiti_historic_json_metadata.sql | 项目补充：只转换历史json/longJson的Jackson类名，不改正文或Blob |
+| V8__application_multi_approver_inputs.sql | 申请的单人/会审/或审模式及规范账号列表，旧数据默认单人 |
+| V9__workflow_multi_approver_summary_capacity.sql | 既有流程当前审批人摘要扩容，容纳30人；不重复建投票表 |
 
 应用基础表 41 + 引擎表 25 + Flyway 历史表 1 = 67。组织根节点为 Twinkle，下设通用研发/运营示例部门，不包含原公司组织和人员。仅首次启动通过 Java 创建管理员及角色/岗位关系，SQL 不固化密码或密码散列。
 

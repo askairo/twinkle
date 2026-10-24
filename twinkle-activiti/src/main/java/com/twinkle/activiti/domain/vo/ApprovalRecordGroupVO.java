@@ -28,6 +28,9 @@ public class ApprovalRecordGroupVO
    @Schema(description = "排序号")
    private String sn;
 
+   @Schema(description = "包含已取消任务的各轮人员历史")
+   private java.util.List<ApprovalTaskVO> participants;
+
 
 }
 

@@ -20,7 +20,9 @@ public class ApplicationService extends ServiceImpl<ApplicationMapper, Applicati
   @Transactional(readOnly = true)
   public List<Application> visible(Long userId, String username, boolean administrator) {
     return lambdaQuery().and(!administrator, query -> query.eq(Application::getApplicantId, userId)
-        .or().eq(Application::getReviewer, username).or().eq(Application::getApprover, username))
+        .or().eq(Application::getReviewer, username).or().eq(Application::getApprover, username)
+        .or().apply("JSON_CONTAINS(COALESCE(reviewer_list, '[]'), JSON_QUOTE({0}))", username)
+        .or().apply("JSON_CONTAINS(COALESCE(approver_list, '[]'), JSON_QUOTE({0}))", username))
         .orderByDesc(Application::getId).list();
   }
 }

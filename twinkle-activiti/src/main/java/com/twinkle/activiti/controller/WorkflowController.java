@@ -32,6 +32,13 @@ public class WorkflowController extends BaseController {
     return getDataTable(entry.progress(bizModel, bizId));
   }
 
+  /** @param bizModel business model @param bizId business id @return actual per-person task rounds */
+  @GetMapping("/approval/tasks")
+  @Operation(summary = "审批人员及轮次")
+  public TableDataInfo tasks(@RequestParam String bizModel, @RequestParam Long bizId) {
+    return getDataTable(entry.tasks(bizModel, bizId));
+  }
+
   /**
    * 查询审批记录。
    * @param bizModel 业务模型
