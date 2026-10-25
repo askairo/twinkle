@@ -14,6 +14,9 @@ import com.twinkle.activiti.domain.dto.WorkflowApprovalRecordDTO;
  */
 public interface WorkflowService {
 
+  /** @return 业务指定的默认退回节点；null沿用最近历史前置节点 */
+  default String defaultRollbackTarget() { return null; }
+
   /**
    * 审批
    *

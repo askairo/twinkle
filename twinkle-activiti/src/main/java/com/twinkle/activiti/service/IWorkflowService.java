@@ -19,6 +19,9 @@ public interface IWorkflowService extends IService<Workflow> {
     /** @param model business model @param id business id @return locked workflow id */
     Long lockApproval(String model, Long id);
 
+    /** @param model 业务模型 @param username 当前认证账号 @return 已参与流程的业务ID */
+    java.util.List<Long> participantBusinessIds(String model, String username);
+
 
     /**
      * 查询业务流程列表

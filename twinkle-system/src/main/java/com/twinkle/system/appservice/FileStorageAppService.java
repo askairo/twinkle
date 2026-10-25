@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class FileStorageAppService {
   private final IFileManager files;
   private final IFileUploadRecordService records;
+  private final org.springframework.beans.factory.ObjectProvider<BusinessFileReadPolicy> businessPolicies;
 
   /**
    * 上传当前用户文件。
@@ -35,10 +36,20 @@ public class FileStorageAppService {
   public FileUploadRecord requireAccess(String fileId) {
     if (fileId == null || fileId.length() > 255) throw new ServiceException("文件标识无效。");
     FileUploadRecord record = records.selectFileUploadRecordByFileId(fileId);
-    if (record == null) throw new ServiceException("文件不存在，请刷新附件列表。");
-    if (!SecurityUtils.isAdmin(SecurityUtils.getUserId()) && !SecurityUtils.getUsername().equals(record.getCreateBy())) {
+    if (record == null || Integer.valueOf(1).equals(record.getIsDel())) throw new ServiceException("文件不存在，请刷新附件列表。");
+    if (!SecurityUtils.isAdmin(SecurityUtils.getUserId()) && !SecurityUtils.getUsername().equals(record.getCreateBy())
+        && businessPolicies.orderedStream().noneMatch(policy -> policy.canRead(fileId))) {
       throw new ServiceException("当前账号无权访问该文件。", 403);
     }
+    return record;
+  }
+
+  /** 业务绑定只认上传者，不能借用其他业务授予的读取权限。
+   * @param fileId 文件标识 @return 本人上传的文件元数据 */
+  public FileUploadRecord requireOwned(String fileId) {
+    FileUploadRecord record = records.selectFileUploadRecordByFileId(fileId);
+    if (record == null || Integer.valueOf(1).equals(record.getIsDel()) || !SecurityUtils.getLoginUser().getUsername().equals(record.getCreateBy()))
+      throw new ServiceException("只能绑定本人上传的文件，请重新上传资质。",403);
     return record;
   }
 

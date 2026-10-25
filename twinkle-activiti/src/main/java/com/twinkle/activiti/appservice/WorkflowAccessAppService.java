@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class WorkflowAccessAppService {
   private final IWorkflowService workflows;
+  private final org.springframework.beans.factory.ObjectProvider<WorkflowReadPolicy> readPolicies;
 
   /** Serialize process decisions before any repeatable-read snapshot in the caller transaction.
    * @param model business model @param id business id */
@@ -32,6 +33,9 @@ public class WorkflowAccessAppService {
         || SecurityUtils.getUserId().equals(workflow.getApplicantId())
         || ProcessHelper.getHistoryService().createHistoricTaskInstanceQuery()
             .processInstanceId(workflow.getProcInstId()).taskAssignee(SecurityUtils.getUsername()).count() > 0;
+    var policies = readPolicies.orderedStream().filter(policy -> policy.model().equals(bizModel)).toList();
+    if (policies.size() > 1) throw new ServiceException("业务流程读授权配置重复，请联系管理员。", 403);
+    if (!policies.isEmpty()) allowed = policies.getFirst().canRead(bizId);
     if (!allowed) throw new ServiceException("当前账号无权查看该流程。", 403);
     return workflow;
   }

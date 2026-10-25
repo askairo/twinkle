@@ -49,12 +49,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="fileId != null and fileId != ''">file_id,</if>
             <if test="fileName != null and fileName != ''">file_name,</if>
             <if test="bucketName != null and bucketName != ''">bucket_name,</if>
+            <if test="contentType != null and contentType != ''">content_type,</if>
+            <if test="createTime != null">create_time,</if>
             <if test="createBy != null and createBy != ''">create_by,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="fileId != null and fileId != ''">#{fileId},</if>
             <if test="fileName != null and fileName != ''">#{fileName},</if>
             <if test="bucketName != null and bucketName != ''">#{bucketName},</if>
+            <if test="contentType != null and contentType != ''">#{contentType},</if>
+            <if test="createTime != null">#{createTime},</if>
             <if test="createBy != null and createBy != ''">#{createBy},</if>
          </trim>
     </insert>

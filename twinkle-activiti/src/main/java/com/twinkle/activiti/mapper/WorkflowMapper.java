@@ -15,6 +15,10 @@ import org.apache.ibatis.annotations.Param;
  * @date 2024-08-21
  */
 public interface WorkflowMapper extends BaseMapper<Workflow> {
+  /** @param model 业务模型 @param username 当前认证账号 @return 当前或历史任务参与的业务ID */
+  @org.apache.ibatis.annotations.Select("SELECT DISTINCT w.biz_id FROM biz_workflow w WHERE w.biz_model=#{model} AND w.is_del=0 AND EXISTS (SELECT 1 FROM ACT_HI_TASKINST t WHERE t.PROC_INST_ID_=w.proc_inst_id AND t.ASSIGNEE_=#{username})")
+  List<Long> participantBusinessIds(@Param("model") String model, @Param("username") String username);
+
   /** @param model business model @param id business id @return locked workflow id, or null */
   @org.apache.ibatis.annotations.Select("SELECT id FROM biz_workflow WHERE biz_model=#{model} AND biz_id=#{id} AND is_del=0 FOR UPDATE")
   Long lockApproval(@Param("model") String model, @Param("id") Long id);

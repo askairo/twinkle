@@ -25,6 +25,12 @@ public class WorkflowServiceImpl extends ServiceImpl<WorkflowMapper, Workflow> i
     @Override
     public Long lockApproval(String model, Long id) { return baseMapper.lockApproval(model, id); }
 
+    /** @param model 业务模型 @param username 当前认证账号 @return 已参与业务ID */
+    @Override
+    public java.util.List<Long> participantBusinessIds(String model, String username) {
+        return baseMapper.participantBusinessIds(model, username);
+    }
+
     /**
      * 查询业务流程列表
      *

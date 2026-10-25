@@ -9,7 +9,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.beans.BeanUtils;
 
 /**
  * 描述: 业务通用附件 DTO
@@ -24,6 +23,8 @@ import org.springframework.beans.BeanUtils;
 @NoArgsConstructor
 @Schema(title = "业务通用附件")
 public class CommonAttachmentDTO {
+  @Schema(description = "修改时的现有附件关系ID")
+  private Long id;
 
   /** 主键ID */
 //  @Schema(description = "主键ID")
@@ -68,9 +69,7 @@ attachment:附件 */
    * @return BizCommonAttachment
    */
   public CommonAttachment toEntity() {
-    CommonAttachment bizCommonAttachment = new CommonAttachment();
-    BeanUtils.copyProperties(this, bizCommonAttachment);
-    return bizCommonAttachment;
+    return com.twinkle.common.domain.assembler.CommonAttachmentHttpAssembler.entity(this);
   }
 }
 

@@ -19,6 +19,8 @@
 
     <properties>
         <twinkle.version>1.0.0</twinkle.version>
+        <!-- Override per invocation to verify while a Windows process holds the normal JAR. -->
+        <twinkle.build.directory>${project.basedir}/target</twinkle.build.directory>
         <spring.boot.version>4.0.7</spring.boot.version>
         <!-- Accepted development-only alpha baseline; do not float versions or imply production approval. -->
         <activiti.version>9.1.0-alpha.98</activiti.version>
@@ -321,6 +323,7 @@
     <packaging>pom</packaging>
 
     <build>
+        <directory>${twinkle.build.directory}</directory>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

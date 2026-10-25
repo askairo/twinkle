@@ -31,12 +31,16 @@
 
 原BPMN `processes/twinkle-application.bpmn20.xml`和单人key保持；多人另用`twinkle-application-multi.bpmn20.xml`/`twinkleApplicationMulti`，名单由业务服务生成。V8新增业务输入字段、V9扩展摘要容量，不重复建投票记录表，旧迁移不编辑。
 
+## 供应商准入业务样板
+
+独立com.twinkle.supplier模块使用Supplier/Contact主从表、公共资质关联、编号公开AppService与两级twinkleSupplierOnboarding定义，仍继承AbstractWorkflowService。业务读策略仅注册供应商；通用HTTP默认不接受任意流程变量，供应商共享读取不开放历史补写或作废。原参与者权限、上一历史节点驳回及all/any保留。细节与配置见supplier-onboarding.md。V10—V12为增量，原V1—V9不变。
+
 ## 权限与存储
 
 - 登录、验证码、受控健康和开发 API 文档可公开；文件、流程及管理 API 默认认证。
 - 方法权限生效；人员修改不接受普通资料接口改写密码；密码/历史密码不序列化回前端。
 - 流程定义管理需 `activiti:definition:manage`，底层引擎接口需 `activiti:engine:manage`，不能让普通账号绕过通用审批入口。
-- MinIO 私有桶仅创建缺失桶，不改已有桶策略。文件标识有数据库元数据；本人或管理员可读，签名链接短期有效。
+- MinIO 私有桶仅创建缺失桶，不改已有桶策略。文件标识有数据库元数据；本人/管理员或已注册业务策略授权可读，签名链接短期有效。业务只读状态和资格关系不得由旧通用附件HTTP绕过；绑定新资格仍要求上传归属，不把共享读取当成所有权。
 - 前端默认不执行服务端任意组件路径；只注册已实现页面，界面权限不能替代后端校验。
 - 远程 URL 导入默认禁用；阿里专属预览和旧分片功能不伪装成 MinIO 能力。
 

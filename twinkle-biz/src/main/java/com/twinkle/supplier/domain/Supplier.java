@@ -1,0 +1,29 @@
+package com.twinkle.supplier.domain;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.twinkle.common.core.domain.BaseEntity;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/** 供应商准入资料；业务生命周期不替代引擎历史。 */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("biz_supplier")
+public class Supplier extends BaseEntity {
+  public static final String BIZ_MODEL = "biz_supplier";
+  @TableId(type = IdType.AUTO) @Schema(description = "供应商主键") private Long id;
+  @Schema(description = "服务端生成的唯一编号") private String supplierCode;
+  @Schema(description = "供应商名称，同名提示但不阻断") private String supplierName;
+  @Schema(description = "供应商简称") private String shortName;
+  @Schema(description = "统一社会信用代码，可空，未删除记录有值唯一") private String creditCode;
+  @Schema(description = "地址") private String address;
+  @Schema(description = "draft/in_review/returned/approved") private String approvalStatus;
+  @Schema(description = "服务器认证的申请人") private Long applicantId;
+  @Schema(description = "申请人姓名快照") private String applicantName;
+  @Schema(description = "并发资料版本") private Long revision;
+  @Schema(description = "创建请求幂等键，不作为资料编辑字段") private String createRequestKey;
+  @Schema(description = "规范化创建内容及提交意图摘要，不保存原始请求正文") private String createRequestHash;
+}

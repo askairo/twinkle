@@ -83,11 +83,14 @@ public class WorkflowEntryAppService {
     if (dto.getState() == 0) {
       List<String> targets = RollbackTargets.find(task.getProcessInstanceId(), task);
       if (targets.isEmpty()) throw new ServiceException("当前没有可驳回的历史节点。");
-      if (dto.getToTaskDefinitionKey() == null || dto.getToTaskDefinitionKey().isBlank()) dto.setToTaskDefinitionKey(targets.get(0));
+      if (dto.getToTaskDefinitionKey() == null || dto.getToTaskDefinitionKey().isBlank()) {
+        String configured = factory.getService(dto.getBizModel()).defaultRollbackTarget();
+        dto.setToTaskDefinitionKey(configured == null ? targets.get(0) : configured);
+      }
       if (!targets.contains(dto.getToTaskDefinitionKey())) throw new ServiceException("请选择当前流程已办理的前置节点。");
     }
-    // 示例不接收任意引擎变量，防止伪造审批人或跳过配置。
-    if ("biz_application".equals(dto.getBizModel())) dto.setVariables(Map.of());
+    // HTTP办理默认不接受任意引擎变量；受信业务数据应由服务端钩子提供，不能只保护示例模型。
+    dto.setVariables(Map.of());
     factory.getService(dto.getBizModel()).approval(dto);
   }
 

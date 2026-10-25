@@ -19,6 +19,15 @@ class SysUserSecurityTest {
     assertFalse(user.toString().contains("synthetic-test-value"));
   }
 
+  /** 创建接口允许的账号长度必须同样可以进入登录校验。 */
+  @Test
+  void usernameCreationAndLoginLimitsAgree() throws Exception {
+    var size = SysUser.class.getMethod("getUserName").getAnnotation(jakarta.validation.constraints.Size.class);
+    assertNotNull(size);
+    assertEquals(size.max(), UserConstants.USERNAME_MAX_LENGTH);
+    assertTrue("supplier_fixture_account".length() <= UserConstants.USERNAME_MAX_LENGTH);
+  }
+
   /** 初始化生成的长随机密码符合登录限制，并可正确 BCrypt 校验。 */
   @Test
   void supportsGeneratedLongPasswords() {
