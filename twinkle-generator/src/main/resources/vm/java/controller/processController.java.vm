@@ -10,8 +10,7 @@ import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.domain.VO.TabVO;
 import com.twinkle.common.enums.BusinessType;
-import com.twinkle.common.utils.file.FileUtils;
-import com.twinkle.common.utils.poi.ExcelUtil;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import ${packageName}.domain.dto.${ClassName}QueryDTO;
 import ${packageName}.domain.vo.${ClassName}ExportVO;
 import ${packageName}.domain.vo.${ClassName}VO;
@@ -24,7 +23,6 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.io.UnsupportedEncodingException;
-import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -54,9 +52,7 @@ public class ${ClassName}ProcessController extends BaseController {
   @PostMapping("/export")
   public void export(HttpServletResponse response, ${ClassName}QueryDTO ${className}QueryDTO) throws UnsupportedEncodingException {
     List<${ClassName}VO> list = ${className}Service.processList(${className}QueryDTO);
-    ExcelUtil<${ClassName}ExportVO> util = new ExcelUtil<${ClassName}ExportVO>(${ClassName}ExportVO.class);
-    FileUtils.setAttachmentResponseHeader(response, String.format("${functionName}审批数据_%s.xlsx", LocalDateTime.now()));
-    util.exportExcel(response, CglibUtil.copyList(list, ${ClassName}ExportVO::new), "${functionName}审批数据");
+    EasyExcelUtil.export(response, "${functionName}", CglibUtil.copyList(list, ${ClassName}ExportVO::new), ${ClassName}ExportVO.class);
   }
 
   @GetMapping(value = "/tabs")

@@ -1,8 +1,8 @@
 package com.twinkle.system.domain;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import com.twinkle.common.annotation.Excel;
 import com.twinkle.common.core.domain.BaseEntity;
 
 /**
@@ -19,31 +19,31 @@ public class SysCode extends BaseEntity
     private Long id;
 
     /** 序列名称 */
-    @Excel(name = "序列名称")
+    @ExcelProperty("序列名称")
     private String name;
 
     /** 序列编码 */
-    @Excel(name = "序列编码")
+    @ExcelProperty("序列编码")
     private String code;
 
     /** 是否删除 */
-    @Excel(name = "是否删除")
+    @ExcelProperty("是否删除")
     private Integer isDel;
 
     /** 创建人ID */
-    @Excel(name = "创建人ID")
+    @ExcelProperty("创建人ID")
     private Long createId;
 
     /** 创建人姓名 */
-    @Excel(name = "创建人姓名")
+    @ExcelProperty("创建人姓名")
     private String createName;
 
     /** 修改人 */
-    @Excel(name = "修改人")
+    @ExcelProperty("修改人")
     private Long updateId;
 
     /** 修改人 */
-    @Excel(name = "修改人")
+    @ExcelProperty("修改人")
     private String updateName;
 
     public void setId(Long id) 

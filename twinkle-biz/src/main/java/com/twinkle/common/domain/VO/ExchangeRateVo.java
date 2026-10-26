@@ -1,7 +1,10 @@
 package com.twinkle.common.domain.VO;
 
+import com.twinkle.common.annotation.DictKey;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.twinkle.common.utils.easyexcel.converter.DictConverter;
+import com.alibaba.excel.annotation.format.DateTimeFormat;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.twinkle.common.annotation.Excel;
 import com.twinkle.common.core.domain.BaseDTO;
 import com.twinkle.common.core.domain.BaseVO;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -30,26 +33,28 @@ public class ExchangeRateVo extends BaseVO
 
     /** 币种 */
     @Schema(description = "币种")
-    @Excel(name = "币种", dictType = "sys_common_currency", comboReadDict = true)
+    @ExcelProperty(value = "币种", converter = DictConverter.class)
+  @DictKey(type = "sys_common_currency")
     private String currency;
 
     /** 汇率 */
     @Schema(description = "汇率")
-    @Excel(name = "汇率")
+    @ExcelProperty("汇率")
     private Double exchangeRate;
 
     /** 汇率 */
     @Schema(description = "备注")
-    @Excel(name = "备注")
+    @ExcelProperty("备注")
     private String remark;
 
-    @Excel(name = "新建人")
+    @ExcelProperty("新建人")
     @Schema(description = "新建人姓名")
     private String createName;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Schema(description = "新建时间")
-    @Excel(name = "新建时间",dateFormat = "yyyy-MM-dd HH:mm")
+    @ExcelProperty("新建时间")
+  @DateTimeFormat("yyyy-MM-dd HH:mm")
     private Date createTime;
 
     @Override

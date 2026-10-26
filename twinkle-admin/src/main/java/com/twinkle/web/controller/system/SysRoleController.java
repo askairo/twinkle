@@ -1,5 +1,9 @@
 package com.twinkle.web.controller.system;
 
+
+
+import java.io.IOException;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -29,7 +33,6 @@ import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.StringUtils;
-import com.twinkle.common.utils.poi.ExcelUtil;
 import com.twinkle.framework.web.service.SysPermissionService;
 import com.twinkle.framework.web.service.TokenService;
 import com.twinkle.system.domain.SysUserRole;
@@ -75,11 +78,10 @@ public class SysRoleController extends BaseController
     @Log(title = "角色管理", businessType = BusinessType.EXPORT)
     @PreAuthorize("@ss.hasPermi('system:role:export')")
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysRole role)
+    public void export(HttpServletResponse response, SysRole role) throws IOException
     {
         List<SysRole> list = roleService.selectRoleList(role);
-        ExcelUtil<SysRole> util = new ExcelUtil<SysRole>(SysRole.class);
-        util.exportExcel(response, list, "角色数据");
+        EasyExcelUtil.export(response, "角色数据", list, SysRole.class);
     }
 
     /**

@@ -1,7 +1,10 @@
 package com.twinkle.system.controller;
 
+
+
+import java.io.IOException;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import cn.hutool.extra.cglib.CglibUtil;
-import java.io.UnsupportedEncodingException;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -31,7 +34,6 @@ import com.twinkle.system.domain.vo.RequestRecordDetailVO;
 import com.twinkle.system.domain.vo.RequestRecordExportVO;
 import com.twinkle.system.domain.assembler.RequestRecordAssembler;
 import com.twinkle.system.service.IRequestRecordService;
-import com.twinkle.common.utils.poi.ExcelUtil;
 import com.twinkle.common.core.page.TableDataInfo;
 
 /**
@@ -65,11 +67,9 @@ public class RequestRecordController extends BaseController {
   @Operation(summary = "导出")
     @Log(title = "请求记录", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, RequestRecordQueryDTO requestRecordQueryDTO) throws UnsupportedEncodingException {
+    public void export(HttpServletResponse response, RequestRecordQueryDTO requestRecordQueryDTO) throws IOException {
         List<RequestRecordVO> list = requestRecordService.list(requestRecordQueryDTO);
-        ExcelUtil<RequestRecordExportVO> util = new ExcelUtil<RequestRecordExportVO>(RequestRecordExportVO.class);
-        FileUtils.setAttachmentResponseHeader(response, String.format("请求记录数据_%s.xlsx", LocalDateTime.now()));
-        util.exportExcel(response, CglibUtil.copyList(list, RequestRecordExportVO::new), "请求记录数据");
+        EasyExcelUtil.export(response, "请求记录数据", CglibUtil.copyList(list, RequestRecordExportVO::new), RequestRecordExportVO.class);
     }
 
     /**

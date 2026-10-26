@@ -1,9 +1,10 @@
 package com.twinkle.common.core.domain.entity;
 
-import com.twinkle.common.annotation.Excel;
-import com.twinkle.common.annotation.Excel.ColumnType;
-import com.twinkle.common.annotation.Excel.Type;
-import com.twinkle.common.annotation.Excels;
+import com.alibaba.excel.annotation.format.DateTimeFormat;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.twinkle.common.utils.easyexcel.converter.ReadConverterExpConverter;
+import com.twinkle.common.annotation.ReadConverterExp;
+import com.alibaba.excel.annotation.write.style.ColumnWidth;
 import com.twinkle.common.core.domain.BaseEntity;
 import com.twinkle.common.core.domain.dto.SysPostDTO;
 import com.twinkle.common.utils.StringUtils;
@@ -33,12 +34,12 @@ public class SysUser extends BaseEntity {
 
   /** 用户ID */
   @Getter
-  @Excel(name = "用户序号", type = Type.EXPORT, cellType = ColumnType.NUMERIC, prompt = "用户编号")
+  @ExcelProperty("用户序号")
   private Long userId;
 
   /** 部门ID */
   @Getter
-  @Excel(name = "部门编号", type = Type.IMPORT)
+  @ExcelProperty("部门编号")
   private Long deptId;
 
   @Getter
@@ -48,24 +49,25 @@ public class SysUser extends BaseEntity {
   private boolean tickFlag = false;
 
   /** 用户账号 */
-  @Excel(name = "登录名称")
+  @ExcelProperty("登录名称")
   private String userName;
 
   /** 用户昵称 */
-  @Excel(name = "用户名称")
+  @ExcelProperty("用户名称")
   private String nickName;
 
   /** 用户邮箱 */
-  @Excel(name = "用户邮箱")
+  @ExcelProperty("用户邮箱")
   private String email;
 
   /** 手机号码 */
-  @Excel(name = "手机号码", cellType = ColumnType.TEXT)
+  @ExcelProperty("手机号码")
   private String phonenumber;
 
   /** 用户性别 */
   @Getter
-  @Excel(name = "用户性别", readConverterExp = "0=男,1=女,2=未知")
+  @ExcelProperty(value = "用户性别", converter = ReadConverterExpConverter.class)
+  @ReadConverterExp("0=男,1=女,2=未知")
   private String sex;
 
   /** 用户头像 */
@@ -79,7 +81,8 @@ public class SysUser extends BaseEntity {
 
   /** 帐号状态（0正常 1停用） */
   @Getter
-  @Excel(name = "帐号状态", readConverterExp = "0=正常,1=停用")
+  @ExcelProperty(value = "帐号状态", converter = ReadConverterExpConverter.class)
+  @ReadConverterExp("0=正常,1=停用")
   private String status;
 
   /** 删除标志（0代表存在 2代表删除） */
@@ -88,17 +91,19 @@ public class SysUser extends BaseEntity {
 
   /** 最后登录IP */
   @Getter
-  @Excel(name = "最后登录IP", type = Type.EXPORT)
+  @ExcelProperty("最后登录IP")
   private String loginIp;
 
   /** 最后登录时间 */
   @Getter
-  @Excel(name = "最后登录时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss", type = Type.EXPORT)
+  @ExcelProperty("最后登录时间")
+  @DateTimeFormat("yyyy-MM-dd HH:mm:ss")
+  @ColumnWidth(30)
   private Date loginDate;
 
   @Getter
   @Setter
-  @Excel(name = "供应商编号", type = Type.EXPORT)
+  @ExcelProperty("供应商编号")
   private String supplierCode;
 
   /** 密码修改时间 */
@@ -110,12 +115,17 @@ public class SysUser extends BaseEntity {
   @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
   private String historyPwd;
 
+  /** 部门名称（Excel） */
+  @Getter
+  @ExcelProperty("部门名称")
+  private String deptName;
+
+  /** 部门负责人（Excel） */
+  @ExcelProperty("部门负责人")
+  private String deptLeader;
+
   /** 部门对象 */
   @Getter
-  @Excels({
-    @Excel(name = "部门名称", targetAttr = "deptName", type = Type.EXPORT),
-    @Excel(name = "部门负责人", targetAttr = "leader", type = Type.EXPORT)
-  })
   private SysDept dept;
 
   /** 角色对象 */
@@ -341,6 +351,23 @@ public class SysUser extends BaseEntity {
     this.columnPermissions = columnPermissions;
   }
 
+
+
+  public String getDeptName() {
+    return deptName;
+  }
+
+  public void setDeptName(String deptName) {
+    this.deptName = deptName;
+  }
+
+  public String getDeptLeader() {
+    return deptLeader;
+  }
+
+  public void setDeptLeader(String deptLeader) {
+    this.deptLeader = deptLeader;
+  }
 
   /** 是否合作伙伴，扩展属性有供应商编码的用户为合作伙伴* */
   public boolean isPartner() {

@@ -1,9 +1,9 @@
 package com.twinkle.system.domain;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.Data;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import com.twinkle.common.annotation.Excel;
 import com.twinkle.common.core.domain.BaseEntity;
 
 /**
@@ -21,19 +21,19 @@ public class FileUploadRecord extends BaseEntity
     private Long id;
 
     /** 文件ID */
-    @Excel(name = "文件ID")
+    @ExcelProperty("文件ID")
     private String fileId;
 
     /** 文件名称 */
-    @Excel(name = "文件名称")
+    @ExcelProperty("文件名称")
     private String fileName;
 
     /** 存储桶 */
-    @Excel(name = "存储桶")
+    @ExcelProperty("存储桶")
     private String bucketName;
 
     /** 是否删除 */
-    @Excel(name = "是否删除")
+    @ExcelProperty("是否删除")
     private Integer isDel;
     /**文件类型
      * */

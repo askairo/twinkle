@@ -1,5 +1,9 @@
 package com.twinkle.web.controller.system;
 
+
+
+import java.io.IOException;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import cn.hutool.core.util.StrUtil;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
@@ -12,7 +16,6 @@ import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.common.utils.StringUtils;
-import com.twinkle.common.utils.poi.ExcelUtil;
 import com.twinkle.framework.web.service.TokenService;
 import com.twinkle.system.domain.vo.DeptUserTreeVO;
 import com.twinkle.system.domain.vo.NewDeptUserTreeVO;
@@ -66,27 +69,30 @@ public class SysUserController extends BaseController {
   @Log(title = "用户管理", businessType = BusinessType.EXPORT)
   @PreAuthorize("@ss.hasPermi('system:user:export')")
   @PostMapping("/export")
-  public void export(HttpServletResponse response, SysUser user) {
+  public void export(HttpServletResponse response, SysUser user) throws IOException {
     List<SysUser> list = userService.selectUserList(user);
-    ExcelUtil<SysUser> util = new ExcelUtil<SysUser>(SysUser.class);
-    util.exportExcel(response, list, "用户数据");
+    for (SysUser u : list) {
+      if (u.getDept() != null) {
+        u.setDeptName(u.getDept().getDeptName());
+        u.setDeptLeader(u.getDept().getLeader());
+      }
+    }
+    EasyExcelUtil.export(response, "用户数据", list, SysUser.class);
   }
 
   @Log(title = "用户管理", businessType = BusinessType.IMPORT)
   @PreAuthorize("@ss.hasPermi('system:user:import')")
   @PostMapping("/importData")
   public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception {
-    ExcelUtil<SysUser> util = new ExcelUtil<SysUser>(SysUser.class);
-    List<SysUser> userList = util.importExcel(file.getInputStream());
+    List<SysUser> userList = EasyExcelUtil.importExcel(file, SysUser.class);
     String operName = getUsername();
     String message = userService.importUser(userList, updateSupport, operName);
     return success(message);
   }
 
   @PostMapping("/importTemplate")
-  public void importTemplate(HttpServletResponse response) {
-    ExcelUtil<SysUser> util = new ExcelUtil<SysUser>(SysUser.class);
-    util.importTemplateExcel(response, "用户数据");
+  public void importTemplate(HttpServletResponse response) throws IOException {
+    EasyExcelUtil.exportTemplate(response, "用户数据", SysUser.class);
   }
 
   /** 根据用户编号获取详细信息 */

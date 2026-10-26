@@ -1,8 +1,6 @@
 package com.twinkle.common.core.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.twinkle.common.annotation.Excel;
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

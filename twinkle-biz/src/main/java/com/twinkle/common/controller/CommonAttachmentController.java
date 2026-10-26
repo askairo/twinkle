@@ -1,5 +1,9 @@
 package com.twinkle.common.controller;
 
+
+
+import java.io.IOException;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import com.twinkle.common.appservice.CommonAttachmentHttpAppService;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.enums.BusinessType;
@@ -11,7 +15,6 @@ import com.twinkle.common.domain.DTO.CommonAttachmentDTO;
 import com.twinkle.common.domain.DTO.CommonAttachmentQueryDTO;
 import com.twinkle.common.domain.VO.BizCommonAttachmentExportVO;
 import com.twinkle.common.utils.file.FileUtils;
-import com.twinkle.common.utils.poi.ExcelUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
@@ -34,9 +37,9 @@ public class CommonAttachmentController extends BaseController {
   /** @param response 下载响应 @param query 查询边界 @throws UnsupportedEncodingException 响应编码失败 */
   @PostMapping("/export") @Operation(summary="导出")
   @Log(title="业务通用附件",businessType=BusinessType.EXPORT,isSaveRequestData=false,isSaveResponseData=false)
-  public void export(HttpServletResponse response,CommonAttachmentQueryDTO query) throws UnsupportedEncodingException {
+  public void export(HttpServletResponse response,CommonAttachmentQueryDTO query) throws IOException {
     FileUtils.setAttachmentResponseHeader(response,"业务通用附件.xlsx");
-    new ExcelUtil<>(BizCommonAttachmentExportVO.class).exportExcel(response,attachments.export(query),"业务通用附件数据");
+    EasyExcelUtil.export(response, "业务通用附件数据", attachments.export(query), BizCommonAttachmentExportVO.class);
   }
   /** @param id 关系ID @return 非受保护模型关系 */
   @GetMapping("/{id}") @Operation(summary="详情")

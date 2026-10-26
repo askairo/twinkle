@@ -108,6 +108,19 @@ public class EasyExcelUtil {
     return EasyExcel.writerSheet(sheetName).build();
   }
 
+
+  /**
+   * 导出空模板（仅表头）。
+   *
+   * @param response Http 响应对象
+   * @param fileName 文件名（不含后缀）
+   * @param clazz 实体类 Class
+   */
+  public static <T> void exportTemplate(
+      HttpServletResponse response, String fileName, Class<T> clazz) throws IOException {
+    export(response, fileName, Collections.emptyList(), clazz);
+  }
+
   public static <T> List<T> importExcel(MultipartFile file, Class<T> clazz) throws IOException {
     return EasyExcel.read(file.getInputStream(), clazz, null).sheet().doReadSync();
   }

@@ -1,5 +1,9 @@
 package com.twinkle.web.controller.monitor;
 
+
+
+import java.io.IOException;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +19,6 @@ import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.AjaxResult;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
-import com.twinkle.common.utils.poi.ExcelUtil;
 import com.twinkle.system.domain.SysOperLog;
 import com.twinkle.system.service.ISysOperLogService;
 
@@ -43,11 +46,10 @@ public class SysOperlogController extends BaseController
     @Log(title = "操作日志", businessType = BusinessType.EXPORT)
     @PreAuthorize("@ss.hasPermi('monitor:operlog:export')")
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysOperLog operLog)
+    public void export(HttpServletResponse response, SysOperLog operLog) throws IOException
     {
         List<SysOperLog> list = operLogService.selectOperLogList(operLog);
-        ExcelUtil<SysOperLog> util = new ExcelUtil<SysOperLog>(SysOperLog.class);
-        util.exportExcel(response, list, "操作日志");
+        EasyExcelUtil.export(response, "操作日志", list, SysOperLog.class);
     }
 
     @Log(title = "操作日志", businessType = BusinessType.DELETE)

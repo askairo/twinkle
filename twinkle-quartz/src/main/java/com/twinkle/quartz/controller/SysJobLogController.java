@@ -1,5 +1,9 @@
 package com.twinkle.quartz.controller;
 
+
+
+import java.io.IOException;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import java.util.List;
 
 import com.twinkle.quartz.domain.dto.SysJobLogQuery;
@@ -17,7 +21,6 @@ import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.AjaxResult;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
-import com.twinkle.common.utils.poi.ExcelUtil;
 import com.twinkle.quartz.domain.SysJobLog;
 import com.twinkle.quartz.service.ISysJobLogService;
 
@@ -51,11 +54,10 @@ public class SysJobLogController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:export')")
     @Log(title = "任务调度日志", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysJobLogQuery sysJobLogQuery)
+    public void export(HttpServletResponse response, SysJobLogQuery sysJobLogQuery) throws IOException
     {
         List<SysJobLog> list = jobLogService.selectJobLogList(sysJobLogQuery);
-        ExcelUtil<SysJobLog> util = new ExcelUtil<SysJobLog>(SysJobLog.class);
-        util.exportExcel(response, list, "调度日志");
+        EasyExcelUtil.export(response, "调度日志", list, SysJobLog.class);
     }
     
     /**

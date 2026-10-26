@@ -1,5 +1,9 @@
 package com.twinkle.web.controller.system;
 
+
+
+import java.io.IOException;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -22,7 +26,6 @@ import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.AjaxResult;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
-import com.twinkle.common.utils.poi.ExcelUtil;
 import com.twinkle.system.domain.SysConfig;
 import com.twinkle.system.service.ISysConfigService;
 
@@ -54,11 +57,10 @@ public class SysConfigController extends BaseController
     @Log(title = "参数管理", businessType = BusinessType.EXPORT)
     @PreAuthorize("@ss.hasPermi('system:config:export')")
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysConfig config)
+    public void export(HttpServletResponse response, SysConfig config) throws IOException
     {
         List<SysConfig> list = configService.selectConfigList(config);
-        ExcelUtil<SysConfig> util = new ExcelUtil<SysConfig>(SysConfig.class);
-        util.exportExcel(response, list, "参数数据");
+        EasyExcelUtil.export(response, "参数数据", list, SysConfig.class);
     }
 
     /**

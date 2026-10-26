@@ -1,6 +1,9 @@
 package com.twinkle.common.controller;
 
-import java.io.UnsupportedEncodingException;
+
+
+import java.io.IOException;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import java.util.List;
 
 import com.twinkle.common.domain.DTO.ExchangeRateQuery;
@@ -8,7 +11,6 @@ import com.twinkle.common.domain.DTO.ExchangeRateDto;
 import com.twinkle.common.domain.VO.ExchangeRateVo;
 import com.twinkle.common.utils.DateUtils;
 import com.twinkle.common.utils.file.FileUtils;
-import com.twinkle.common.utils.poi.ExcelUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -103,12 +105,10 @@ public class ExchangeRateController extends BaseController
     @Log(title = "汇率列表-导出", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
   @Operation(summary = "导出")
-    public void export(HttpServletResponse response,ExchangeRateQuery exchangeRateQuery)throws UnsupportedEncodingException {
+    public void export(HttpServletResponse response,ExchangeRateQuery exchangeRateQuery)throws IOException {
         startPage();
         List<ExchangeRateVo> list = exchangeRateService.selectExchangeRateList(exchangeRateQuery);
-        ExcelUtil<ExchangeRateVo> util = new ExcelUtil<ExchangeRateVo>(ExchangeRateVo.class);
-        FileUtils.setAttachmentResponseHeader(response, String.format("汇率列表_%s.xlsx", DateUtils.dateTimeNow()));
-        util.exportExcel(response, list, "汇率列表");
+        EasyExcelUtil.export(response, "汇率列表", list, ExchangeRateVo.class);
     }
 }
 

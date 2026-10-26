@@ -1,5 +1,9 @@
 package com.twinkle.system.controller;
 
+
+
+import java.io.IOException;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import cn.hutool.extra.cglib.CglibUtil;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
@@ -7,7 +11,6 @@ import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.file.FileUtils;
-import com.twinkle.common.utils.poi.ExcelUtil;
 import com.twinkle.system.domain.EmailSendRecord;
 import com.twinkle.system.domain.dto.EmailSendRecordQueryDTO;
 import com.twinkle.system.domain.vo.EmailSendRecordExportVO;
@@ -20,7 +23,6 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -50,13 +52,9 @@ public class EmailSendRecordController extends BaseController {
   @Log(title = "邮件发送记录", businessType = BusinessType.EXPORT)
   @PostMapping("/export")
   public void export(HttpServletResponse response, EmailSendRecordQueryDTO emailSendRecordQueryDTO)
-      throws UnsupportedEncodingException {
+      throws IOException {
     List<EmailSendRecordVO> list = emailSendRecordService.list(emailSendRecordQueryDTO);
-    ExcelUtil<EmailSendRecordExportVO> util =
-        new ExcelUtil<EmailSendRecordExportVO>(EmailSendRecordExportVO.class);
-    FileUtils.setAttachmentResponseHeader(
-        response, String.format("邮件发送记录数据_%s.xlsx", LocalDateTime.now()));
-    util.exportExcel(response, CglibUtil.copyList(list, EmailSendRecordExportVO::new), "邮件发送记录数据");
+    EasyExcelUtil.export(response, "邮件发送记录数据", CglibUtil.copyList(list, EmailSendRecordExportVO::new), EmailSendRecordExportVO.class);
   }
 
 @Operation(summary = "详情")

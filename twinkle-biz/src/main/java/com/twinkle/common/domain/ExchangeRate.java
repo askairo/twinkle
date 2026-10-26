@@ -1,6 +1,6 @@
 package com.twinkle.common.domain;
 
-import com.twinkle.common.annotation.Excel;
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.twinkle.common.core.domain.BaseDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -25,17 +25,17 @@ public class ExchangeRate extends BaseDTO
     private Long id;
 
     /** 币种 */
-    @Excel(name = "币种")
+    @ExcelProperty("币种")
     @Schema(description = "币种")
     private String currency;
 
     /** 汇率 */
-    @Excel(name = "汇率")
+    @ExcelProperty("汇率")
     @Schema(description = "汇率")
     private Double exchangeRate;
 
     /** 汇率 */
-    @Excel(name = "备注")
+    @ExcelProperty("备注")
     @Schema(description = "备注")
     private String remark;
 

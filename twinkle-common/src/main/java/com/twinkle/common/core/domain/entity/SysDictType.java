@@ -1,12 +1,13 @@
 package com.twinkle.common.core.domain.entity;
 
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.twinkle.common.utils.easyexcel.converter.ReadConverterExpConverter;
+import com.twinkle.common.annotation.ReadConverterExp;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import com.twinkle.common.annotation.Excel;
-import com.twinkle.common.annotation.Excel.ColumnType;
 import com.twinkle.common.core.domain.BaseEntity;
 
 /**
@@ -19,19 +20,20 @@ public class SysDictType extends BaseEntity
     private static final long serialVersionUID = 1L;
 
     /** 字典主键 */
-    @Excel(name = "字典主键", cellType = ColumnType.NUMERIC)
+    @ExcelProperty("字典主键")
     private Long dictId;
 
     /** 字典名称 */
-    @Excel(name = "字典名称")
+    @ExcelProperty("字典名称")
     private String dictName;
 
     /** 字典类型 */
-    @Excel(name = "字典类型")
+    @ExcelProperty("字典类型")
     private String dictType;
 
     /** 状态（0正常 1停用） */
-    @Excel(name = "状态", readConverterExp = "0=正常,1=停用")
+    @ExcelProperty(value = "状态", converter = ReadConverterExpConverter.class)
+  @ReadConverterExp("0=正常,1=停用")
     private String status;
 
     public Long getDictId()

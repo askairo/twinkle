@@ -1,5 +1,6 @@
 package com.twinkle.activiti.domain.vo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -8,8 +9,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import com.twinkle.common.annotation.Excel;
-
 /**
  * 描述: 流程审批附件 ExportVO
  *
@@ -29,52 +28,52 @@ public class ActHiAttachmentExportVO {
   private String id;
 
   /** $column.columnComment */
-  @Excel(name = "${comment}", dictType = "$column.readConverterDict()", comboReadDict = true)
+  @ExcelProperty("rev")
   @Schema(description = "${column.columnComment}")
   private Long rev;
 
   /** $column.columnComment */
-  @Excel(name = "${comment}", dictType = "$column.readConverterDict()", comboReadDict = true)
+  @ExcelProperty("userId")
   @Schema(description = "${column.columnComment}")
   private String userId;
 
   /** $column.columnComment */
-  @Excel(name = "${comment}", dictType = "$column.readConverterDict()", comboReadDict = true)
+  @ExcelProperty("name")
   @Schema(description = "${column.columnComment}")
   private String name;
 
   /** $column.columnComment */
-  @Excel(name = "${comment}", dictType = "$column.readConverterDict()", comboReadDict = true)
+  @ExcelProperty("description")
   @Schema(description = "${column.columnComment}")
   private String description;
 
   /** $column.columnComment */
-  @Excel(name = "${comment}", dictType = "$column.readConverterDict()", comboReadDict = true)
+  @ExcelProperty("type")
   @Schema(description = "${column.columnComment}")
   private String type;
 
   /** $column.columnComment */
-  @Excel(name = "${comment}", dictType = "$column.readConverterDict()", comboReadDict = true)
+  @ExcelProperty("taskId")
   @Schema(description = "${column.columnComment}")
   private String taskId;
 
   /** $column.columnComment */
-  @Excel(name = "${comment}", dictType = "$column.readConverterDict()", comboReadDict = true)
+  @ExcelProperty("procInstId")
   @Schema(description = "${column.columnComment}")
   private String procInstId;
 
   /** $column.columnComment */
-  @Excel(name = "${comment}", dictType = "$column.readConverterDict()", comboReadDict = true)
+  @ExcelProperty("url")
   @Schema(description = "${column.columnComment}")
   private String url;
 
   /** $column.columnComment */
-  @Excel(name = "${comment}", dictType = "$column.readConverterDict()", comboReadDict = true)
+  @ExcelProperty("contentId")
   @Schema(description = "${column.columnComment}")
   private String contentId;
 
   /** $column.columnComment */
-  @Excel(name = "${comment}", dictType = "$column.readConverterDict()", comboReadDict = true)
+  @ExcelProperty("time")
   @Schema(description = "${column.columnComment}")
   private LocalDateTime time;
 

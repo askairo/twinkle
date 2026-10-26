@@ -1,5 +1,9 @@
 package com.twinkle.web.controller.system;
 
+
+
+import java.io.IOException;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -22,7 +26,6 @@ import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.AjaxResult;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
-import com.twinkle.common.utils.poi.ExcelUtil;
 import com.twinkle.system.domain.SysPost;
 import com.twinkle.system.service.ISysPostService;
 
@@ -54,11 +57,10 @@ public class SysPostController extends BaseController
     @Log(title = "岗位管理", businessType = BusinessType.EXPORT)
     @PreAuthorize("@ss.hasPermi('system:post:export')")
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysPost post)
+    public void export(HttpServletResponse response, SysPost post) throws IOException
     {
         List<SysPost> list = postService.selectPostList(post);
-        ExcelUtil<SysPost> util = new ExcelUtil<SysPost>(SysPost.class);
-        util.exportExcel(response, list, "岗位数据");
+        EasyExcelUtil.export(response, "岗位数据", list, SysPost.class);
     }
 
     /**

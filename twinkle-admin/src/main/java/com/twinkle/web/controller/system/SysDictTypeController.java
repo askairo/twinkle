@@ -1,5 +1,9 @@
 package com.twinkle.web.controller.system;
 
+
+
+import java.io.IOException;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,7 +27,6 @@ import com.twinkle.common.core.domain.AjaxResult;
 import com.twinkle.common.core.domain.entity.SysDictType;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
-import com.twinkle.common.utils.poi.ExcelUtil;
 import com.twinkle.system.service.ISysDictTypeService;
 
 /**
@@ -51,11 +54,10 @@ public class SysDictTypeController extends BaseController
     @Log(title = "字典类型", businessType = BusinessType.EXPORT)
     @PreAuthorize("@ss.hasPermi('system:dict:export')")
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysDictType dictType)
+    public void export(HttpServletResponse response, SysDictType dictType) throws IOException
     {
         List<SysDictType> list = dictTypeService.selectDictTypeList(dictType);
-        ExcelUtil<SysDictType> util = new ExcelUtil<SysDictType>(SysDictType.class);
-        util.exportExcel(response, list, "字典类型");
+        EasyExcelUtil.export(response, "字典类型", list, SysDictType.class);
     }
 
     /**

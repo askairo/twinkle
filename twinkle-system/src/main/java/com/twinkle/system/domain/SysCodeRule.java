@@ -1,5 +1,8 @@
 package com.twinkle.system.domain;
 
+import com.alibaba.excel.annotation.write.style.ColumnWidth;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.format.DateTimeFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
@@ -7,7 +10,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import com.twinkle.common.annotation.Excel;
 import com.twinkle.common.core.domain.BaseEntity;
 
 /**
@@ -25,47 +27,49 @@ public class SysCodeRule extends BaseEntity
     private Long id;
 
     /** 序列ID */
-    @Excel(name = "序列ID")
+    @ExcelProperty("序列ID")
     private Long codeId;
 
     /** 类型 */
-    @Excel(name = "类型")
+    @ExcelProperty("类型")
     private String type;
 
     /** 模板 */
-    @Excel(name = "模板")
+    @ExcelProperty("模板")
     private String template;
 
     /** 序列号 */
-    @Excel(name = "序列号")
+    @ExcelProperty("序列号")
     private Long serialNumber;
 
     /** 补零位数 */
-    @Excel(name = "补零位数")
+    @ExcelProperty("补零位数")
     private Integer zeroPadding;
 
-    @Excel(name = "长度")
+    @ExcelProperty("长度")
     private Integer length;
 
     /** 步长 */
-    @Excel(name = "步长")
+    @ExcelProperty("步长")
     private Integer step;
 
     /** 模式 */
-    @Excel(name = "模式")
+    @ExcelProperty("模式")
     private String model;
 
     /** 循环 */
-    @Excel(name = "循环")
+    @ExcelProperty("循环")
     private String cycle;
 
     /** 当前日期 */
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "当前日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @ExcelProperty("当前日期")
+  @DateTimeFormat("yyyy-MM-dd")
+  @ColumnWidth(30)
     private Date curDate;
 
     /** 组合顺序 */
-    @Excel(name = "组合顺序")
+    @ExcelProperty("组合顺序")
     private Integer sort;
 
 

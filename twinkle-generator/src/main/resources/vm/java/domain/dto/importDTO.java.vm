@@ -9,7 +9,10 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import com.twinkle.common.annotation.Excel;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.format.DateTimeFormat;
+import com.twinkle.common.annotation.DictKey;
+import com.twinkle.common.utils.easyexcel.converter.DictConverter;
 
 /**
  * 描述: ${functionName} ImportDTO
@@ -44,15 +47,18 @@ public class ${ClassName}ImportDTO {
 #end
 #end
 #if($dictIndex != -1)
-  @Excel(name = "${comment}", dictType = "$column.readConverterDict()", comboReadDict = true)
+  @ExcelProperty(value = "${comment}", converter = DictConverter.class)
+  @DictKey(type = "$column.readConverterDict()")
 #elseif($column.javaType == 'LocalDate')
-  @Excel(name = "${comment}", width = 30, dateFormat = "yyyy-MM-dd")
+  @ExcelProperty(value = "${comment}")
+  @DateTimeFormat("yyyy-MM-dd")
   @JsonFormat(pattern = "yyyy-MM-dd")
 #elseif($column.javaType == 'LocalDateTime')
-  @Excel(name = "${comment}", width = 60, dateFormat = "yyyy-MM-dd HH:mm:ss")
+  @ExcelProperty(value = "${comment}")
+  @DateTimeFormat("yyyy-MM-dd HH:mm:ss")
   @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 #else
-  @Excel(name = "${comment}")
+  @ExcelProperty(value = "${comment}")
 #end
 #end
 #if($column.isRequired == 1)

@@ -1,5 +1,9 @@
 package com.twinkle.quartz.controller;
 
+
+
+import java.io.IOException;
+import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.quartz.SchedulerException;
@@ -21,7 +25,6 @@ import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.exception.job.TaskException;
 import com.twinkle.common.utils.StringUtils;
-import com.twinkle.common.utils.poi.ExcelUtil;
 import com.twinkle.quartz.domain.SysJob;
 import com.twinkle.quartz.service.ISysJobService;
 import com.twinkle.quartz.util.CronUtils;
@@ -57,11 +60,10 @@ public class SysJobController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:export')")
     @Log(title = "定时任务", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysJob sysJob)
+    public void export(HttpServletResponse response, SysJob sysJob) throws IOException
     {
         List<SysJob> list = jobService.selectJobList(sysJob);
-        ExcelUtil<SysJob> util = new ExcelUtil<SysJob>(SysJob.class);
-        util.exportExcel(response, list, "定时任务");
+        EasyExcelUtil.export(response, "定时任务", list, SysJob.class);
     }
 
     /**
