@@ -9,8 +9,8 @@ import com.twinkle.system.domain.vo.RequestRecordVO;
 /**
  * 请求记录Service接口
  * 
- * @author jackyfan
- * @date 2024-11-05
+ * @author twinkle
+ * @date 2026-10-26
  */
 public interface IRequestRecordService extends IService<RequestRecord> {
 

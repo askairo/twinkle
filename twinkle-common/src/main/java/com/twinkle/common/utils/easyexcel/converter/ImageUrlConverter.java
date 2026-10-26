@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
 /**
  * 描述: easyExcel 图片URL转图片转换器
  *
- * @author dingsheng
+ * @author twinkle
  */
 public class ImageUrlConverter implements Converter<String> {
 

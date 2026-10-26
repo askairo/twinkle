@@ -15,8 +15,8 @@ import java.util.stream.Collectors;
 /**
  * 用户与平台店铺关联信息Service业务层处理
  *
- * @author dingsheng
- * @date 2024-11-18
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Service
 public class SysUserPlatformStoreServiceImpl implements ISysUserPlatformStoreService {

@@ -10,9 +10,9 @@ import java.util.List;
 /**
  * 描述: 通用日志Mapper接口
  *
- * <p>创建日期: 2025-08-28
+ * <p>创建日期: 2026-10-26
  *
- * @author jacky
+ * @author twinkle
  */
 public interface CommonLogMapper extends BaseMapper<CommonLog> {
 

@@ -16,8 +16,8 @@ import java.util.Date;
 /**
  * 业务汇率对象 biz_exchange_rate
  * 
- * @author jacky
- * @date 2024-07-26
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

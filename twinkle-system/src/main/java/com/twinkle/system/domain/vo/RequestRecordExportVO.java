@@ -12,8 +12,8 @@ import com.twinkle.common.annotation.Excel;
 /**
  * 请求记录 ExportVO
  * 
- * @author jackyfan
- * @date 2024-11-05
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

@@ -11,9 +11,9 @@ import com.twinkle.common.annotation.Excel;
 /**
  * 描述: 业务通用附件 ExportVO
  *
- * <p>创建日期: 2025-06-07
+ * <p>创建日期: 2026-10-26
  *
- * @author xukangcong
+ * @author twinkle
  */
 @Data
 @Builder

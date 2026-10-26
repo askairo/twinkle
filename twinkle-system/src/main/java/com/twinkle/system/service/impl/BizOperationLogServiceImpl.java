@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 /**
  * 业务操作日志Service业务层处理
  *
- * @author jacky
- * @date 2024-08-05
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Service
 public class BizOperationLogServiceImpl extends ServiceImpl<BizOperationLogMapper, BizOperationLog> implements IBizOperationLogService{

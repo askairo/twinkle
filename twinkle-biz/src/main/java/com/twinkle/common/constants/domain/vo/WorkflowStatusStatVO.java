@@ -11,8 +11,8 @@ import lombok.NoArgsConstructor;
 /**
  * 流程状态统计VO
  *
- * @author jacky
- * @date 2024-07-19
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Schema(title = "流程状态统计")

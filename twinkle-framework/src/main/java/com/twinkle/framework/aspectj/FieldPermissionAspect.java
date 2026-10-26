@@ -19,9 +19,9 @@ import org.springframework.stereotype.Component;
 /**
  * 描述: 字段权限控制切面
  *
- * <p>创建日期: 2025/05/23
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Aspect
 @Component

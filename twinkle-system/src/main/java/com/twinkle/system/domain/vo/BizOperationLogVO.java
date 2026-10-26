@@ -15,8 +15,8 @@ import java.util.List;
 /**
  * 业务操作日志对象 biz_operate_log
  * 
- * @author jacky
- * @date 2024-08-05
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Schema(title = "操作日志VO")

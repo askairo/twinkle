@@ -12,9 +12,9 @@ import org.springframework.beans.BeanUtils;
 /**
  * 描述: 用户交接记录 DTO
  *
- * <p>创建日期: 2025-08-20
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Data
 @Builder

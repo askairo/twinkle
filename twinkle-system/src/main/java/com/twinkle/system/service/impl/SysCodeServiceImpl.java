@@ -21,8 +21,8 @@ import static com.twinkle.system.domain.SysCodeRule.Type.*;
 /**
  * 系统编码Service业务层处理
  * 
- * @author jacky
- * @date 2024-07-23
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Service
 public class SysCodeServiceImpl implements ISysCodeService 

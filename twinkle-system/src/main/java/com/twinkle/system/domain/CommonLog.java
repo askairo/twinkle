@@ -9,9 +9,9 @@ import java.time.LocalDateTime;
 /**
  * 描述: 通用日志实体 sys_common_log
  *
- * <p>创建日期: 2025-08-28
+ * <p>创建日期: 2026-10-26
  *
- * @author jacky
+ * @author twinkle
  */
 @Data
 @Builder

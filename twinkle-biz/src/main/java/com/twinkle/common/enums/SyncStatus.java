@@ -7,8 +7,8 @@ import lombok.Getter;
 /**
  * 同步状态
  *
- * @author xkc
- * @date 2024/11/01
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Getter
 public enum SyncStatus {

@@ -9,9 +9,9 @@ import com.twinkle.system.domain.vo.UserHandoverVO;
 /**
  * 描述: 用户交接记录Service接口
  *
- * <p>创建日期: 2025-08-20
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public interface IUserHandoverService extends IService<UserHandover> {
 

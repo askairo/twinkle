@@ -1,13 +1,11 @@
 package com.twinkle.activiti.domain.dto;
 
 import com.twinkle.activiti.constants.ProcessConstants;
-import com.twinkle.activiti.constants.ProcessStatus;
 import com.twinkle.common.utils.SecurityUtils;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
 import java.util.Map;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,8 +15,8 @@ import lombok.NoArgsConstructor;
 /**
  * 审批信息 DTO
  *
- * @author jacky
- * @date 2024/8/22
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder
@@ -28,21 +26,6 @@ import lombok.NoArgsConstructor;
 public class ApprovalInfo2DTO {
   @Schema(description = "当前办理任务ID，多人节点必传，防止重复或旧轮请求误办新任务")
   private String taskId;
-  /** 审批人 */
-  @Schema(description = "审批人账号，默认当前用户", hidden = true)
-  @Deprecated
-  private String assignee;
-
-  /** 审批人ID */
-  @Schema(description = "审批人ID，默认当前用户", hidden = true)
-  @Deprecated
-  private Long approverId;
-
-  /** 审批人姓名 */
-  @Schema(description = "审批人昵称，默认当前用户", hidden = true)
-  @Deprecated
-  private String approverName;
-
   /** 业务Key */
   @Schema(description = "业务ID,用于关联业务数据", required = true)
   @NotNull(message = "业务ID不能为空")

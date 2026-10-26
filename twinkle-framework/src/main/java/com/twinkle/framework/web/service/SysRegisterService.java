@@ -13,7 +13,7 @@ import com.twinkle.common.exception.user.CaptchaExpireException;
 import com.twinkle.common.utils.MessageUtils;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.common.utils.StringUtils;
-import com.twinkle.common.async.AsyncManager;
+import com.twinkle.common.utils.concurrent.DelayedAsyncExecutor;
 import com.twinkle.system.async.AsyncFactory;
 import com.twinkle.system.service.ISysConfigService;
 import com.twinkle.system.service.ISysUserService;
@@ -36,7 +36,9 @@ public class SysRegisterService
     private RedisCache redisCache;
 
     /**
-     * 注册
+     * 注册账号并通过统一延迟执行器记录结果。
+     * @param registerBody 注册资料
+     * @return 失败提示，成功时为空字符串
      */
     public String register(RegisterBody registerBody)
     {
@@ -84,7 +86,7 @@ public class SysRegisterService
             }
             else
             {
-                AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
+                DelayedAsyncExecutor.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
             }
         }
         return msg;

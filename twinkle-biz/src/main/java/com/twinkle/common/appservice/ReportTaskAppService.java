@@ -9,7 +9,7 @@ import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.service.IReportTaskService;
 import com.twinkle.common.utils.AutoFillUtil;
 import com.twinkle.common.utils.DateUtils;
-import com.twinkle.common.utils.concurrent.AsyncSecurityExecutor;
+import com.twinkle.common.utils.concurrent.ContextAwareAsyncExecutor;
 import com.twinkle.system.service.ISysCodeService;
 import java.util.List;
 import java.util.function.Supplier;
@@ -47,7 +47,7 @@ public class ReportTaskAppService {
     long id = addReportTask(reportName, bizModel);
 
     // 异步执行导出，更新报表记录
-    AsyncSecurityExecutor.execute(() -> doExport(reportName, list, fetcher, clazz, id));
+    ContextAwareAsyncExecutor.execute(() -> doExport(reportName, list, fetcher, clazz, id));
 
     return id;
   }
@@ -86,7 +86,7 @@ public class ReportTaskAppService {
     long id = addReportTask(reportName, bizModel);
 
     // 异步执行导出，更新报表记录
-    AsyncSecurityExecutor.execute(() -> doExport(reportName, queryParam, fetcher, clazz, id));
+    ContextAwareAsyncExecutor.execute(() -> doExport(reportName, queryParam, fetcher, clazz, id));
 
     return id;
   }
@@ -120,7 +120,7 @@ public class ReportTaskAppService {
       String reportName, String bizModel, Supplier<List<V>> select, int pageSize, Class<V> clazz) {
 
     long id = addReportTask(reportName, bizModel);
-    AsyncSecurityExecutor.execute(() -> doExport(reportName, select, pageSize, clazz, id));
+    ContextAwareAsyncExecutor.execute(() -> doExport(reportName, select, pageSize, clazz, id));
     return id;
   }
 

@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 描述: 同步记录Controller
  *
- * <p>创建日期: 2025-03-07
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Tag(name ="同步记录")
 @RestController

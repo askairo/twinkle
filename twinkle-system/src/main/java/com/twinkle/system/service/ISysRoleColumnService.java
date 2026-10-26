@@ -7,9 +7,9 @@ import com.twinkle.system.domain.dto.SysRoleColumnDTO;
 /**
  * 描述: 角色字段权限Service接口
  *
- * <p>创建日期: 2025-05-19
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public interface ISysRoleColumnService extends IService<SysRoleColumn> {
 

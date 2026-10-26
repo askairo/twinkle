@@ -35,7 +35,7 @@ public class AsyncConfig implements AsyncConfigurer {
    * Spring @Async 默认执行器。
    *
    * <p>统一使用 framework 中的 {@code threadPoolTaskExecutor}，避免 @Async 与业务异步工具类（如
-   * AsyncTaskExecutor/AsyncSecurityExecutor）线程池分裂。
+   * ContextAwareAsyncExecutor）线程池分裂。
    *
    * @return 统一线程池
    */

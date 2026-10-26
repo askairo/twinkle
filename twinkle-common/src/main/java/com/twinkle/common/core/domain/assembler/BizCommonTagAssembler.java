@@ -12,9 +12,9 @@ import java.util.stream.Stream;
 /**
  * 描述: 通用标签 Assembler
  *
- * <p>创建日期: 2025/06/25
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public class BizCommonTagAssembler {
 

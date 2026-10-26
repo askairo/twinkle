@@ -245,18 +245,21 @@ public class FileManagerImpl implements IFileManager {
         if (fileUploadRecord != null && fileUploadRecord.getBucketName() != null) {
             bucketName = fileUploadRecord.getBucketName();
         }
-        //InputStream inputStream = ossService.getObject(bucketName, fileId);
         FileUploadRecordVo fileUploadRecordVo = new FileUploadRecordVo();
-        //fileUploadRecordVo.setInputStream(inputStream);
         fileUploadRecordVo.setFileName(fileName);
         fileUploadRecordVo.setContentType(contentType);
         fileUploadRecordVo.setBucketName(bucketName);
         return fileUploadRecordVo;
     }
 
+    /**
+     * 经存储提供者打开流；业务读取授权由上层文件AppService检查。
+     * @param fileId 对象标识
+     * @return 由调用方关闭的对象流
+     */
     @Override
     public InputStream getObject(String fileId) {
-        return ossService.getObject(ossConfig.getBucketName(), fileId);
+        return ossService.openObjectStream(ossConfig.getBucketName(), fileId);
     }
 
     @Override

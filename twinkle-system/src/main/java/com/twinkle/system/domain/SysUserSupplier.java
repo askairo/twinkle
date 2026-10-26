@@ -10,9 +10,9 @@ import com.twinkle.common.core.domain.BaseEntity;
 /**
  * 描述: 用户账号与供应商映射实体 sys_user_supplier
  *
- * <p>创建日期: 2025-01-22
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Data
 @NoArgsConstructor

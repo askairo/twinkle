@@ -8,9 +8,9 @@ import java.time.LocalDateTime;
 /**
  * 描述: 通用日志详情 VO
  *
- * <p>创建日期: 2025-08-28
+ * <p>创建日期: 2026-10-26
  *
- * @author jacky
+ * @author twinkle
  */
 @Schema(title = "通用日志详情")
 public record CommonLogDetailVO (

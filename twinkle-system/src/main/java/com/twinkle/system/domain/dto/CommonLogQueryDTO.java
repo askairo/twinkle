@@ -10,9 +10,9 @@ import lombok.NoArgsConstructor;
 /**
  * 描述: 通用日志 QueryDTO
  *
- * <p>创建日期: 2025-08-28
+ * <p>创建日期: 2026-10-26
  *
- * @author jacky
+ * @author twinkle
  */
 @Data
 @Builder

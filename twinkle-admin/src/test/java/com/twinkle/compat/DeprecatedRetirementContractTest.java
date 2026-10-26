@@ -1,0 +1,100 @@
+package com.twinkle.compat;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.twinkle.activiti.appservice.WorkflowEntryAppService;
+import com.twinkle.activiti.domain.dto.ApprovalInfo2DTO;
+import com.twinkle.activiti.domain.dto.StartWorkflowDTO;
+import com.twinkle.common.core.domain.entity.SysUser;
+import com.twinkle.common.core.domain.model.LoginUser;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Guard removal, identity boundaries and immutable schema resources without starting services. */
+class DeprecatedRetirementContractTest {
+  /** No synthetic identity is allowed to survive this fixture. */
+  @AfterEach void clearIdentity() { SecurityContextHolder.clearContext(); }
+
+  /** Removed compatibility classes must not survive in reactor or packaged dependencies. */
+  @Test
+  void retiredClassesAreAbsent() {
+    for (String name : List.of(
+        "com.twinkle.common.async.AsyncManager",
+        "com.twinkle.common.utils.concurrent.AsyncTaskExecutor",
+        "com.twinkle.common.utils.concurrent.AsyncSecurityExecutor",
+        "com.twinkle.activiti.controller.TaskController",
+        "com.twinkle.activiti.service.IActTaskService",
+        "com.twinkle.activiti.service.IActWorkflowFormDataService",
+        "com.twinkle.activiti.service.IFormHistoryDataService",
+        "com.twinkle.activiti.service.impl.ActTaskServiceImpl",
+        "com.twinkle.activiti.service.impl.ActWorkflowFormDataServiceImpl",
+        "com.twinkle.activiti.service.impl.FormHistoryDataServiceImpl",
+        "com.twinkle.activiti.domain.ActWorkflowFormData",
+        "com.twinkle.activiti.domain.dto.ActTaskDTO",
+        "com.twinkle.activiti.domain.dto.ActWorkflowFormDataDTO",
+        "com.twinkle.activiti.domain.dto.HistoryDataDTO",
+        "com.twinkle.activiti.domain.dto.HistoryFormDataDTO",
+        "com.twinkle.activiti.mapper.ActWorkflowFormDataMapper",
+        "com.twinkle.system.service.ISysUserDingtalkService",
+        "com.twinkle.system.service.impl.SysUserDingtalkServiceImpl",
+        "com.twinkle.system.mapper.SysUserDingtalkMapper",
+        "com.twinkle.system.domain.SysUserDingtalk")) {
+      assertThrows(ClassNotFoundException.class,
+          () -> Class.forName(name, false, getClass().getClassLoader()), name);
+    }
+  }
+
+  /** Retired mapper resources must not retain a bean/type dependency on removed entities. */
+  @Test
+  void retiredMapperResourcesAreAbsent() {
+    assertNull(getClass().getClassLoader().getResource("mapper/activiti/ActWorkflowFormDataMapper.xml"));
+    assertNull(getClass().getClassLoader().getResource("mapper/system/SysUserDingtalkMapper.xml"));
+  }
+
+  /** Source retirement cannot silently drop historic tables from the applied foundation migration. */
+  @Test
+  void historicSchemaResourcesAreStillPresent() throws Exception {
+    try (var input = getClass().getClassLoader().getResourceAsStream("db/migration/V1__twinkle_foundation.sql")) {
+      assertNotNull(input); String sql = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+      assertTrue(sql.contains("CREATE TABLE `act_workflow_formdata`"));
+      assertTrue(sql.contains("CREATE TABLE `sys_user_dingtalk`"));
+    }
+  }
+
+  /** Unknown client identity keys never become fields or override the server's approval actor. */
+  @Test
+  void retiredIdentityFieldsCannotImpersonateCurrentActor() {
+    Set<String> start = Arrays.stream(StartWorkflowDTO.class.getDeclaredFields()).map(java.lang.reflect.Field::getName).collect(Collectors.toSet());
+    Set<String> approval = Arrays.stream(ApprovalInfo2DTO.class.getDeclaredFields()).map(java.lang.reflect.Field::getName).collect(Collectors.toSet());
+    assertTrue(java.util.Collections.disjoint(start, Set.of("applicant", "applicantName", "applicantId", "applyDept")));
+    assertTrue(java.util.Collections.disjoint(approval, Set.of("assignee", "approverId", "approverName")));
+    // Even under permissive unknown-property parsing these keys have no writable identity target.
+    var mapper = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
+    var request = mapper.readValue("{\"bizId\":42,\"bizModel\":\"biz_application\",\"state\":1,\"assignee\":\"forged\",\"approverId\":1,\"approverName\":\"forged\"}", ApprovalInfo2DTO.class);
+    var user = new SysUser(); user.setUserId(42L); user.setUserName("fixture-actor");
+    var login = new LoginUser(42L, 7L, user, Set.of("fixture:approve"), List.of());
+    SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(login, null, List.of()));
+    assertEquals("fixture-actor", request.toApprovalInfoDTO().getAssignee());
+    assertFalse(mapper.writeValueAsString(request).contains("forged"));
+  }
+
+  /** Only the legacy dynamic form is retired; current workflow entry and real templates remain. */
+  @Test
+  void currentBusinessWorkflowContractRemains() throws Exception {
+    assertNotNull(WorkflowEntryAppService.class.getMethod("approval", ApprovalInfo2DTO.class));
+    for (String file : List.of("twinkle-application.bpmn20.xml", "twinkle-application-multi.bpmn20.xml", "twinkle-supplier-onboarding.bpmn20.xml")) {
+      assertNotNull(getClass().getClassLoader().getResource("processes/" + file), file);
+    }
+    assertNotNull(com.twinkle.common.server.OSSService.class.getMethod("openObjectStream", String.class, String.class));
+    assertThrows(NoSuchMethodException.class, () -> com.twinkle.common.server.OSSService.class.getMethod("getObject", String.class, String.class));
+  }
+}

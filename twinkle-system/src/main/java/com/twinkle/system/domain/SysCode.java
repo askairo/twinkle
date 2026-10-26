@@ -8,8 +8,8 @@ import com.twinkle.common.core.domain.BaseEntity;
 /**
  * 系统编码对象 sys_code
  * 
- * @author jacky
- * @date 2024-07-23
+ * @author twinkle
+ * @date 2026-10-26
  */
 public class SysCode extends BaseEntity
 {

@@ -17,8 +17,8 @@ import java.util.Set;
 import static org.springframework.http.HttpHeaders.ACCEPT_LANGUAGE;
 
 /**
- * @author Jacky.Fan
- * @date 2019年2月28日
+ * @author twinkle
+ * @date 2019-02-28
  * @Description: httpClient工具类
  */
 public class HttpClientUtils {

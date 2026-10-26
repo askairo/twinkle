@@ -8,8 +8,8 @@ import lombok.Data;
 /**
  * 列表tab 数据VO
  *
- * @author dingsheng
- * @date 2024-06-17
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

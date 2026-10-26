@@ -8,8 +8,8 @@ import java.util.List;
 /**
  * 用户与平台店铺关联信息Mapper接口
  *
- * @author dingsheng
- * @date 2024-11-18
+ * @author twinkle
+ * @date 2026-10-26
  */
 public interface SysUserPlatformStoreMapper {
 

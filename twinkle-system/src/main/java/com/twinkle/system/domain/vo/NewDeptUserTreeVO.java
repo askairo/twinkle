@@ -12,8 +12,8 @@ import java.util.List;
 /**
  * 部门用户树返回体
  *
- * @author dingsheng
- * @date 2024/6/21
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

@@ -5,7 +5,7 @@ import com.twinkle.common.utils.DateUtils;
 import com.twinkle.common.utils.StringUtils;
 
 /**
- * @author twinkle 序列生成类
+ * @author twinkle
  */
 public class Seq
 {

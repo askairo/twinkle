@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 /**
  * 描述: 导入DTO
  *
- * <p>创建日期: 2026-01-20
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Data
 @AllArgsConstructor

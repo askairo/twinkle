@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 /**
  * 描述: 报告任务 QueryDTO
  *
- * <p>创建日期: 2025-11-28
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Data
 @Builder

@@ -10,8 +10,8 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 /**
  * Mybatis Plus 配置
  *
- * @author dingsheng
- * @date 2024/8/6
+ * @author twinkle
+ * @date 2026-10-26
  */
 @EnableTransactionManagement(proxyTargetClass = true)
 @Configuration

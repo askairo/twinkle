@@ -13,9 +13,9 @@ import com.twinkle.common.annotation.Excel;
 /**
  * 描述: 流程审批附件 ImportDTO
  *
- * <p>创建日期: 2025-06-24
+ * <p>创建日期: 2026-10-26
  *
- * @author jacky
+ * @author twinkle
  */
 @Data
 @Builder

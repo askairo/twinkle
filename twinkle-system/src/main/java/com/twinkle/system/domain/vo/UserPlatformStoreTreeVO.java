@@ -12,8 +12,8 @@ import java.util.List;
 /**
  * 用户平台店铺VO
  *
- * @author dingsheng
- * @date 2024/11/20
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

@@ -13,7 +13,7 @@ import com.twinkle.activiti.domain.vo.WorkflowVO;
  * 业务流程Service接口
  *
  * @author twinkle
- * @date 2024-08-21
+ * @date 2026-10-26
  */
 public interface IWorkflowService extends IService<Workflow> {
     /** @param model business model @param id business id @return locked workflow id */

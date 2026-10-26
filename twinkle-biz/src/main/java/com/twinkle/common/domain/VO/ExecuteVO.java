@@ -7,9 +7,9 @@ import lombok.Getter;
 /**
  * 描述: 处理结果 VO
  *
- * <p>创建日期: 2026-01-27
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Getter
 @Builder

@@ -8,9 +8,9 @@ import java.lang.annotation.Target;
 /**
  * 描述:自定义注解，定义聚合类型
  *
- * <p>创建日期: 2025/3/27
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)

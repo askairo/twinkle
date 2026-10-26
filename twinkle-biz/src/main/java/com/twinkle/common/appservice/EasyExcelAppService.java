@@ -4,7 +4,7 @@ import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.write.metadata.WriteSheet;
 import com.twinkle.common.utils.PageHelperUtils;
-import com.twinkle.common.utils.concurrent.AsyncSecurityExecutor;
+import com.twinkle.common.utils.concurrent.ContextAwareAsyncExecutor;
 import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import com.twinkle.common.utils.easyexcel.meta.SheetData;
 import com.twinkle.system.service.IFileManager;
@@ -96,7 +96,7 @@ public class EasyExcelAppService {
       // 将上传逻辑移至异步线程，通过 PipedStream 实现流式读写
       CompletableFuture<String> uploadFuture =
           CompletableFuture.supplyAsync(
-              () -> fileManager.upload(pipedIn, fileName), AsyncSecurityExecutor.getExecutor());
+              () -> fileManager.upload(pipedIn, fileName), ContextAwareAsyncExecutor.getExecutor());
 
       try {
         PageHelperUtils.paginate(

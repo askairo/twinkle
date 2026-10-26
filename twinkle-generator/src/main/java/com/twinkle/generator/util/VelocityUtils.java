@@ -8,6 +8,7 @@ import com.twinkle.common.constant.GenConstants;
 import com.twinkle.common.enums.YesNoState;
 import com.twinkle.common.utils.DateUtils;
 import com.twinkle.common.utils.StringUtils;
+import com.twinkle.generator.config.GenConfig;
 import com.twinkle.generator.domain.GenTable;
 import com.twinkle.generator.domain.GenTableColumn;
 import java.util.ArrayList;
@@ -32,9 +33,9 @@ public class VelocityUtils {
   private static final String DEFAULT_PARENT_MENU_ID = "3";
 
   /**
-   * 设置模板变量信息
-   *
-   * @return 模板列表
+   * 设置模板变量，维护作者来自统一项目配置，日期采用生成当日而非历史表记录。
+   * @param genTable 待生成的表定义
+   * @return 模板上下文
    */
   public static VelocityContext prepareContext(GenTable genTable) {
     String moduleName = genTable.getModuleName();
@@ -58,7 +59,7 @@ public class VelocityUtils {
     velocityContext.put("lowercaseBizSign", genTable.getBizSign().toLowerCase());
     velocityContext.put("basePackage", getPackagePrefix(packageName));
     velocityContext.put("packageName", packageName);
-    velocityContext.put("author", genTable.getFunctionAuthor());
+    velocityContext.put("author", GenConfig.getAuthor());
     velocityContext.put("datetime", DateUtils.getDate());
     velocityContext.put("pkColumn", genTable.getPkColumn());
     velocityContext.put("importList", getImportList(genTable));

@@ -8,9 +8,9 @@ import java.util.List;
 /**
  * 描述: 用户账号与供应商映射Mapper接口
  *
- * <p>创建日期: 2025-01-22
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public interface SysUserSupplierMapper extends BaseMapper<SysUserSupplier> {
 

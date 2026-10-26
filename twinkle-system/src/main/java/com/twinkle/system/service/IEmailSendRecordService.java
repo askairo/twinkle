@@ -9,9 +9,9 @@ import com.twinkle.system.domain.vo.EmailSendRecordVO;
 /**
  * 描述: 邮件发送记录Service接口
  *
- * <p>创建日期: 2025-07-09
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public interface IEmailSendRecordService extends IService<EmailSendRecord> {
 

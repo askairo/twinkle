@@ -6,9 +6,9 @@ import java.math.RoundingMode;
 /**
  * 描述: 增长率工具类
  *
- * <p>创建日期: 2025/3/28
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public class GrowthRateCalculator {
 

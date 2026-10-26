@@ -9,8 +9,8 @@ import com.twinkle.common.domain.VO.ExchangeRateVo;
 /**
  * 业务汇率Mapper接口
  * 
- * @author jacky
- * @date 2024-07-26
+ * @author twinkle
+ * @date 2026-10-26
  */
 public interface ExchangeRateMapper 
 {

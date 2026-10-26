@@ -4,7 +4,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.twinkle.common.annotation.EnableOperateLog;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.parser.ContentParser;
-import com.twinkle.common.async.AsyncManager;
+import com.twinkle.common.utils.concurrent.DelayedAsyncExecutor;
 import com.twinkle.system.async.AsyncFactory;
 import com.twinkle.system.service.IOperationLogManager;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -22,6 +22,13 @@ public class OperateLogAspect {
   @Autowired
   IOperationLogManager operationLogManager;
 
+  /**
+   * 执行业务操作并延迟保存前后快照日志。
+   * @param joinPoint 业务切点
+   * @param enableOperateLog 日志规则
+   * @return 原有成功标记
+   * @throws Throwable 业务执行异常
+   */
   @Around("@annotation(enableOperateLog)")
   public int around(ProceedingJoinPoint joinPoint, EnableOperateLog enableOperateLog) throws Throwable {
     ContentParser contentParser = SpringUtil.getBean(enableOperateLog.parseClass());
@@ -36,7 +43,7 @@ public class OperateLogAspect {
        newResult = contentParser.getNewResult(joinPoint, enableOperateLog);
     }
 
-    AsyncManager.me().execute(AsyncFactory.recordOperationLog(oldResult, newResult, enableOperateLog));
+    DelayedAsyncExecutor.me().execute(AsyncFactory.recordOperationLog(oldResult, newResult, enableOperateLog));
 
     return 1;
   }

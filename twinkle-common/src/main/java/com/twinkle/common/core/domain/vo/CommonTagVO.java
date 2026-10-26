@@ -6,9 +6,9 @@ import lombok.*;
 /**
  * 描述: 标签实体 biz_common_tag
  *
- * <p>创建日期: 2025-08-28
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Data
 @Builder

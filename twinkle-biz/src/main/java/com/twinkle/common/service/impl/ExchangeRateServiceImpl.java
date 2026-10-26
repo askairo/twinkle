@@ -15,8 +15,8 @@ import com.twinkle.common.service.IExchangeRateService;
 /**
  * 业务汇率Service业务层处理
  *
- * @author jacky
- * @date 2024-07-26
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Service
 public class ExchangeRateServiceImpl implements IExchangeRateService {

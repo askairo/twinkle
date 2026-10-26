@@ -6,8 +6,8 @@ import com.twinkle.system.domain.SysCodeRule;
 /**
  * 系统编码规则Service接口
  * 
- * @author jacky
- * @date 2024-07-23
+ * @author twinkle
+ * @date 2026-10-26
  */
 public interface ISysCodeRuleService 
 {

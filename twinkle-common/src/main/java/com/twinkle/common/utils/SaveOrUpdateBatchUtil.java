@@ -12,9 +12,9 @@ import java.util.stream.Collectors;
 /**
  * 描述: 通用批量新增或修改工具类
  *
- * <p>创建日期: 2025-09-11
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public class SaveOrUpdateBatchUtil {
 

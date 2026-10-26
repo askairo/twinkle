@@ -32,7 +32,7 @@ import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.common.utils.ServletUtils;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.ip.IpUtils;
-import com.twinkle.common.async.AsyncManager;
+import com.twinkle.common.utils.concurrent.DelayedAsyncExecutor;
 import com.twinkle.system.async.AsyncFactory;
 import com.twinkle.system.domain.SysOperLog;
 
@@ -92,6 +92,13 @@ public class LogAspect
         handleLog(joinPoint, controllerLog, e, null);
     }
 
+    /**
+     * 收集当前请求的操作信息并交给统一延迟执行器保存。
+     * @param joinPoint 操作切点
+     * @param controllerLog 日志规则
+     * @param e 业务异常，成功时为空
+     * @param jsonResult 业务结果
+     */
     protected void handleLog(final JoinPoint joinPoint, Log controllerLog, final Exception e, Object jsonResult)
     {
         try
@@ -132,7 +139,7 @@ public class LogAspect
             // 设置消耗时间
             operLog.setCostTime(System.currentTimeMillis() - TIME_THREADLOCAL.get());
             // 保存数据库
-            AsyncManager.me().execute(AsyncFactory.recordOper(operLog));
+            DelayedAsyncExecutor.me().execute(AsyncFactory.recordOper(operLog));
         }
         catch (Exception exp)
         {

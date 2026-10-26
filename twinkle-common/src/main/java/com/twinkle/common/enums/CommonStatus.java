@@ -2,8 +2,8 @@ package com.twinkle.common.enums;
 /**
  * 是与否枚举
  *
- * @author xkc
- * @date 2024/8/17
+ * @author twinkle
+ * @date 2026-10-26
  */
 public enum CommonStatus {
 

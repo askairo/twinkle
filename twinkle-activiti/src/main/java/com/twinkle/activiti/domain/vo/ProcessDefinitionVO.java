@@ -13,8 +13,8 @@ import java.util.Date;
 /**
  * 流程定义 VO
  *
- * @author dingsheng
- * @date 2024/8/01
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

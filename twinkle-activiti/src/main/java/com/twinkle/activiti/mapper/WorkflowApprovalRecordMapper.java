@@ -10,8 +10,8 @@ import java.util.List;
 /**
  * 流程审批记录Mapper接口
  * 
- * @author jacky
- * @date 2025-06-24
+ * @author twinkle
+ * @date 2026-10-26
  */
 public interface WorkflowApprovalRecordMapper extends BaseMapper<WorkflowApprovalRecord> {
 

@@ -9,9 +9,9 @@ import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 /**
  * 描述: 通用日志 DTO
  *
- * <p>创建日期: 2025-08-28
+ * <p>创建日期: 2026-10-26
  *
- * @author jacky
+ * @author twinkle
  */
 @Schema(title = "通用日志")
 public record CommonLogDTO(

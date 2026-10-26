@@ -1,7 +1,6 @@
 package com.twinkle.common.utils.file;
 
 import com.twinkle.common.config.AliOSSConfig;
-import com.twinkle.common.config.TwinkleConfig;
 import com.twinkle.common.server.OSSService;
 import com.twinkle.common.utils.DateUtils;
 import com.twinkle.common.utils.StringUtils;
@@ -56,18 +55,6 @@ public class FileUtils {
       IOUtils.close(os);
       IOUtils.close(fis);
     }
-  }
-
-  /**
-   * 写数据到文件中
-   *
-   * @param data 数据
-   * @return 目标文件
-   * @throws IOException IO异常
-   */
-  @Deprecated
-  public static String writeImportBytes(byte[] data) throws IOException {
-    return writeBytes(data, TwinkleConfig.getImportPath());
   }
 
   /**
@@ -132,7 +119,7 @@ public class FileUtils {
   @SneakyThrows
   public static byte[] getFromOss(String fileId) {
     AliOSSConfig ossConfig = SpringUtils.getBean(AliOSSConfig.class);
-    try (InputStream input = SpringUtils.getBean(OSSService.class).getObject(ossConfig.getBucketName(), fileId)) {
+    try (InputStream input = SpringUtils.getBean(OSSService.class).openObjectStream(ossConfig.getBucketName(), fileId)) {
       return IOUtils.toByteArray(input);
     }
   }

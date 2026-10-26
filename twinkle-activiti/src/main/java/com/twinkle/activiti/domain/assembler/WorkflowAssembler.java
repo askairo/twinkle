@@ -12,7 +12,7 @@ import com.twinkle.activiti.domain.vo.WorkflowVO;
  * 业务流程 Assembler
  * 
  * @author twinkle
- * @date 2024-08-21
+ * @date 2026-10-26
  */
 public class WorkflowAssembler {
 

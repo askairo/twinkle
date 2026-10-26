@@ -11,8 +11,8 @@ import lombok.NoArgsConstructor;
 /**
  * 多平台店铺信息 VO
  * 
- * @author dingsheng
- * @date 2024-11-04
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

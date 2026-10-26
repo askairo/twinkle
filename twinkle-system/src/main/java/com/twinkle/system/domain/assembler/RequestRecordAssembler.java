@@ -15,8 +15,8 @@ import java.util.List;
 /**
  * 请求记录 Assembler
  * 
- * @author jackyfan
- * @date 2024-11-05
+ * @author twinkle
+ * @date 2026-10-26
  */
 public class RequestRecordAssembler {
 

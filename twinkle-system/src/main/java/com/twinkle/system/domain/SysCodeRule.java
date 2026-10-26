@@ -13,8 +13,8 @@ import com.twinkle.common.core.domain.BaseEntity;
 /**
  * 系统编码规则对象 sys_code_rule
  * 
- * @author jacky
- * @date 2024-07-23
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 public class SysCodeRule extends BaseEntity

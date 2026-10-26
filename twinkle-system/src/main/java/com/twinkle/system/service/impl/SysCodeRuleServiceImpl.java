@@ -18,8 +18,8 @@ import static com.twinkle.system.domain.SysCodeRule.*;
 /**
  * 系统编码规则Service业务层处理
  *
- * @author jacky
- * @date 2024-07-23
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Service
 public class SysCodeRuleServiceImpl implements ISysCodeRuleService {

@@ -10,9 +10,9 @@ import java.lang.annotation.Target;
  *
  * <p>用于标记在Tab标签统计中不需要执行数据库查询的枚举值
  *
- * <p>创建日期: 2026/5/7
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)

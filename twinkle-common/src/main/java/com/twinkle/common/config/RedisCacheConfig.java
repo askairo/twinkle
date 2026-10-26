@@ -17,9 +17,9 @@ import org.springframework.data.redis.serializer.RedisSerializer;
 /**
  * 描述: Redis 缓存配置
  *
- * <p>创建日期: 2025/4/1
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Configuration
 @EnableCaching

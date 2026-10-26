@@ -8,8 +8,8 @@ import lombok.Getter;
 /**
  * 是与否枚举
  *
- * @author dingsheng
- * @date 2024/6/28
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Getter
 public enum YesNoState {

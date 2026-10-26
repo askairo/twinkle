@@ -11,9 +11,9 @@ import java.util.stream.Collectors;
 /**
  * 描述: 通用业务附件 Assembler
  *
- * <p>创建日期: 2025/06/25
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public class BizCommonAttachmentAssembler {
 

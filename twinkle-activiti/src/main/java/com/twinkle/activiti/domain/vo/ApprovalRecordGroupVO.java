@@ -9,8 +9,8 @@ import java.util.List;
 /**
  * 供应商开发申请VO
  * 
- * @author jackyfan
- * @date 2024-07-05
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Schema(title = "审批记录集合",description = "分组汇集审批记录")

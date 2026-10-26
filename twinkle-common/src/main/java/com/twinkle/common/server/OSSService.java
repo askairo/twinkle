@@ -13,8 +13,13 @@ public interface OSSService {
 
   public String getPresignedObjectUrl(String bucketName, String objectName, Integer expires);
 
-  @Deprecated
-  public InputStream getObject(String bucketName, String objectName);
+  /**
+   * 打开对象读取流；客户端/连接资源必须保持有效直到返回流被关闭。
+   * @param bucketName 私有存储桶
+   * @param objectName 对象标识
+   * @return 由调用方通过try-with-resources关闭的对象流
+   */
+  InputStream openObjectStream(String bucketName, String objectName);
 
   public OSS getOSSClient();
 

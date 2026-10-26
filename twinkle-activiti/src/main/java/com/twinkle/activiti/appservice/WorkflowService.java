@@ -8,9 +8,9 @@ import com.twinkle.activiti.domain.dto.WorkflowApprovalRecordDTO;
  *
  * <p>通过bizModel区分不同业务模块
  *
- * <p>创建日期: 2025-08-11
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public interface WorkflowService {
 

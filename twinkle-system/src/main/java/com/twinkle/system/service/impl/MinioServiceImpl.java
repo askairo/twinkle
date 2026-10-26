@@ -105,13 +105,13 @@ public class MinioServiceImpl implements OSSService {
    * @return 由调用方关闭的对象流
    */
   @Override
-  public InputStream getObject(String bucketName, String objectName) {
+  public InputStream openObjectStream(String bucketName, String objectName) {
     try { return client.getObject(GetObjectArgs.builder().bucket(bucketName).object(objectName).build()); }
     catch (Exception error) { throw new IllegalStateException("文件不存在或当前无法访问。", error); }
   }
 
   /**
-   * 不向调用方伪造阿里 OSS 客户端；使用 getObject 等存储接口。
+   * 不向调用方伪造阿里 OSS 客户端；使用 openObjectStream 等存储接口。
    * @return 不返回，此提供者不具备阿里 SDK 能力
    */
   @Override
@@ -145,7 +145,7 @@ public class MinioServiceImpl implements OSSService {
    */
   @Override
   public String getFileBase64NoTop(String bucketName, String objectName) {
-    try (InputStream input = getObject(bucketName, objectName)) {
+    try (InputStream input = openObjectStream(bucketName, objectName)) {
       byte[] bytes = input.readNBytes(20 * 1024 * 1024 + 1);
       if (bytes.length > 20 * 1024 * 1024) throw new IllegalArgumentException("Base64 预览限制为 20MB，请下载原文件。");
       return Base64.getEncoder().encodeToString(bytes);

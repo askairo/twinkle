@@ -37,8 +37,8 @@ import com.twinkle.common.core.page.TableDataInfo;
 /**
  * 请求记录Controller
  *
- * @author jackyfan
- * @date 2024-11-05
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Tag(name ="请求记录")
 @RestController

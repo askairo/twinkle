@@ -6,9 +6,9 @@ import java.lang.annotation.RetentionPolicy;
 /**
  * 描述: 字典注解
  *
- * <p>创建日期: 2025/11/29
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Retention(RetentionPolicy.RUNTIME)
 public @interface DictKey {

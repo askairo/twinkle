@@ -12,8 +12,8 @@ import com.twinkle.system.domain.vo.RequestRecordVO;
 /**
  * 请求记录Service业务层处理
  * 
- * @author jackyfan
- * @date 2024-11-05
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Service
 public class RequestRecordServiceImpl extends ServiceImpl<RequestRecordMapper, RequestRecord> implements IRequestRecordService {

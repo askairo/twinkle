@@ -6,7 +6,7 @@ import com.twinkle.common.core.ListQueryService;
 import com.twinkle.common.domain.VO.TabVO;
 import com.twinkle.common.enums.StatusEnum;
 import com.twinkle.common.enums.TabEnum;
-import com.twinkle.common.utils.concurrent.AsyncSecurityExecutor;
+import com.twinkle.common.utils.concurrent.ContextAwareAsyncExecutor;
 import com.twinkle.common.utils.AutoFillUtil;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -22,9 +22,9 @@ import org.jetbrains.annotations.NotNull;
  *
  * <p>根据给定的参数类型和查询服务，结合PageHelper查询标签列表
  *
- * <p>创建日期: 2024/08/27
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Slf4j
 public class BizTabFetcher {
@@ -124,7 +124,7 @@ public class BizTabFetcher {
                 populateQueryParams(status, query);
                 return getTabVO(fetcher, query, status.getCode(), status.getDesc());
               },
-              AsyncSecurityExecutor.getExecutor()));
+              ContextAwareAsyncExecutor.getExecutor()));
     }
     return futures.stream().map(CompletableFuture::join).collect(Collectors.toList());
   }

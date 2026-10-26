@@ -9,8 +9,8 @@ import java.util.List;
 /**
  * 新品开发计划审批流程枚举
  *
- * @author dingsheng
- * @date 2024/6/28
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Getter
 public enum NpdPdWorkflowNode {

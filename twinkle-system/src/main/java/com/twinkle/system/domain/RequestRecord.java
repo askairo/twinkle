@@ -10,8 +10,8 @@ import com.twinkle.common.core.domain.BaseEntity;
 /**
  * 请求记录对象 sys_request_record
  * 
- * @author jackyfan
- * @date 2024-11-05
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

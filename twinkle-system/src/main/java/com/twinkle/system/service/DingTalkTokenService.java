@@ -18,9 +18,9 @@ import org.springframework.stereotype.Service;
 /**
  * 描述: 获取钉钉token
  *
- * <p>创建日期: 2025/6/17
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Slf4j
 @Service

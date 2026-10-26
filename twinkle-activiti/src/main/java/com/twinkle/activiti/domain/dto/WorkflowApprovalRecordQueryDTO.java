@@ -17,8 +17,8 @@ import java.util.Map;
 /**
  * 流程审批记录 QueryDTO
  * 
- * @author jacky
- * @date 2025-06-24
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

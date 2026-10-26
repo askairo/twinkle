@@ -5,9 +5,9 @@ import lombok.Getter;
 /**
  * 描述: 报价类型枚举
  *
- * <p>创建日期: 2026-04-10
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Getter
 public enum QuoteTypeEnum implements StatusEnum<String> {

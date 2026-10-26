@@ -13,7 +13,7 @@ import java.util.Map;
  * 发起业务流程参数
  *
  * @author twinkle
- * @date 2024-08-21
+ * @date 2026-10-26
  */
 @Data
 @Builder
@@ -36,33 +36,11 @@ public class StartWorkflowDTO {
     private String bizModel;
 
     /**
-     * 申请人账号
-     */
-    @Deprecated
-    private String applicant;
-
-    /**
-     * 申请人姓名
-     */
-    @Deprecated
-    private String applicantName;
-
-    /**
-     * 申请人ID
-     */
-    @Deprecated
-    private Long applicantId;
-
-    /**
-     * 申请部门
-     */
-    @Deprecated
-    private String applyDept;
-    /**
      * 流程变量
      */
     private Map<String, Object> variables = new HashMap<>();
 
+    /** @return 业务模型与主键组成的流程关联键，申请身份由服务端当前会话确定。 */
     public String getBusinessKey() {
         return this.bizModel + ":" + this.bizId;
     }

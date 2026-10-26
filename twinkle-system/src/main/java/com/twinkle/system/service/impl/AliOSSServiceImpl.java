@@ -75,18 +75,39 @@ public class AliOSSServiceImpl implements OSSService {
     }
 
     /**
-     * 获取文件流
-     *
-     * @param bucketName 存储桶
-     * @param objectName 文件名
-     * @return 二进制流
+     * 打开对象流，将客户端生命周期绑定到返回流，不能在调用方读取前关闭连接。
+     * @param bucketName 私有存储桶
+     * @param objectName 对象标识
+     * @return 调用方必须关闭的对象流，关闭时同时释放客户端
      */
-    public InputStream getObject(String bucketName, String objectName) {
+    @Override
+    public InputStream openObjectStream(String bucketName, String objectName) {
         OSS ossClient = getOSSClient();
         try {
-            return ossClient.getObject(bucketName, objectName).getObjectContent();
-        } finally {
-            ossClient.shutdown();
+            InputStream content = ossClient.getObject(bucketName, objectName).getObjectContent();
+            if (content == null) {
+                throw new IllegalStateException("文件读取流为空，请检查对象是否有效。");
+            }
+            return new FilterInputStream(content) {
+                private boolean closed;
+
+                /** 关闭对象流后释放客户端；重复关闭不会再次释放资源。 */
+                @Override
+                public synchronized void close() throws IOException {
+                    if (closed) return;
+                    closed = true;
+                    try (Closeable releaseClient = ossClient::shutdown) {
+                        super.close();
+                    }
+                }
+            };
+        } catch (RuntimeException | Error failure) {
+            try {
+                ossClient.shutdown();
+            } catch (RuntimeException shutdownFailure) {
+                failure.addSuppressed(shutdownFailure);
+            }
+            throw failure;
         }
     }
 

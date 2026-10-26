@@ -31,8 +31,8 @@ import jakarta.servlet.http.HttpServletResponse;
 /**
  * 业务汇率Controller
  * 
- * @author jacky
- * @date 2024-07-26
+ * @author twinkle
+ * @date 2026-10-26
  */
 @RestController
 @RequestMapping("/biz/ExchangeRate")

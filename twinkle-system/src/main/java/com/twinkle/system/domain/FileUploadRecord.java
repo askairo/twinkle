@@ -9,8 +9,8 @@ import com.twinkle.common.core.domain.BaseEntity;
 /**
  * 系统文件上传记录对象 sys_file_upload_record
  * 
- * @author jackyfan
- * @date 2024-07-06
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 public class FileUploadRecord extends BaseEntity

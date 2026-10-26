@@ -14,7 +14,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 /**
  * 描述: EasyExcel 图片适应处理器 用于在写入图片时确保单元格有合适的尺寸，防止图片被挤压
  *
- * @author dingsheng
+ * @author twinkle
  */
 public class ImageFitWriteHandler implements CellWriteHandler, RowWriteHandler {
 

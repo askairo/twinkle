@@ -8,8 +8,8 @@ import org.apache.ibatis.annotations.Param;
 /**
  * 系统编码规则Mapper接口
  *
- * @author jacky
- * @date 2024-07-23
+ * @author twinkle
+ * @date 2026-10-26
  */
 public interface SysCodeRuleMapper {
     /**

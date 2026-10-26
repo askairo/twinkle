@@ -10,8 +10,8 @@ import java.util.List;
 /**
  * 请求记录Mapper接口
  * 
- * @author jackyfan
- * @date 2024-11-05
+ * @author twinkle
+ * @date 2026-10-26
  */
 public interface RequestRecordMapper extends BaseMapper<RequestRecord> {
 

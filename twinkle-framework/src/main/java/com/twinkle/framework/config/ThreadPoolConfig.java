@@ -21,7 +21,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
  * <p>边界：
  *
  * <p>本类只负责“线程池实例与参数”的提供，不决定具体业务是否延迟执行。 延迟时长与调度策略由调用方决定（例如
- * {@code AsyncManager.schedule(...)} 的 delay 参数）。
+ * {@code DelayedAsyncExecutor} 的固定延迟或直接调用 {@code schedule(delay, unit)}）。
  *
  * @author twinkle
  */

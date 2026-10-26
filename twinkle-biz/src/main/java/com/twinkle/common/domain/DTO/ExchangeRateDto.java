@@ -11,8 +11,8 @@ import com.twinkle.common.annotation.Excel;
 /**
  * 业务汇率对象 biz_exchange_rate
  * 
- * @author jacky
- * @date 2024-07-26
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Schema(title = "汇率对象",description = "用于新增，修改")

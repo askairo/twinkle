@@ -9,9 +9,9 @@ import com.twinkle.activiti.domain.vo.ActHiAttachmentVO;
 /**
  * 描述: 流程审批附件Service接口
  *
- * <p>创建日期: 2025-06-24
+ * <p>创建日期: 2026-10-26
  *
- * @author jacky
+ * @author twinkle
  */
 public interface IActHiAttachmentService extends IService<ActHiAttachment> {
 

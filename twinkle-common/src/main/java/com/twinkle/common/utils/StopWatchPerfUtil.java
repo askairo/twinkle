@@ -7,9 +7,9 @@ import org.springframework.util.StopWatch;
 /**
  * 描述: StopWatch 性能计时与日志工具
  *
- * <p>创建日期: 2026-04-27
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public final class StopWatchPerfUtil {
 

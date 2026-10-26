@@ -12,9 +12,9 @@ import org.springframework.util.StopWatch;
 /**
  * 分页工具类：用于执行计数查询和分页任务
  *
- * <p>创建日期: 2024/12/25
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Slf4j
 public class PageHelperUtils {

@@ -13,8 +13,8 @@ import lombok.NoArgsConstructor;
 /**
  * 请求记录 DTO
  * 
- * @author jackyfan
- * @date 2024-11-05
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

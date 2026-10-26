@@ -9,8 +9,8 @@ import org.springframework.core.type.AnnotatedTypeMetadata;
  * 用于判断当前环境是否为 development 环境。
  * 如果是 development 环境，则允许特定的组件被 Spring 容器注入。
  *
- * @author dingsheng
- * @date 2024/8/16
+ * @author twinkle
+ * @date 2026-10-26
  */
 public class DevelopmentCondition implements Condition {
 

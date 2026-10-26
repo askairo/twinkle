@@ -5,9 +5,9 @@ import java.lang.annotation.*;
 /**
  * 描述: 用于标记字段权限
  *
- * <p>创建日期: 2025/05/23
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)

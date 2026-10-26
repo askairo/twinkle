@@ -9,8 +9,8 @@ import lombok.Getter;
  *
  * <p>简约版（没草稿和重申状态）
  *
- * @author dingsheng
- * @date 2025/6/24
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Getter
 public enum BizApplySimpleStatus implements StatusEnum<Integer> {

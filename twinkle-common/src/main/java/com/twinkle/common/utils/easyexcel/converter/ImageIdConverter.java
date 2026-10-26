@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p>根据fileId,从OSS中获取图片
  *
- * @author dingsheng
+ * @author twinkle
  */
 public class ImageIdConverter implements Converter<String> {
 

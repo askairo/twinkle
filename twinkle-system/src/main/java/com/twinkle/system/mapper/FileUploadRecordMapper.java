@@ -6,8 +6,8 @@ import com.twinkle.system.domain.FileUploadRecord;
 /**
  * 系统文件上传记录Mapper接口
  * 
- * @author jackyfan
- * @date 2024-07-06
+ * @author twinkle
+ * @date 2026-10-26
  */
 public interface FileUploadRecordMapper 
 {

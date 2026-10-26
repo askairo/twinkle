@@ -16,9 +16,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 描述: easyExcel 字典label转换器
  *
- * <p>创建日期: 2025-11-24
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public class DictConverter implements Converter<String> {
 

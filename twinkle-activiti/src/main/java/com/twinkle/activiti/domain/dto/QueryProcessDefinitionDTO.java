@@ -11,8 +11,8 @@ import lombok.NoArgsConstructor;
 /**
  * 流程定义 DTO
  *
- * @author dingsheng
- * @date 2024/8/01
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

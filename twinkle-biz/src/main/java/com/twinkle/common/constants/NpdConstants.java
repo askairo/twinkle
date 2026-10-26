@@ -1,8 +1,8 @@
 package com.twinkle.common.constants;
 
 /**
- * @author dingsheng
- * @date 2024/7/1
+ * @author twinkle
+ * @date 2026-10-26
  */
 public class NpdConstants {
 

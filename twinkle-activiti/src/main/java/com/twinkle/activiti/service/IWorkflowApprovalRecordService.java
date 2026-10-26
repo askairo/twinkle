@@ -9,8 +9,8 @@ import com.twinkle.activiti.domain.vo.WorkflowApprovalRecordVO;
 /**
  * 流程审批记录Service接口
  * 
- * @author jacky
- * @date 2025-06-24
+ * @author twinkle
+ * @date 2026-10-26
  */
 public interface IWorkflowApprovalRecordService extends IService<WorkflowApprovalRecord> {
 

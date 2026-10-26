@@ -46,7 +46,8 @@
 
 ## 共享能力索引
 
-- ContextAwareAsyncExecutor / AsyncSecurityExecutor：SecurityContext、RequestContext、TTL 传播；已有线程复用清理测试。
+- ContextAwareAsyncExecutor：即时/聚合任务的SecurityContext、RequestContext、TTL传播；DelayedAsyncExecutor：延迟日志调度，应用退出由ShutdownManager正常关闭。旧兼容壳已移除。
+- OSSService.openObjectStream：统一对象流所有权，调用方关闭；MinIO共享客户端保持可用，阿里每次读取创建的客户端随流关闭释放，不在读取前提前关闭。
 - BatchExecutor.parallelMapInBatches：分片并发。
 - EasyExcelUtil / EasyExcelAppService / ImportAppService / ReportTaskAppService：导入导出与结果跟踪。
 - ISysCodeService.generateCode：业务编码。
@@ -54,6 +55,12 @@
 - TodoCountFetcher / BizTabFetcher：待办扩展与状态计数。没有业务 fetcher 时空工作台也能启动。
 
 通用能力存在不代表所有旧工具接口都已做端到端验收。验证码开关、空字典、默认存储、密码策略等启动和联调发现的问题已补充验证。
+
+## 已退役的弃用能力
+
+项目只采用BPMN设计器＋独立业务表单＋统一审批，不提供旧FormProperty动态控件方案。旧/task/list、/task/formDataShow/{taskID}、/task/formDataSave/{taskID}测试接口与其动态表单Service/DTO/Mapper已移除，不重建兼容路由；现有通用申请/供应商/设计器不变。无调用的旧钉钉用户映射服务孤岛一并移除，其他有效消息能力不扩大重构。
+
+历史表act_workflow_formdata、sys_user_dingtalk与已应用迁移保留，不删历史行或修改checksum。请求DTO不再声明历史申请人/审批人身份字段；身份由服务端当前会话确定，不接受客户端伪造。显式目录写入使用FileUtils.writeBytes(data, path)，不再有导入目录的弃用包装。
 
 ## 验证与边界
 

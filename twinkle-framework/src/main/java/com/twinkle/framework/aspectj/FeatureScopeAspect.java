@@ -16,8 +16,8 @@ import org.springframework.stereotype.Component;
 /**
  * 功能权限过滤处理
  *
- * @author dingsheng
- * @date 2024/07/26
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Aspect
 @Component

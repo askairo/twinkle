@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 /**
  * 流程审批记录Service业务层处理
  *
- * @author jacky
- * @date 2025-06-24
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Service
 public class WorkflowApprovalRecordServiceImpl extends ServiceImpl<WorkflowApprovalRecordMapper, WorkflowApprovalRecord>

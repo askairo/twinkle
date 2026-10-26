@@ -7,7 +7,7 @@ import com.dingtalk.api.request.OapiMessageCorpconversationAsyncsendV2Request;
 import com.dingtalk.api.request.OapiRobotSendRequest;
 import com.dingtalk.api.response.OapiMessageCorpconversationAsyncsendV2Response;
 import com.taobao.api.ApiException;
-import com.twinkle.common.async.AsyncManager;
+import com.twinkle.common.utils.concurrent.DelayedAsyncExecutor;
 import com.twinkle.common.config.AliDingTalkConfig;
 import com.twinkle.common.enums.BusinessStatus;
 import com.twinkle.common.enums.BusinessType;
@@ -141,6 +141,11 @@ public class DingTalkMessageServiceImpl implements IDingTalkMessageService {
     return tokens;
   }
 
+  /**
+   * 延迟保存消息操作日志。
+   * @param request 消息请求
+   * @param response 消息响应
+   */
   private void recordOperationLog(
       OapiMessageCorpconversationAsyncsendV2Request request, OapiMessageCorpconversationAsyncsendV2Response response) {
     SysOperLog operLog = new SysOperLog();
@@ -155,7 +160,7 @@ public class DingTalkMessageServiceImpl implements IDingTalkMessageService {
     operLog.setRequestMethod("POST");
     operLog.setOperatorType(OperatorType.MANAGE.ordinal());
     operLog.setBusinessType(BusinessType.DINGTALK.ordinal());
-    AsyncManager.me().execute(AsyncFactory.recordOper(operLog));
+    DelayedAsyncExecutor.me().execute(AsyncFactory.recordOper(operLog));
   }
 }
 

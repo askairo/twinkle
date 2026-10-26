@@ -5,8 +5,8 @@ import java.lang.annotation.*;
 /**
  * 功能权限过滤注解
  *
- * @author dingsheng
- * @date 2024/07/26
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)

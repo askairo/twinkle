@@ -27,9 +27,9 @@ import java.util.List;
 /**
  * 描述: 邮件发送记录Controller
  *
- * <p>创建日期: 2025-07-09
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Tag(name ="邮件发送记录")
 @RestController

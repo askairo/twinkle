@@ -10,9 +10,9 @@ import com.twinkle.common.core.domain.BaseEntity;
 /**
  * 描述: 用户交接记录实体 sys_user_handover
  *
- * <p>创建日期: 2025-08-20
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Data
 @NoArgsConstructor

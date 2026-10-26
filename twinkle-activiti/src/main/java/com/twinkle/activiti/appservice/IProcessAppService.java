@@ -7,8 +7,8 @@ import com.twinkle.activiti.domain.dto.StartWorkflowDTO;
 /**
  * 流程处理Service接口
  *
- * @author jackyfan
- * @date 2024-07-05
+ * @author twinkle
+ * @date 2026-10-26
  */
 public interface IProcessAppService {
 

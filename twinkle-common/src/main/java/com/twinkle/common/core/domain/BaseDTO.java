@@ -17,7 +17,7 @@ import java.util.Map;
  * DTO基类
  * DTO（Data Transfer Object）：数据传输对象，Service 或 Manager 向外传输的对象。
  * 
- * @author jackyfan
+ * @author twinkle
  */
 @Data
 public class BaseDTO

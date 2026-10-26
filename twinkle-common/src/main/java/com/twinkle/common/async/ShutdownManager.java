@@ -1,6 +1,7 @@
 package com.twinkle.common.async;
 
 import jakarta.annotation.PreDestroy;
+import com.twinkle.common.utils.concurrent.DelayedAsyncExecutor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -14,16 +15,17 @@ import org.springframework.stereotype.Component;
 public class ShutdownManager {
   private static final Logger logger = LoggerFactory.getLogger("sys-user");
 
+  /** 在应用销毁时正常结束延迟调度线程池。 */
   @PreDestroy
   public void destroy() {
-    shutdownAsyncManager();
+    shutdownDelayedExecutor();
   }
 
-  /** 停止异步执行任务 */
-  private void shutdownAsyncManager() {
+  /** 等待已提交的延迟任务结束，避免日志任务丢失。 */
+  private void shutdownDelayedExecutor() {
     try {
       logger.info("====关闭后台任务任务线程池====");
-      AsyncManager.me().shutdown();
+      DelayedAsyncExecutor.me().shutdown();
     } catch (Exception e) {
       logger.error(e.getMessage(), e);
     }

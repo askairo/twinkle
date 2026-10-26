@@ -32,8 +32,8 @@ import org.springframework.stereotype.Component;
 /**
  * 流程处理抽象类
  *
- * @author dingsheng
- * @date 2024/6/28
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Slf4j
 @Component

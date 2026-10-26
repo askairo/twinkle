@@ -9,9 +9,9 @@ import lombok.NoArgsConstructor;
 /**
  * 描述: 用户扩展属性实体 sys_user_extend_property
  *
- * <p>创建日期: 2025-07-11
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Data
 @NoArgsConstructor

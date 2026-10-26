@@ -7,8 +7,8 @@ import lombok.Getter;
 /**
  * 发起人状态枚举
  *
- * @author dingsheng
- * @date 2024/6/27
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Getter
 public enum BizApplyStatus implements StatusEnum<Integer> {

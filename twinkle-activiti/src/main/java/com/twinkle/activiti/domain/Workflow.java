@@ -16,7 +16,7 @@ import java.util.Date;
  * 业务流程对象 biz_workflow
  *
  * @author twinkle
- * @date 2024-08-21
+ * @date 2026-10-26
  */
 @Data
 @TableName(value = "biz_workflow")

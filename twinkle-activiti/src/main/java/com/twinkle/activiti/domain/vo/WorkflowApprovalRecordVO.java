@@ -15,8 +15,8 @@ import java.time.LocalDateTime;
 /**
  * 流程审批记录 VO
  * 
- * @author jacky
- * @date 2025-06-24
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

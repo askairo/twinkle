@@ -12,9 +12,9 @@ import lombok.NoArgsConstructor;
 /**
  * 描述: 同步记录 DTO
  *
- * <p>创建日期: 2025-03-07
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Data
 @Builder

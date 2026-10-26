@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
  * KeyCount
  * 用于接受统计结果 方便转换为map
  *
- * @author dingsheng
- * @date 2024/8/5
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

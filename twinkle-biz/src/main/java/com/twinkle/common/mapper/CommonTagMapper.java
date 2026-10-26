@@ -8,9 +8,9 @@ import org.apache.ibatis.annotations.Param;
 /**
  * 描述: 标签Mapper接口
  *
- * <p>创建日期: 2025-08-28
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public interface CommonTagMapper extends BaseMapper<CommonTag> {
 

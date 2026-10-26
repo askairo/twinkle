@@ -9,8 +9,8 @@ import java.time.LocalDateTime;
 /**
  * 自动设置对象属性
  *
- * @author dingsheng
- * @date 2024/8/27
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Slf4j
 public class AutoFillUtil {

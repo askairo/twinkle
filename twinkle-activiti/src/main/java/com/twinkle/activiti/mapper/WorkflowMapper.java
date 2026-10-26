@@ -12,7 +12,7 @@ import org.apache.ibatis.annotations.Param;
  * 业务流程Mapper接口
  *
  * @author twinkle
- * @date 2024-08-21
+ * @date 2026-10-26
  */
 public interface WorkflowMapper extends BaseMapper<Workflow> {
   /** @param model 业务模型 @param username 当前认证账号 @return 当前或历史任务参与的业务ID */

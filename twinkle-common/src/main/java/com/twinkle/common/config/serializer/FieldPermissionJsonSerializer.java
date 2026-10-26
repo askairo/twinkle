@@ -25,9 +25,9 @@ import java.util.Set;
  *
  * <p>没有对应字段权限的会被清洗为指定的掩码值
  *
- * <p>创建日期: 2025/05/23
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 public class FieldPermissionJsonSerializer extends ValueSerializer<Object> {
 

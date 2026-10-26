@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 /**
  * 回滚 DTO
  *
- * @author dingsheng
- * @date 2024/10/22
+ * @author twinkle
+ * @date 2026-10-26
  */
 @Data
 @Builder

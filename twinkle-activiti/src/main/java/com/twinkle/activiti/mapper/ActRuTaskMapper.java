@@ -10,8 +10,8 @@ import org.apache.ibatis.annotations.Param;
 /**
  * 查询activiti代办相关信息
  *
- * @author dingsheng
- * @date 2024/7/2
+ * @author twinkle
+ * @date 2026-10-26
  */
 public interface ActRuTaskMapper {
 

@@ -12,9 +12,9 @@ import java.util.function.Consumer;
  *
  * <p>借助FileUtil生成临时文件，并在业务逻辑执行完成后清理临时文件 等
  *
- * <p>创建日期: 2025/7/10
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Slf4j
 public class TempFileHelper {

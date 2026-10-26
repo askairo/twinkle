@@ -15,9 +15,9 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * 描述: 批量任务执行器
  *
- * <p>创建日期: 2025-12-30
+ * <p>创建日期: 2026-10-26
  *
- * @author dingsheng
+ * @author twinkle
  */
 @Slf4j
 public class BatchExecutor {
