@@ -1,163 +1,144 @@
 package com.twinkle.common.appservice;
 
-import cn.hutool.core.util.StrUtil;
+import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.twinkle.common.core.ListProcessService;
 import com.twinkle.common.core.ListQueryService;
 import com.twinkle.common.domain.ReportTask;
-import com.twinkle.common.enums.BusinessType;
+import com.twinkle.common.domain.assembler.ReportTaskAssembler;
+import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.service.IReportTaskService;
-import com.twinkle.common.utils.AutoFillUtil;
 import com.twinkle.common.utils.DateUtils;
+import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.common.utils.concurrent.ContextAwareAsyncExecutor;
-import com.twinkle.system.service.ISysCodeService;
 import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+/** 通用异步报表工具：创建任务、携带身份执行、私有上传、成功/失败闭环。 */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ReportTaskAppService {
-  @Autowired private IReportTaskService reportTaskService;
-  @Autowired private ISysCodeService sysCodeService;
-  @Autowired private EasyExcelAppService easyExcelAppService;
+  public static final int MAX_ROWS=100_000;
+  private static final Object[] SUBMISSION_LOCKS=new Object[64];
+  static {for(int i=0;i<SUBMISSION_LOCKS.length;i++)SUBMISSION_LOCKS[i]=new Object();}
+  private final IReportTaskService reportTaskService;
+  private final EasyExcelAppService easyExcelAppService;
 
   /**
-   * 导出（处理列表）
-   *
-   * <p>ListProcessService表示对列表数据进行数据处理，输入是列表
-   *
    * @param reportName 报表名称
    * @param bizModel 业务模型
-   * @param list 原列表
-   * @param fetcher 数据获取
-   * @param clazz 数据类型
-   * @return 导出任务ID
+   * @param list 调用者已冻结的数据
+   * @param fetcher 同模块的纯转换
+   * @param clazz 显式Excel列模型
+   * @return 待执行任务ID
    */
-  public <T, V> Long export(
-      String reportName,
-      String bizModel,
-      List<T> list,
-      ListProcessService<T, V> fetcher,
-      Class<V> clazz) {
-
-    // 生成报表记录
-    long id = addReportTask(reportName, bizModel);
-
-    // 异步执行导出，更新报表记录
-    ContextAwareAsyncExecutor.execute(() -> doExport(reportName, list, fetcher, clazz, id));
-
-    return id;
-  }
-
-  private <T, V> void doExport(
-      String reportName, List<T> list, ListProcessService<T, V> fetcher, Class<V> clazz, Long id) {
-
-    long startTime = System.currentTimeMillis();
-    String fileName = String.format("%s_%s.xlsx", reportName, DateUtils.dateTimeNow());
-
-    String fileId =
-        easyExcelAppService.exportAndUploadToOss(fileName, fetcher.process(list), clazz);
-
-    // 更新导出任务
-    updateReportTask(id, fileId, fileName, startTime);
+  public <T,V> Long export(String reportName,String bizModel,List<T> list,ListProcessService<T,V> fetcher,Class<V> clazz) {
+    List<T> snapshot=List.copyOf(list);
+    if(snapshot.size()>MAX_ROWS)throw new ServiceException("导出最多10万条，请缩小筛选。",400);
+    return submit(reportName,bizModel,name->easyExcelAppService.exportAndUploadToOss(name,fetcher.process(snapshot),clazz));
   }
 
   /**
-   * 导出（不分页）
-   *
    * @param reportName 报表名称
    * @param bizModel 业务模型
-   * @param queryParam 查询参数
-   * @param fetcher 数据获取
-   * @param clazz 数据类型
-   * @return 导出任务ID
+   * @param queryParam 调用者冻结的查询
+   * @param fetcher 每次按当前用户范围查询
+   * @param clazz 显式Excel列模型
+   * @return 任务ID；查询结果超限不会截断成功
    */
-  public <T, V> Long export(
-      String reportName,
-      String bizModel,
-      T queryParam,
-      ListQueryService<T, V> fetcher,
-      Class<V> clazz) {
-
-    // 生成报表记录
-    long id = addReportTask(reportName, bizModel);
-
-    // 异步执行导出，更新报表记录
-    ContextAwareAsyncExecutor.execute(() -> doExport(reportName, queryParam, fetcher, clazz, id));
-
-    return id;
-  }
-
-  private <T, V> void doExport(
-      String reportName, T queryParam, ListQueryService<T, V> fetcher, Class<V> clazz, Long id) {
-
-    long startTime = System.currentTimeMillis();
-    String fileName = String.format("%s_%s.xlsx", reportName, DateUtils.dateTimeNow());
-
-    PageHelper.startPage(1, 100000);
-    String fileId =
-        easyExcelAppService.exportAndUploadToOss(fileName, fetcher.list(queryParam), clazz);
-
-    // 更新导出任务
-    updateReportTask(id, fileId, fileName, startTime);
+  public <T,V> Long export(String reportName,String bizModel,T queryParam,ListQueryService<T,V> fetcher,Class<V> clazz) {
+    return submit(reportName,bizModel,name->{
+      PageHelper.startPage(1,MAX_ROWS+1,false);
+      try {var rows=fetcher.list(queryParam);if(rows.size()>MAX_ROWS)throw new IllegalStateException("Export row limit exceeded");return easyExcelAppService.exportAndUploadToOss(name,rows,clazz);}
+      finally {PageHelper.clearPage();}
+    });
   }
 
   /**
-   * 导出（分页抓取）
-   *
-   * <p>由 {@link com.twinkle.common.utils.PageHelperUtils#paginate} 驱动分页， 每页数据以 EasyExcel SAX 模式写入
-   * PipedOutputStream，主线程并发上传， 内存中同时仅保留一页数据，适用于大批量导出场景。
-   *
-   * @param select 查询 lambda（例：() -> queryAppService.exportList(param)）
-   * @param pageSize 每页数据量
-   * @param clazz 数据类型
-   * @return 导出任务ID
+   * @param reportName 报表名称
+   * @param bizModel 业务模型
+   * @param select 冻结筛选、每页重新校验当前用户范围的查询
+   * @param pageSize 批次大小，1至5000
+   * @param clazz 显式Excel列模型
+   * @return 任务ID；分页落临时文件后用通用上传，支持私有MinIO
    */
-  public <V> Long export(
-      String reportName, String bizModel, Supplier<List<V>> select, int pageSize, Class<V> clazz) {
-
-    long id = addReportTask(reportName, bizModel);
-    ContextAwareAsyncExecutor.execute(() -> doExport(reportName, select, pageSize, clazz, id));
-    return id;
+  public <V> Long export(String reportName,String bizModel,Supplier<List<V>> select,int pageSize,Class<V> clazz) {
+    if(pageSize<1||pageSize>5000)throw new IllegalArgumentException("导出批次必须为1至5000");
+    return submit(reportName,bizModel,name->{
+      var written=new AtomicLong();
+      Supplier<List<V>> bounded=()->{
+        List<V> rows=Objects.requireNonNull(select.get(),"Export query returned null");
+        if((rows instanceof Page<?> page&&page.getTotal()>MAX_ROWS)||written.addAndGet(rows.size())>MAX_ROWS)throw new IllegalStateException("Export row limit exceeded");
+        return rows;
+      };
+      return easyExcelAppService.exportAndUploadToOss(name,reportName,bounded,pageSize,clazz);
+    });
   }
 
-  private <V> void doExport(
-      String reportName, Supplier<List<V>> select, int pageSize, Class<V> clazz, Long id) {
-
-    long startTime = System.currentTimeMillis();
-    String fileName = String.format("%s_%s.xlsx", reportName, DateUtils.dateTimeNow());
-    String sheetName = StrUtil.subBefore(fileName, "_", true);
-
-    // 执行导出和上传任务
-    String fileId =
-        easyExcelAppService.exportAndUploadToOssStreaming(
-            fileName, sheetName, select, pageSize, clazz);
-
-    updateReportTask(id, fileId, fileName, startTime);
+  /**
+   * @param name 安全名称
+   * @param model 业务模型
+   * @param generate 生成并上传，返回文件ID
+   * @return 已落库任务ID
+   */
+  private Long submit(String name,String model,Function<String,String> generate) {
+    var actor=SecurityUtils.requireLoginUser();
+    if(name==null||name.isBlank()||name.length()>30||name.matches(".*[\\\\/:*?\"<>|\\r\\n].*")||model==null||model.isBlank()||model.length()>200)throw new IllegalArgumentException("报表名称或模型无效");
+    ReportTask task;
+    synchronized(SUBMISSION_LOCKS[Math.floorMod(actor.getUserId().hashCode(),SUBMISSION_LOCKS.length)]) {
+      if(reportTaskService.activeCount(actor.getUserId())>=3)throw new ServiceException("已有3个导出任务处理中，请等待完成后再试。",429);
+      task=ReportTaskAssembler.task(name,model,actor);
+      if(!reportTaskService.save(task)||task.getId()==null)throw new ServiceException("导出任务未能创建，请稍后重试。");
+    }
+    Runnable schedule=()->{
+      try {ContextAwareAsyncExecutor.execute(()->run(task,generate));}
+      catch(RuntimeException rejected){fail(task,0L,rejected);}
+    };
+    if(TransactionSynchronizationManager.isSynchronizationActive()) {
+      TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){
+        /** 只在外层事务提交后投递，避免工作线程找不到尚未提交的记录。 */
+        @Override public void afterCommit(){schedule.run();}
+      });
+    } else schedule.run();
+    return task.getId();
   }
 
-  private Long addReportTask(String reportName, String bizModel) {
-    ReportTask reportTask = new ReportTask();
-    reportTask.setReportNum(sysCodeService.generateCode(ReportTask.BIZ_MODEL));
-    reportTask.setReportName(reportName);
-    reportTask.setBizModel(bizModel);
-    AutoFillUtil.autoFill(reportTask, BusinessType.INSERT);
-    reportTaskService.save(reportTask);
-    return reportTask.getId();
+  /**
+   * @param task 已提交的本人任务
+   * @param generate 生成上传函数
+   */
+  private void run(ReportTask task,Function<String,String> generate) {
+    long start=System.nanoTime();
+    try {
+      SecurityUtils.requireLoginUser();task.setStatus("RUNNING");
+      if(!reportTaskService.transition(task,List.of("WAITING")))return;
+      String name=task.getReportName()+"_"+DateUtils.dateTimeNow()+".xlsx";
+      String fileId=generate.apply(name);
+      if(fileId==null||fileId.isBlank())throw new IllegalStateException("No generated file");
+      task.setStatus("SUCCESS");task.setFileId(fileId);task.setFileName(name);task.setTc((System.nanoTime()-start)/1_000_000);task.setRemark(null);
+      if(!reportTaskService.transition(task,List.of("RUNNING")))log.warn("[report] completion not applied, taskId={}",task.getId());
+    } catch(Exception error) {fail(task,(System.nanoTime()-start)/1_000_000,error);}
+    finally {PageHelper.clearPage();}
   }
 
-  private void updateReportTask(long id, String fileId, String fileName, long startTime) {
-    ReportTask reportTask = new ReportTask();
-    reportTask.setId(id);
-    reportTask.setStatus(StrUtil.isEmpty(fileId) ? "FAIL" : "SUCCESS");
-    reportTask.setFileId(fileId);
-    reportTask.setFileName(fileName);
-    reportTask.setFileType("xlsx");
-    reportTask.setTc(System.currentTimeMillis() - startTime);
-    reportTaskService.updateById(reportTask);
+  /**
+   * @param task 已创建任务
+   * @param elapsed 耗时毫秒
+   * @param error 原因只写类型，不向用户/日志泄露SQL、凭据或签名
+   */
+  private void fail(ReportTask task,long elapsed,Exception error) {
+    task.setStatus("FAIL");task.setFileId(null);task.setTc(elapsed);task.setRemark("导出失败，请缩小筛选后重试。");
+    try {reportTaskService.transition(task,List.of("WAITING","RUNNING"));}
+    catch(Exception persistence){log.warn("[report] failure persistence unavailable, taskId={}, type={}",task.getId(),persistence.getClass().getSimpleName());}
+    log.warn("[report] export failed, taskId={}, type={}",task.getId(),error.getClass().getSimpleName());
   }
 }
-

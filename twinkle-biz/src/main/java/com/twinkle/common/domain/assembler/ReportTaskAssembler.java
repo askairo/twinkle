@@ -1,91 +1,59 @@
 package com.twinkle.common.domain.assembler;
 
 import com.github.pagehelper.Page;
+import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.domain.ReportTask;
+import com.twinkle.common.domain.ReportTaskFilter;
+import com.twinkle.common.domain.DTO.ReportTaskQueryDTO;
 import com.twinkle.common.domain.VO.ReportTaskVO;
-import com.twinkle.common.domain.DTO.ReportTaskDTO;
-import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Date;
 import java.util.List;
-import org.springframework.beans.BeanUtils;
-import org.springframework.util.CollectionUtils;
+import java.util.UUID;
 
-/**
- * 描述: 报告任务 Assembler
- *
- * <p>创建日期: 2026-10-26
- *
- * @author twinkle
- */
-public class ReportTaskAssembler {
+/** 报表任务与边界视图的纯白名单转换。 */
+public final class ReportTaskAssembler {
+  /** 禁止实例化。 */
+  private ReportTaskAssembler() {}
 
   /**
-   * 报告任务Entity TO DTO
-   *
-   * @param reportTask Entity
-   * @return reportTaskDTO DTO
+   * @param name 报表名称
+   * @param model 业务模型
+   * @param actor 已认证创建人
+   * @return 带服务器审计和独立流水号的待执行任务
    */
-  public static ReportTaskDTO toDTO(ReportTask reportTask) {
-    if (reportTask == null) {
-      return null;
-    }
-    ReportTaskDTO reportTaskDTO = new ReportTaskDTO();
-    BeanUtils.copyProperties(reportTask, reportTaskDTO);
-    return reportTaskDTO;
+  public static ReportTask task(String name,String model,LoginUser actor) {
+    var task=new ReportTask();var now=new Date();
+    task.setReportNum("EXP-"+UUID.randomUUID().toString().replace("-",""));task.setReportName(name);task.setBizModel(model);task.setStatus("WAITING");task.setFileType("xlsx");
+    task.setCreateId(actor.getUserId());task.setCreateBy(actor.getUsername());task.setCreateName(actor.getUser().getNickName());task.setCreateTime(now);
+    task.setUpdateId(actor.getUserId());task.setUpdateBy(actor.getUsername());task.setUpdateName(actor.getUser().getNickName());task.setUpdateTime(now);task.setIsDel(0);return task;
   }
 
   /**
-   * 报告任务DTO TO Entity
-   *
-   * @param reportTaskDTO DTO
-   * @return reportTask Entity
+   * @param query 已校验查询
+   * @param ownerId 服务端认证ID
+   * @return 不允许客户端覆盖的同归属过滤
    */
-  public static ReportTask toEntity(ReportTaskDTO reportTaskDTO) {
-    if (reportTaskDTO == null) {
-      return null;
-    }
-    ReportTask reportTask = new ReportTask();
-    BeanUtils.copyProperties(reportTaskDTO, reportTask);
-    return reportTask;
+  public static ReportTaskFilter filter(ReportTaskQueryDTO query,Long ownerId) {
+    var filter=new ReportTaskFilter();filter.setOwnerId(ownerId);filter.setFileName(query.getFileName()==null?null:query.getFileName().trim());
+    filter.setStatuses(query.getStatus()==null?List.of():List.copyOf(query.getStatus()));filter.setBeginTime(query.getBeginTime());filter.setEndTime(query.getEndTime());return filter;
   }
 
   /**
-   * 报告任务Entity TO VO
-   *
-   * @param reportTask Entity
-   * @return reportTaskVO VO
+   * @param task 持久化任务
+   * @return 不暴露文件ID/签名的本人视图
    */
-  public static ReportTaskVO toVO(ReportTask reportTask) {
-    if (reportTask == null) {
-      return null;
-    }
-    ReportTaskVO reportTaskVO = new ReportTaskVO();
-    BeanUtils.copyProperties(reportTask, reportTaskVO);
-    return reportTaskVO;
+  public static ReportTaskVO view(ReportTask task) {
+    var view=new ReportTaskVO();view.setId(task.getId().toString());view.setReportNum(task.getReportNum());view.setReportName(task.getReportName());view.setBizModel(task.getBizModel());
+    view.setStatus(task.getStatus());view.setFileName(task.getFileName());view.setFileType(task.getFileType());view.setTc(task.getTc());view.setCreateTime(task.getCreateTime());view.setCreateName(task.getCreateName());
+    if("FAIL".equals(task.getStatus()))view.setFailureMessage("导出失败，请缩小筛选后重新导出；持续失败请联系管理员。");return view;
   }
 
   /**
-   * 报告任务Entity TO VO
-   *
-   * @param reportTasks Entity集合
-   * @return reportTaskVOs VO集合
+   * @param source 本人的真实分页实体
+   * @return 保留数据库total的视图列表
    */
-  public static List<ReportTaskVO> toVOs(List<ReportTask> reportTasks) {
-    if (CollectionUtils.isEmpty(reportTasks)) {
-      return Collections.emptyList();
-    }
-    List<ReportTaskVO> reportTaskVOs = new ArrayList<ReportTaskVO>(reportTasks.size());
-    for (ReportTask entity : reportTasks) {
-      reportTaskVOs.add(toVO(entity));
-    }
-    /*判断是否为“分页”对象，需要将分页信息返回*/
-    if (reportTasks instanceof Page) {
-      Page tempPage = (Page) reportTasks;
-      tempPage.clear();
-      tempPage.addAll(reportTaskVOs);
-      return tempPage;
-    }
-    return reportTaskVOs;
+  public static List<ReportTaskVO> views(List<ReportTask> source) {
+    var values=source.stream().map(ReportTaskAssembler::view).toList();
+    if(source instanceof Page<?> original){var page=new Page<ReportTaskVO>(original.getPageNum(),original.getPageSize());page.setTotal(original.getTotal());page.addAll(values);return page;}return values;
   }
 }
-

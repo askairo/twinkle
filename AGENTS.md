@@ -31,6 +31,7 @@ Twinkle 是 Java 25 / Spring Boot 4.0.7 的通用后端脚手架，不是行业 
 优先复用 `docs/project.md` 中的现有能力，不再造工具。
 
 - 异步：即时/聚合使用ContextAwareAsyncExecutor，延迟日志使用DelayedAsyncExecutor；批处理：BatchExecutor。不得跨线程泄漏用户上下文，不保留弃用兼容类或在新代码中引入旧入口。
+- Excel模型必须显式列白名单（ExcelProperty + ExcelIgnoreUnannotated），不可把JSON隐藏字段当Excel保护。报表复用ReportTaskAppService；MinIO导出用通用分页临时文件上传，不调用阿里专属分片。跨模块文件传输经FileTransferAppService，报表任务与文件入口都检查归属，签名按需短期生成，不记录或持久化。
 - 对象流使用OSSService.openObjectStream，由调用方关闭；提供者不得在读取结束前关闭客户端。弃用入口必须迁移调用/测试/文档后删除，不能只去掉注解。
 - 审批业务继承 AbstractWorkflowService，只实现业务钩子；推进、驳回、作废走通用审批入口。
 - 跳过节点通过 BPMN skipExpression 和流程变量，不用业务状态模拟。

@@ -13,6 +13,8 @@ Java 25 / Spring Boot 4 通用后端脚手架，配套独立 Vue 3 / TypeScript 
 - 通用申请：草稿、提交、单人/并行会审/或审、表达式整组跳过、上一/指定历史节点驳回、重提、完成与作废。多人任一驳回退回整轮，重新进入全员重审；有界范围及任务身份/并发规则见[多人审批](docs/multi-approval.md)。
 - 供应商准入：主从资料/资质、两级角色字典审批、退回修改重提、分页/同范围计数/授权/创建幂等，配套独立列表/详情编辑/审批弹框。配置与已验证边界见[供应商样板](docs/supplier-onboarding.md)。
 - 私有 MinIO：授权上传下载、短期签名链接、对象归属及显式业务关系检查，不开放匿名桶。
+- 供应商异步导出与本人导出中心：按已应用筛选导出全部可见主记录，任务状态/失败闭环、MinIO私有文件与60秒授权下载链接；不受当前页限制，最多10万条，详[导出中心](docs/export-center.md)。
+- 可选MCP默认关闭；启用后使用平台JWT、本人待办范围与目录权限。启用模式真实协议验收尚未完成，详[安全边界](docs/mcp.md)。
 - 上下文感知并发、Excel、附件、业务编码、Quartz 与代码生成基础模块。即时/延迟执行器与存储流均使用当前入口，旧弃用兼容壳及非当前方案的动态表单测试接口已退役；历史表/迁移保留，见[迁移说明](docs/deprecated-retirement.md)。
 
 本体的本地验证包括真实 MySQL、事务回滚、权限、审批、MinIO、Chrome、重复初始化及旧 Activiti8 数据/在途/JSON历史演练；不是生产、安全、全平台或全部旧工具/模板认证。派生工程必须单独验证，不能继承本体的通过结论。
@@ -76,7 +78,7 @@ Windows 上运行中的 JAR 会锁定默认构建产物。若需保持旧实例�
 
 ## 文档与安全
 
-[初始化](docs/initialization.md) · [数据库与升级](database/README.md) · [开发基线](docs/development-baseline.md) · [架构](docs/project.md) · [约定](AGENTS.md)
+[初始化](docs/initialization.md) · [Excel契约](docs/excel.md) · [导出中心](docs/export-center.md) · [MCP](docs/mcp.md) · [数据库与升级](database/README.md) · [开发基线](docs/development-baseline.md) · [架构](docs/project.md) · [约定](AGENTS.md)
 
 保留第三方许可及版权。官方SQL及项目自有补充迁移来源见[第三方说明](database/THIRD-PARTY-NOTICES.md)。当前快照扫描不等于Git历史、所有依赖、许可证或生产安全认证；已有历史不自动重写。参见[LICENSE](LICENSE)。
 

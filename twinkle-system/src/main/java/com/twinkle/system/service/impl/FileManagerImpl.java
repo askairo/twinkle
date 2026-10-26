@@ -114,6 +114,11 @@ public class FileManagerImpl implements IFileManager {
         return "未实现";
     }
 
+    /**
+     * @param inputStream 调用方负责关闭的生成文件流
+     * @param fileName 原始名称，用于记录MIME和下载名称
+     * @return 私有文件标识
+     */
     @Override
     public String upload(InputStream inputStream, String fileName) {
         // 生成文件id
@@ -128,6 +133,7 @@ public class FileManagerImpl implements IFileManager {
         fileUploadRecord.setFileId(fileId);
         fileUploadRecord.setFileName(fileName);
         fileUploadRecord.setCreateBy(SecurityUtils.getUsername());
+        fileUploadRecord.setContentType(org.springframework.http.MediaTypeFactory.getMediaType(fileName).map(Object::toString).orElse("application/octet-stream"));
         fileUploadRecord.setBucketName(ossConfig.getBucketName());
         fileUploadRecordService.insertFileUploadRecord(fileUploadRecord);
         return fileId;

@@ -37,6 +37,7 @@ public class FileStorageAppService {
     if (fileId == null || fileId.length() > 255) throw new ServiceException("文件标识无效。");
     FileUploadRecord record = records.selectFileUploadRecordByFileId(fileId);
     if (record == null || Integer.valueOf(1).equals(record.getIsDel())) throw new ServiceException("文件不存在，请刷新附件列表。");
+    businessPolicies.orderedStream().forEach(policy -> policy.requireAccess(fileId));
     if (!SecurityUtils.isAdmin(SecurityUtils.getUserId()) && !SecurityUtils.getUsername().equals(record.getCreateBy())
         && businessPolicies.orderedStream().noneMatch(policy -> policy.canRead(fileId))) {
       throw new ServiceException("当前账号无权访问该文件。", 403);

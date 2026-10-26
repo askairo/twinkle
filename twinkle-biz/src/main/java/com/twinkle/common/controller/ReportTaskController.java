@@ -1,43 +1,44 @@
 package com.twinkle.common.controller;
 
-import com.twinkle.common.annotation.Log;
+import com.twinkle.common.appservice.ExportCenterAppService;
 import com.twinkle.common.core.controller.BaseController;
+import com.twinkle.common.core.domain.AjaxResult;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.domain.DTO.ReportTaskQueryDTO;
-import com.twinkle.common.domain.VO.ReportTaskVO;
-import com.twinkle.common.enums.BusinessType;
-import com.twinkle.common.service.IReportTaskService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
-/**
- * 描述: 报告任务Controller
- *
- * <p>创建日期: 2026-10-26
- *
- * @author twinkle
- */
-@Tag(name = "报告任务")
+/** 本人导出中心HTTP边界，不直接调用持久化服务。 */
 @RestController
 @RequestMapping("/common/report")
+@Tag(name="导出中心")
+@RequiredArgsConstructor
 public class ReportTaskController extends BaseController {
-  @Autowired private IReportTaskService reportTaskService;
-
-  @Operation(summary = "列表")
-  @Log(title = "报告任务-列表", businessType = BusinessType.QUERY, isSaveResponseData = false)
-  @PostMapping("/list")
-  public TableDataInfo<List<ReportTaskVO>> list(
-      @Valid @RequestBody ReportTaskQueryDTO reportTaskQueryDTO) {
-    startPage();
-    List<ReportTaskVO> list = reportTaskService.list(reportTaskQueryDTO);
-    return getDataTable(list);
+  private final ExportCenterAppService center;
+  /** @return 当前服务是否支持新导出中心 */
+  @GetMapping("/capabilities") public AjaxResult capabilities() {return AjaxResult.success(center.capabilities());}
+  /**
+   * @param query 白名单筛选；分页由BaseController统一处理
+   * @return 本人的真实分页
+   */
+  @PostMapping("/list") @Operation(summary="本人导出任务分页")
+  public TableDataInfo list(@Valid @RequestBody ReportTaskQueryDTO query) {startPage();return getDataTable(center.list(query));}
+  /**
+   * @param id 本人任务ID
+   * @return 当前状态
+   */
+  @GetMapping("/{id}") public AjaxResult detail(@PathVariable Long id) {return AjaxResult.success(center.detail(id));}
+  /**
+   * @param id 本人成功任务ID
+   * @param response 禁止缓存签名响应，不记录响应日志
+   * @return 即时授权的60秒下载链接
+   */
+  @PostMapping("/{id}/download-link") @Operation(summary="获取本人报表短时下载链接")
+  public AjaxResult download(@PathVariable Long id,HttpServletResponse response) {
+    response.setHeader("Cache-Control","no-store");response.setHeader("Pragma","no-cache");return AjaxResult.success(center.download(id));
   }
 }
-

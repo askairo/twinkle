@@ -61,12 +61,12 @@ class SupplierBoundaryTest {
     when(records.selectFileUploadRecordByFileId("shared.png")).thenReturn(row);
     assertSame(row,files.requireAccess("shared.png"));assertThrows(ServiceException.class,()->files.requireOwned("shared.png"));
   }
-  /** 原个人文件归属允许读取，不依赖业务策略是否注册。 */
+  /** 普通个人文件仍可读，但先咨询受保护文件约束，不能绕过报表归属。 */
   @Test void personalOwnerAccessRemains() {
     var records=mock(IFileUploadRecordService.class);ObjectProvider<BusinessFileReadPolicy> provider=mock(ObjectProvider.class);
     var files=new FileStorageAppService(mock(IFileManager.class),records,provider);
     FileUploadRecord row=new FileUploadRecord();row.setCreateBy("fixture_actor");when(records.selectFileUploadRecordByFileId("own.png")).thenReturn(row);
-    assertSame(row,files.requireAccess("own.png"));verifyNoInteractions(provider);
+    assertSame(row,files.requireAccess("own.png"));verify(provider).orderedStream();verifyNoMoreInteractions(provider);
   }
   /** 旧通用详情/删除接口不得绕过受保护模型，包含管理员调用路径。 */
   @Test void genericAttachmentCannotReadOrRemoveSupplierRelation() {

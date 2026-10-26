@@ -26,11 +26,21 @@ public class SupplierController extends BaseController {
   private final SupplierCommandAppService commands;
   private final com.twinkle.supplier.appservice.SupplierCreationAppService creations;
   private final SupplierApprovalAppService approvals;
+  private final com.twinkle.supplier.appservice.SupplierExportAppService exports;
 
   /** @param query 查询条件 @return 可见记录的真实分页 */
   @GetMapping @Operation(summary = "供应商分页列表")
   @PreAuthorize("@ss.hasPermi('supplier:list')")
   public TableDataInfo list(@Valid SupplierQueryDTO query) { startPage(); return getDataTable(suppliers.list(query)); }
+
+  /**
+   * @param query 当前已应用筛选，忽略当前页；身份和数据范围由服务器绑定
+   * @return 异步报表任务ID，完成后在导出中心获取授权下载链接
+   */
+  @PostMapping("/export") @Operation(summary="供应商异步导出")
+  @PreAuthorize("@ss.hasPermi('supplier:list') and @ss.hasPermi('supplier:query')")
+  @Log(title="供应商导出",businessType=BusinessType.EXPORT,isSaveRequestData=false,isSaveResponseData=false)
+  public AjaxResult export(@Valid SupplierQueryDTO query) {return AjaxResult.success("导出任务已创建",exports.export(query));}
 
   /** @param query 同列表过滤 @return 全部状态计数 */
   @GetMapping("/tabs") @Operation(summary = "供应商状态数量")

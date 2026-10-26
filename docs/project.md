@@ -36,11 +36,16 @@
 
 独立com.twinkle.supplier模块使用Supplier/Contact主从表、公共资质关联、编号公开AppService与两级twinkleSupplierOnboarding定义，仍继承AbstractWorkflowService。业务读策略仅注册供应商；通用HTTP默认不接受任意流程变量，供应商共享读取不开放历史补写或作废。原参与者权限、上一历史节点驳回及all/any保留。细节与配置见supplier-onboarding.md。V10—V12为增量，原V1—V9不变。
 
+## 本人导出中心
+
+供应商列表复用ReportTaskAppService异步导出已应用筛选下的全部可见主记录，Excel白名单/文本ID/最多10万条，无当前页截断；结果经分页临时文件和公开FileTransferAppService上传私有MinIO。导出中心仅本人，状态/失败/真实分页、授权60秒链接及普通文件入口均做归属限制（含管理员），不改已应用迁移或角色授权。接口和重启/配额/签名持有者边界见[导出中心](export-center.md)。
+
 ## 权限与存储
 
 - 登录、验证码、受控健康和开发 API 文档可公开；文件、流程及管理 API 默认认证。
 - 方法权限生效；人员修改不接受普通资料接口改写密码；密码/历史密码不序列化回前端。
 - 流程定义管理需 `activiti:definition:manage`，底层引擎接口需 `activiti:engine:manage`，不能让普通账号绕过通用审批入口。
+- 受保护业务文件的requireAccess约束先于管理员/上传者兜底执行，报表归属不能通过普通文件接口旁路。
 - MinIO 私有桶仅创建缺失桶，不改已有桶策略。文件标识有数据库元数据；本人/管理员或已注册业务策略授权可读，签名链接短期有效。业务只读状态和资格关系不得由旧通用附件HTTP绕过；绑定新资格仍要求上传归属，不把共享读取当成所有权。
 - 前端默认不执行服务端任意组件路径；只注册已实现页面，界面权限不能替代后端校验。
 - 远程 URL 导入默认禁用；阿里专属预览和旧分片功能不伪装成 MinIO 能力。
@@ -51,10 +56,11 @@
 - OSSService.openObjectStream：统一对象流所有权，调用方关闭；MinIO共享客户端保持可用，阿里每次读取创建的客户端随流关闭释放，不在读取前提前关闭。
 - BatchExecutor.parallelMapInBatches：分片并发。
 - EasyExcelUtil / EasyExcelAppService / ImportAppService / ReportTaskAppService：导入导出与结果跟踪（仅 EasyExcel；已移除旧 POI ExcelUtil/@Excel）。
-- ISysCodeService.generateCode：业务编码。
+- CodeReferenceAppService.generate：跨模块公开的业务编码入口；底层ISysCodeService不供跨模块直调。
 - CommonAttachmentQueryAppService：bizModel + bizId 关联附件。
 - TodoCountFetcher / BizTabFetcher：待办扩展与状态计数。没有业务 fetcher 时空工作台也能启动。
-- twinkle-mcp：Spring AI MCP Server（`/mcp`，STREAMABLE）。工具：`search_erp_users` / `list_erp_departments` / `list_erp_roles` / `get_todo_counts`（目录只读 + 待办统计；不发送钉钉/消息）。
+- twinkle-mcp：默认关闭的Spring AI MCP Server（`/mcp`，STREAMABLE/SYNC）。工具：`search_erp_users` / `list_erp_departments` / `list_erp_roles` / `get_todo_counts`；JWT/本人范围/目录权限与会话归属保护，不发送消息。启用模式真实协议仍未验收，见[mcp.md](mcp.md)。
+- Excel字段白名单、字典双向转换、资源所有权与代表模板边界见[excel.md](excel.md)。
 
 通用能力存在不代表所有旧工具接口都已做端到端验收。验证码开关、空字典、默认存储、密码策略等启动和联调发现的问题已补充验证。
 

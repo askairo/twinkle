@@ -7,7 +7,7 @@ import com.twinkle.common.utils.PageHelperUtils;
 import com.twinkle.common.utils.concurrent.ContextAwareAsyncExecutor;
 import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import com.twinkle.common.utils.easyexcel.meta.SheetData;
-import com.twinkle.system.service.IFileManager;
+import com.twinkle.system.appservice.FileTransferAppService;
 import java.io.*;
 import java.nio.file.Files;
 import java.util.List;
@@ -21,9 +21,10 @@ import org.springframework.util.StopWatch;
 @Slf4j
 @Service
 public class EasyExcelAppService {
-  private final IFileManager fileManager;
+  private final FileTransferAppService fileManager;
 
-  public EasyExcelAppService(IFileManager fileManager) {
+  /** @param fileManager 系统模块内部生成文件公开入口 */
+  public EasyExcelAppService(FileTransferAppService fileManager) {
     this.fileManager = fileManager;
   }
 
@@ -156,6 +157,7 @@ public class EasyExcelAppService {
       // EasyExcel 默认开启磁盘缓存，内存中仅保留少量数据，非常安全
       try (ExcelWriter excelWriter = EasyExcel.write(tempFile, clazz).build()) {
         WriteSheet writeSheet = EasyExcel.writerSheet(sheetName).build();
+        excelWriter.write(List.of(),writeSheet); // 零匹配也生成真实列头，而不是无Sheet文件。
 
         // 3. 执行分页逻辑
         // 这里调用你的 PageHelperUtils，确保查询是在主线程同步执行
@@ -184,7 +186,7 @@ public class EasyExcelAppService {
       log.info("上传成功，文件 ID: {}", fileId);
 
     } catch (Exception e) {
-      log.warn("{}分页导出失败：{}", fileName, e.getMessage(), e);
+      throw new IllegalStateException("报表生成或上传失败，请重试",e);
     } finally {
       // 5. 必须在 finally 块清理临时文件，防止磁盘写满
       if (tempFile != null && tempFile.exists()) {
@@ -279,12 +281,12 @@ public class EasyExcelAppService {
    */
   private static class MultipartUploadOutputStream extends OutputStream {
     private final String fileId;
-    private final IFileManager fileManager;
+    private final FileTransferAppService fileManager;
     private final byte[] buffer;
     private final int partSize;
     private int pos;
 
-    MultipartUploadOutputStream(String fileId, IFileManager fileManager, int partSize) {
+    MultipartUploadOutputStream(String fileId, FileTransferAppService fileManager, int partSize) {
       this.fileId = fileId;
       this.fileManager = fileManager;
       this.partSize = partSize;
