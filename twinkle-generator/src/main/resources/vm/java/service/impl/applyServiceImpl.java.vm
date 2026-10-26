@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.twinkle.activiti.domain.Workflow;
 import com.twinkle.activiti.service.IWorkflowService;
 import com.twinkle.common.annotation.DataScope;
-import com.twinkle.common.enums.BizApplyStatus;
+import com.twinkle.common.enums.WorkflowStatus;
 import com.twinkle.common.enums.BizTypeEnum;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.AutoFillUtil;
@@ -75,7 +75,7 @@ public class ${ClassName}ServiceImpl extends ServiceImpl<${ClassName}Mapper, ${C
     AutoFillUtil.autoFill(workflow, BusinessType.APPLY);
     workflow.setBizId(${className}.get${pkColumn.capJavaField}());
     workflow.setBizModel(BizTypeEnum.${bizSign}.getModel());
-    workflow.setWorkflowStatus(BizApplyStatus.DRAFT.getCode());
+    workflow.setWorkflowStatus(WorkflowStatus.DRAFT.getCode());
     workflowService.save(workflow);
     // 根据实际情况新增其他业务数据（明细、附件等
     return 1;

@@ -5,7 +5,7 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.twinkle.activiti.constants.ProcessConstants;
-import com.twinkle.activiti.constants.ProcessStatus;
+import com.twinkle.common.enums.WorkflowStatus;
 import com.twinkle.activiti.domain.Workflow;
 import com.twinkle.activiti.domain.dto.ApprovalInfo2DTO;
 import com.twinkle.activiti.domain.dto.ApprovalInfoDTO;
@@ -104,9 +104,9 @@ public class ProcessAppServiceImpl implements IProcessAppService {
     // 数据校验
     Workflow workflow = workflowService.getOne(approvalInfo2DTO.getBizModel(), approvalInfo2DTO.getBizId());
     Assert.notNull(workflow, "找不到流程信息，请确认是否发起流程。");
-    Assert.isTrue(!ObjectUtil.equal(workflow.getWorkflowStatus(), ProcessStatus.INVALID.getCode()), "流程已是作废，请勿重复提交");
+    Assert.isTrue(!ObjectUtil.equal(workflow.getWorkflowStatus(), WorkflowStatus.INVALID.getCode()), "流程已是作废，请勿重复提交");
 
-    if (!ObjectUtil.equal(workflow.getWorkflowStatus(), ProcessStatus.APPROVED.getCode())) {
+    if (!ObjectUtil.equal(workflow.getWorkflowStatus(), WorkflowStatus.APPROVED.getCode())) {
       Assert.isTrue(workflow.getApplicantId().equals(SecurityUtils.getUserId()), "您不是当前的申请人，无权限作废");
       // 获取流程引擎实例
       ProcessEngine processEngine = ProcessEngines.getDefaultProcessEngine();
@@ -295,8 +295,8 @@ public class ProcessAppServiceImpl implements IProcessAppService {
     // 设置业务状态
     workflow.setWorkflowStatus(
         ProcessHelper.isProcessInstanceEnded(processInstanceId)
-            ? ProcessStatus.APPROVED.getCode()
-            : ProcessStatus.PENDING_APPROVAL.getCode());
+            ? WorkflowStatus.APPROVED.getCode()
+            : WorkflowStatus.PENDING_APPROVAL.getCode());
     // 设置其他基础信息
     workflow.setProcInstId(processInstanceId);
     workflow.setBizId(startWorkflowDTO.getBizId());
@@ -327,7 +327,7 @@ public class ProcessAppServiceImpl implements IProcessAppService {
     // 设置状态
     workflow.setWorkflowStatus(
         ProcessHelper.isProcessInstanceEnded(processInstanceId)
-            ? ProcessStatus.APPROVED.getCode()
+            ? WorkflowStatus.APPROVED.getCode()
             : ProcessHelper.getWorkflowStatus(
                 currentTasks.get(0).getTaskDefinitionKey(), workflow.getWorkflowStatus()));
     // 更新数据

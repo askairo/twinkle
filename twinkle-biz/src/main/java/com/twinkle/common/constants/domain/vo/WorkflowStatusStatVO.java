@@ -1,6 +1,6 @@
 package com.twinkle.common.constants.domain.vo;
 
-import com.twinkle.common.enums.BizApplyStatus;
+import com.twinkle.common.enums.WorkflowStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import lombok.AllArgsConstructor;
@@ -42,7 +42,7 @@ public class WorkflowStatusStatVO {
     public String getTitle() {
         Integer workflowStatus_ = getWorkflowStatus();
         if(workflowStatus_!=null){
-            return BizApplyStatus.getInfoByCode(workflowStatus_);
+            return WorkflowStatus.getInfoByCode(workflowStatus_);
         }else{
             return "";
         }

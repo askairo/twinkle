@@ -11,7 +11,7 @@ import lombok.Getter;
  * @date 2026-10-26
  */
 @Getter
-public enum BizApplyStatus implements StatusEnum<Integer> {
+public enum WorkflowStatus implements StatusEnum<Integer> {
   DRAFT(0, "草稿箱"),
   TO_BE_REITERATED(1, "待重申"),
   PENDING_APPROVAL(2, "待审批"),
@@ -22,7 +22,7 @@ public enum BizApplyStatus implements StatusEnum<Integer> {
   private final int code;
   private final String info;
 
-  BizApplyStatus(int code, String info) {
+  WorkflowStatus(int code, String info) {
     this.code = code;
     this.info = info;
   }
@@ -38,9 +38,9 @@ public enum BizApplyStatus implements StatusEnum<Integer> {
   }
 
   public static String getInfoByCode(int code) {
-    for (BizApplyStatus bizApplyStatus : BizApplyStatus.values()) {
-      if (bizApplyStatus.getCode() == code) {
-        return bizApplyStatus.getInfo();
+    for (WorkflowStatus workflowStatus : WorkflowStatus.values()) {
+      if (workflowStatus.getCode() == code) {
+        return workflowStatus.getInfo();
       }
     }
     return null;
@@ -52,7 +52,7 @@ public enum BizApplyStatus implements StatusEnum<Integer> {
    * @return nodeList
    */
   public static List<Integer> getApprovalStatus() {
-    return Arrays.asList(BizApplyStatus.PENDING_APPROVAL.code, BizApplyStatus.IN_APPROVAL.code);
+    return Arrays.asList(WorkflowStatus.PENDING_APPROVAL.code, WorkflowStatus.IN_APPROVAL.code);
   }
 
   /**
@@ -61,7 +61,7 @@ public enum BizApplyStatus implements StatusEnum<Integer> {
    * @return nodeList
    */
   public static List<Integer> getUpdateStatus() {
-    return Arrays.asList(BizApplyStatus.TO_BE_REITERATED.code, BizApplyStatus.DRAFT.code);
+    return Arrays.asList(WorkflowStatus.TO_BE_REITERATED.code, WorkflowStatus.DRAFT.code);
   }
 
   /**
@@ -71,9 +71,9 @@ public enum BizApplyStatus implements StatusEnum<Integer> {
    */
   public static List<Integer> getInvalidStatus() {
     return Arrays.asList(
-        BizApplyStatus.TO_BE_REITERATED.code,
-        BizApplyStatus.PENDING_APPROVAL.code,
-        BizApplyStatus.IN_APPROVAL.code);
+        WorkflowStatus.TO_BE_REITERATED.code,
+        WorkflowStatus.PENDING_APPROVAL.code,
+        WorkflowStatus.IN_APPROVAL.code);
   }
 }
 

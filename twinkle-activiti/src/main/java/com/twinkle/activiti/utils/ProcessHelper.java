@@ -5,7 +5,7 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.twinkle.activiti.constants.ProcessConstants;
-import com.twinkle.activiti.constants.ProcessStatus;
+import com.twinkle.common.enums.WorkflowStatus;
 import com.twinkle.common.utils.StringUtils;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -310,11 +310,11 @@ public class ProcessHelper {
    */
   public static Integer getWorkflowStatus(String currentNodeKey, Integer beforeWorkflowStatus) {
     if (StrUtil.equals(currentNodeKey, ProcessConstants.TASK_APPLY_NODE)) {
-      return ProcessStatus.TO_BE_REITERATED.getCode();
-    } else if (beforeWorkflowStatus == ProcessStatus.TO_BE_REITERATED.getCode()) {
-      return ProcessStatus.PENDING_APPROVAL.getCode();
+      return WorkflowStatus.TO_BE_REITERATED.getCode();
+    } else if (beforeWorkflowStatus == WorkflowStatus.TO_BE_REITERATED.getCode()) {
+      return WorkflowStatus.PENDING_APPROVAL.getCode();
     }
-    return ProcessStatus.IN_APPROVAL.getCode();
+    return WorkflowStatus.IN_APPROVAL.getCode();
   }
 
   public static TaskService getTaskService() {

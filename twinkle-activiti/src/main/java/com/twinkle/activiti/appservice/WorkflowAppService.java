@@ -3,7 +3,7 @@ package com.twinkle.activiti.appservice;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.UUID;
-import com.twinkle.activiti.constants.ProcessStatus;
+import com.twinkle.common.enums.WorkflowStatus;
 import com.twinkle.activiti.domain.ActHiAttachment;
 import com.twinkle.activiti.domain.Workflow;
 import com.twinkle.activiti.domain.WorkflowApprovalRecord;
@@ -38,7 +38,7 @@ public class WorkflowAppService {
   private void invalidWorkflow(String bizModel, Long bizId) {
     Workflow workflow = workflowService.getOne(bizModel, bizId);
     // 修改业务数据状态
-    workflow.setWorkflowStatus(ProcessStatus.INVALID.getCode());
+    workflow.setWorkflowStatus(WorkflowStatus.INVALID.getCode());
     // 设置待审批人
     workflow.setCurrentNodeKey("");
     workflow.setCurrentNodeName("");

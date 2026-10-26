@@ -48,7 +48,7 @@ public class ${ClassName}ProcessServiceImpl implements I${ClassName}ProcessServi
       // 新增
       ${className}Service.add(${className}DTO);
       Workflow workflow = workflowService.getOne(BizTypeEnum.${bizSign}.getModel(), ${className}DTO.get${pkColumn.capJavaField}());
-      if (BizApplyStatus.TO_BE_REITERATED.getCode() == workflow.getWorkflowStatus()) {
+      if (WorkflowStatus.TO_BE_REITERATED.getCode() == workflow.getWorkflowStatus()) {
         // 待重申 自动审批通过
         approveAfterUpdate(${className}DTO.get${pkColumn.capJavaField}());
       } else {
@@ -110,7 +110,7 @@ public class ${ClassName}ProcessServiceImpl implements I${ClassName}ProcessServi
   @FeatureScope(permission = "${lowercaseBizSign}:apply")
   public Integer getReiteratedCount(int dataType) {
     return workflowService.selectCountByParam(
-        Collections.singletonList(BizApplyStatus.TO_BE_REITERATED.getCode()),
+        Collections.singletonList(WorkflowStatus.TO_BE_REITERATED.getCode()),
         SecurityUtils.getUserId(),
         dataType,
         BizTypeEnum.${bizSign}.getModel());
@@ -119,7 +119,7 @@ public class ${ClassName}ProcessServiceImpl implements I${ClassName}ProcessServi
   @FeatureScope(permission = "${lowercaseBizSign}:approve")
   public Integer getPendingCount(int dataType) {
     return workflowService.selectCountByParam(
-        BizApplyStatus.getApprovalStatus(),
+        WorkflowStatus.getApprovalStatus(),
         SecurityUtils.getUserId(),
         dataType,
         BizTypeEnum.${bizSign}.getModel());
