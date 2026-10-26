@@ -13,6 +13,7 @@
 | twinkle-activiti | 统一审批、授权、历史目标筛选、流程定义管理 |
 | twinkle-quartz | 任务定义、执行与日志（内存调度器） |
 | twinkle-generator | 代码生成基础设施（全部模板规范仍需继续收敛） |
+| twinkle-mcp | Spring AI MCP Server：目录只读查询与待办统计（无消息发送） |
 | twinkle-biz | 通用申请示例、共享附件/导入导出/工作台扩展 |
 
 旧行业业务示例和含硬编码账号的演示入口已移出仓库，替换为 `com.twinkle.demo` 通用申请。新示例按 Controller -> AppService -> Service -> Mapper、DTO/Assembler/VO 落地。存量系统控制器仍需逐步统一，不能把规范文件更新当成全仓架构验收。
@@ -53,6 +54,7 @@
 - ISysCodeService.generateCode：业务编码。
 - CommonAttachmentQueryAppService：bizModel + bizId 关联附件。
 - TodoCountFetcher / BizTabFetcher：待办扩展与状态计数。没有业务 fetcher 时空工作台也能启动。
+- twinkle-mcp：Spring AI MCP Server（`/mcp`，STREAMABLE）。工具：`search_erp_users` / `list_erp_departments` / `list_erp_roles` / `get_todo_counts`（目录只读 + 待办统计；不发送钉钉/消息）。
 
 通用能力存在不代表所有旧工具接口都已做端到端验收。验证码开关、空字典、默认存储、密码策略等启动和联调发现的问题已补充验证。
 

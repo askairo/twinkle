@@ -15,6 +15,10 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import jakarta.servlet.DispatcherType;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatcher;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.web.filter.CorsFilter;
@@ -41,6 +45,16 @@ public class SecurityConfig {
     http.csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(authorize -> authorize
+            // MCP streamable endpoint: REQUEST + ASYNC/ERROR dispatchers (client disconnect paths).
+            .requestMatchers("/mcp").permitAll()
+            .requestMatchers(
+                new AndRequestMatcher(
+                    new DispatcherTypeRequestMatcher(DispatcherType.ASYNC),
+                    PathPatternRequestMatcher.pathPattern("/mcp")),
+                new AndRequestMatcher(
+                    new DispatcherTypeRequestMatcher(DispatcherType.ERROR),
+                    PathPatternRequestMatcher.pathPattern("/mcp")))
+            .permitAll()
             .requestMatchers("/login", "/captchaImage", "/register", "/actuator/health", "/error",
                 "/swagger-ui.html", "/swagger-ui/**", "/doc.html", "/webjars/**", "/v3/api-docs/**").permitAll()
             .anyRequest().authenticated())

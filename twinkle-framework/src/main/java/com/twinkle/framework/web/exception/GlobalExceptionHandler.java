@@ -11,6 +11,7 @@ import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import com.twinkle.common.constant.HttpStatus;
 import com.twinkle.common.core.domain.AjaxResult;
 import com.twinkle.common.core.text.Convert;
@@ -90,7 +91,25 @@ public class GlobalExceptionHandler
         return AjaxResult.error(String.format("请求参数类型不匹配，参数[%s]要求类型为：'%s'，但输入值为：'%s'", e.getName(), e.getRequiredType().getName(), value));
     }
 
-    /**
+        /**
+     * Streamable response closed by the client.
+     *
+     * <p>Common when an MCP client disconnects while the server is still writing; the response is
+     * already committed, so do not write a unified error body for /mcp.
+     */
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    public void handleAsyncRequestNotUsableException(
+            AsyncRequestNotUsableException e, HttpServletRequest request)
+    {
+        if ("/mcp".equals(request.getRequestURI()))
+        {
+            log.debug("request '{}' async channel already closed: {}", request.getRequestURI(), e.getMessage());
+            return;
+        }
+        log.error("request '{}' async response failed.", request.getRequestURI(), e);
+    }
+
+/**
      * 拦截未知异常，内部堆栈仅写服务端日志，不返回数据库或实现细节。
      * @param e 未预期异常
      * @param request 当前请求

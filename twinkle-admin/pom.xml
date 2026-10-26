@@ -95,6 +95,12 @@
             <artifactId>twinkle-biz</artifactId>
         </dependency>
 
+        <!-- MCP server -->
+        <dependency>
+            <groupId>com.twinkle</groupId>
+            <artifactId>twinkle-mcp</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>

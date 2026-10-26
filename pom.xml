@@ -50,6 +50,8 @@
         <angus.mail.version>2.0.4</angus.mail.version>
         <mysql.connector.j.version>9.7.0</mysql.connector.j.version>
         <springdoc.version>3.0.3</springdoc.version>
+        <!-- Spring AI 2.x targets Spring Boot 4; znder used 1.1.7 (Boot 3.5). -->
+        <spring-ai.version>2.0.1</spring-ai.version>
     </properties>
 
     <!-- 依赖声明 -->
@@ -57,6 +59,14 @@
         <dependencies>
 
             <!-- Boot parent owns the platform BOM; no mixed Spring 6/Boot 3 imports. -->
+
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
 
             <dependency>
                 <groupId>com.mysql</groupId>
@@ -299,6 +309,13 @@
                 <version>${twinkle.version}</version>
             </dependency>
 
+            <!-- MCP server adapters -->
+            <dependency>
+                <groupId>com.twinkle</groupId>
+                <artifactId>twinkle-mcp</artifactId>
+                <version>${twinkle.version}</version>
+            </dependency>
+
             <!-- angus mail -->
             <dependency>
                 <groupId>org.eclipse.angus</groupId>
@@ -319,6 +336,7 @@
         <module>twinkle-common</module>
         <module>twinkle-activiti</module>
         <module>twinkle-biz</module>
+        <module>twinkle-mcp</module>
     </modules>
     <packaging>pom</packaging>
 

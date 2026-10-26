@@ -38,6 +38,18 @@ token:
   expireTime: 120
 
 spring:
+  ai:
+    mcp:
+      server:
+        enabled: true
+        name: twinkle-mcp
+        version: 1.0.0
+        protocol: STREAMABLE
+        type: SYNC
+        annotation-scanner:
+          enabled: true
+        streamable-http:
+          mcp-endpoint: /mcp
   main:
     allow-bean-definition-overriding: true
   messages:
