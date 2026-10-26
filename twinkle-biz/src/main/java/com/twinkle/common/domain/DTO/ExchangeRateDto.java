@@ -1,6 +1,7 @@
 package com.twinkle.common.domain.DTO;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.twinkle.common.core.domain.BaseDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -15,6 +16,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
  */
 @Data
 @Schema(title = "汇率对象",description = "用于新增，修改")
+@ExcelIgnoreUnannotated
 public class ExchangeRateDto extends BaseDTO
 {
     private static final long serialVersionUID = 1L;

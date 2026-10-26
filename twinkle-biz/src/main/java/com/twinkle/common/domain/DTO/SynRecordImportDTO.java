@@ -1,6 +1,7 @@
 package com.twinkle.common.domain.DTO;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import lombok.AllArgsConstructor;
@@ -19,6 +20,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Schema(title = "同步记录导入")
+@ExcelIgnoreUnannotated
 public class SynRecordImportDTO {
 
   /** 主键ID */

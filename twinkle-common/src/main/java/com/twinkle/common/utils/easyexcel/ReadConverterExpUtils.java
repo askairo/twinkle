@@ -1,42 +1,64 @@
 package com.twinkle.common.utils.easyexcel;
 
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.excel.enums.CellDataTypeEnum;
+import com.alibaba.excel.metadata.data.ReadCellData;
+import java.util.Arrays;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** readConverterExp 双向转换工具。 */
 public final class ReadConverterExpUtils {
 
   private ReadConverterExpUtils() {}
 
-  /** 编码转标签：0 -> 正常 */
+  /**
+   * @param cellData 文本/数值或空单元格
+   * @return 无精度丢失的单元格文本，空白为null；其他类型拒绝
+   */
+  public static String cellText(ReadCellData<?> cellData) {
+    if (cellData == null || cellData.getType() == null || cellData.getType() == CellDataTypeEnum.EMPTY) return null;
+    if (cellData.getType() == CellDataTypeEnum.NUMBER) {
+      return cellData.getNumberValue().stripTrailingZeros().toPlainString();
+    }
+    if (cellData.getType() == CellDataTypeEnum.STRING || cellData.getType() == CellDataTypeEnum.DIRECT_STRING) {
+      return cellData.getStringValue();
+    }
+    throw new IllegalArgumentException("编码单元格必须为文本或数值");
+  }
+
+  /**
+   * @param propertyValue 编码或多选编码
+   * @param converterExp 编码与标签映射
+   * @param separator 字面量多选分隔符
+   * @return 对应标签，保留未知值与空段
+   */
   public static String convertByExp(String propertyValue, String converterExp, String separator) {
     if (StrUtil.isEmpty(propertyValue) || StrUtil.isEmpty(converterExp)) {
       return propertyValue;
     }
     String[] convertSource = converterExp.split(",");
     if (StrUtil.isNotEmpty(separator) && propertyValue.contains(separator)) {
-      StringBuilder propertyString = new StringBuilder();
-      for (String value : propertyValue.split(java.util.regex.Pattern.quote(separator))) {
-        propertyString.append(lookupLabel(value, convertSource)).append(separator);
-      }
-      String result = propertyString.toString();
-      return result.substring(0, result.length() - separator.length());
+      return Arrays.stream(propertyValue.split(Pattern.quote(separator), -1))
+          .map(value -> lookupLabel(value, convertSource)).collect(Collectors.joining(separator));
     }
     return lookupLabel(propertyValue, convertSource);
   }
 
-  /** 标签转编码：正常 -> 0 */
+  /**
+   * @param propertyValue 标签或多选标签
+   * @param converterExp 编码与标签映射
+   * @param separator 字面量多选分隔符
+   * @return 对应编码，保留未知值与空段
+   */
   public static String reverseByExp(String propertyValue, String converterExp, String separator) {
     if (StrUtil.isEmpty(propertyValue) || StrUtil.isEmpty(converterExp)) {
       return propertyValue;
     }
     String[] convertSource = converterExp.split(",");
     if (StrUtil.isNotEmpty(separator) && propertyValue.contains(separator)) {
-      StringBuilder propertyString = new StringBuilder();
-      for (String value : propertyValue.split(java.util.regex.Pattern.quote(separator))) {
-        propertyString.append(lookupCode(value, convertSource)).append(separator);
-      }
-      String result = propertyString.toString();
-      return result.substring(0, result.length() - separator.length());
+      return Arrays.stream(propertyValue.split(Pattern.quote(separator), -1))
+          .map(value -> lookupCode(value, convertSource)).collect(Collectors.joining(separator));
     }
     return lookupCode(propertyValue, convertSource);
   }

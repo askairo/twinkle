@@ -2,6 +2,7 @@ package com.twinkle.system.domain.vo;
 
 import com.twinkle.common.annotation.DictKey;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.twinkle.common.utils.easyexcel.converter.DictConverter;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -21,6 +22,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Schema(title = "邮件发送记录导出")
+@ExcelIgnoreUnannotated
 public class EmailSendRecordExportVO {
 
   /** 主键ID */

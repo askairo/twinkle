@@ -1,6 +1,7 @@
 package com.twinkle.system.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import lombok.AllArgsConstructor;
@@ -18,6 +19,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Schema(title = "请求记录导出")
+@ExcelIgnoreUnannotated
 public class RequestRecordExportVO {
 
     /** 主键ID */

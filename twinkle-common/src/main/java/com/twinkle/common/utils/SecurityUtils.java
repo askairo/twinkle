@@ -118,6 +118,23 @@ public class SecurityUtils
     }
 
     /**
+     * 获取必须存在的已认证主体，不采用旧便捷方法的匿名ID/名称兜底。
+     * @return ID有效的当前登录用户
+     * @throws ServiceException 未认证、主体类型错误或用户ID无效
+     */
+    public static LoginUser requireLoginUser()
+    {
+        Authentication authentication = getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof LoginUser user)
+                || user.getUserId() == null || user.getUserId() <= 0)
+        {
+            throw new ServiceException("请先登录后访问", HttpStatus.UNAUTHORIZED);
+        }
+        return user;
+    }
+
+    /**
      * 获取Authentication
      */
     public static Authentication getAuthentication()

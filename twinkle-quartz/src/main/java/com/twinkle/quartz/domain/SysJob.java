@@ -1,6 +1,7 @@
 package com.twinkle.quartz.domain;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.twinkle.common.utils.easyexcel.converter.ReadConverterExpConverter;
 import com.twinkle.common.annotation.ReadConverterExp;
 import java.util.Date;
@@ -19,6 +20,7 @@ import com.twinkle.quartz.util.CronUtils;
  * 
  * @author twinkle
  */
+@ExcelIgnoreUnannotated
 public class SysJob extends BaseEntity
 {
     private static final long serialVersionUID = 1L;

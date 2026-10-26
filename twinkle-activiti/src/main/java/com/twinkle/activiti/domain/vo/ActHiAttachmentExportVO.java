@@ -1,6 +1,7 @@
 package com.twinkle.activiti.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -21,6 +22,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Schema(title = "流程审批附件导出")
+@ExcelIgnoreUnannotated
 public class ActHiAttachmentExportVO {
 
   /** $column.columnComment */

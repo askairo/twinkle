@@ -3,3 +3,16 @@ spring:
     name: twinkle
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:scaffold}
+  ai:
+    mcp:
+      server:
+        # Optional in every profile; reuses the platform JWT, never an anonymous directory.
+        enabled: ${TWINKLE_MCP_ENABLED:false}
+        name: twinkle-mcp
+        version: 1.0.0
+        protocol: STREAMABLE
+        type: SYNC
+        annotation-scanner:
+          enabled: true
+        streamable-http:
+          mcp-endpoint: /mcp

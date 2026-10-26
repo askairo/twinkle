@@ -9,7 +9,7 @@ import com.twinkle.generator.util.VelocityInitializer;
 import com.twinkle.generator.util.VelocityUtils;
 import java.io.StringWriter;
 import java.util.List;
-import org.apache.velocity.Velocity;
+import org.apache.velocity.app.Velocity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,6 +1,7 @@
 package com.twinkle.common.domain.DTO;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,6 +20,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Schema(title = "sku导入 DTO")
+@ExcelIgnoreUnannotated
 public class SkuImportDTO {
 
   @ExcelProperty(value = "商品SKU*")

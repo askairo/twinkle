@@ -6,9 +6,11 @@ import ${import};
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.format.DateTimeFormat;
 import com.twinkle.common.annotation.ReadConverterExp;
 import com.twinkle.common.utils.easyexcel.converter.ReadConverterExpConverter;
+import com.twinkle.common.utils.easyexcel.converter.IntegerReadConverterExpConverter;
 import com.twinkle.common.core.domain.BaseEntity;
 
 /**
@@ -17,6 +19,7 @@ import com.twinkle.common.core.domain.BaseEntity;
  * @author ${author}
  * @date ${datetime}
  */
+@ExcelIgnoreUnannotated
 public class ${subClassName} extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
@@ -30,8 +33,12 @@ public class ${subClassName} extends BaseEntity {
 #else
 #set($comment=$column.columnComment)
 #end
-#if($parentheseIndex != -1)
+#if($parentheseIndex != -1 && ($column.javaType == 'String' || $column.javaType == 'Integer'))
+#if($column.javaType == 'Integer')
+    @ExcelProperty(value = "${comment}", converter = IntegerReadConverterExpConverter.class)
+#else
     @ExcelProperty(value = "${comment}", converter = ReadConverterExpConverter.class)
+#end
     @ReadConverterExp("$column.readConverterExp()")
 #elseif($column.javaType == 'Date')
     @JsonFormat(pattern = "yyyy-MM-dd")

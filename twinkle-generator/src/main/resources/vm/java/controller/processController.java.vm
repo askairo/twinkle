@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import java.io.UnsupportedEncodingException;
+import java.io.IOException;
 import java.util.List;
 
 
@@ -50,7 +50,7 @@ public class ${ClassName}ProcessController extends BaseController {
   @Operation(summary = "导出")
   @Log(title = "${functionName}", businessType = BusinessType.EXPORT)
   @PostMapping("/export")
-  public void export(HttpServletResponse response, ${ClassName}QueryDTO ${className}QueryDTO) throws UnsupportedEncodingException {
+  public void export(HttpServletResponse response, ${ClassName}QueryDTO ${className}QueryDTO) throws IOException {
     List<${ClassName}VO> list = ${className}Service.processList(${className}QueryDTO);
     EasyExcelUtil.export(response, "${functionName}", CglibUtil.copyList(list, ${ClassName}ExportVO::new), ${ClassName}ExportVO.class);
   }

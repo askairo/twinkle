@@ -1,6 +1,7 @@
 package com.twinkle.system.domain;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.twinkle.common.utils.easyexcel.converter.ReadConverterExpConverter;
 import com.twinkle.common.annotation.ReadConverterExp;
 import jakarta.validation.constraints.NotBlank;
@@ -15,6 +16,7 @@ import com.twinkle.common.core.domain.BaseEntity;
  * 
  * @author twinkle
  */
+@ExcelIgnoreUnannotated
 public class SysPost extends BaseEntity
 {
     private static final long serialVersionUID = 1L;

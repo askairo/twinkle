@@ -2,6 +2,7 @@ package com.twinkle.common.domain.VO;
 
 import com.twinkle.common.annotation.DictKey;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.twinkle.common.utils.easyexcel.converter.DictConverter;
 import com.alibaba.excel.annotation.format.DateTimeFormat;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -23,6 +24,7 @@ import java.util.Date;
  */
 @Data
 @Schema(title = "汇率对象",description = "列表集合")
+@ExcelIgnoreUnannotated
 public class ExchangeRateVo extends BaseVO
 {
     private static final long serialVersionUID = 1L;

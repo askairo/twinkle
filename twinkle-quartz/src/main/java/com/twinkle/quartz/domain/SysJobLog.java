@@ -1,6 +1,7 @@
 package com.twinkle.quartz.domain;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.twinkle.common.utils.easyexcel.converter.ReadConverterExpConverter;
 import com.twinkle.common.annotation.ReadConverterExp;
 import com.alibaba.excel.annotation.format.DateTimeFormat;
@@ -22,6 +23,7 @@ import com.twinkle.common.core.domain.BaseEntity;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
+@ExcelIgnoreUnannotated
 public class SysJobLog extends BaseEntity {
     @Serial
     private static final long serialVersionUID = 1L;

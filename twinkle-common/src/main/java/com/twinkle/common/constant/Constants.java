@@ -23,6 +23,8 @@ public class Constants {
   public static final String ROLE_DELIMETER = ",";
   public static final String PERMISSION_DELIMETER = ",";
   public static final Integer CAPTCHA_EXPIRATION = 2;
+  /** 仅由服务端MCP会话过滤器设置，用于同一已认证请求的异步/错误派发，不读取HTTP同名头。 */
+  public static final String MCP_AUTHENTICATED_REQUEST = "twinkle.mcp.authenticated-request";
   public static final String TOKEN = "token";
   public static final String TOKEN_PREFIX = "Bearer ";
   public static final String LOGIN_USER_KEY = "login_user_key";

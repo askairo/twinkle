@@ -2,6 +2,7 @@ package com.twinkle.activiti.domain.vo;
 
 import com.alibaba.excel.annotation.write.style.ColumnWidth;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.format.DateTimeFormat;
 import jakarta.validation.constraints.NotBlank;
 import java.time.LocalDateTime;
@@ -28,6 +29,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Schema(title = "业务流程")
+@ExcelIgnoreUnannotated
 public class WorkflowVO {
 
     /** 主键ID */

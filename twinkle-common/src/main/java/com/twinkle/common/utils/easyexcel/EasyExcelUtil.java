@@ -14,6 +14,7 @@ import com.twinkle.common.utils.file.FileUtils;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Collections;
 import java.util.List;
@@ -64,7 +65,7 @@ public class EasyExcelUtil {
   /**
    * 以 SAX 流式写入模式将数据写入指定的 OutputStream（不负责关闭流）
    *
-   * <p>由调用方负责创建并关闭 ExcelWriter 以支持管道流场景。
+   * <p>本方法释放ExcelWriter资源；目标流仍由调用方关闭，可用于管道流。
    *
    * @param outputStream 输出流（如 PipedOutputStream）
    * @param sheetName Sheet 名称
@@ -75,13 +76,14 @@ public class EasyExcelUtil {
       OutputStream outputStream, String sheetName, List<T> dataList, Class<T> clazz)
       throws IOException {
 
-    ExcelWriter excelWriter =
+    try (ExcelWriter excelWriter =
         EasyExcel.write(outputStream, clazz)
+            .autoCloseStream(false)
             .registerWriteHandler(new CustomHeadCellWriteHandler())
-            .build();
-    WriteSheet sheet = EasyExcel.writerSheet(sheetName).build();
-    excelWriter.write(dataList, sheet);
-    excelWriter.finish();
+            .build()) {
+      WriteSheet sheet = EasyExcel.writerSheet(sheetName).build();
+      excelWriter.write(dataList, sheet);
+    }
   }
 
 
@@ -121,8 +123,16 @@ public class EasyExcelUtil {
     export(response, fileName, Collections.emptyList(), clazz);
   }
 
+  /**
+   * @param file 上传工作簿；本方法拥有并关闭其输入流
+   * @param clazz 显式标注Excel字段的映射类型
+   * @return 首个Sheet的数据；解析失败也释放输入流
+   * @throws IOException 读取/关闭上传流失败
+   */
   public static <T> List<T> importExcel(MultipartFile file, Class<T> clazz) throws IOException {
-    return EasyExcel.read(file.getInputStream(), clazz, null).sheet().doReadSync();
+    try (InputStream input = file.getInputStream()) {
+      return EasyExcel.read(input, clazz, null).autoCloseStream(false).sheet().doReadSync();
+    }
   }
 
   /**
@@ -130,11 +140,15 @@ public class EasyExcelUtil {
    *
    * @param file 上传文件
    * @param sheetName sheet 名称
-   * @param clazz 映射实体类
+   * @param clazz 显式标注Excel字段的映射实体类
+   * @return 指定Sheet的数据；解析失败也关闭上传流
+   * @throws IOException 读取/关闭上传流失败
    */
   public static <T> List<T> importExcel(MultipartFile file, String sheetName, Class<T> clazz)
       throws IOException {
-    return EasyExcel.read(file.getInputStream(), clazz, null).sheet(sheetName).doReadSync();
+    try (InputStream input = file.getInputStream()) {
+      return EasyExcel.read(input, clazz, null).autoCloseStream(false).sheet(sheetName).doReadSync();
+    }
   }
 
   /**

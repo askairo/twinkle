@@ -1,6 +1,7 @@
 package com.twinkle.system.domain.dto;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import lombok.AllArgsConstructor;
@@ -18,6 +19,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Schema(title = "请求记录导入")
+@ExcelIgnoreUnannotated
 public class RequestRecordImportDTO {
 
 

@@ -2,6 +2,7 @@ package com.twinkle.common.core.domain.entity;
 
 import com.alibaba.excel.annotation.format.DateTimeFormat;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.twinkle.common.utils.easyexcel.converter.ReadConverterExpConverter;
 import com.twinkle.common.annotation.ReadConverterExp;
 import com.alibaba.excel.annotation.write.style.ColumnWidth;
@@ -29,6 +30,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
  *
  * @author twinkle
  */
+@ExcelIgnoreUnannotated
 public class SysUser extends BaseEntity {
   private static final long serialVersionUID = 1L;
 

@@ -34,12 +34,18 @@ public class ReadConverterExpConverter implements Converter<String> {
         ReadConverterExpUtils.convertByExp(value, exp.value(), exp.separator()));
   }
 
+  /**
+   * @param cellData 文本或数值单元格
+   * @param contentProperty 字段映射注解
+   * @param globalConfiguration 工作簿配置
+   * @return 编码，空白为null；未知编码原样保留
+   */
   @Override
   public String convertToJavaData(
       ReadCellData<?> cellData,
       ExcelContentProperty contentProperty,
       GlobalConfiguration globalConfiguration) {
-    String label = cellData == null ? null : cellData.getStringValue();
+    String label = ReadConverterExpUtils.cellText(cellData);
     ReadConverterExp exp = readAnno(contentProperty);
     if (exp == null || label == null) {
       return label;

@@ -1,6 +1,7 @@
 package com.twinkle.common.core.domain.entity;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.twinkle.common.utils.easyexcel.converter.ReadConverterExpConverter;
 import com.twinkle.common.annotation.ReadConverterExp;
 import java.util.List;
@@ -17,6 +18,7 @@ import com.twinkle.common.core.domain.BaseEntity;
  * 
  * @author twinkle
  */
+@ExcelIgnoreUnannotated
 public class SysRole extends BaseEntity
 {
     private static final long serialVersionUID = 1L;

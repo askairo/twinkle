@@ -2,6 +2,7 @@ package com.twinkle.activiti.domain.vo;
 
 import com.alibaba.excel.annotation.write.style.ColumnWidth;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.format.DateTimeFormat;
 import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -23,6 +24,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Schema(title = "流程审批记录导出")
+@ExcelIgnoreUnannotated
 public class WorkflowApprovalRecordExportVO {
 
   /** 主键ID */

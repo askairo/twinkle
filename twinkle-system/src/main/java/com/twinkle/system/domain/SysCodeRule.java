@@ -2,6 +2,7 @@ package com.twinkle.system.domain;
 
 import com.alibaba.excel.annotation.write.style.ColumnWidth;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.format.DateTimeFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -19,6 +20,7 @@ import com.twinkle.common.core.domain.BaseEntity;
  * @date 2026-10-26
  */
 @Data
+@ExcelIgnoreUnannotated
 public class SysCodeRule extends BaseEntity
 {
     private static final long serialVersionUID = 1L;

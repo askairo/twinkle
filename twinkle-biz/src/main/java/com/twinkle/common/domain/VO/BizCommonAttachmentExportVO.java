@@ -1,6 +1,7 @@
 package com.twinkle.common.domain.VO;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import lombok.AllArgsConstructor;
@@ -19,6 +20,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Schema(title = "业务通用附件导出")
+@ExcelIgnoreUnannotated
 public class BizCommonAttachmentExportVO {
 
   /** 主键ID */

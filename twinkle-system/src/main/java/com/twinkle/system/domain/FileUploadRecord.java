@@ -1,6 +1,7 @@
 package com.twinkle.system.domain;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import lombok.Data;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -13,6 +14,7 @@ import com.twinkle.common.core.domain.BaseEntity;
  * @date 2026-10-26
  */
 @Data
+@ExcelIgnoreUnannotated
 public class FileUploadRecord extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
