@@ -3,6 +3,9 @@ package com.twinkle.activiti.controller;
 import com.twinkle.activiti.appservice.WorkflowEntryAppService;
 import com.twinkle.activiti.domain.dto.ApprovalInfo2DTO;
 import com.twinkle.activiti.domain.dto.WorkflowApprovalRecordDTO;
+import com.twinkle.activiti.domain.vo.ApprovalProgressVO;
+import com.twinkle.activiti.domain.vo.ApprovalTaskVO;
+import com.twinkle.activiti.domain.vo.ApprovalRecordGroupVO;
 import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.AjaxResultNew;
 import java.util.List;
@@ -29,14 +32,14 @@ public class WorkflowController extends BaseController {
    */
   @GetMapping("/approval/progress")
   @Operation(summary = "审批进度")
-  public TableDataInfo progress(@RequestParam String bizModel, @RequestParam Long bizId) {
+  public TableDataInfo<List<ApprovalProgressVO>> progress(@RequestParam String bizModel, @RequestParam Long bizId) {
     return getDataTable(entry.progress(bizModel, bizId));
   }
 
   /** @param bizModel business model @param bizId business id @return actual per-person task rounds */
   @GetMapping("/approval/tasks")
   @Operation(summary = "审批人员及轮次")
-  public TableDataInfo tasks(@RequestParam String bizModel, @RequestParam Long bizId) {
+  public TableDataInfo<List<ApprovalTaskVO>> tasks(@RequestParam String bizModel, @RequestParam Long bizId) {
     return getDataTable(entry.tasks(bizModel, bizId));
   }
 
@@ -48,7 +51,7 @@ public class WorkflowController extends BaseController {
    */
   @GetMapping("/approval/record")
   @Operation(summary = "审批记录")
-  public TableDataInfo record(@RequestParam String bizModel, @RequestParam Long bizId) {
+  public TableDataInfo<List<ApprovalRecordGroupVO>> record(@RequestParam String bizModel, @RequestParam Long bizId) {
     return getDataTable(entry.records(bizModel, bizId));
   }
 

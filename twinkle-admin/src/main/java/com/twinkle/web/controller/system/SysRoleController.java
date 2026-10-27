@@ -68,8 +68,9 @@ public class SysRoleController extends BaseController
     @Autowired private ISysRoleColumnService roleColumnService;
 
     @PreAuthorize("@ss.hasPermi('system:role:list')")
+    /** @param role 查询条件 @return 角色行数组与原分页元数据 */
     @GetMapping("/list")
-    public TableDataInfo list(SysRole role)
+    public TableDataInfo<List<SysRole>> list(SysRole role)
     {
         startPage();
         List<SysRole> list = roleService.selectRoleList(role);
@@ -208,11 +209,12 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 查询已分配用户角色列表
+     * 查询已分配用户角色列表。
+     * @param user 查询条件 @return 用户行数组与原分页元数据
      */
     @PreAuthorize("@ss.hasPermi('system:role:list')")
     @GetMapping("/authUser/allocatedList")
-    public TableDataInfo allocatedList(SysUser user)
+    public TableDataInfo<List<SysUser>> allocatedList(SysUser user)
     {
         startPage();
         List<SysUser> list = userService.selectAllocatedList(user);
@@ -220,11 +222,12 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 查询未分配用户角色列表
+     * 查询未分配用户角色列表。
+     * @param user 查询条件 @return 用户行数组与原分页元数据
      */
     @PreAuthorize("@ss.hasPermi('system:role:list')")
     @GetMapping("/authUser/unallocatedList")
-    public TableDataInfo unallocatedList(SysUser user)
+    public TableDataInfo<List<SysUser>> unallocatedList(SysUser user)
     {
         startPage();
         List<SysUser> list = userService.selectUnallocatedList(user);

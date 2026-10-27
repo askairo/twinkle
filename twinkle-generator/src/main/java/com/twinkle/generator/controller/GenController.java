@@ -52,11 +52,12 @@ public class GenController extends BaseController
     private IGenTableColumnService genTableColumnService;
 
     /**
-     * 查询代码生成列表
+     * 查询代码生成列表。
+     * @param genTable 查询条件 @return 表配置行数组与原分页元数据
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:list')")
     @GetMapping("/list")
-    public TableDataInfo genList(GenTable genTable)
+    public TableDataInfo<List<GenTable>> genList(GenTable genTable)
     {
         startPage();
         List<GenTable> list = genTableService.selectGenTableList(genTable);
@@ -78,11 +79,12 @@ public class GenController extends BaseController
     }
 
     /**
-     * 查询数据库列表
+     * 查询数据库列表。
+     * @param genTable 查询条件 @return 数据库表行数组与原分页元数据
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:list')")
     @GetMapping("/db/list")
-    public TableDataInfo dataList(GenTable genTable)
+    public TableDataInfo<List<GenTable>> dataList(GenTable genTable)
     {
         startPage();
         List<GenTable> list = genTableService.selectDbTableList(genTable);
@@ -90,13 +92,14 @@ public class GenController extends BaseController
     }
 
     /**
-     * 查询数据表字段列表
+     * 查询数据表字段列表。
+     * @param tableId 表配置ID @return 字段数组；保持原code/msg默认值不变
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:list')")
     @GetMapping(value = "/column/{tableId}")
-    public TableDataInfo columnList(Long tableId)
+    public TableDataInfo<List<GenTableColumn>> columnList(Long tableId)
     {
-        TableDataInfo dataInfo = new TableDataInfo();
+        TableDataInfo<List<GenTableColumn>> dataInfo = new TableDataInfo<>();
         List<GenTableColumn> list = genTableColumnService.selectGenTableColumnListByTableId(tableId);
         dataInfo.setRows(list);
         dataInfo.setTotal(list.size());

@@ -35,8 +35,9 @@ public class SysOperlogController extends BaseController
     private ISysOperLogService operLogService;
 
     @PreAuthorize("@ss.hasPermi('monitor:operlog:list')")
+    /** @param operLog 查询条件 @return 操作日志行数组与原分页元数据 */
     @GetMapping("/list")
-    public TableDataInfo list(SysOperLog operLog)
+    public TableDataInfo<List<SysOperLog>> list(SysOperLog operLog)
     {
         startPage();
         List<SysOperLog> list = operLogService.selectOperLogList(operLog);

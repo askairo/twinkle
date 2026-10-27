@@ -27,7 +27,7 @@ public class ApplicationController extends BaseController {
    */
   @GetMapping
   @Operation(summary = "申请列表")
-  public TableDataInfo list(@RequestParam(required=false) java.util.List<Long> personParam,@RequestParam(required=false) String todo) { startPage(); return getDataTable(applications.list(personParam,todo)); }
+  public TableDataInfo<java.util.List<ApplicationVO>> list(@RequestParam(required=false) java.util.List<Long> personParam,@RequestParam(required=false) String todo) { startPage(); return getDataTable(applications.list(personParam,todo)); }
 
   /**
    * 获取申请详情。

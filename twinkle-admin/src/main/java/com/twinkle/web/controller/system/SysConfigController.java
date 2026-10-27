@@ -43,11 +43,12 @@ public class SysConfigController extends BaseController
     private ISysConfigService configService;
 
     /**
-     * 获取参数配置列表
+     * 获取参数配置列表。
+     * @param config 查询条件 @return 参数配置行数组与原分页元数据
      */
     @PreAuthorize("@ss.hasPermi('system:config:list')")
     @GetMapping("/list")
-    public TableDataInfo list(SysConfig config)
+    public TableDataInfo<List<SysConfig>> list(SysConfig config)
     {
         startPage();
         List<SysConfig> list = configService.selectConfigList(config);

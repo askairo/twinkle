@@ -39,8 +39,9 @@ public class SysLogininforController extends BaseController
     private SysPasswordService passwordService;
 
     @PreAuthorize("@ss.hasPermi('monitor:logininfor:list')")
+    /** @param logininfor 查询条件 @return 登录日志行数组与原分页元数据 */
     @GetMapping("/list")
-    public TableDataInfo list(SysLogininfor logininfor)
+    public TableDataInfo<List<SysLogininfor>> list(SysLogininfor logininfor)
     {
         startPage();
         List<SysLogininfor> list = logininforService.selectLogininforList(logininfor);

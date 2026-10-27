@@ -5,6 +5,7 @@ import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.domain.VO.ReportCapabilitiesVO;
 import com.twinkle.common.domain.VO.ReportTaskVO;
+import java.util.List;
 import com.twinkle.common.domain.VO.ReportDownloadVO;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.domain.DTO.ReportTaskQueryDTO;
@@ -29,7 +30,7 @@ public class ReportTaskController extends BaseController {
    * @return 本人的真实分页
    */
   @PostMapping("/list") @Operation(summary="本人导出任务分页")
-  public TableDataInfo list(@Valid @RequestBody ReportTaskQueryDTO query) {startPage();return getDataTable(center.list(query));}
+  public TableDataInfo<List<ReportTaskVO>> list(@Valid @RequestBody ReportTaskQueryDTO query) {startPage();return getDataTable(center.list(query));}
   /**
    * @param id 本人任务ID
    * @return 当前状态

@@ -49,8 +49,9 @@ public class SysDictDataController extends BaseController
     private ISysDictTypeService dictTypeService;
 
     @PreAuthorize("@ss.hasPermi('system:dict:list')")
+    /** @param dictData 查询条件 @return 字典条目行数组与原分页元数据 */
     @GetMapping("/list")
-    public TableDataInfo list(SysDictData dictData)
+    public TableDataInfo<List<SysDictData>> list(SysDictData dictData)
     {
         startPage();
         List<SysDictData> list = dictDataService.selectDictDataList(dictData);

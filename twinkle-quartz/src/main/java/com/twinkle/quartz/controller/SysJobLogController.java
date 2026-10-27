@@ -37,11 +37,12 @@ public class SysJobLogController extends BaseController
     private ISysJobLogService jobLogService;
 
     /**
-     * 查询定时任务调度日志列表
+     * 查询定时任务调度日志列表。
+     * @param sysJobLogQuery 查询条件 @return 调度日志行数组与原分页元数据
      */
     @PreAuthorize("@ss.hasPermi('monitor:job:list')")
     @GetMapping("/list")
-    public TableDataInfo list(SysJobLogQuery sysJobLogQuery)
+    public TableDataInfo<List<SysJobLog>> list(SysJobLogQuery sysJobLogQuery)
     {
         startPage();
         List<SysJobLog> list = jobLogService.selectJobLogList(sysJobLogQuery);

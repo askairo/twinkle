@@ -59,11 +59,11 @@ public class SysUserController extends BaseController {
 
   @Autowired private TokenService tokenService;
 
-  /** 获取用户列表 */
+  /** @param user 查询条件 @return 用户行数组与原分页元数据 */
 @Operation(summary = "列表")
   @PreAuthorize("@ss.hasPermi('system:user:list')")
   @GetMapping("/list")
-  public TableDataInfo list(SysUser user) {
+  public TableDataInfo<List<SysUser>> list(SysUser user) {
     startPage();
     List<SysUser> list = userService.selectUserList(user);
     return getDataTable(list);

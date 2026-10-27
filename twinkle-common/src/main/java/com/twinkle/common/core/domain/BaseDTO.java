@@ -61,17 +61,6 @@ public class BaseDTO
     @Schema(description = "是否删除",hidden = true)
     private Integer isDel;
 
-    public void setCreatorInfoWithAdmin(){
-        this.createBy="admin";
-        this.createId=1L;
-        this.createName="管理员";
-    }
-
-    public void setUpdateInfoWithAdmin(){
-        this.updateBy="admin";
-        this.updateId=1L;
-        this.updateName="管理员";
-    }
 
 }
 

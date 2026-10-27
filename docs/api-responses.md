@@ -37,7 +37,9 @@ AjaxResultNew<Void> failure = AjaxResultNew.error(403, "无权读取该记录");
 
 历史配置键查询及编码生成接口原先将字符串放在msg，本次显式保留；不要因工厂重载删除而悄悄迁入data。
 
-分页仍用既有TableDataInfo，code/msg/rows/total位置不变。分页泛型、页大小边界与审计基类另批治理。
+分页仍用TableDataInfo<List<行视图>>，T表示完整rows容器；code/msg/rows/total位置不变。Controller和模板显式声明行模型，total字段与构造参数均为long，不将总数截断为int。构造签名变更要求依赖模块重新编译，不宣称旧二进制SDK兼容。页大小边界、reasonable和排序策略未在本次类型治理中改变。
+
+BaseEntity/BaseDTO中无调用的管理员硬编码兜底方法已删除；审计信息应由现有可信业务路径填写。本次不调整请求字段绑定、审计字段类型或数据权限SQL。
 
 ## 前端与验证边界
 

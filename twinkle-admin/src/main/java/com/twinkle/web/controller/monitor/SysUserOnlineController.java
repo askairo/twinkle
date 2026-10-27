@@ -39,8 +39,9 @@ public class SysUserOnlineController extends BaseController
     private RedisCache redisCache;
 
     @PreAuthorize("@ss.hasPermi('monitor:online:list')")
+    /** @param ipaddr 地址筛选 @param userName 账号筛选 @return 原在线用户行数组与元数据 */
     @GetMapping("/list")
-    public TableDataInfo list(String ipaddr, String userName)
+    public TableDataInfo<List<SysUserOnline>> list(String ipaddr, String userName)
     {
         Collection<String> keys = redisCache.keys(CacheConstants.LOGIN_TOKEN_KEY + "*");
         List<SysUserOnline> userOnlineList = new ArrayList<SysUserOnline>();

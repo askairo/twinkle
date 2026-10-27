@@ -43,11 +43,12 @@ public class SysPostController extends BaseController
     private ISysPostService postService;
 
     /**
-     * 获取岗位列表
+     * 获取岗位列表。
+     * @param post 查询条件 @return 岗位行数组与原分页元数据
      */
     @PreAuthorize("@ss.hasPermi('system:post:list')")
     @GetMapping("/list")
-    public TableDataInfo list(SysPost post)
+    public TableDataInfo<List<SysPost>> list(SysPost post)
     {
         startPage();
         List<SysPost> list = postService.selectPostList(post);

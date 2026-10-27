@@ -14,6 +14,8 @@ import com.twinkle.common.domain.CommonAttachment;
 import com.twinkle.common.domain.DTO.CommonAttachmentDTO;
 import com.twinkle.common.domain.DTO.CommonAttachmentQueryDTO;
 import com.twinkle.common.domain.VO.BizCommonAttachmentExportVO;
+import com.twinkle.common.domain.VO.CommonAttachmentVO;
+import java.util.List;
 import com.twinkle.common.utils.file.FileUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,7 +35,7 @@ public class CommonAttachmentController extends BaseController {
   /** @param query 查询边界 @return 排除受保护模型后的真实分页 */
   @GetMapping("/list") @Operation(summary="列表")
   @Log(title="业务通用附件-列表",businessType=BusinessType.QUERY,isSaveResponseData=false)
-  public TableDataInfo list(CommonAttachmentQueryDTO query) { startPage();return getDataTable(attachments.list(query)); }
+  public TableDataInfo<List<CommonAttachmentVO>> list(CommonAttachmentQueryDTO query) { startPage();return getDataTable(attachments.list(query)); }
   /** @param response 下载响应 @param query 查询边界 @throws UnsupportedEncodingException 响应编码失败 */
   @PostMapping("/export") @Operation(summary="导出")
   @Log(title="业务通用附件",businessType=BusinessType.EXPORT,isSaveRequestData=false,isSaveResponseData=false)

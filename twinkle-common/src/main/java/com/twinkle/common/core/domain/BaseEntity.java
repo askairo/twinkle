@@ -77,10 +77,5 @@ public class BaseEntity implements Serializable
         return params;
     }
 
-    public void setDefaultValues() {
-        this.createBy ="admin";
-        this.createId =1L;
-        this.createName="管理员";
-    }
 }
 

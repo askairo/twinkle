@@ -41,7 +41,7 @@ public class ${ClassName}ProcessController extends BaseController {
 
   @Operation(summary = "列表")
   @PostMapping("/list")
-  public TableDataInfo<${ClassName}VO> list(@Valid @RequestBody ${ClassName}QueryDTO ${className}QueryDTO) {
+  public TableDataInfo<List<${ClassName}VO>> list(@Valid @RequestBody ${ClassName}QueryDTO ${className}QueryDTO) {
     startPage();
     List<${ClassName}VO> list = ${className}Service.processList(${className}QueryDTO);
     return getDataTable(list);
@@ -57,7 +57,7 @@ public class ${ClassName}ProcessController extends BaseController {
 
   @GetMapping(value = "/tabs")
   @Operation(summary = "tab标签")
-  public TableDataInfo<TabVO> getTabs() {
+  public TableDataInfo<List<TabVO>> getTabs() {
     List<TabVO> list = BizTabFetcher.fetchApproveTabs(${ClassName}QueryDTO.class, ${className}Service::processList);
     return getDataTable(list);
   }

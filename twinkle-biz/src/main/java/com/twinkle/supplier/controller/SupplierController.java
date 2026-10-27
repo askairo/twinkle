@@ -35,7 +35,7 @@ public class SupplierController extends BaseController {
   /** @param query 查询条件 @return 可见记录的真实分页 */
   @GetMapping @Operation(summary = "供应商分页列表")
   @PreAuthorize("@ss.hasPermi('supplier:list')")
-  public TableDataInfo list(@Valid SupplierQueryDTO query) { startPage(); return getDataTable(suppliers.list(query)); }
+  public TableDataInfo<List<SupplierVO>> list(@Valid SupplierQueryDTO query) { startPage(); return getDataTable(suppliers.list(query)); }
 
   /**
    * @param query 当前已应用筛选，忽略当前页；身份和数据范围由服务器绑定
