@@ -35,17 +35,23 @@ class PersonalWorkbenchContractTest {
   /** Clean thread-local fixtures. */
   @AfterEach void clear(){PageHelper.clearPage();SecurityContextHolder.clearContext();}
   /** Positive groups only; source windows are fully counted. */
-  @Test void positiveActionsAcrossWindows(){rows.put("biz_supplier",List.of(fact("biz_supplier",1,"approve"),fact("biz_supplier",2,"approve"),fact("biz_supplier",3,"resubmit")));var result=app.summary(Map.of());assertEquals(1,result.size());assertEquals(List.of(2L,1L),result.getFirst().actions().stream().map(a->a.count()).toList());verify(facts).window("biz_supplier",2,2);}
+  @Test void positiveActionsAcrossWindows(){rows.put("biz_supplier",List.of(fact("biz_supplier",1,"approve"),fact("biz_supplier",2,"approve"),fact("biz_supplier",3,"resubmit")));var result=app.summary(Map.of());assertEquals(3,result.total());assertEquals(1,result.groups().size());assertEquals(List.of(2L,1L),result.groups().getFirst().actions().stream().map(a->a.count()).toList());verify(facts).window("biz_supplier",2,2);}
   /** Empty businesses do not create gray zero entry points. */
-  @Test void emptySummaryHasNoGroups(){assertTrue(app.summary(Map.of()).isEmpty());}
+  @Test void emptySummaryHasNoGroups(){var result=app.summary(Map.of());assertTrue(result.groups().isEmpty());assertEquals(0,result.total());}
   /** No supplier permission means no supplier facts or summary leakage. */
   @Test void unavailableBusinessNotQueried(){login(52,Set.of());app.summary(Map.of());verifyNoInteractions(suppliers);verify(facts,never()).window(eq("biz_supplier"),anyLong(),anyInt());}
   /** Business visibility is applied before numbers contribute. */
-  @Test void hiddenDocumentsDoNotCount(){rows.put("biz_supplier",List.of(fact("biz_supplier",1,"approve")));when(suppliers.workbenchRows(anyList(),isNull())).thenReturn(List.of());assertTrue(app.summary(Map.of()).isEmpty());}
+  @Test void hiddenDocumentsDoNotCount(){rows.put("biz_supplier",List.of(fact("biz_supplier",1,"approve")));when(suppliers.workbenchRows(anyList(),isNull())).thenReturn(List.of());var result=app.summary(Map.of());assertTrue(result.groups().isEmpty());assertEquals(0,result.total());}
   /** Different active actions on one document are counted per action, never summed into a unique total. */
-  @Test void documentCanAppearInBothActions(){rows.put("biz_application",List.of(fact("biz_application",42,"approve"),fact("biz_application",42,"resubmit")));var actions=app.summary(Map.of()).getFirst().actions();assertEquals(List.of(1L,1L),actions.stream().map(a->a.count()).toList());}
+  @Test void documentCanAppearInBothActions(){rows.put("biz_application",List.of(fact("biz_application",42,"approve"),fact("biz_application",42,"resubmit")));var result=app.summary(Map.of());assertEquals(1,result.total());assertEquals(List.of(1L,1L),result.groups().getFirst().actions().stream().map(a->a.count()).toList());}
+  /** Deduplication survives a document split across fact windows without an all-ID collection. */
+  @Test void totalDeduplicatesAcrossWindowBoundary(){rows.put("biz_application",List.of(fact("biz_application",41,"approve"),fact("biz_application",42,"approve"),fact("biz_application",42,"resubmit")));var result=app.summary(Map.of());assertEquals(2,result.total());assertEquals(List.of(2L,1L),result.groups().getFirst().actions().stream().map(a->a.count()).toList());}
+  /** Broken ordering fails explicitly instead of inflating a total. */
+  @Test void unsortedSourceFailsClosed(){rows.put("biz_application",List.of(fact("biz_application",42,"approve"),fact("biz_application",41,"approve")));assertThrows(IllegalStateException.class,()->app.summary(Map.of()));assertNull(PageHelper.getLocalPage());}
+  /** Old clients retain an array, with a same-response distinct total added. */
+  @Test void controllerKeepsGroupsAndAddsTotal(){rows.put("biz_application",List.of(fact("biz_application",42,"approve"),fact("biz_application",42,"resubmit")));var response=new com.twinkle.workbench.controller.PersonalWorkbenchController(app).todos(Map.of());assertInstanceOf(List.class,response.get("data"));assertEquals(1L,response.get("todoTotal"));assertEquals(true,app.capabilities().get("documentTotal"));}
   /** Same numeric ID across models is not conflated. */
-  @Test void businessIdentitiesStaySeparate(){rows.put("biz_supplier",List.of(fact("biz_supplier",42,"approve")));rows.put("biz_application",List.of(fact("biz_application",42,"resubmit")));assertEquals(2,app.summary(Map.of()).size());}
+  @Test void businessIdentitiesStaySeparate(){rows.put("biz_supplier",List.of(fact("biz_supplier",42,"approve")));rows.put("biz_application",List.of(fact("biz_application",42,"resubmit")));var result=app.summary(Map.of());assertEquals(2,result.groups().size());assertEquals(2,result.total());}
   /** One failing source cannot masquerade as successful zero/partial data. */
   @Test void providerFailureIsNotEmpty(){rows.put("biz_application",List.of(fact("biz_application",1,"approve")));when(applications.workbenchRows(anyList(),isNull())).thenThrow(new IllegalStateException("fixture"));assertThrows(IllegalStateException.class,()->app.summary(Map.of()));assertNull(PageHelper.getLocalPage());}
   /** Root must not send another subject or includeOther. */

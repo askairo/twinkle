@@ -18,5 +18,5 @@ public class PersonalWorkbenchController extends BaseController {
   public AjaxResult capabilities(){return AjaxResult.success("成功",workbench.capabilities());}
   /** @param parameters reject external identities or misleading filters @return personal positive-action summary */
   @GetMapping("/todos")
-  public AjaxResult todos(@RequestParam Map<String,String> parameters){return AjaxResult.success("成功",workbench.summary(parameters));}
+  public AjaxResult todos(@RequestParam Map<String,String> parameters){var summary=workbench.summary(parameters);var result=AjaxResult.success("成功",summary.groups());result.put("todoTotal",summary.total());return result;}
 }

@@ -9,6 +9,7 @@ import com.twinkle.demo.appservice.ApplicationAppService;
 import com.twinkle.supplier.appservice.SupplierAppService;
 import com.twinkle.workbench.domain.assembler.PersonalTodoAssembler;
 import com.twinkle.workbench.domain.vo.PersonalTodoGroupVO;
+import com.twinkle.workbench.domain.vo.PersonalTodoSummaryVO;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -31,17 +32,17 @@ public class PersonalWorkbenchAppService {
   }
   /** @return authenticated contract declaration, not an authorization grant */
   public Map<String,Object> capabilities(){SecurityUtils.requireLoginUser();return PersonalTodoAssembler.capabilities();}
-  /** @param parameters no external subject/filter is supported @return only positive personal groups for both UI surfaces */
+  /** @param parameters no external subject/filter is supported @return same-snapshot positive groups and distinct authorized document total for both UI surfaces */
   @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
-  public List<PersonalTodoGroupVO> summary(Map<String,String> parameters) {
+  public PersonalTodoSummaryVO summary(Map<String,String> parameters) {
     PageHelper.clearPage();
     try {
       SecurityUtils.requireLoginUser();
       if(parameters==null||!parameters.isEmpty())throw new ServiceException("待办提醒仅查询当前本人，不接受外部人员或查询参数。",400);
-      List<PersonalTodoGroupVO> groups=new ArrayList<>();long deadline=System.nanoTime()+15_000_000_000L;
+      List<PersonalTodoGroupVO> groups=new ArrayList<>();long total=0;long deadline=System.nanoTime()+15_000_000_000L;
       for(String type:List.of("supplier","application")) {
         if("supplier".equals(type)&&(!SecurityUtils.hasPermi("supplier:list")||!SecurityUtils.hasPermi("supplier:query")))continue;
-        String model="supplier".equals(type)?"biz_supplier":"biz_application";Map<String,Long> counts=new HashMap<>();long offset=0;
+        String model="supplier".equals(type)?"biz_supplier":"biz_application";Map<String,Long> counts=new HashMap<>();long offset=0;Long lastDocumentId=null;
         for(;;) {
           if(System.nanoTime()>deadline||Thread.currentThread().isInterrupted())throw new ServiceException("待办读取超时，请稍后重试。",503);
           var window=facts.window(model,offset,batch);offset+=window.size();
@@ -49,13 +50,17 @@ public class PersonalWorkbenchAppService {
             var ids=window.stream().map(row->row.bizId()).toList();
             List<WorkbenchBusinessSummary> rows="supplier".equals(type)?suppliers.workbenchRows(ids,null):applications.workbenchRows(ids,null);
             Set<Long> visible=new HashSet<>();for(var row:rows)visible.add(row.id());
-            for(var fact:window)if(visible.contains(fact.bizId()))counts.merge(fact.taskKind(),1L,Long::sum);
+            for(var fact:window)if(visible.contains(fact.bizId())) {
+              counts.merge(fact.taskKind(),1L,Long::sum);
+              if(lastDocumentId!=null&&fact.bizId()<lastDocumentId)throw new IllegalStateException("Active facts must stay ordered by document ID");
+              if(!fact.bizId().equals(lastDocumentId)){total=Math.incrementExact(total);lastDocumentId=fact.bizId();}
+            }
           }
           if(window.size()<batch)break;
         }
         var group=PersonalTodoAssembler.group(type,counts);if(group!=null)groups.add(group);
       }
-      return List.copyOf(groups);
+      return PersonalTodoAssembler.summary(groups,total);
     } finally { PageHelper.clearPage(); }
   }
 }

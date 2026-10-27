@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class WorkItemFactAppService {
   private final WorkItemFactService facts;
   /** @param model registered model @param offset source offset @param limit bounded batch
-   * @return one grouped fact per current actionable document */
+   * @return grouped document/action facts ordered by business ID ascending, including across window boundaries */
   @Transactional(readOnly=true)
   public List<WorkItemFactVO> window(String model,long offset,int limit) {
     if(model==null||!Set.of("biz_supplier","biz_application").contains(model)||offset<0||limit<1||limit>500)
