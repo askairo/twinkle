@@ -61,11 +61,12 @@ public class ${ClassName}Controller extends BaseController {
     return AjaxResultNew.success(${className}Service.getInfo(${pkColumn.javaField}));
   }
 
+  /** @param ${className}DTO 可编辑字段 @return 无载荷新增结果 */
   @Operation(summary = "新增")
   @Log(title = "${functionName}", businessType = BusinessType.INSERT)
   @PostMapping
-  public AjaxResultNew<Integer> add(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
-    return toAjaxNew(${className}Service.add(${className}DTO));
+  public AjaxResultNew<Void> add(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
+    return toAjax(${className}Service.add(${className}DTO));
   }
 
   @Operation(summary = "提交")
@@ -76,11 +77,12 @@ public class ${ClassName}Controller extends BaseController {
     return AjaxResultNew.success(${className}ProcessService.submit(${className}DTO));
   }
 
+  /** @param ${pkColumn.javaField} 主键 @return 无载荷删除结果 */
   @Operation(summary = "删除")
   @Log(title = "${functionName}", businessType = BusinessType.DELETE)
   @DeleteMapping("/{${pkColumn.javaField}}")
-  public AjaxResultNew<Integer> remove(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
-    return toAjaxNew(${className}Service.remove(${pkColumn.javaField}));
+  public AjaxResultNew<Void> remove(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
+    return toAjax(${className}Service.remove(${pkColumn.javaField}));
   }
 
   @GetMapping(value = "/tabs")

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.system.domain.SysOperLog;
@@ -54,19 +54,21 @@ public class SysOperlogController extends BaseController
 
     @Log(title = "操作日志", businessType = BusinessType.DELETE)
     @PreAuthorize("@ss.hasPermi('monitor:operlog:remove')")
+    /** @param operIds 日志ID集合 @return 删除结果 */
     @DeleteMapping("/{operIds}")
-    public AjaxResult remove(@PathVariable Long[] operIds)
+    public AjaxResultNew<Void> remove(@PathVariable Long[] operIds)
     {
-        return toAjax(operLogService.deleteOperLogByIds(operIds));
+        return AjaxResultNew.fromRows(operLogService.deleteOperLogByIds(operIds));
     }
 
     @Log(title = "操作日志", businessType = BusinessType.CLEAN)
     @PreAuthorize("@ss.hasPermi('monitor:operlog:remove')")
+    /** @return 原清理成功响应 */
     @DeleteMapping("/clean")
-    public AjaxResult clean()
+    public AjaxResultNew<Void> clean()
     {
         operLogService.cleanOperLog();
-        return success();
+        return AjaxResultNew.success();
     }
 }
 

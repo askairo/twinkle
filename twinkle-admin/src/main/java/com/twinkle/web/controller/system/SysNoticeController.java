@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.system.domain.SysNotice;
@@ -49,48 +49,52 @@ public class SysNoticeController extends BaseController
     }
 
     /**
-     * 根据通知公告编号获取详细信息
+     * 根据通知公告编号获取详细信息。
+     * @param noticeId 公告ID @return 公告详情
      */
     @PreAuthorize("@ss.hasPermi('system:notice:query')")
     @GetMapping(value = "/{noticeId}")
-    public AjaxResult getInfo(@PathVariable Long noticeId)
+    public AjaxResultNew<SysNotice> getInfo(@PathVariable Long noticeId)
     {
-        return success(noticeService.selectNoticeById(noticeId));
+        return AjaxResultNew.success(noticeService.selectNoticeById(noticeId));
     }
 
     /**
-     * 新增通知公告
+     * 新增通知公告。
+     * @param notice 公告内容 @return 操作结果
      */
     @PreAuthorize("@ss.hasPermi('system:notice:add')")
     @Log(title = "通知公告", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysNotice notice)
+    public AjaxResultNew<Void> add(@Validated @RequestBody SysNotice notice)
     {
         notice.setCreateBy(getUsername());
-        return toAjax(noticeService.insertNotice(notice));
+        return AjaxResultNew.fromRows(noticeService.insertNotice(notice));
     }
 
     /**
-     * 修改通知公告
+     * 修改通知公告。
+     * @param notice 公告内容 @return 更新结果
      */
     @PreAuthorize("@ss.hasPermi('system:notice:edit')")
     @Log(title = "通知公告", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysNotice notice)
+    public AjaxResultNew<Void> edit(@Validated @RequestBody SysNotice notice)
     {
         notice.setUpdateBy(getUsername());
-        return toAjax(noticeService.updateNotice(notice));
+        return AjaxResultNew.fromRows(noticeService.updateNotice(notice));
     }
 
     /**
-     * 删除通知公告
+     * 删除通知公告。
+     * @param noticeIds 公告ID集合 @return 删除结果
      */
     @PreAuthorize("@ss.hasPermi('system:notice:remove')")
     @Log(title = "通知公告", businessType = BusinessType.DELETE)
     @DeleteMapping("/{noticeIds}")
-    public AjaxResult remove(@PathVariable Long[] noticeIds)
+    public AjaxResultNew<Void> remove(@PathVariable Long[] noticeIds)
     {
-        return toAjax(noticeService.deleteNoticeByIds(noticeIds));
+        return AjaxResultNew.fromRows(noticeService.deleteNoticeByIds(noticeIds));
     }
 }
 

@@ -4,7 +4,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.framework.web.domain.Server;
 
 /**
@@ -16,13 +16,14 @@ import com.twinkle.framework.web.domain.Server;
 @RequestMapping("/monitor/server")
 public class ServerController
 {
+    /** @return 现有权限保护的服务器信息 */
     @PreAuthorize("@ss.hasPermi('monitor:server:list')")
     @GetMapping()
-    public AjaxResult getInfo() throws Exception
+    public AjaxResultNew<Server> getInfo() throws Exception
     {
         Server server = new Server();
         server.copyTo();
-        return AjaxResult.success(server);
+        return AjaxResultNew.success(server);
     }
 }
 

@@ -13,156 +13,110 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import com.twinkle.common.constant.HttpStatus;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.text.Convert;
 import com.twinkle.common.exception.DemoModeException;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.html.EscapeUtil;
 
-/**
- * 全局异常处理器
- * 
- * @author twinkle
- */
+/** 全局异常处理；响应类型收敛不改变既有HTTP与业务状态映射。 */
 @RestControllerAdvice
-public class GlobalExceptionHandler
-{
+public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    /**
-     * 权限校验异常
-     */
+    /** @param e 权限异常 @param request 当前请求 @return 原403业务码响应 */
     @ExceptionHandler(AccessDeniedException.class)
-    public AjaxResult handleAccessDeniedException(AccessDeniedException e, HttpServletRequest request)
-    {
+    public AjaxResultNew<Void> handleAccessDeniedException(AccessDeniedException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         log.error("请求地址'{}',权限校验失败'{}'", requestURI, e.getMessage());
-        return AjaxResult.error(HttpStatus.FORBIDDEN, "没有权限，请联系管理员授权");
+        return AjaxResultNew.error(HttpStatus.FORBIDDEN, "没有权限，请联系管理员授权");
     }
 
-    /**
-     * 请求方式不支持
-     */
+    /** @param e 请求方法异常 @param request 当前请求 @return 原错误码响应 */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public AjaxResult handleHttpRequestMethodNotSupported(HttpRequestMethodNotSupportedException e,
-            HttpServletRequest request)
-    {
+    public AjaxResultNew<Void> handleHttpRequestMethodNotSupported(HttpRequestMethodNotSupportedException e,
+            HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         log.error("请求地址'{}',不支持'{}'请求", requestURI, e.getMethod());
-        return AjaxResult.error(e.getMessage());
+        return AjaxResultNew.error(e.getMessage());
     }
 
-    /**
-     * 业务异常
-     */
+    /** @param e 业务异常 @param request 当前请求 @return 保持业务码与消息的响应 */
     @ExceptionHandler(ServiceException.class)
-    public AjaxResult handleServiceException(ServiceException e, HttpServletRequest request)
-    {
+    public AjaxResultNew<Void> handleServiceException(ServiceException e, HttpServletRequest request) {
         log.error(e.getMessage(), e);
         Integer code = e.getCode();
-        return StringUtils.isNotNull(code) ? AjaxResult.error(code, e.getMessage()) : AjaxResult.error(e.getMessage());
+        return StringUtils.isNotNull(code) ? AjaxResultNew.error(code, e.getMessage()) : AjaxResultNew.error(e.getMessage());
     }
 
-    /**
-     * 请求路径中缺少必需的路径变量
-     */
+    /** @param e 缺少路径变量异常 @param request 当前请求 @return 原参数错误响应 */
     @ExceptionHandler(MissingPathVariableException.class)
-    public AjaxResult handleMissingPathVariableException(MissingPathVariableException e, HttpServletRequest request)
-    {
+    public AjaxResultNew<Void> handleMissingPathVariableException(MissingPathVariableException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         log.error("请求路径中缺少必需的路径变量'{}',发生系统异常.", requestURI, e);
-        return AjaxResult.error(String.format("请求路径中缺少必需的路径变量[%s]", e.getVariableName()));
+        return AjaxResultNew.error(String.format("请求路径中缺少必需的路径变量[%s]", e.getVariableName()));
     }
 
-    /**
-     * 请求参数类型不匹配
-     */
+    /** @param e 参数类型异常 @param request 当前请求 @return 原参数错误响应 */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public AjaxResult handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException e, HttpServletRequest request)
-    {
+    public AjaxResultNew<Void> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         String value = Convert.toStr(e.getValue());
-        if (StringUtils.isNotEmpty(value))
-        {
+        if (StringUtils.isNotEmpty(value)) {
             value = EscapeUtil.clean(value);
         }
         log.error("请求参数类型不匹配'{}',发生系统异常.", requestURI, e);
-        return AjaxResult.error(String.format("请求参数类型不匹配，参数[%s]要求类型为：'%s'，但输入值为：'%s'", e.getName(), e.getRequiredType().getName(), value));
+        return AjaxResultNew.error(String.format("请求参数类型不匹配，参数[%s]要求类型为：'%s'，但输入值为：'%s'", e.getName(), e.getRequiredType().getName(), value));
     }
 
-        /**
-     * Streamable response closed by the client.
-     *
-     * <p>Common when an MCP client disconnects while the server is still writing; the response is
-     * already committed, so do not write a unified error body for /mcp.
-     */
+    /** Streamable response already closed: never write a unified body for an MCP disconnect.
+     * @param e 异步响应异常 @param request 当前请求 */
     @ExceptionHandler(AsyncRequestNotUsableException.class)
-    public void handleAsyncRequestNotUsableException(
-            AsyncRequestNotUsableException e, HttpServletRequest request)
-    {
-        if ("/mcp".equals(request.getRequestURI()))
-        {
+    public void handleAsyncRequestNotUsableException(AsyncRequestNotUsableException e, HttpServletRequest request) {
+        if ("/mcp".equals(request.getRequestURI())) {
             log.debug("request '{}' async channel already closed: {}", request.getRequestURI(), e.getMessage());
             return;
         }
         log.error("request '{}' async response failed.", request.getRequestURI(), e);
     }
 
-/**
-     * 拦截未知异常，内部堆栈仅写服务端日志，不返回数据库或实现细节。
-     * @param e 未预期异常
-     * @param request 当前请求
-     * @return 可行动的通用失败信息
-     */
+    /** 内部堆栈仅写服务端日志，不返回数据库或实现细节。
+     * @param e 未预期异常 @param request 当前请求 @return 可行动的通用失败信息 */
     @ExceptionHandler(RuntimeException.class)
-    public AjaxResult handleRuntimeException(RuntimeException e, HttpServletRequest request)
-    {
+    public AjaxResultNew<Void> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         log.error("请求地址'{}',发生未知异常.", requestURI, e);
-        return AjaxResult.error("系统暂时无法完成操作，请稍后重试或联系管理员。");
+        return AjaxResultNew.error("系统暂时无法完成操作，请稍后重试或联系管理员。");
     }
 
-    /**
-     * 系统异常
-     */
+    /** @param e 系统异常 @param request 当前请求 @return 不暴露内部实现的原错误响应 */
     @ExceptionHandler(Exception.class)
-    public AjaxResult handleException(Exception e, HttpServletRequest request)
-    {
+    public AjaxResultNew<Void> handleException(Exception e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         log.error("请求地址'{}',发生系统异常.", requestURI, e);
-        return AjaxResult.error("操作失败");
+        return AjaxResultNew.error("操作失败");
     }
 
-    /**
-     * 自定义验证异常
-     */
+    /** @param e 绑定校验异常 @return 原字段校验消息 */
     @ExceptionHandler(BindException.class)
-    public AjaxResult handleBindException(BindException e)
-    {
+    public AjaxResultNew<Void> handleBindException(BindException e) {
         log.error(e.getMessage(), e);
         String message = e.getAllErrors().get(0).getDefaultMessage();
-        return AjaxResult.error(message);
+        return AjaxResultNew.error(message);
     }
 
-    /**
-     * 自定义验证异常
-     */
+    /** @param e 参数校验异常 @return 原字段校验消息 */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public Object handleMethodArgumentNotValidException(MethodArgumentNotValidException e)
-    {
+    public AjaxResultNew<Void> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
         log.error(e.getMessage(), e);
         String message = e.getBindingResult().getFieldError().getDefaultMessage();
-        return AjaxResult.error(message);
+        return AjaxResultNew.error(message);
     }
 
-    /**
-     * 演示模式异常
-     */
+    /** @param e 演示模式限制异常 @return 原错误码与消息 */
     @ExceptionHandler(DemoModeException.class)
-    public AjaxResult handleDemoModeException(DemoModeException e)
-    {
-        return AjaxResult.error("演示模式，不允许操作");
+    public AjaxResultNew<Void> handleDemoModeException(DemoModeException e) {
+        return AjaxResultNew.error("演示模式，不允许操作");
     }
 }
-

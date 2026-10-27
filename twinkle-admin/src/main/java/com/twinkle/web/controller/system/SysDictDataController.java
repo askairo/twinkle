@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.domain.entity.SysDictData;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
@@ -67,63 +67,68 @@ public class SysDictDataController extends BaseController
     }
 
     /**
-     * 查询字典数据详细
+     * 查询字典数据详细。
+     * @param dictCode 字典数据ID @return 字典数据详情
      */
     @PreAuthorize("@ss.hasPermi('system:dict:query')")
     @GetMapping(value = "/{dictCode}")
-    public AjaxResult getInfo(@PathVariable Long dictCode)
+    public AjaxResultNew<SysDictData> getInfo(@PathVariable Long dictCode)
     {
-        return success(dictDataService.selectDictDataById(dictCode));
+        return AjaxResultNew.success(dictDataService.selectDictDataById(dictCode));
     }
 
     /**
-     * 根据字典类型查询字典数据信息
+     * 根据字典类型查询字典数据信息。
+     * @param dictType 字典类型 @return 字典条目，空来源仍返回空数组
      */
     @GetMapping(value = "/type/{dictType}")
-    public AjaxResult dictType(@PathVariable("dictType") String dictType)
+    public AjaxResultNew<List<SysDictData>> dictType(@PathVariable("dictType") String dictType)
     {
         List<SysDictData> data = dictTypeService.selectDictDataByType(dictType);
         if (StringUtils.isNull(data))
         {
             data = new ArrayList<SysDictData>();
         }
-        return success(data);
+        return AjaxResultNew.success(data);
     }
 
     /**
-     * 新增字典类型
+     * 新增字典数据。
+     * @param dict 字典数据 @return 操作结果
      */
     @PreAuthorize("@ss.hasPermi('system:dict:add')")
     @Log(title = "字典数据", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysDictData dict)
+    public AjaxResultNew<Void> add(@Validated @RequestBody SysDictData dict)
     {
         dict.setCreateBy(getUsername());
-        return toAjax(dictDataService.insertDictData(dict));
+        return AjaxResultNew.fromRows(dictDataService.insertDictData(dict));
     }
 
     /**
-     * 修改保存字典类型
+     * 修改保存字典数据。
+     * @param dict 字典数据 @return 更新结果
      */
     @PreAuthorize("@ss.hasPermi('system:dict:edit')")
     @Log(title = "字典数据", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysDictData dict)
+    public AjaxResultNew<Void> edit(@Validated @RequestBody SysDictData dict)
     {
         dict.setUpdateBy(getUsername());
-        return toAjax(dictDataService.updateDictData(dict));
+        return AjaxResultNew.fromRows(dictDataService.updateDictData(dict));
     }
 
     /**
-     * 删除字典类型
+     * 删除字典数据。
+     * @param dictCodes 字典数据ID集合 @return 删除结果
      */
     @PreAuthorize("@ss.hasPermi('system:dict:remove')")
     @Log(title = "字典类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{dictCodes}")
-    public AjaxResult remove(@PathVariable Long[] dictCodes)
+    public AjaxResultNew<Void> remove(@PathVariable Long[] dictCodes)
     {
         dictDataService.deleteDictDataByIds(dictCodes);
-        return success();
+        return AjaxResultNew.success();
     }
 }
 

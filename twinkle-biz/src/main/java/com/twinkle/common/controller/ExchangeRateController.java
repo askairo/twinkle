@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.service.IExchangeRateService;
 import com.twinkle.common.core.page.TableDataInfo;
@@ -58,46 +58,50 @@ public class ExchangeRateController extends BaseController
 
 
     /**
-     * 获取业务汇率详细信息
+     * 获取业务汇率详细信息。
+     * @param id 汇率ID @return 汇率详情
      */
     @GetMapping(value = "/{id}")
   @Operation(summary = "", description = "获取业务汇率详细信息")
-    public AjaxResult getInfo(@PathVariable("id") Long id)
+    public AjaxResultNew<ExchangeRateVo> getInfo(@PathVariable("id") Long id)
     {
-        return success(exchangeRateService.selectExchangeRateById(id));
+        return AjaxResultNew.success(exchangeRateService.selectExchangeRateById(id));
     }
 
     /**
-     * 新增业务汇率
+     * 新增业务汇率。
+     * @param exchangeRate 汇率资料 @return 操作结果
      */
     @Log(title = "汇率管理-新增汇率", businessType = BusinessType.INSERT)
     @PostMapping
   @Operation(summary = "", description = "新增业务汇率")
-    public AjaxResult add(@RequestBody ExchangeRateDto exchangeRate)
+    public AjaxResultNew<Void> add(@RequestBody ExchangeRateDto exchangeRate)
     {
-        return toAjax(exchangeRateService.insertExchangeRate(exchangeRate));
+        return AjaxResultNew.fromRows(exchangeRateService.insertExchangeRate(exchangeRate));
     }
 
     /**
-     * 修改业务汇率
+     * 修改业务汇率。
+     * @param exchangeRate 汇率资料 @return 更新结果
      */
     @Log(title = "汇率管理-修改汇率", businessType = BusinessType.UPDATE)
     @PutMapping
   @Operation(summary = "", description = "修改业务汇率")
-    public AjaxResult edit(@RequestBody ExchangeRateDto exchangeRate)
+    public AjaxResultNew<Void> edit(@RequestBody ExchangeRateDto exchangeRate)
     {
-        return toAjax(exchangeRateService.updateExchangeRate(exchangeRate));
+        return AjaxResultNew.fromRows(exchangeRateService.updateExchangeRate(exchangeRate));
     }
 
     /**
-     * 删除业务汇率
+     * 删除业务汇率。
+     * @param ids 汇率ID集合 @return 删除结果
      */
     @Log(title = "汇率管理-删除汇率", businessType = BusinessType.DELETE)
   @Operation(summary = "", description = "删除业务汇率")
 	@DeleteMapping("/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids)
+    public AjaxResultNew<Void> remove(@PathVariable Long[] ids)
     {
-        return toAjax(exchangeRateService.deleteExchangeRateByIds(ids));
+        return AjaxResultNew.fromRows(exchangeRateService.deleteExchangeRateByIds(ids));
     }
     /**
      * 导出新品开发模块-计划单列表

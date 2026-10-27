@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.framework.web.service.SysPasswordService;
@@ -58,28 +58,31 @@ public class SysLogininforController extends BaseController
 
     @PreAuthorize("@ss.hasPermi('monitor:logininfor:remove')")
     @Log(title = "登录日志", businessType = BusinessType.DELETE)
+    /** @param infoIds 日志ID集合 @return 删除结果 */
     @DeleteMapping("/{infoIds}")
-    public AjaxResult remove(@PathVariable Long[] infoIds)
+    public AjaxResultNew<Void> remove(@PathVariable Long[] infoIds)
     {
-        return toAjax(logininforService.deleteLogininforByIds(infoIds));
+        return AjaxResultNew.fromRows(logininforService.deleteLogininforByIds(infoIds));
     }
 
     @PreAuthorize("@ss.hasPermi('monitor:logininfor:remove')")
     @Log(title = "登录日志", businessType = BusinessType.CLEAN)
+    /** @return 清理结果 */
     @DeleteMapping("/clean")
-    public AjaxResult clean()
+    public AjaxResultNew<Void> clean()
     {
         logininforService.cleanLogininfor();
-        return success();
+        return AjaxResultNew.success();
     }
 
     @PreAuthorize("@ss.hasPermi('monitor:logininfor:unlock')")
     @Log(title = "账户解锁", businessType = BusinessType.OTHER)
+    /** @param userName 目标账号 @return 原解锁结果 */
     @GetMapping("/unlock/{userName}")
-    public AjaxResult unlock(@PathVariable("userName") String userName)
+    public AjaxResultNew<Void> unlock(@PathVariable("userName") String userName)
     {
         passwordService.clearLoginRecordCache(userName);
-        return success();
+        return AjaxResultNew.success();
     }
 }
 

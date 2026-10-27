@@ -49,7 +49,7 @@ class PersonalWorkbenchContractTest {
   /** Broken ordering fails explicitly instead of inflating a total. */
   @Test void unsortedSourceFailsClosed(){rows.put("biz_application",List.of(fact("biz_application",42,"approve"),fact("biz_application",41,"approve")));assertThrows(IllegalStateException.class,()->app.summary(Map.of()));assertNull(PageHelper.getLocalPage());}
   /** Old clients retain an array, with a same-response distinct total added. */
-  @Test void controllerKeepsGroupsAndAddsTotal(){rows.put("biz_application",List.of(fact("biz_application",42,"approve"),fact("biz_application",42,"resubmit")));var response=new com.twinkle.workbench.controller.PersonalWorkbenchController(app).todos(Map.of());assertInstanceOf(List.class,response.get("data"));assertEquals(1L,response.get("todoTotal"));assertEquals(true,app.capabilities().get("documentTotal"));}
+  @Test void controllerKeepsGroupsAndAddsTotal(){rows.put("biz_application",List.of(fact("biz_application",42,"approve"),fact("biz_application",42,"resubmit")));var response=new com.twinkle.workbench.controller.PersonalWorkbenchController(app).todos(Map.of());assertInstanceOf(List.class,response.getData());assertEquals(1L,response.getTodoTotal());assertTrue(app.capabilities().documentTotal());}
   /** Same numeric ID across models is not conflated. */
   @Test void businessIdentitiesStaySeparate(){rows.put("biz_supplier",List.of(fact("biz_supplier",42,"approve")));rows.put("biz_application",List.of(fact("biz_application",42,"resubmit")));var result=app.summary(Map.of());assertEquals(2,result.groups().size());assertEquals(2,result.total());}
   /** One failing source cannot masquerade as successful zero/partial data. */
@@ -61,5 +61,5 @@ class PersonalWorkbenchContractTest {
   /** Anonymous callers cannot reach any fact provider. */
   @Test void anonymousRejected(){SecurityContextHolder.clearContext();PageHelper.startPage(2,30);assertThrows(ServiceException.class,()->app.summary(Map.of()));assertNull(PageHelper.getLocalPage());verifyNoInteractions(facts);}
   /** Capability version distinguishes the removed three-view contract. */
-  @Test void declaresActionContract(){assertEquals(2,app.capabilities().get("version"));assertEquals("personal-actions",app.capabilities().get("mode"));}
+  @Test void declaresActionContract(){assertEquals(2,app.capabilities().version());assertEquals("personal-actions",app.capabilities().mode());}
 }

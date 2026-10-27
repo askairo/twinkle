@@ -1,9 +1,12 @@
 package com.twinkle.web.controller.system;
 
 import com.twinkle.common.annotation.Log;
-import com.twinkle.common.constant.HttpStatus;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.web.domain.assembler.SessionResponseAssembler;
+import com.twinkle.web.domain.vo.ProfileResponse;
+import com.twinkle.web.domain.vo.AvatarResponse;
+import com.twinkle.web.domain.vo.LoginResponse;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.enums.BusinessType;
@@ -40,21 +43,19 @@ public class SysProfileController extends BaseController {
   @Autowired private SysLoginService loginService;
   @Autowired private SysLoginAppService loginAppService;
 
-  /** 个人信息 */
+  /** @return 当前用户资料与角色、岗位展示 */
   @GetMapping
-  public AjaxResult profile() {
+  public ProfileResponse profile() {
     LoginUser loginUser = getLoginUser();
-    SysUser user = loginUser.getUser();
-    AjaxResult ajax = AjaxResult.success(user);
-    ajax.put("roleGroup", userService.selectUserRoleGroup(loginUser.getUsername()));
-    ajax.put("postGroup", userService.selectUserPostGroup(loginUser.getUsername()));
-    return ajax;
+    return SessionResponseAssembler.profile(loginUser.getUser(),
+        userService.selectUserRoleGroup(loginUser.getUsername()),
+        userService.selectUserPostGroup(loginUser.getUsername()));
   }
 
-  /** 修改用户 */
+  /** @param user 仅接收当前用户可编辑资料 @return 更新结果 */
   @Log(title = "个人信息", businessType = BusinessType.UPDATE)
   @PutMapping
-  public AjaxResult updateProfile(@RequestBody SysUser user) {
+  public AjaxResultNew<Void> updateProfile(@RequestBody SysUser user) {
     LoginUser loginUser = getLoginUser();
     SysUser currentUser = loginUser.getUser();
     currentUser.setNickName(user.getNickName());
@@ -62,65 +63,61 @@ public class SysProfileController extends BaseController {
     currentUser.setPhonenumber(user.getPhonenumber());
     currentUser.setSex(user.getSex());
     if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(currentUser)) {
-      return error("修改用户'" + loginUser.getUsername() + "'失败，手机号码已存在");
+      return AjaxResultNew.error("修改用户'" + loginUser.getUsername() + "'失败，手机号码已存在");
     }
     if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(currentUser)) {
-      return error("修改用户'" + loginUser.getUsername() + "'失败，邮箱账号已存在");
+      return AjaxResultNew.error("修改用户'" + loginUser.getUsername() + "'失败，邮箱账号已存在");
     }
     if (userService.updateUserProfile(currentUser) > 0) {
       // 更新缓存用户信息
       tokenService.setLoginUser(loginUser);
-      return success();
+      return AjaxResultNew.success();
     }
-    return error("修改个人信息异常，请联系管理员");
+    return AjaxResultNew.error("修改个人信息异常，请联系管理员");
   }
 
-  /** 重置密码 */
+  /** @param oldPassword 当前密码 @param newPassword 新密码 @return 验证结果或新登录凭据 */
   @Log(title = "个人信息", businessType = BusinessType.UPDATE)
   @PutMapping("/updatePwd")
-  public AjaxResult updatePwd(String oldPassword, String newPassword) {
+  public LoginResponse updatePwd(String oldPassword, String newPassword) {
     LoginUser loginUser = getLoginUser();
     String userName = loginUser.getUsername();
     String password = loginUser.getPassword();
     if (!SecurityUtils.matchesPassword(oldPassword, password)) {
-      return error("修改密码失败，旧密码错误");
+      return SessionResponseAssembler.loginFailure("修改密码失败，旧密码错误");
     }
     if (SecurityUtils.matchesPassword(newPassword, password)) {
-      return error("新密码不能与旧密码相同");
+      return SessionResponseAssembler.loginFailure("新密码不能与旧密码相同");
     }
     if (loginService.isPwsHistory(userName, newPassword)) {
-      return error("新密码不能与历史密码相同");
+      return SessionResponseAssembler.loginFailure("新密码不能与历史密码相同");
     }
     String encryptNewPassword = SecurityUtils.encryptPassword(newPassword);
     if (userService.resetUserPwd(userName, encryptNewPassword) > 0) {
       tokenService.delLoginUser(loginUser.getUserId());
-      AjaxResult ajax = loginAppService.login(userName, newPassword);
-      ajax.put(AjaxResult.CODE_TAG, HttpStatus.SUCCESS);
-      ajax.put(AjaxResult.MSG_TAG, "修改密码成功");
-      return ajax;
+      return SessionResponseAssembler.login(loginAppService.login(userName, newPassword), "修改密码成功");
     }
-    return error("修改密码异常，请联系管理员");
+    return SessionResponseAssembler.loginFailure("修改密码异常，请联系管理员");
   }
 
-  /** 头像上传 */
+  /** @param file 头像文件 @return 受控头像读取路径或失败结果 */
   @Log(title = "用户头像", businessType = BusinessType.UPDATE)
   @PostMapping("/avatar")
-  public AjaxResult avatar(@RequestParam("avatarfile") MultipartFile file) throws Exception {
+  public AvatarResponse avatar(@RequestParam("avatarfile") MultipartFile file) throws Exception {
     if (!file.isEmpty()) {
       LoginUser loginUser = getLoginUser();
       // String avatar = FileUploadUtils.upload(TwinkleConfig.getAvatarPath(), file,
       // MimeTypeUtils.IMAGE_EXTENSION);
       String avatar = "/oss/getObject?fileId=" + fileManager.upload(file);
       if (userService.updateUserAvatar(loginUser.getUsername(), avatar)) {
-        AjaxResult ajax = AjaxResult.success();
-        ajax.put("imgUrl", avatar);
+        AvatarResponse result = SessionResponseAssembler.avatar(avatar);
         // 更新缓存用户头像
         loginUser.getUser().setAvatar(avatar);
         tokenService.setLoginUser(loginUser);
-        return ajax;
+        return result;
       }
     }
-    return error("上传图片异常，请联系管理员");
+    return SessionResponseAssembler.avatarFailure("上传图片异常，请联系管理员");
   }
 }
 

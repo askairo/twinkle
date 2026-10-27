@@ -8,7 +8,8 @@ import com.twinkle.activiti.appservice.IProcessAppService;
 import com.twinkle.activiti.utils.ProcessHelper;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.activiti.domain.dto.DefinitionIdDTO;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
 import io.swagger.v3.oas.annotations.Operation;
@@ -56,8 +57,8 @@ public class ProcessDefinitionController extends BaseController {
      * @return 结果
      */
     @GetMapping(value = "/getDefinitions/{instanceId}")
-    public AjaxResult getDefinitionsByInstanceId(@PathVariable("instanceId") String instanceId) {
-        return AjaxResult.success(processDefinitionService.getDefinitionsByInstanceId(instanceId));
+    public AjaxResultNew<DefinitionIdDTO> getDefinitionsByInstanceId(@PathVariable("instanceId") String instanceId) {
+        return AjaxResultNew.success(processDefinitionService.getDefinitionsByInstanceId(instanceId));
     }
 
     /**
@@ -68,8 +69,8 @@ public class ProcessDefinitionController extends BaseController {
      */
     @Log(title = "流程定义管理", businessType = BusinessType.DELETE)
     @DeleteMapping(value = "/remove/{deploymentId}")
-    public AjaxResult delDefinition(@PathVariable("deploymentId") String deploymentId) {
-        return toAjax(processDefinitionService.deleteProcessDefinitionById(deploymentId));
+    public AjaxResultNew<Void> delDefinition(@PathVariable("deploymentId") String deploymentId) {
+        return AjaxResultNew.fromRows(processDefinitionService.deleteProcessDefinitionById(deploymentId));
     }
 
     /**
@@ -81,56 +82,56 @@ public class ProcessDefinitionController extends BaseController {
      */
     @Log(title = "流程定义管理", businessType = BusinessType.IMPORT)
     @PostMapping(value = "/uploadStreamAndDeployment")
-    public AjaxResult uploadStreamAndDeployment(@RequestParam("file") MultipartFile file) throws IOException {
+    public AjaxResultNew<Void> uploadStreamAndDeployment(@RequestParam("file") MultipartFile file) throws IOException {
         processDefinitionService.uploadStreamAndDeployment(file);
-        return AjaxResult.success();
+        return AjaxResultNew.success();
 
     }
 
     /**
      * 启动挂起流程流程定义
      *
-     * @param processDefinition
-     * @return
+     * @param processDefinition 定义ID与挂起状态
+     * @return 原操作结果
      */
     @Log(title = "流程定义管理", businessType = BusinessType.UPDATE)
     @PostMapping("/suspendOrActiveApply")
     @ResponseBody
-    public AjaxResult suspendOrActiveApply(@RequestBody ProcessDefinitionDTO processDefinition) {
+    public AjaxResultNew<Void> suspendOrActiveApply(@RequestBody ProcessDefinitionDTO processDefinition) {
         processDefinitionService.suspendOrActiveApply(processDefinition.getId(), processDefinition.getSuspendState());
-        return AjaxResult.success();
+        return AjaxResultNew.success();
     }
 
     /**
      * 上传流程流程定义
      *
-     * @param multipartFile
-     * @return
+     * @param multipartFile 定义文件
+     * @return 已上传的文件名称或原失败消息
      * @throws IOException
      */
     @Log(title = "流程定义管理", businessType = BusinessType.IMPORT)
     @PostMapping(value = "/upload")
-    public AjaxResult upload(@RequestParam("processFile") MultipartFile multipartFile) throws IOException {
+    public AjaxResultNew<String> upload(@RequestParam("processFile") MultipartFile multipartFile) throws IOException {
 
         if (!multipartFile.isEmpty()) {
             String fileName = processDefinitionService.upload(multipartFile);
-            return AjaxResult.success("操作成功", fileName);
+            return AjaxResultNew.success("操作成功", fileName);
 
         }
-        return AjaxResult.error("不允许上传空文件！");
+        return AjaxResultNew.error("不允许上传空文件！");
     }
 
 
     /**
      * 通过stringBPMN添加流程定义
      *
-     * @param stringBPMN
-     * @return
+     * @param stringBPMN BPMN正文
+     * @return 原部署结果
      */
     @PostMapping(value = "/addDeploymentByString")
-    public AjaxResult addDeploymentByString(@RequestParam("stringBPMN") String stringBPMN) {
+    public AjaxResultNew<Void> addDeploymentByString(@RequestParam("stringBPMN") String stringBPMN) {
         processDefinitionService.addDeploymentByString(stringBPMN);
-        return AjaxResult.success();
+        return AjaxResultNew.success();
 
     }
 

@@ -14,7 +14,8 @@ import com.google.code.kaptcha.Producer;
 import com.twinkle.common.config.TwinkleConfig;
 import com.twinkle.common.constant.CacheConstants;
 import com.twinkle.common.constant.Constants;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.web.domain.vo.CaptchaResponse;
+import com.twinkle.web.domain.assembler.SessionResponseAssembler;
 import com.twinkle.common.core.redis.RedisCache;
 import com.twinkle.common.utils.sign.Base64;
 import com.twinkle.common.utils.uuid.IdUtils;
@@ -42,17 +43,17 @@ public class CaptchaController
     @Autowired
     private ISysConfigService configService;
     /**
-     * 生成验证码
+     * 生成验证码。
+     * @param response HTTP响应上下文
+     * @return 启用状态与本次验证码，字段保持顶层协议
      */
     @GetMapping("/captchaImage")
-    public AjaxResult getCode(HttpServletResponse response) throws IOException
+    public CaptchaResponse getCode(HttpServletResponse response) throws IOException
     {
-        AjaxResult ajax = AjaxResult.success();
         boolean captchaEnabled = configService.selectCaptchaEnabled();
-        ajax.put("captchaEnabled", captchaEnabled);
         if (!captchaEnabled)
         {
-            return ajax;
+            return SessionResponseAssembler.captcha(false, null, null);
         }
 
         // 保存验证码信息
@@ -86,12 +87,10 @@ public class CaptchaController
         }
         catch (IOException e)
         {
-            return AjaxResult.error(e.getMessage());
+            return SessionResponseAssembler.captchaFailure(e.getMessage());
         }
 
-        ajax.put("uuid", uuid);
-        ajax.put("img", Base64.encode(os.toByteArray()));
-        return ajax;
+        return SessionResponseAssembler.captcha(true, uuid, Base64.encode(os.toByteArray()));
     }
 }
 

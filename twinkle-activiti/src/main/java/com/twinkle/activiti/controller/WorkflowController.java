@@ -4,7 +4,8 @@ import com.twinkle.activiti.appservice.WorkflowEntryAppService;
 import com.twinkle.activiti.domain.dto.ApprovalInfo2DTO;
 import com.twinkle.activiti.domain.dto.WorkflowApprovalRecordDTO;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
+import java.util.List;
 import com.twinkle.common.core.page.TableDataInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -59,8 +60,8 @@ public class WorkflowController extends BaseController {
    */
   @GetMapping("/approval/rollback-targets")
   @Operation(summary = "可驳回历史节点")
-  public AjaxResult rollbackTargets(@RequestParam String bizModel, @RequestParam Long bizId) {
-    return AjaxResult.success("成功", entry.rollbackTargets(bizModel, bizId));
+  public AjaxResultNew<List<String>> rollbackTargets(@RequestParam String bizModel, @RequestParam Long bizId) {
+    return AjaxResultNew.success("成功", entry.rollbackTargets(bizModel, bizId));
   }
 
   /**
@@ -70,8 +71,8 @@ public class WorkflowController extends BaseController {
    */
   @PostMapping("/approval")
   @Operation(summary = "审批或驳回")
-  public AjaxResult approval(@Valid @RequestBody ApprovalInfo2DTO dto) {
-    entry.approval(dto); return AjaxResult.success();
+  public AjaxResultNew<Void> approval(@Valid @RequestBody ApprovalInfo2DTO dto) {
+    entry.approval(dto); return AjaxResultNew.success();
   }
 
   /**
@@ -81,8 +82,8 @@ public class WorkflowController extends BaseController {
    */
   @PostMapping("/approval/invalid")
   @Operation(summary = "作废流程")
-  public AjaxResult invalid(@Valid @RequestBody ApprovalInfo2DTO dto) {
-    entry.invalid(dto); return AjaxResult.success();
+  public AjaxResultNew<Void> invalid(@Valid @RequestBody ApprovalInfo2DTO dto) {
+    entry.invalid(dto); return AjaxResultNew.success();
   }
 
   /**
@@ -91,7 +92,7 @@ public class WorkflowController extends BaseController {
    * @return 执行结果
    */
   @PostMapping("/approval/supplement")
-  public AjaxResult supplement(@Valid @RequestBody WorkflowApprovalRecordDTO dto) {
-    entry.supplement(dto); return AjaxResult.success();
+  public AjaxResultNew<Void> supplement(@Valid @RequestBody WorkflowApprovalRecordDTO dto) {
+    entry.supplement(dto); return AjaxResultNew.success();
   }
 }

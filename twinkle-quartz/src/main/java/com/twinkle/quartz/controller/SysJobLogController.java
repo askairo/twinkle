@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.quartz.domain.SysJobLog;
@@ -61,37 +61,40 @@ public class SysJobLogController extends BaseController
     }
     
     /**
-     * 根据调度编号获取详细信息
+     * 根据调度编号获取详细信息。
+     * @param jobLogId 调度日志ID @return 日志详情
      */
     @PreAuthorize("@ss.hasPermi('monitor:job:query')")
     @GetMapping(value = "/{jobLogId}")
-    public AjaxResult getInfo(@PathVariable Long jobLogId)
+    public AjaxResultNew<SysJobLog> getInfo(@PathVariable Long jobLogId)
     {
-        return success(jobLogService.selectJobLogById(jobLogId));
+        return AjaxResultNew.success(jobLogService.selectJobLogById(jobLogId));
     }
 
 
     /**
-     * 删除定时任务调度日志
+     * 删除定时任务调度日志。
+     * @param jobLogIds 日志ID集合 @return 删除结果
      */
     @PreAuthorize("@ss.hasPermi('monitor:job:remove')")
     @Log(title = "定时任务调度日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/{jobLogIds}")
-    public AjaxResult remove(@PathVariable Long[] jobLogIds)
+    public AjaxResultNew<Void> remove(@PathVariable Long[] jobLogIds)
     {
-        return toAjax(jobLogService.deleteJobLogByIds(jobLogIds));
+        return AjaxResultNew.fromRows(jobLogService.deleteJobLogByIds(jobLogIds));
     }
 
     /**
-     * 清空定时任务调度日志
+     * 清空定时任务调度日志。
+     * @return 原清理结果
      */
     @PreAuthorize("@ss.hasPermi('monitor:job:remove')")
     @Log(title = "调度日志", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clean")
-    public AjaxResult clean()
+    public AjaxResultNew<Void> clean()
     {
         jobLogService.cleanJobLog();
-        return success();
+        return AjaxResultNew.success();
     }
 }
 

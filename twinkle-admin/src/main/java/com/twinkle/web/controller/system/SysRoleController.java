@@ -25,7 +25,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.web.domain.assembler.SystemResponseAssembler;
+import com.twinkle.web.domain.vo.RoleDeptResponse;
 import com.twinkle.common.core.domain.entity.SysDept;
 import com.twinkle.common.core.domain.entity.SysRole;
 import com.twinkle.common.core.domain.entity.SysUser;
@@ -85,54 +86,57 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 根据角色编号获取详细信息
+     * 根据角色编号获取详细信息。
+     * @param roleId 角色ID @return 可见角色详情
      */
     @PreAuthorize("@ss.hasPermi('system:role:query')")
     @GetMapping(value = "/{roleId}")
-    public AjaxResult getInfo(@PathVariable Long roleId)
+    public AjaxResultNew<SysRole> getInfo(@PathVariable Long roleId)
     {
         roleService.checkRoleDataScope(roleId);
-        return success(roleService.selectRoleById(roleId));
+        return AjaxResultNew.success(roleService.selectRoleById(roleId));
     }
 
     /**
-     * 新增角色
+     * 新增角色。
+     * @param role 待新增角色 @return 操作结果
      */
     @PreAuthorize("@ss.hasPermi('system:role:add')")
     @Log(title = "角色管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysRole role)
+    public AjaxResultNew<Void> add(@Validated @RequestBody SysRole role)
     {
         if (!roleService.checkRoleNameUnique(role))
         {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
+            return AjaxResultNew.error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
         }
         else if (!roleService.checkRoleKeyUnique(role))
         {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
+            return AjaxResultNew.error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
         }
         role.setCreateBy(getUsername());
-        return toAjax(roleService.insertRole(role));
+        return AjaxResultNew.fromRows(roleService.insertRole(role));
 
     }
 
     /**
-     * 修改保存角色
+     * 修改保存角色。
+     * @param role 待更新角色 @return 更新结果
      */
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysRole role)
+    public AjaxResultNew<Void> edit(@Validated @RequestBody SysRole role)
     {
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
         if (!roleService.checkRoleNameUnique(role))
         {
-            return error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
+            return AjaxResultNew.error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
         }
         else if (!roleService.checkRoleKeyUnique(role))
         {
-            return error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
+            return AjaxResultNew.error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
         }
         role.setUpdateBy(getUsername());
         
@@ -146,57 +150,61 @@ public class SysRoleController extends BaseController
                 loginUser.setUser(userService.selectUserByUserName(loginUser.getUser().getUserName()));
                 tokenService.setLoginUser(loginUser);
             }
-            return success();
+            return AjaxResultNew.success();
         }
-        return error("修改角色'" + role.getRoleName() + "'失败，请联系管理员");
+        return AjaxResultNew.error("修改角色'" + role.getRoleName() + "'失败，请联系管理员");
     }
 
     /**
-     * 修改保存数据权限
+     * 修改保存数据权限。
+     * @param role 角色与数据范围 @return 更新结果
      */
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/dataScope")
-    public AjaxResult dataScope(@RequestBody SysRole role)
+    public AjaxResultNew<Void> dataScope(@RequestBody SysRole role)
     {
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
-        return toAjax(roleService.authDataScope(role));
+        return AjaxResultNew.fromRows(roleService.authDataScope(role));
     }
 
     /**
-     * 状态修改
+     * 状态修改。
+     * @param role 目标角色和状态 @return 更新结果
      */
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public AjaxResult changeStatus(@RequestBody SysRole role)
+    public AjaxResultNew<Void> changeStatus(@RequestBody SysRole role)
     {
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
         role.setUpdateBy(getUsername());
-        return toAjax(roleService.updateRoleStatus(role));
+        return AjaxResultNew.fromRows(roleService.updateRoleStatus(role));
     }
 
     /**
-     * 删除角色
+     * 删除角色。
+     * @param roleIds 角色ID集合 @return 删除结果
      */
     @PreAuthorize("@ss.hasPermi('system:role:remove')")
     @Log(title = "角色管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{roleIds}")
-    public AjaxResult remove(@PathVariable Long[] roleIds)
+    public AjaxResultNew<Void> remove(@PathVariable Long[] roleIds)
     {
-        return toAjax(roleService.deleteRoleByIds(roleIds));
+        return AjaxResultNew.fromRows(roleService.deleteRoleByIds(roleIds));
     }
 
     /**
-     * 获取角色选择框列表
+     * 获取角色选择框列表。
+     * @return 现有可选角色
      */
     @PreAuthorize("@ss.hasPermi('system:role:query')")
     @GetMapping("/optionselect")
-    public AjaxResult optionselect()
+    public AjaxResultNew<List<SysRole>> optionselect()
     {
-        return success(roleService.selectRoleAll());
+        return AjaxResultNew.success(roleService.selectRoleAll());
     }
 
     /**
@@ -224,50 +232,52 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 取消授权用户
+     * 取消授权用户。
+     * @param userRole 用户角色关联 @return 取消结果
      */
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancel")
-    public AjaxResult cancelAuthUser(@RequestBody SysUserRole userRole)
+    public AjaxResultNew<Void> cancelAuthUser(@RequestBody SysUserRole userRole)
     {
-        return toAjax(roleService.deleteAuthUser(userRole));
+        return AjaxResultNew.fromRows(roleService.deleteAuthUser(userRole));
     }
 
     /**
-     * 批量取消授权用户
+     * 批量取消授权用户。
+     * @param roleId 角色ID @param userIds 用户ID集合 @return 取消结果
      */
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancelAll")
-    public AjaxResult cancelAuthUserAll(Long roleId, Long[] userIds)
+    public AjaxResultNew<Void> cancelAuthUserAll(Long roleId, Long[] userIds)
     {
-        return toAjax(roleService.deleteAuthUsers(roleId, userIds));
+        return AjaxResultNew.fromRows(roleService.deleteAuthUsers(roleId, userIds));
     }
 
     /**
-     * 批量选择用户授权
+     * 批量选择用户授权。
+     * @param roleId 角色ID @param userIds 用户ID集合 @return 授权结果
      */
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/selectAll")
-    public AjaxResult selectAuthUserAll(Long roleId, Long[] userIds)
+    public AjaxResultNew<Void> selectAuthUserAll(Long roleId, Long[] userIds)
     {
         roleService.checkRoleDataScope(roleId);
-        return toAjax(roleService.insertAuthUsers(roleId, userIds));
+        return AjaxResultNew.fromRows(roleService.insertAuthUsers(roleId, userIds));
     }
 
     /**
-     * 获取对应角色部门树列表
+     * 获取对应角色部门树列表。
+     * @param roleId 角色ID @return 现有已选部门与部门树
      */
     @PreAuthorize("@ss.hasPermi('system:role:query')")
     @GetMapping(value = "/deptTree/{roleId}")
-    public AjaxResult deptTree(@PathVariable("roleId") Long roleId)
+    public RoleDeptResponse deptTree(@PathVariable("roleId") Long roleId)
     {
-        AjaxResult ajax = AjaxResult.success();
-        ajax.put("checkedKeys", deptService.selectDeptListByRoleId(roleId));
-        ajax.put("depts", deptService.selectDeptTreeList(new SysDept()));
-        return ajax;
+        return SystemResponseAssembler.roleDepartments(deptService.selectDeptListByRoleId(roleId),
+            deptService.selectDeptTreeList(new SysDept()));
     }
 
 

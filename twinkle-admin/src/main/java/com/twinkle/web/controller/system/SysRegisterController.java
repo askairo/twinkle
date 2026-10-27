@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.domain.model.RegisterBody;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.framework.web.service.SysRegisterService;
@@ -25,15 +25,16 @@ public class SysRegisterController extends BaseController
     @Autowired
     private ISysConfigService configService;
 
+    /** @param user 注册资料 @return 受既有注册开关控制的结果 */
     @PostMapping("/register")
-    public AjaxResult register(@RequestBody RegisterBody user)
+    public AjaxResultNew<Void> register(@RequestBody RegisterBody user)
     {
         if (!("true".equals(configService.selectConfigByKey("sys.account.registerUser"))))
         {
-            return error("当前系统没有开启注册功能！");
+            return AjaxResultNew.error("当前系统没有开启注册功能！");
         }
         String msg = registerService.register(user);
-        return StringUtils.isEmpty(msg) ? success() : error(msg);
+        return StringUtils.isEmpty(msg) ? AjaxResultNew.success() : AjaxResultNew.error(msg);
     }
 }
 

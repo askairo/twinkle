@@ -5,6 +5,7 @@ import com.twinkle.common.domain.DTO.ReportTaskQueryDTO;
 import com.twinkle.common.domain.ReportTask;
 import com.twinkle.common.domain.VO.ReportDownloadVO;
 import com.twinkle.common.domain.VO.ReportTaskVO;
+import com.twinkle.common.domain.VO.ReportCapabilitiesVO;
 import com.twinkle.common.domain.assembler.ReportTaskAssembler;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.service.IReportTaskService;
@@ -26,7 +27,7 @@ public class ExportCenterAppService {
   private static final Set<String> STATES=Set.of("WAITING","RUNNING","SUCCESS","FAIL");
 
   /** @return 新后台导出中心能力；旧预览不冒认已接入新接口 */
-  public java.util.Map<String,Boolean> capabilities() {SecurityUtils.requireLoginUser();return java.util.Map.of("enabled",true);}
+  public ReportCapabilitiesVO capabilities() {SecurityUtils.requireLoginUser();return new ReportCapabilitiesVO(true);}
 
   /**
    * @param query 客户端白名单筛选

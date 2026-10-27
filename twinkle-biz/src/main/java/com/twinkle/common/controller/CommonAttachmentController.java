@@ -47,13 +47,13 @@ public class CommonAttachmentController extends BaseController {
   /** @param dto 旧表单 @return 写入结果 */
   @PostMapping @Operation(summary="新增")
   @Log(title="业务通用附件",businessType=BusinessType.INSERT,isSaveRequestData=false,isSaveResponseData=false)
-  public AjaxResultNew<Integer> add(@Valid @RequestBody CommonAttachmentDTO dto) { return toAjaxNew(attachments.add(dto)); }
+  public AjaxResultNew<Void> add(@Valid @RequestBody CommonAttachmentDTO dto) { return toAjax(attachments.add(dto)); }
   /** @param dto 旧表单和关系ID @return 写入结果 */
   @PutMapping @Operation(summary="修改")
   @Log(title="业务通用附件",businessType=BusinessType.UPDATE,isSaveRequestData=false,isSaveResponseData=false)
-  public AjaxResultNew<Integer> edit(@Valid @RequestBody CommonAttachmentDTO dto) { return toAjaxNew(attachments.edit(dto)); }
+  public AjaxResultNew<Void> edit(@Valid @RequestBody CommonAttachmentDTO dto) { return toAjax(attachments.edit(dto)); }
   /** @param id 关系ID @return 删除结果 */
   @DeleteMapping("/{id}") @Operation(summary="删除")
   @Log(title="业务通用附件",businessType=BusinessType.DELETE,isSaveRequestData=false,isSaveResponseData=false)
-  public AjaxResultNew<Integer> remove(@PathVariable Long id) { return toAjaxNew(attachments.remove(id)); }
+  public AjaxResultNew<Void> remove(@PathVariable Long id) { return toAjax(attachments.remove(id)); }
 }

@@ -76,28 +76,31 @@ public class ${ClassName}Controller extends BaseController {
     return AjaxResultNew.success(${className}Service.getById(${pkColumn.javaField}));
   }
 
+  /** @param ${className}DTO 可编辑字段 @return 无载荷新增结果 */
   @Operation(summary = "新增")
   @Log(title = "${functionName}", businessType = BusinessType.INSERT)
   @PostMapping
-  public AjaxResultNew<Integer> add(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
+  public AjaxResultNew<Void> add(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
     ${ClassName} ${className} = ${ClassName}Assembler.toEntity(${className}DTO);
     AutoFillUtil.autoFill(${className}, BusinessType.INSERT);
-    return toAjaxNew(${className}Service.save(${className}));
+    return toAjax(${className}Service.save(${className}));
   }
 
+  /** @param ${className}DTO 可编辑字段 @return 无载荷更新结果 */
   @Operation(summary = "修改")
   @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
   @PutMapping
-  public AjaxResultNew<Integer> edit(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
+  public AjaxResultNew<Void> edit(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
     ${ClassName} ${className} = ${ClassName}Assembler.toEntity(${className}DTO);
     AutoFillUtil.autoFill(${className}, BusinessType.UPDATE);
-    return toAjaxNew(${className}Service.updateById(${className}));
+    return toAjax(${className}Service.updateById(${className}));
   }
 
+  /** @param ${pkColumn.javaField} 主键 @return 无载荷删除结果 */
   @Operation(summary = "删除")
   @Log(title = "${functionName}", businessType = BusinessType.DELETE)
   @DeleteMapping("/{${pkColumn.javaField}}")
-  public AjaxResultNew<Integer> remove(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
-    return toAjaxNew(${className}Service.removeById(${pkColumn.javaField}));
+  public AjaxResultNew<Void> remove(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
+    return toAjax(${className}Service.removeById(${pkColumn.javaField}));
   }
 }

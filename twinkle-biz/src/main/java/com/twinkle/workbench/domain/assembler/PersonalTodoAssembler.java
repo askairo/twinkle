@@ -2,6 +2,9 @@ package com.twinkle.workbench.domain.assembler;
 
 import com.twinkle.workbench.domain.vo.PersonalTodoGroupVO;
 import com.twinkle.workbench.domain.vo.PersonalTodoSummaryVO;
+import com.twinkle.workbench.domain.vo.PersonalWorkbenchCapabilitiesVO;
+import com.twinkle.workbench.domain.vo.PersonalTodoResponse;
+import com.twinkle.common.constant.HttpStatus;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -11,9 +14,18 @@ public final class PersonalTodoAssembler {
   /** No instances. */
   private PersonalTodoAssembler() {}
   /** @return version2 denotes the personal positive-action contract, not the removed three-view list */
-  public static Map<String,Object> capabilities(){return Map.of("enabled",true,"version",2,"mode","personal-actions","personalOnly",true,"documentTotal",true);}
+  public static PersonalWorkbenchCapabilitiesVO capabilities(){return new PersonalWorkbenchCapabilitiesVO(true,2,"personal-actions",true,true);}
   /** @param groups authorized positive groups @param total authorized distinct documents @return immutable same-snapshot projection */
   public static PersonalTodoSummaryVO summary(List<PersonalTodoGroupVO> groups,long total){return new PersonalTodoSummaryVO(List.copyOf(groups),total);}
+  /** @param summary authorized same-snapshot summary @return explicitly typed version2 wire response */
+  public static PersonalTodoResponse response(PersonalTodoSummaryVO summary) {
+    var result = new PersonalTodoResponse();
+    result.setCode(HttpStatus.SUCCESS);
+    result.setMsg("成功");
+    result.setData(summary.groups());
+    result.setTodoTotal(summary.total());
+    return result;
+  }
   /** @param business registered type @param counts distinct-document action counts @return nonempty group or null */
   public static PersonalTodoGroupVO group(String business,Map<String,Long> counts){
     var actions=new ArrayList<PersonalTodoGroupVO.Action>();

@@ -3,7 +3,6 @@ package com.twinkle.common.core.controller;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.twinkle.common.constant.HttpStatus;
-import com.twinkle.common.core.domain.AjaxResult;
 import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.core.page.PageDomain;
@@ -93,74 +92,19 @@ public class BaseController {
     return rspData;
   }
 
-  /** 返回成功 */
-  public AjaxResult success() {
-    return AjaxResult.success();
+  /** @return 无业务载荷的默认成功响应 */
+  public AjaxResultNew<Void> success() {
+    return AjaxResultNew.success();
   }
 
-  /** 返回失败消息 */
-  public AjaxResult error() {
-    return AjaxResult.error();
+  /** @param rows 受影响行数 @return 正数成功，零或负数失败的无载荷结果 */
+  protected AjaxResultNew<Void> toAjax(int rows) {
+    return AjaxResultNew.fromRows(rows);
   }
 
-  /** 返回成功消息 */
-  public AjaxResult success(String message) {
-    return AjaxResult.success(message);
-  }
-
-  /** 返回成功消息 */
-  public AjaxResult success(Object data) {
-    return AjaxResult.success(data);
-  }
-
-  /** 返回失败消息 */
-  public AjaxResult error(String message) {
-    return AjaxResult.error(message);
-  }
-
-  /** 返回警告消息 */
-  public AjaxResult warn(String message) {
-    return AjaxResult.warn(message);
-  }
-
-  /**
-   * 响应返回结果
-   *
-   * @param rows 影响行数
-   * @return 操作结果
-   */
-  protected AjaxResult toAjax(int rows) {
-    return rows > 0 ? AjaxResult.success() : AjaxResult.error();
-  }
-
-  /**
-   * 响应返回结果
-   *
-   * @param rows 影响行数
-   * @return 操作结果
-   */
-  protected AjaxResultNew<Integer> toAjaxNew(int rows) {
-    return rows > 0 ? AjaxResultNew.<Integer>success() : AjaxResultNew.<Integer>error();
-  }
-
-  /**
-   * 响应返回结果
-   *
-   * @param result 结果
-   * @return 操作结果
-   */
-  protected AjaxResult toAjax(boolean result) {
-    return result ? success() : error();
-  }
-
-  /**
-   * 响应返回结果
-   *
-   * @param result 结果
-   * @return 操作结果
-   */
-  protected AjaxResultNew<Integer> toAjaxNew(boolean result) {
-    return result ? AjaxResultNew.<Integer>success() : AjaxResultNew.<Integer>error();
+  /** @param result 原操作结果 @return 保持原布尔语义的无载荷结果 */
+  protected AjaxResultNew<Void> toAjax(boolean result) {
+    return result ? AjaxResultNew.success() : AjaxResultNew.error();
   }
 
   /** 页面跳转 */

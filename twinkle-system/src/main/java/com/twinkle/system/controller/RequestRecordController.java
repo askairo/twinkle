@@ -82,43 +82,46 @@ public class RequestRecordController extends BaseController {
     }
 
     /**
-     * 新增请求记录
+     * 新增请求记录。
+     * @param requestRecordDTO 请求记录 @return 无载荷操作结果
      */
   @Operation(summary = "新增")
     @Log(title = "请求记录", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResultNew<Integer> add(@Valid @RequestBody RequestRecordDTO requestRecordDTO) {
+    public AjaxResultNew<Void> add(@Valid @RequestBody RequestRecordDTO requestRecordDTO) {
         RequestRecord requestRecord = RequestRecordAssembler.toEntity(requestRecordDTO);
         requestRecord.setCreateId(SecurityUtils.getUserId());
         requestRecord.setCreateBy(SecurityUtils.getUsername());
         requestRecord.setCreateName(SecurityUtils.getNickName());
         requestRecord.setCreateTime(DateUtils.getNowDate());
-        return toAjaxNew(requestRecordService.save(requestRecord));
+        return toAjax(requestRecordService.save(requestRecord));
     }
 
     /**
-     * 修改请求记录
+     * 修改请求记录。
+     * @param requestRecordDTO 请求记录 @return 无载荷更新结果
      */
   @Operation(summary = "修改")
     @Log(title = "请求记录", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResultNew<Integer> edit(@Valid @RequestBody RequestRecordDTO requestRecordDTO) {
+    public AjaxResultNew<Void> edit(@Valid @RequestBody RequestRecordDTO requestRecordDTO) {
         RequestRecord requestRecord = RequestRecordAssembler.toEntity(requestRecordDTO);
         requestRecord.setUpdateId(SecurityUtils.getUserId());
         requestRecord.setUpdateBy(SecurityUtils.getUsername());
         requestRecord.setUpdateName(SecurityUtils.getNickName());
         requestRecord.setUpdateTime(DateUtils.getNowDate());
-        return toAjaxNew(requestRecordService.updateById(requestRecord));
+        return toAjax(requestRecordService.updateById(requestRecord));
     }
 
     /**
-     * 删除请求记录
+     * 删除请求记录。
+     * @param id 记录ID @return 无载荷删除结果
      */
   @Operation(summary = "删除")
     @Log(title = "请求记录", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{id}")
-    public AjaxResultNew<Integer> remove(@PathVariable("id") Long id) {
-        return toAjaxNew(requestRecordService.removeById(id));
+    public AjaxResultNew<Void> remove(@PathVariable("id") Long id) {
+        return toAjax(requestRecordService.removeById(id));
     }
 }
 

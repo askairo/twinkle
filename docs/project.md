@@ -18,6 +18,10 @@
 
 旧行业业务示例和含硬编码账号的演示入口已移出仓库，替换为 `com.twinkle.demo` 通用申请。新示例按 Controller -> AppService -> Service -> Mapper、DTO/Assembler/VO 落地。存量系统控制器仍需逐步统一，不能把规范文件更新当成全仓架构验收。
 
+## API响应
+
+标准信封使用明确泛型的AjaxResultNew<T>，无载荷Void；旧HashMap型AjaxResult、重复R和toAjaxNew已从源码退役。特殊接口由具名响应类型保持字段位置，前端不自动解包；String成功数据与消息不再共享单参重载。协议、保留的历史行为与本地验证边界见[API响应契约](api-responses.md)。这不代表运行预览已替换或存量控制器分层全部整改。
+
 ## 个人行动工作台与全局提醒
 
 两个业务的本人正数行动清单，首页/全局提醒共用摘要，进入带personParam与动作的原业务列表；引擎公开当前活动事实窗口、业务公开批量可见性、按动作单据去重计数。三视图历史扫描不再作为首页，真实历史不删除。不是跨模块私表JOIN或新索引同步系统。API/授权/性能边界见[workbench.md](workbench.md)，原审批执行和旧统计契约不替换。

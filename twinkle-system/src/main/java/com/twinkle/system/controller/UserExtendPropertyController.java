@@ -45,19 +45,21 @@ public class UserExtendPropertyController extends BaseController {
     return getDataTable(list);
   }
 
+/** @param userExtendDTO 用户扩展属性 @return 无载荷操作结果 */
 @Operation(summary = "修改")
   @Log(title = "用户扩展属性", businessType = BusinessType.UPDATE)
   @PutMapping
-  public AjaxResultNew<Integer> submit(@Valid @RequestBody UserExtendDTO userExtendDTO) {
-    return toAjaxNew(userExtendPropertyService.submit(userExtendDTO));
+  public AjaxResultNew<Void> submit(@Valid @RequestBody UserExtendDTO userExtendDTO) {
+    return toAjax(userExtendPropertyService.submit(userExtendDTO));
   }
 
+/** @param userId 用户ID @param type 扩展类型 @return 无载荷删除结果 */
 @Operation(summary = "删除")
   @Log(title = "用户扩展属性", businessType = BusinessType.DELETE)
   @DeleteMapping("/{userId}/{type}")
-  public AjaxResultNew<Integer> remove(
+  public AjaxResultNew<Void> remove(
       @PathVariable("userId") Long userId, @PathVariable("type") String type) {
-    return toAjaxNew(
+    return toAjax(
         userExtendPropertyService.remove(
             Wrappers.<UserExtendProperty>lambdaQuery()
                 .eq(UserExtendProperty::getUserId, userId)

@@ -3,7 +3,10 @@ package com.twinkle.web.controller.common;
 import com.twinkle.common.config.TwinkleConfig;
 import com.twinkle.common.constant.Constants;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.exception.ServiceException;
+import com.twinkle.web.domain.assembler.LocalUploadAssembler;
+import com.twinkle.web.domain.vo.LocalUploadResponse;
+import com.twinkle.web.domain.vo.LocalUploadsResponse;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.file.FileUploadUtils;
 import com.twinkle.common.utils.file.FileUtils;
@@ -39,7 +42,6 @@ public class CommonController extends BaseController
     @Autowired
     private ServerConfig serverConfig;
 
-    private static final String FILE_DELIMETER = ",";
 
     /**
      * 通用下载请求
@@ -74,10 +76,11 @@ public class CommonController extends BaseController
     }
 
     /**
-     * 通用上传请求（单个）
+     * 通用上传请求（单个）。
+     * @param file 上传文件 @return 保持原字段位置的成功响应，失败走同码统一错误信封
      */
     @PostMapping("/upload")
-    public AjaxResult uploadFile(MultipartFile file) throws Exception
+    public LocalUploadResponse uploadFile(MultipartFile file) throws Exception
     {
         try
         {
@@ -86,24 +89,20 @@ public class CommonController extends BaseController
             // 上传并返回新文件名称
             String fileName = FileUploadUtils.upload(filePath, file);
             String url = serverConfig.getUrl() + fileName;
-            AjaxResult ajax = AjaxResult.success();
-            ajax.put("url", url);
-            ajax.put("fileName", fileName);
-            ajax.put("newFileName", FileUtils.getName(fileName));
-            ajax.put("originalFilename", file.getOriginalFilename());
-            return ajax;
+            return LocalUploadAssembler.single(url, fileName, file.getOriginalFilename());
         }
         catch (Exception e)
         {
-            return AjaxResult.error(e.getMessage());
+            throw new ServiceException(e.getMessage());
         }
     }
 
     /**
-     * 通用上传请求（多个）
+     * 通用上传请求（多个）。
+     * @param files 上传文件集合 @return 原逗号拼接响应，失败走同码统一错误信封
      */
     @PostMapping("/uploads")
-    public AjaxResult uploadFiles(List<MultipartFile> files) throws Exception
+    public LocalUploadsResponse uploadFiles(List<MultipartFile> files) throws Exception
     {
         try
         {
@@ -123,16 +122,11 @@ public class CommonController extends BaseController
                 newFileNames.add(FileUtils.getName(fileName));
                 originalFilenames.add(file.getOriginalFilename());
             }
-            AjaxResult ajax = AjaxResult.success();
-            ajax.put("urls", StringUtils.join(urls, FILE_DELIMETER));
-            ajax.put("fileNames", StringUtils.join(fileNames, FILE_DELIMETER));
-            ajax.put("newFileNames", StringUtils.join(newFileNames, FILE_DELIMETER));
-            ajax.put("originalFilenames", StringUtils.join(originalFilenames, FILE_DELIMETER));
-            return ajax;
+            return LocalUploadAssembler.multiple(urls, fileNames, newFileNames, originalFilenames);
         }
         catch (Exception e)
         {
-            return AjaxResult.error(e.getMessage());
+            throw new ServiceException(e.getMessage());
         }
     }
 

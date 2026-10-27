@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.constant.UserConstants;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.domain.entity.SysDept;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.StringUtils;
@@ -39,99 +39,105 @@ public class SysDeptController extends BaseController
     private ISysDeptService deptService;
 
     /**
-     * 获取部门列表
+     * 获取部门列表。
+     * @param dept 查询条件 @return 现有范围内部门
      */
     @PreAuthorize("@ss.hasPermi('system:dept:list')")
     @GetMapping("/list")
-    public AjaxResult list(SysDept dept)
+    public AjaxResultNew<List<SysDept>> list(SysDept dept)
     {
         List<SysDept> depts = deptService.selectDeptList(dept);
-        return success(depts);
+        return AjaxResultNew.success(depts);
     }
 
     /**
-     * 查询部门列表（排除节点）
+     * 查询部门列表（排除节点）。
+     * @param deptId 排除的部门ID @return 保持既有排除规则的部门集合
      */
     @PreAuthorize("@ss.hasPermi('system:dept:list')")
     @GetMapping("/list/exclude/{deptId}")
-    public AjaxResult excludeChild(@PathVariable(value = "deptId", required = false) Long deptId)
+    public AjaxResultNew<List<SysDept>> excludeChild(@PathVariable(value = "deptId", required = false) Long deptId)
     {
         List<SysDept> depts = deptService.selectDeptList(new SysDept());
         depts.removeIf(d -> d.getDeptId().intValue() == deptId || ArrayUtils.contains(StringUtils.split(d.getAncestors(), ","), deptId + ""));
-        return success(depts);
+        return AjaxResultNew.success(depts);
     }
 
     /**
-     * 根据部门编号获取详细信息
+     * 根据部门编号获取详细信息。
+     * @param deptId 部门ID @return 已验证数据范围的部门详情
      */
     @PreAuthorize("@ss.hasPermi('system:dept:query')")
     @GetMapping(value = "/{deptId}")
-    public AjaxResult getInfo(@PathVariable Long deptId)
+    public AjaxResultNew<SysDept> getInfo(@PathVariable Long deptId)
     {
         deptService.checkDeptDataScope(deptId);
-        return success(deptService.selectDeptById(deptId));
+        return AjaxResultNew.success(deptService.selectDeptById(deptId));
     }
 
     /**
-     * 新增部门
+     * 新增部门。
+     * @param dept 部门资料 @return 操作结果
      */
     @PreAuthorize("@ss.hasPermi('system:dept:add')")
     @Log(title = "部门管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysDept dept)
+    public AjaxResultNew<Void> add(@Validated @RequestBody SysDept dept)
     {
         if (!deptService.checkDeptNameUnique(dept))
         {
-            return error("新增部门'" + dept.getDeptName() + "'失败，部门名称已存在");
+            return AjaxResultNew.error("新增部门'" + dept.getDeptName() + "'失败，部门名称已存在");
         }
         dept.setCreateBy(getUsername());
-        return toAjax(deptService.insertDept(dept));
+        return AjaxResultNew.fromRows(deptService.insertDept(dept));
     }
 
     /**
-     * 修改部门
+     * 修改部门。
+     * @param dept 部门资料 @return 更新结果
      */
     @PreAuthorize("@ss.hasPermi('system:dept:edit')")
     @Log(title = "部门管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysDept dept)
+    public AjaxResultNew<Void> edit(@Validated @RequestBody SysDept dept)
     {
         Long deptId = dept.getDeptId();
         deptService.checkDeptDataScope(deptId);
         if (!deptService.checkDeptNameUnique(dept))
         {
-            return error("修改部门'" + dept.getDeptName() + "'失败，部门名称已存在");
+            return AjaxResultNew.error("修改部门'" + dept.getDeptName() + "'失败，部门名称已存在");
         }
         else if (dept.getParentId().equals(deptId))
         {
-            return error("修改部门'" + dept.getDeptName() + "'失败，上级部门不能是自己");
+            return AjaxResultNew.error("修改部门'" + dept.getDeptName() + "'失败，上级部门不能是自己");
         }
         else if (StringUtils.equals(UserConstants.DEPT_DISABLE, dept.getStatus()) && deptService.selectNormalChildrenDeptById(deptId) > 0)
         {
-            return error("该部门包含未停用的子部门！");
+            return AjaxResultNew.error("该部门包含未停用的子部门！");
         }
         dept.setUpdateBy(getUsername());
-        return toAjax(deptService.updateDept(dept));
+        return AjaxResultNew.fromRows(deptService.updateDept(dept));
     }
 
     /**
-     * 删除部门
+     * 删除部门。
+     * @param deptId 部门ID @return 删除结果或原警告码
      */
     @PreAuthorize("@ss.hasPermi('system:dept:remove')")
     @Log(title = "部门管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{deptId}")
-    public AjaxResult remove(@PathVariable Long deptId)
+    public AjaxResultNew<Void> remove(@PathVariable Long deptId)
     {
         if (deptService.hasChildByDeptId(deptId))
         {
-            return warn("存在下级部门,不允许删除");
+            return AjaxResultNew.warn("存在下级部门,不允许删除");
         }
         if (deptService.checkDeptExistUser(deptId))
         {
-            return warn("部门存在用户,不允许删除");
+            return AjaxResultNew.warn("部门存在用户,不允许删除");
         }
         deptService.checkDeptDataScope(deptId);
-        return toAjax(deptService.deleteDeptById(deptId));
+        return AjaxResultNew.fromRows(deptService.deleteDeptById(deptId));
     }
 }
 

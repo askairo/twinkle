@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.system.domain.SysConfig;
@@ -64,78 +64,84 @@ public class SysConfigController extends BaseController
     }
 
     /**
-     * 根据参数编号获取详细信息
+     * 根据参数编号获取详细信息。
+     * @param configId 参数ID @return 参数详情
      */
     @PreAuthorize("@ss.hasPermi('system:config:query')")
     @GetMapping(value = "/{configId}")
-    public AjaxResult getInfo(@PathVariable Long configId)
+    public AjaxResultNew<SysConfig> getInfo(@PathVariable Long configId)
     {
-        return success(configService.selectConfigById(configId));
+        return AjaxResultNew.success(configService.selectConfigById(configId));
     }
 
     /**
-     * 根据参数键名查询参数值
+     * 根据参数键名查询参数值，保持历史值位于msg的协议。
+     * @param configKey 参数键 @return 历史消息字段响应，不迁入data
      */
     @GetMapping(value = "/configKey/{configKey}")
-    public AjaxResult getConfigKey(@PathVariable String configKey)
+    public AjaxResultNew<Void> getConfigKey(@PathVariable String configKey)
     {
-        return success(configService.selectConfigByKey(configKey));
+        return AjaxResultNew.success(configService.selectConfigByKey(configKey), null);
     }
 
     /**
-     * 新增参数配置
+     * 新增参数配置。
+     * @param config 配置资料 @return 操作结果
      */
     @PreAuthorize("@ss.hasPermi('system:config:add')")
     @Log(title = "参数管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysConfig config)
+    public AjaxResultNew<Void> add(@Validated @RequestBody SysConfig config)
     {
         if (!configService.checkConfigKeyUnique(config))
         {
-            return error("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
+            return AjaxResultNew.error("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
         config.setCreateBy(getUsername());
-        return toAjax(configService.insertConfig(config));
+        return AjaxResultNew.fromRows(configService.insertConfig(config));
     }
 
     /**
-     * 修改参数配置
+     * 修改参数配置。
+     * @param config 配置资料 @return 更新结果
      */
     @PreAuthorize("@ss.hasPermi('system:config:edit')")
     @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysConfig config)
+    public AjaxResultNew<Void> edit(@Validated @RequestBody SysConfig config)
     {
         if (!configService.checkConfigKeyUnique(config))
         {
-            return error("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");
+            return AjaxResultNew.error("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
         config.setUpdateBy(getUsername());
-        return toAjax(configService.updateConfig(config));
+        return AjaxResultNew.fromRows(configService.updateConfig(config));
     }
 
     /**
-     * 删除参数配置
+     * 删除参数配置。
+     * @param configIds 参数ID集合 @return 删除结果
      */
     @PreAuthorize("@ss.hasPermi('system:config:remove')")
     @Log(title = "参数管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{configIds}")
-    public AjaxResult remove(@PathVariable Long[] configIds)
+    public AjaxResultNew<Void> remove(@PathVariable Long[] configIds)
     {
         configService.deleteConfigByIds(configIds);
-        return success();
+        return AjaxResultNew.success();
     }
 
     /**
-     * 刷新参数缓存
+     * 刷新参数缓存。
+     * @return 原操作成功响应
      */
     @PreAuthorize("@ss.hasPermi('system:config:remove')")
     @Log(title = "参数管理", businessType = BusinessType.CLEAN)
     @DeleteMapping("/refreshCache")
-    public AjaxResult refreshCache()
+    public AjaxResultNew<Void> refreshCache()
     {
         configService.resetConfigCache();
-        return success();
+        return AjaxResultNew.success();
     }
 }
 

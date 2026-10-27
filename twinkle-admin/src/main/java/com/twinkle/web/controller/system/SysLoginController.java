@@ -1,6 +1,10 @@
 package com.twinkle.web.controller.system;
 
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.system.domain.vo.RouterVo;
+import com.twinkle.web.domain.assembler.SessionResponseAssembler;
+import com.twinkle.web.domain.vo.LoginResponse;
+import com.twinkle.web.domain.vo.SessionInfoResponse;
 import com.twinkle.common.core.domain.dto.SysPostDTO;
 import com.twinkle.common.core.domain.entity.SysMenu;
 import com.twinkle.common.core.domain.entity.SysUser;
@@ -46,8 +50,8 @@ public class SysLoginController {
    */
   @Operation(summary = "登录")
   @PostMapping("/login")
-  public AjaxResult login(@RequestBody LoginBody loginBody) {
-    return loginAppService.login(loginBody);
+  public LoginResponse login(@RequestBody LoginBody loginBody) {
+    return SessionResponseAssembler.login(loginAppService.login(loginBody), "操作成功");
   }
 
 
@@ -57,7 +61,7 @@ public class SysLoginController {
    * @return 用户信息
    */
   @GetMapping("getInfo")
-  public AjaxResult getInfo() {
+  public SessionInfoResponse getInfo() {
     SysUser user = SecurityUtils.getLoginUser().getUser();
     // 角色集合
     Set<String> roles = permissionService.getRolePermission(user);
@@ -69,16 +73,8 @@ public class SysLoginController {
             .map(sysPostDTOS -> sysPostDTOS.stream().map(SysPostDTO::getPostName).collect(Collectors.toSet()))
             .orElseGet(HashSet::new);
 
-    AjaxResult ajax = AjaxResult.success();
-    ajax.put("user", user);
-    ajax.put("roles", roles);
-    ajax.put("posts", posts);
-    ajax.put("permissions", permissions);
-    ajax.put("platformStores", user.getPlatformStoreIds());
-    ajax.put("columnPermissions", user.getColumnPermissions());
-    // Additive feature discovery: old servers lack this field and must keep their existing homepage.
-    if (personalWorkbench != null) ajax.put("personalWorkbench", personalWorkbench.capabilities());
-    return ajax;
+    var capabilities = personalWorkbench == null ? null : personalWorkbench.capabilities();
+    return SessionResponseAssembler.info(user, roles, posts, permissions, capabilities);
   }
 
   /**
@@ -87,10 +83,10 @@ public class SysLoginController {
    * @return 路由信息
    */
   @GetMapping("getRouters")
-  public AjaxResult getRouters() {
+  public AjaxResultNew<List<RouterVo>> getRouters() {
     Long userId = SecurityUtils.getUserId();
     List<SysMenu> menus = menuService.selectMenuTreeByUserId(userId);
-    return AjaxResult.success(menuService.buildMenus(menus));
+    return AjaxResultNew.success(menuService.buildMenus(menus));
   }
 }
 

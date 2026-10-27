@@ -1,7 +1,7 @@
 package com.twinkle.web.controller.system;
 
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.system.service.ISysCodeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -24,10 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class SysCodeController extends BaseController {
   @Autowired private ISysCodeService sysCodeService;
 
+  /** @param code 编码规则标识 @return 保持历史生成值位于msg的响应 */
   @GetMapping("/generateCode")
   @Operation(summary = "生成编码")
-  public AjaxResult generateCode(@Parameter(name = "code") @RequestParam("code") String code) {
-    return AjaxResult.success(sysCodeService.generateCode(code));
+  public AjaxResultNew<Void> generateCode(@Parameter(name = "code") @RequestParam("code") String code) {
+    return AjaxResultNew.success(sysCodeService.generateCode(code), null);
   }
 }
 

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.constant.CacheConstants;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.core.redis.RedisCache;
@@ -70,15 +70,16 @@ public class SysUserOnlineController extends BaseController
     }
 
     /**
-     * 强退用户
+     * 强退用户。
+     * @param tokenId 目标会话ID @return 原操作结果
      */
     @PreAuthorize("@ss.hasPermi('monitor:online:forceLogout')")
     @Log(title = "在线用户", businessType = BusinessType.FORCE)
     @DeleteMapping("/{tokenId}")
-    public AjaxResult forceLogout(@PathVariable String tokenId)
+    public AjaxResultNew<Void> forceLogout(@PathVariable String tokenId)
     {
         redisCache.deleteObject(CacheConstants.LOGIN_TOKEN_KEY + tokenId);
-        return success();
+        return AjaxResultNew.success();
     }
 }
 

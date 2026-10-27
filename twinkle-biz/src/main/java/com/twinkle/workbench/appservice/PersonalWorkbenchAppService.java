@@ -10,6 +10,7 @@ import com.twinkle.supplier.appservice.SupplierAppService;
 import com.twinkle.workbench.domain.assembler.PersonalTodoAssembler;
 import com.twinkle.workbench.domain.vo.PersonalTodoGroupVO;
 import com.twinkle.workbench.domain.vo.PersonalTodoSummaryVO;
+import com.twinkle.workbench.domain.vo.PersonalWorkbenchCapabilitiesVO;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -31,7 +32,7 @@ public class PersonalWorkbenchAppService {
     this.facts=facts;this.suppliers=suppliers;this.applications=applications;this.batch=batch;
   }
   /** @return authenticated contract declaration, not an authorization grant */
-  public Map<String,Object> capabilities(){SecurityUtils.requireLoginUser();return PersonalTodoAssembler.capabilities();}
+  public PersonalWorkbenchCapabilitiesVO capabilities(){SecurityUtils.requireLoginUser();return PersonalTodoAssembler.capabilities();}
   /** @param parameters no external subject/filter is supported @return same-snapshot positive groups and distinct authorized document total for both UI surfaces */
   @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
   public PersonalTodoSummaryVO summary(Map<String,String> parameters) {

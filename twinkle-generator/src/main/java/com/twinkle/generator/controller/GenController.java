@@ -2,7 +2,6 @@ package com.twinkle.generator.controller;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
@@ -24,7 +23,9 @@ import com.alibaba.druid.sql.ast.SQLStatement;
 import com.alibaba.druid.sql.dialect.mysql.ast.statement.MySqlCreateTableStatement;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.generator.domain.assembler.GenResponseAssembler;
+import com.twinkle.generator.domain.vo.GenTableInfoVO;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.core.text.Convert;
 import com.twinkle.common.enums.BusinessType;
@@ -63,20 +64,17 @@ public class GenController extends BaseController
     }
 
     /**
-     * 修改代码生成业务
+     * 修改代码生成业务。
+     * @param tableId 表配置ID @return 固定info/rows/tables配置详情
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:query')")
     @GetMapping(value = "/{tableId}")
-    public AjaxResult getInfo(@PathVariable Long tableId)
+    public AjaxResultNew<GenTableInfoVO> getInfo(@PathVariable Long tableId)
     {
         GenTable table = genTableService.selectGenTableById(tableId);
         List<GenTable> tables = genTableService.selectGenTableAll();
         List<GenTableColumn> list = genTableColumnService.selectGenTableColumnListByTableId(tableId);
-        Map<String, Object> map = new HashMap<String, Object>();
-        map.put("info", table);
-        map.put("rows", list);
-        map.put("tables", tables);
-        return success(map);
+        return AjaxResultNew.success(GenResponseAssembler.info(table, list, tables));
     }
 
     /**
@@ -106,12 +104,13 @@ public class GenController extends BaseController
     }
 
     /**
-     * 导入表结构（保存）
+     * 导入表结构（保存）。
+     * @param tables 表名列表 @return 原操作结果
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:import')")
     @Log(title = "代码生成", businessType = BusinessType.IMPORT)
     @PostMapping("/importTable")
-    public AjaxResult importTableSave(String tables)
+    public AjaxResultNew<Void> importTableSave(String tables)
     {
         String[] tableNames = Convert.toStrArray(tables);
         // 查询表信息
@@ -121,12 +120,13 @@ public class GenController extends BaseController
     }
 
     /**
-     * 创建表结构（保存）
+     * 创建表结构（保存）。
+     * @param sql 既有入口接受的建表SQL @return 原创建结果，不在测试中执行真实SQL
      */
     @PreAuthorize("@ss.hasRole('admin')")
     @Log(title = "创建表", businessType = BusinessType.OTHER)
     @PostMapping("/createTable")
-    public AjaxResult createTableSave(String sql)
+    public AjaxResultNew<Void> createTableSave(String sql)
     {
         try
         {
@@ -148,22 +148,23 @@ public class GenController extends BaseController
             List<GenTable> tableList = genTableService.selectDbTableListByNames(tableNames.toArray(new String[tableNames.size()]));
             String operName = SecurityUtils.getUsername();
             genTableService.importGenTable(tableList, operName);
-            return AjaxResult.success();
+            return AjaxResultNew.success();
         }
         catch (Exception e)
         {
             logger.error(e.getMessage(), e);
-            return AjaxResult.error("创建表结构异常");
+            return AjaxResultNew.error("创建表结构异常");
         }
     }
 
     /**
-     * 修改保存代码生成业务
+     * 修改保存代码生成业务。
+     * @param genTable 生成配置 @return 原更新结果
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:edit')")
     @Log(title = "代码生成", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult editSave(@Validated @RequestBody GenTable genTable)
+    public AjaxResultNew<Void> editSave(@Validated @RequestBody GenTable genTable)
     {
         genTableService.validateEdit(genTable);
         genTableService.updateGenTable(genTable);
@@ -171,26 +172,28 @@ public class GenController extends BaseController
     }
 
     /**
-     * 删除代码生成
+     * 删除代码生成。
+     * @param tableIds 表配置ID集合 @return 原删除结果
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:remove')")
     @Log(title = "代码生成", businessType = BusinessType.DELETE)
     @DeleteMapping("/{tableIds}")
-    public AjaxResult remove(@PathVariable Long[] tableIds)
+    public AjaxResultNew<Void> remove(@PathVariable Long[] tableIds)
     {
         genTableService.deleteGenTableByIds(tableIds);
         return success();
     }
 
     /**
-     * 预览代码
+     * 预览代码，data按模板文件名映射源文本，键集合本来就是动态的。
+     * @param tableId 表配置ID @return 字符串值的模板名映射，不是任意对象扩展口
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:preview')")
     @GetMapping("/preview/{tableId}")
-    public AjaxResult preview(@PathVariable("tableId") Long tableId) throws IOException
+    public AjaxResultNew<Map<String, String>> preview(@PathVariable("tableId") Long tableId) throws IOException
     {
         Map<String, String> dataMap = genTableService.previewCode(tableId);
-        return success(dataMap);
+        return AjaxResultNew.success(dataMap);
     }
 
     /**
@@ -206,24 +209,26 @@ public class GenController extends BaseController
     }
 
     /**
-     * 生成代码（自定义路径）
+     * 生成代码（自定义路径）。
+     * @param tableName 表名 @return 原操作结果；本次未改变写盘策略
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:code')")
     @Log(title = "代码生成", businessType = BusinessType.GENCODE)
     @GetMapping("/genCode/{tableName}")
-    public AjaxResult genCode(@PathVariable("tableName") String tableName)
+    public AjaxResultNew<Void> genCode(@PathVariable("tableName") String tableName)
     {
         genTableService.generatorCode(tableName);
         return success();
     }
 
     /**
-     * 同步数据库
+     * 同步数据库。
+     * @param tableName 表名 @return 原同步结果
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:edit')")
     @Log(title = "代码生成", businessType = BusinessType.UPDATE)
     @GetMapping("/synchDb/{tableName}")
-    public AjaxResult synchDb(@PathVariable("tableName") String tableName)
+    public AjaxResultNew<Void> synchDb(@PathVariable("tableName") String tableName)
     {
         genTableService.synchDb(tableName);
         return success();

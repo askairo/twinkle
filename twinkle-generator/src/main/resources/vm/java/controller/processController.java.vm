@@ -62,11 +62,12 @@ public class ${ClassName}ProcessController extends BaseController {
     return getDataTable(list);
   }
 
+  /** @param approvalInfoDTO 审批请求 @return 无载荷审批结果 */
   @PostMapping("/approval")
   @Operation(summary = "审批")
   @RepeatSubmit
   @Log(title = "${functionName}", businessType = BusinessType.APPROVE)
-  public AjaxResultNew<Integer> approval(@Valid @RequestBody ApprovalInfo2DTO approvalInfoDTO) {
-    return toAjaxNew(${className}ProcessService.approve(approvalInfoDTO));
+  public AjaxResultNew<Void> approval(@Valid @RequestBody ApprovalInfo2DTO approvalInfoDTO) {
+    return toAjax(${className}ProcessService.approve(approvalInfoDTO));
   }
 }

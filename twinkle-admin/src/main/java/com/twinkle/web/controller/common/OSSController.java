@@ -1,6 +1,6 @@
 package com.twinkle.web.controller.common;
 
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
 import com.twinkle.system.appservice.FileStorageAppService;
 import com.twinkle.system.domain.FileUploadRecord;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,8 +34,8 @@ public class OSSController {
    */
   @PostMapping("/upload")
   @Operation(summary = "上传文件")
-  public AjaxResult upload(@RequestParam("file") MultipartFile file) {
-    return AjaxResult.success("上传成功", storage.upload(file));
+  public AjaxResultNew<String> upload(@RequestParam("file") MultipartFile file) {
+    return AjaxResultNew.success("上传成功", storage.upload(file));
   }
 
   /**
@@ -61,7 +61,7 @@ public class OSSController {
    */
   @GetMapping("/url")
   @Operation(summary = "获取短期文件链接")
-  public AjaxResult url(@RequestParam String fileId) {
-    return AjaxResult.success("成功", storage.url(fileId));
+  public AjaxResultNew<String> url(@RequestParam String fileId) {
+    return AjaxResultNew.success("成功", storage.url(fileId));
   }
 }

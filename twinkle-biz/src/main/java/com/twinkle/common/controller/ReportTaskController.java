@@ -2,7 +2,10 @@ package com.twinkle.common.controller;
 
 import com.twinkle.common.appservice.ExportCenterAppService;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.domain.VO.ReportCapabilitiesVO;
+import com.twinkle.common.domain.VO.ReportTaskVO;
+import com.twinkle.common.domain.VO.ReportDownloadVO;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.common.domain.DTO.ReportTaskQueryDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 public class ReportTaskController extends BaseController {
   private final ExportCenterAppService center;
   /** @return 当前服务是否支持新导出中心 */
-  @GetMapping("/capabilities") public AjaxResult capabilities() {return AjaxResult.success(center.capabilities());}
+  @GetMapping("/capabilities") public AjaxResultNew<ReportCapabilitiesVO> capabilities() {return AjaxResultNew.success(center.capabilities());}
   /**
    * @param query 白名单筛选；分页由BaseController统一处理
    * @return 本人的真实分页
@@ -31,14 +34,14 @@ public class ReportTaskController extends BaseController {
    * @param id 本人任务ID
    * @return 当前状态
    */
-  @GetMapping("/{id}") public AjaxResult detail(@PathVariable Long id) {return AjaxResult.success(center.detail(id));}
+  @GetMapping("/{id}") public AjaxResultNew<ReportTaskVO> detail(@PathVariable Long id) {return AjaxResultNew.success(center.detail(id));}
   /**
    * @param id 本人成功任务ID
    * @param response 禁止缓存签名响应，不记录响应日志
    * @return 即时授权的60秒下载链接
    */
   @PostMapping("/{id}/download-link") @Operation(summary="获取本人报表短时下载链接")
-  public AjaxResult download(@PathVariable Long id,HttpServletResponse response) {
-    response.setHeader("Cache-Control","no-store");response.setHeader("Pragma","no-cache");return AjaxResult.success(center.download(id));
+  public AjaxResultNew<ReportDownloadVO> download(@PathVariable Long id,HttpServletResponse response) {
+    response.setHeader("Cache-Control","no-store");response.setHeader("Pragma","no-cache");return AjaxResultNew.success(center.download(id));
   }
 }

@@ -1,7 +1,8 @@
 package com.twinkle.demo.controller;
 
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResult;
+import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.demo.domain.vo.ApplicationVO;
 import com.twinkle.common.core.page.TableDataInfo;
 import com.twinkle.demo.appservice.ApplicationAppService;
 import com.twinkle.demo.domain.dto.ApplicationDTO;
@@ -34,7 +35,7 @@ public class ApplicationController extends BaseController {
    * @return 申请视图
    */
   @GetMapping("/{id}")
-  public AjaxResult detail(@PathVariable Long id) { return AjaxResult.success("成功", applications.detail(id)); }
+  public AjaxResultNew<ApplicationVO> detail(@PathVariable Long id) { return AjaxResultNew.success("成功", applications.detail(id)); }
 
   /**
    * 创建本人草稿。
@@ -42,7 +43,7 @@ public class ApplicationController extends BaseController {
    * @return 新申请 ID
    */
   @PostMapping
-  public AjaxResult create(@Valid @RequestBody ApplicationDTO dto) { return AjaxResult.success("创建成功", applications.create(dto)); }
+  public AjaxResultNew<Long> create(@Valid @RequestBody ApplicationDTO dto) { return AjaxResultNew.success("创建成功", applications.create(dto)); }
 
   /**
    * 修改本人草稿或已退回申请。
@@ -51,7 +52,7 @@ public class ApplicationController extends BaseController {
    * @return 结果
    */
   @PutMapping("/{id}")
-  public AjaxResult update(@PathVariable Long id, @Valid @RequestBody ApplicationDTO dto) { applications.update(id, dto); return AjaxResult.success(); }
+  public AjaxResultNew<Void> update(@PathVariable Long id, @Valid @RequestBody ApplicationDTO dto) { applications.update(id, dto); return AjaxResultNew.success(); }
 
   /**
    * 删除本人未提交草稿。
@@ -59,7 +60,7 @@ public class ApplicationController extends BaseController {
    * @return 结果
    */
   @DeleteMapping("/{id}")
-  public AjaxResult delete(@PathVariable Long id) { applications.delete(id); return AjaxResult.success(); }
+  public AjaxResultNew<Void> delete(@PathVariable Long id) { applications.delete(id); return AjaxResultNew.success(); }
 
   /**
    * 提交申请。
@@ -67,5 +68,5 @@ public class ApplicationController extends BaseController {
    * @return 结果
    */
   @PostMapping("/{id}/submit")
-  public AjaxResult submit(@PathVariable Long id) { applications.submit(id); return AjaxResult.success(); }
+  public AjaxResultNew<Void> submit(@PathVariable Long id) { applications.submit(id); return AjaxResultNew.success(); }
 }
