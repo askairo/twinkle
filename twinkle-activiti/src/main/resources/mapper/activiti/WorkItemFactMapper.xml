@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.twinkle.activiti.mapper.WorkItemFactMapper">
+  <select id="window" resultType="com.twinkle.activiti.domain.WorkItemFact">
+    SELECT w.biz_model,w.biz_id,
+      CASE WHEN t.TASK_DEF_KEY_='task_applicant_node' THEN 'resubmit' ELSE 'approve' END AS task_kind
+    FROM biz_workflow w INNER JOIN act_ru_task t ON t.PROC_INST_ID_=w.proc_inst_id
+    WHERE w.is_del=0 AND w.biz_model=#{model} AND t.ASSIGNEE_=#{username} AND t.SUSPENSION_STATE_=1
+      AND (t.TASK_DEF_KEY_!='task_applicant_node' OR w.applicant_id=#{userId})
+    GROUP BY w.biz_model,w.biz_id,task_kind ORDER BY w.biz_id ASC,task_kind ASC
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+</mapper>

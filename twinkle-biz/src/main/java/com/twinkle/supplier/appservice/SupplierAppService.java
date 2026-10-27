@@ -33,6 +33,7 @@ public class SupplierAppService {
   private final SupplierService suppliers;
   private final CodeReferenceAppService codes;
   private final WorkflowParticipationAppService participation;
+  private final com.twinkle.activiti.appservice.WorkItemFactAppService personalFacts;
   private final WorkflowAccessAppService workflowAccess;
   private final IProcessAppService processes;
   private final WorkflowRoleAppService roles;
@@ -50,6 +51,17 @@ public class SupplierAppService {
       if (page != null) PageHelper.setLocalPage(page);
       return SupplierAssembler.views(suppliers.visible(filter));
     } finally { PageHelper.clearPage(); }
+  }
+
+  /** @param ids engine-selected document IDs @param keyword applied search
+   * @return minimal summaries under the existing business visibility policy */
+  @Transactional(readOnly = true)
+  public List<com.twinkle.common.core.domain.model.WorkbenchBusinessSummary> workbenchRows(List<Long> ids, String keyword) {
+    if (!SecurityUtils.hasPermi("supplier:list") || !SecurityUtils.hasPermi("supplier:query") || ids.isEmpty()) return List.of();
+    if (ids.size() > 500) throw new IllegalArgumentException("Workbench business batch is too large");
+    SupplierQueryDTO query = new SupplierQueryDTO(); query.setKeyword(keyword);
+    SupplierFilter filter = filter(query); filter.setIds(List.copyOf(ids));
+    return SupplierAssembler.workbenchRows(suppliers.visible(filter));
   }
 
   /** @param query 同列表过滤（计数忽略当前状态） @return 同数据范围的全部状态计数 */
@@ -231,6 +243,7 @@ public class SupplierAppService {
     filter.setManager(SecurityUtils.isAdmin(filter.getUserId()) || SecurityUtils.hasPermi("supplier:manage"));
     filter.setSharedReader(SecurityUtils.hasPermi("supplier:query"));
     if (!filter.isManager()) filter.setParticipatedIds(participation.currentBusinessIds(BIZ_MODEL));
+    if(query.getTodo()!=null||query.getPersonParam()!=null)filter.setIds(personalFacts.personalTaskIds(BIZ_MODEL,query.getTodo(),query.getPersonParam()));
     return filter;
   }
 

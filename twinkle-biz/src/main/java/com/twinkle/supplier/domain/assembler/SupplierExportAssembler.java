@@ -19,6 +19,7 @@ public final class SupplierExportAssembler {
    */
   public static SupplierQueryDTO snapshot(SupplierQueryDTO query) {
     var frozen=new SupplierQueryDTO();frozen.setKeyword(query.getKeyword());frozen.setStatus(query.getStatus());
+    frozen.setTodo(query.getTodo());frozen.setPersonParam(query.getPersonParam()==null?null:List.copyOf(query.getPersonParam()));
     frozen.setCreatedFrom(query.getCreatedFrom()==null?null:new Date(query.getCreatedFrom().getTime()));frozen.setCreatedTo(query.getCreatedTo()==null?null:new Date(query.getCreatedTo().getTime()));return frozen;
   }
   /**

@@ -32,6 +32,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class SysLoginController {
   @Autowired private SysLoginAppService loginAppService;
 
+  @Autowired(required = false) private com.twinkle.workbench.appservice.PersonalWorkbenchAppService personalWorkbench;
+
   @Autowired private ISysMenuService menuService;
 
   @Autowired private SysPermissionService permissionService;
@@ -74,6 +76,8 @@ public class SysLoginController {
     ajax.put("permissions", permissions);
     ajax.put("platformStores", user.getPlatformStoreIds());
     ajax.put("columnPermissions", user.getColumnPermissions());
+    // Additive feature discovery: old servers lack this field and must keep their existing homepage.
+    if (personalWorkbench != null) ajax.put("personalWorkbench", personalWorkbench.capabilities());
     return ajax;
   }
 

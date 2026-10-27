@@ -9,6 +9,12 @@ public final class ApplicationAssembler {
   /** 禁止实例化。 */
   private ApplicationAssembler() {}
 
+  /** @param rows already-authorized applications @return minimal workbench summaries */
+  public static java.util.List<com.twinkle.common.core.domain.model.WorkbenchBusinessSummary> workbenchRows(java.util.List<Application> rows) {
+    return rows.stream().map(row -> new com.twinkle.common.core.domain.model.WorkbenchBusinessSummary(
+        row.getId(), null, row.getTitle(), row.getCreateName(), row.getStatus())).toList();
+  }
+
   /**
    * 转换可编辑字段。
    * @param dto 经过字段校验的表单

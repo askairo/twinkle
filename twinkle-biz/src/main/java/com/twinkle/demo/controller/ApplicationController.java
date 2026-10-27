@@ -21,11 +21,12 @@ public class ApplicationController extends BaseController {
 
   /**
    * 获取当前用户可见申请。
+   * @param personParam optional current-person filter @param todo optional personal action
    * @return 申请列表
    */
   @GetMapping
   @Operation(summary = "申请列表")
-  public TableDataInfo list() { startPage(); return getDataTable(applications.list()); }
+  public TableDataInfo list(@RequestParam(required=false) java.util.List<Long> personParam,@RequestParam(required=false) String todo) { startPage(); return getDataTable(applications.list(personParam,todo)); }
 
   /**
    * 获取申请详情。

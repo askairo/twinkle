@@ -14,6 +14,7 @@ Java 25 / Spring Boot 4 通用后端脚手架，配套独立 Vue 3 / TypeScript 
 - 供应商准入：主从资料/资质、两级角色字典审批、退回修改重提、分页/同范围计数/授权/创建幂等，配套独立列表/详情编辑/审批弹框。配置与已验证边界见[供应商样板](docs/supplier-onboarding.md)。
 - 私有 MinIO：授权上传下载、短期签名链接、对象归属及显式业务关系检查，不开放匿名桶。
 - 供应商异步导出与本人导出中心：按已应用筛选导出全部可见主记录，任务状态/失败闭环、MinIO私有文件与60秒授权下载链接；不受当前页限制，最多10万条，详[导出中心](docs/export-center.md)。
+- [个人行动工作台与全局提醒](docs/workbench.md)：只显示本人正数待审批/待修改，按业务进入同范围列表；ERP式personParam服务端核验，root不代理。共享当前行动摘要，不再为首页扫描发起/已办历史；精确计数与活动ID交集仍有成本，不承诺大规模性能。
 - 可选MCP默认关闭；启用后使用平台JWT、本人待办范围与目录权限。启用模式真实协议验收尚未完成，详[安全边界](docs/mcp.md)。
 - 上下文感知并发、Excel、附件、业务编码、Quartz 与代码生成基础模块。即时/延迟执行器与存储流均使用当前入口，旧弃用兼容壳及非当前方案的动态表单测试接口已退役；历史表/迁移保留，见[迁移说明](docs/deprecated-retirement.md)。
 
@@ -78,7 +79,7 @@ Windows 上运行中的 JAR 会锁定默认构建产物。若需保持旧实例�
 
 ## 文档与安全
 
-[初始化](docs/initialization.md) · [Excel契约](docs/excel.md) · [导出中心](docs/export-center.md) · [MCP](docs/mcp.md) · [数据库与升级](database/README.md) · [开发基线](docs/development-baseline.md) · [架构](docs/project.md) · [约定](AGENTS.md)
+[初始化](docs/initialization.md) · [Excel契约](docs/excel.md) · [导出中心](docs/export-center.md) · [工作台](docs/workbench.md) · [MCP](docs/mcp.md) · [数据库与升级](database/README.md) · [开发基线](docs/development-baseline.md) · [架构](docs/project.md) · [约定](AGENTS.md)
 
 保留第三方许可及版权。官方SQL及项目自有补充迁移来源见[第三方说明](database/THIRD-PARTY-NOTICES.md)。当前快照扫描不等于Git历史、所有依赖、许可证或生产安全认证；已有历史不自动重写。参见[LICENSE](LICENSE)。
 

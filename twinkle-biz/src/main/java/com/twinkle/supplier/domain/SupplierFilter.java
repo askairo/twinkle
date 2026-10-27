@@ -7,6 +7,7 @@ import lombok.Data;
 @Data
 public class SupplierFilter {
   private Long id;
+  private java.util.List<Long> ids;
   private String keyword;
   private String status;
   private Date createdFrom;

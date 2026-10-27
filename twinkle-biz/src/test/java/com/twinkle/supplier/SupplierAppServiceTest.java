@@ -32,7 +32,7 @@ class SupplierAppServiceTest {
   @BeforeEach void setup() {
     suppliers = mock(SupplierService.class); codes = mock(CodeReferenceAppService.class);
     participation = mock(WorkflowParticipationAppService.class); access = mock(WorkflowAccessAppService.class);
-    app = new SupplierAppService(suppliers, codes, participation, access, mock(IProcessAppService.class), mock(WorkflowRoleAppService.class), mock(com.twinkle.supplier.appservice.SupplierAttachmentAppService.class));
+    app = new SupplierAppService(suppliers, codes, participation, mock(com.twinkle.activiti.appservice.WorkItemFactAppService.class), access, mock(IProcessAppService.class), mock(WorkflowRoleAppService.class), mock(com.twinkle.supplier.appservice.SupplierAttachmentAppService.class));
     SysUser user = new SysUser(); user.setUserId(42L); user.setUserName("fixture_owner"); user.setNickName("Fixture owner");
     LoginUser actor = new LoginUser(42L, 1L, user, Set.of("supplier:query"), List.of());
     SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(actor, null, List.of()));

@@ -30,14 +30,36 @@ public class ApplicationAppService {
   private final UserReferenceAppService users;
   private final IProcessAppService processes;
   private final WorkflowAccessAppService access;
+  private final com.twinkle.activiti.appservice.WorkItemFactAppService personalFacts;
 
   /**
    * 查询当前用户可见申请。
    * @return 稳定视图列表
    */
   @Transactional(readOnly = true)
-  public List<ApplicationVO> list() {
-    return ApplicationAssembler.toVOs(applications.visible(SecurityUtils.getUserId(), SecurityUtils.getUsername(), SecurityUtils.isAdmin(SecurityUtils.getUserId())));
+  public List<ApplicationVO> list() {return list(null,null);}
+
+  /** @param people ERP-style caller filter @param todo registered personal action
+   * @return original business list under the exact current-caller action intersection */
+  @Transactional(readOnly=true)
+  public List<ApplicationVO> list(List<Long> people,String todo) {
+    var page=com.github.pagehelper.PageHelper.getLocalPage();com.github.pagehelper.PageHelper.clearPage();
+    try {
+      var ids=todo==null&&people==null?null:personalFacts.personalTaskIds(BIZ_MODEL,todo,people);
+      if(page!=null)com.github.pagehelper.PageHelper.setLocalPage(page);
+      return ApplicationAssembler.toVOs(applications.visible(SecurityUtils.getUserId(),SecurityUtils.getUsername(),SecurityUtils.isAdmin(SecurityUtils.getUserId()),ids,null));
+    } finally {com.github.pagehelper.PageHelper.clearPage();}
+  }
+
+  /** @param ids bounded engine fact IDs @param keyword applied title filter
+   * @return minimal summaries using the same read policy as the business list */
+  @Transactional(readOnly = true)
+  public List<com.twinkle.common.core.domain.model.WorkbenchBusinessSummary> workbenchRows(List<Long> ids, String keyword) {
+    SecurityUtils.requireLoginUser();
+    if (ids.isEmpty()) return List.of();
+    if (ids.size() > 500) throw new IllegalArgumentException("Workbench business batch is too large");
+    return ApplicationAssembler.workbenchRows(applications.visible(SecurityUtils.getUserId(), SecurityUtils.getUsername(),
+        SecurityUtils.isAdmin(SecurityUtils.getUserId()), List.copyOf(ids), keyword));
   }
 
   /**

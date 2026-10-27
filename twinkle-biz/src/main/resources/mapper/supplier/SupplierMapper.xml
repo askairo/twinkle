@@ -11,6 +11,9 @@
       </if>)
     </if>
     <if test="id != null">AND s.id = #{id}</if>
+    <if test="ids != null"><choose><when test="!ids.isEmpty()">
+      AND s.id IN <foreach collection="ids" item="candidate" open="(" separator="," close=")">#{candidate}</foreach>
+    </when><otherwise>AND 1=0</otherwise></choose></if>
     <if test="keyword != null">
       AND (LOCATE(#{keyword}, s.supplier_name) &gt; 0 OR LOCATE(#{keyword}, s.supplier_code) &gt; 0 OR LOCATE(#{keyword}, s.credit_code) &gt; 0)
     </if>

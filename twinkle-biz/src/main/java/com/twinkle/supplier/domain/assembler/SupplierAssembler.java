@@ -54,6 +54,12 @@ public final class SupplierAssembler {
     return mapped;
   }
 
+  /** @param rows authorized main records @return minimal public workbench summaries */
+  public static List<com.twinkle.common.core.domain.model.WorkbenchBusinessSummary> workbenchRows(List<Supplier> rows) {
+    return rows.stream().map(row -> new com.twinkle.common.core.domain.model.WorkbenchBusinessSummary(
+        row.getId(), row.getSupplierCode(), row.getSupplierName(), row.getApplicantName(), row.getApprovalStatus())).toList();
+  }
+
   /** @param dto 查询边界 @return 不含授权上下文的持久化过滤条件 */
   public static SupplierFilter filter(SupplierQueryDTO dto) {
     SupplierFilter filter = new SupplierFilter(); filter.setKeyword(clean(dto.getKeyword()));
