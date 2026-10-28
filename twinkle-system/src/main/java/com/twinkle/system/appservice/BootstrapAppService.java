@@ -28,8 +28,8 @@ public class BootstrapAppService {
       }
       return false;
     }
-    if (username == null || !username.matches("[a-zA-Z][a-zA-Z0-9_]{2,29}") || password == null || password.length() < 12) {
-      throw new IllegalArgumentException("首次管理员需要合法账号和至少 12 位的本地随机密码。");
+    if (username == null || !username.matches("[a-zA-Z][a-zA-Z0-9_]{2,29}") || password == null || password.length() < 5) {
+      throw new IllegalArgumentException("首次管理员需要合法账号和至少 5 位密码。");
     }
     SysUser user = new SysUser(1L);
     user.setUserName(username);

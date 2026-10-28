@@ -78,7 +78,7 @@ export async function configure(root, options = {}) {
     TWINKLE_MINIO_ACCESS_KEY: 'twinkle-local',
     TWINKLE_MINIO_SECRET_KEY: randomBytes(24).toString('hex'),
     TWINKLE_ADMIN_USERNAME: 'admin',
-    TWINKLE_ADMIN_PASSWORD: randomBytes(18).toString('hex'),
+    TWINKLE_ADMIN_PASSWORD: 'admin',
   }
   for (const key of ['TWINKLE_MYSQL_PORT', 'TWINKLE_REDIS_PORT', 'TWINKLE_PORT', 'TWINKLE_FRONTEND_PORT']) {
     const port = Number(config[key])

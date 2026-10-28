@@ -23,7 +23,7 @@ Doctor不连接数据库，核对java/javac/Maven实际JVM。普通build/test和
 - `TWINKLE_MINIO_ENDPOINT/ACCESS_KEY/SECRET_KEY`、`TWINKLE_STORAGE_BUCKET`：私有MinIO；`TWINKLE_MINIO_COMMAND`可指定可信本地二进制。
 - `TWINKLE_MINIO_CONSOLE_PORT`：可选，默认API端口+1；API/console必须不同，不能固定占用另一个实例19001。
 - `TWINKLE_PORT`、`TWINKLE_FRONTEND_PORT`、`TWINKLE_FRONTEND_DIR`：后端/前端端口及非同级前端路径。
-- `TWINKLE_ADMIN_USERNAME/PASSWORD`、`TWINKLE_TOKEN_SECRET`：首次管理员及独立环境JWT秘密。存在账号不重置密码。
+- `TWINKLE_ADMIN_USERNAME/PASSWORD`、`TWINKLE_TOKEN_SECRET`：首次管理员及独立环境JWT秘密。本地脚手架默认管理员为 `admin`/`admin`，方便初始化登录；存在账号不重置密码。
 
 不通过CLI传密码，不放入VITE_*、截图或源代码。Unix新文件600，Windows应将`.twinkle` ACL限当前用户和SYSTEM；脚本不宣称POSIX mode可替代Windows ACL。
 
