@@ -6,6 +6,12 @@ Java 25 / Spring Boot 4 通用后端脚手架，配套独立 Vue 3 / TypeScript 
 
 > **开发基线：固定 Activiti 9.1.0-alpha.98。该预发布依赖已接受用于开发，但尚未批准生产使用或发布。** 不使用浮动版本，不切换流程引擎。
 
+## 从哪里开始
+
+- **第一次在新电脑运行**：[从零启动指南](docs/new-machine.md)，包含双仓克隆、环境准备、本机配置、初始化、正式check及故障处理。
+- **接入新业务**：[业务模块接入指南](docs/business-module.md)，包含分层/API、迁移/权限、前端路由/标签与共享能力。
+- **验收状态**：现有环境已实际验证；空机/空依赖缓存、Docker及跨平台仍需独立演练，不能把文档或模板存在当成通过。
+
 ## 核心能力与边界
 
 - 人员、公司/部门、岗位、角色、菜单、字典、配置、方法权限与字段脱敏。
@@ -41,12 +47,14 @@ Java 25 / Spring Boot 4 通用后端脚手架，配套独立 Vue 3 / TypeScript 
 .\scripts\bootstrap.ps1 doctor
 # 在本机编辑 .twinkle/env.json：选择独立数据库、端口与可信 Redis/MinIO 路径
 .\scripts\bootstrap.ps1 up --local-deps
+.\scripts\bootstrap.ps1 check
 ```
 
 ```sh
 sh scripts/bootstrap.sh configure --java-home /opt/jdk-25
 sh scripts/bootstrap.sh doctor
 sh scripts/bootstrap.sh up --local-deps
+sh scripts/bootstrap.sh check
 ```
 
 - `TWINKLE_JAVA_HOME`仅对工具子进程生效；doctor核对java、javac和Maven实际JVM，不能用PATH的Java25掩盖Maven17。
@@ -56,6 +64,8 @@ sh scripts/bootstrap.sh up --local-deps
 - `up`默认完整`mvn clean verify`；就绪需要本进程、数据库/迁移、管理员、流程及存储健康均通过。
 - 已验证产物重启可用`up --skip-build --local-deps`；旧配置、密码与数据不重置。
 - `stop`只停止身份确认的本工作区前后端，不删数据、不停其他应用或依赖。
+
+`check`默认仅匿名读取已启动实例；`check --authenticated`才使用本机配置登录/退出核验会话与分页，并可能产生正常登录审计，不执行业务CRUD。它不启动/停止服务、不跟随HTTP重定向，详见从零指南。已有受保护实例不要在原目录重复up/build/stop，使用单独隔离环境。
 
 默认前端5173，可用`--frontend-port`或`TWINKLE_FRONTEND_PORT`调整；后端由`TWINKLE_PORT`指定。前端通常是同级`twinkle-vue`，其他位置配置`TWINKLE_FRONTEND_DIR`。端口占用时失败关闭，不杀占用进程。
 

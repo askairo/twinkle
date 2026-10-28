@@ -50,7 +50,7 @@
         <angus.mail.version>2.0.4</angus.mail.version>
         <mysql.connector.j.version>9.7.0</mysql.connector.j.version>
         <springdoc.version>3.0.3</springdoc.version>
-        <!-- Spring AI 2.x targets Spring Boot 4; znder used 1.1.7 (Boot 3.5). -->
+
         <spring-ai.version>2.0.1</spring-ai.version>
     </properties>
 

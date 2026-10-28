@@ -2,6 +2,10 @@
 
 **Build something bright.** Java25 / Spring Boot4.0.7 / 固定Activiti9.1.0-alpha.98开发基线，独立配套Twinkle Vue；不用于生产发布。编码约定见AGENTS.md，初始化见initialization.md，矩阵见development-baseline.md。
 
+## 开始使用与扩展
+
+新电脑请按[从零启动](new-machine.md)配置独立开发环境，再用正式`check`检查实际运行目标；新模块按[业务接入](business-module.md)串联分层、迁移、权限、前端静态路由/标签和共享能力，不另造基础设施。文档/脚本单测不等于空机、Docker或生产认证，默认check不登录，带身份验证须显式选择。
+
 ## 模块
 
 | 模块 | 职责 |

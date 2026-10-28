@@ -20,7 +20,8 @@ test('invalid frontend ports fail before accessing files or stopping an owned pr
 
 test('isolated frontend port is honored, reused and never receives backend configuration', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'twinkle-front-port-'))
-  t.after(async () => { await stop(root, 'frontend'); await fs.rm(root, { recursive: true, force: true }) })
+  // Windows may release the stopped fixture's cwd slightly after process exit; retry only this owned temp tree.
+  t.after(async () => { await stop(root, 'frontend'); await fs.rm(root, { recursive: true, force: true, maxRetries: 6, retryDelay: 200 }) })
   const frontend = path.join(root, 'frontend')
   const identity = path.join(frontend, 'node_modules/vite/bin/vite.js')
   await fs.mkdir(path.dirname(identity), { recursive: true })

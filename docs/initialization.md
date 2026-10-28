@@ -1,6 +1,6 @@
 # Twinkle 初始化与运行
 
-> 固定Activiti9.1.0-alpha.98开发基线，不用于生产发布。矩阵见[development-baseline.md](development-baseline.md)。
+> 首次使用先读[新电脑从零启动](new-machine.md)，接业务读[模块指南](business-module.md)。固定Activiti9.1.0-alpha.98开发基线，不用于生产发布。矩阵见[development-baseline.md](development-baseline.md)。
 
 ## 1. 本地配置与工具链
 
@@ -33,7 +33,7 @@ Doctor不连接数据库，核对java/javac/Maven实际JVM。普通build/test和
 node scripts/twinkle.mjs up --local-deps
 ```
 
-提前准备独立MySQL9.7、专用库/账号、可信Redis/MinIO二进制；工具不自动安装MySQL、下载任意程序、注册服务或改远程机器。MinIO默认路径`.twinkle/bin/minio[.exe]`，也可在本地配置指定。
+直接使用Node入口前先在后端执行`npm ci`；PowerShell/Shell包装入口只在init/start/up时自动补装锁定依赖。提前准备独立MySQL9.7、专用库/账号、可信Redis/MinIO二进制；工具不自动安装MySQL、下载任意程序、注册服务或改远程机器。MinIO默认路径`.twinkle/bin/minio[.exe]`，也可在本地配置指定。
 
 本地依赖只管理回环地址。Redis认证失败且端口占用时拒绝，不改已有redis.conf或替换进程；MinIO启动前检查API和console端口。已可用服务不覆盖。MinIO健康检查不能代替最终私有桶认证；应用最终就绪还要通过存储健康。
 
@@ -64,6 +64,7 @@ MinIO容器端口由endpoint与console设置传入；已有TLS服务不由这个
 | 命令 | 含义 |
 | --- | --- |
 | doctor / configure / audit | 工具实际版本、幂等本地配置、路径/规则形式审计 |
+| check | 已运行回环实例的匿名健康/拒绝访问/API模型/前端代理检查；显式--authenticated才登录及核验会话/分页，不执行CRUD |
 | build / test | 项目JDK下完整clean verify / 单测，不自动连真实数据库 |
 | integration | `clean verify -Pcompatibility-it`，显式真实服务集成 |
 | init / up | 后端初始化 / 加前端；已验收产物可`--skip-build` |
@@ -78,6 +79,8 @@ npm run test:integration
 npm run verify:init
 npm run smoke
 ```
+
+`check --port <后端端口> --frontend-port <前端端口>`可匿名检查明确的本机实例，`--no-frontend`只检查后端。`--authenticated`要求目标端口与私有配置一致，凭据只能来自本机配置（可用`--config <文件>`选择），不接受密码参数，不绕过验证码；会产生正常登录审计/会话写入并只退出本次会话。开发检查依赖公开health/API文档，不用于改变生产安全策略。
 
 Java默认构建只运行单元测试；`compatibility-it`才显式启用真实IT，旧`boot4-spike-it`作为有效别名保留，不能因改名静默漏跑。测试在Spring刷新/Flyway前校验专用schema前缀、回环MySQL13384、Redis17379和MinIO19100；普通工作库/其他端点会被拒绝。不要关闭guard去测真实业务库。
 

@@ -15,8 +15,11 @@
 | V7__isolated_activiti_historic_json_metadata.sql | 项目补充：只转换历史json/longJson的Jackson类名，不改正文或Blob |
 | V8__application_multi_approver_inputs.sql | 申请的单人/会审/或审模式及规范账号列表，旧数据默认单人 |
 | V9__workflow_multi_approver_summary_capacity.sql | 既有流程当前审批人摘要扩容，容纳30人；不重复建投票表 |
+| V10__supplier_onboarding_foundation.sql | 供应商主表/联系人两张业务表、编号规则、状态字典和菜单 |
+| V11__supplier_workflow_roles.sql | 两个workflow_role业务审批角色占位，账号值由管理员显式配置 |
+| V12__supplier_creation_idempotency.sql | 供应商创建请求幂等字段/索引，防重复创建 |
 
-应用基础表 41 + 引擎表 25 + Flyway 历史表 1 = 67。组织根节点为 Twinkle，下设通用研发/运营示例部门，不包含原公司组织和人员。仅首次启动通过 Java 创建管理员及角色/岗位关系，SQL 不固化密码或密码散列。
+V1—V9的基础表41 + 引擎表25 + Flyway历史表1 = 67；V10新增两张业务表，当前V1—V12初始化合计69张表。组织根节点为 Twinkle，下设通用研发/运营示例部门，不包含原公司组织和人员。仅首次启动通过 Java 创建管理员及角色/岗位关系，SQL 不固化密码或密码散列。供应商审批账号不会自动生成；见[供应商配置](../docs/supplier-onboarding.md)和[从零启动](../docs/new-machine.md)。
 
 ## 非破坏性行为
 

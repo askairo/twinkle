@@ -7,13 +7,14 @@ import { createHash } from 'node:crypto'
 import { audit, configure, planProject, createProject } from './lib/scaffold.mjs'
 import { settings, redisPing, database, localDependencies, startBackend, startFrontend, stop, waitFor, requireFreePort, localMinioPorts } from './lib/runtime.mjs'
 import { toolInvocation as invocation, toolEnvironment, inspectToolchain, requireToolchain } from './lib/toolchain.mjs'
+import { checkRuntime } from './lib/check.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
 const command = args.shift() || 'help'
 const flags = new Map()
 for (let index = 0; index < args.length; index++) {
-  if (!args[index].startsWith('--')) throw new Error(`Unexpected argument: ${args[index]}`)
+  if (!args[index].startsWith('--')) throw new Error('Unexpected positional argument; use the documented options. Values are not printed.')
   const key = args[index].slice(2)
   const value = args[index + 1] && !args[index + 1].startsWith('--') ? args[++index] : true
   flags.set(key, value)
@@ -85,6 +86,29 @@ async function initialize() {
 try {
   switch (command) {
     case 'doctor': await doctor(); break
+    case 'check': {
+      const allowed = new Set(['port', 'frontend-port', 'config', 'authenticated', 'no-frontend', 'help'])
+      if ([...flags.keys()].some(key => !allowed.has(key))) throw new Error('Unsupported check option; use check --help. Values are not printed.')
+      for (const key of ['authenticated', 'no-frontend', 'help']) if (flags.has(key) && flags.get(key) !== true) throw new Error('Check switches do not accept values; use check --help.')
+      for (const key of ['port', 'frontend-port', 'config']) if (flags.has(key) && typeof flags.get(key) !== 'string') throw new Error('Check option requires a value; use check --help.')
+      if (flags.has('help')) {
+        console.log('check [--port 8080] [--frontend-port 5173] [--no-frontend] [--config <local-json>] [--authenticated]\nChecks existing loopback services only; no start/stop/CRUD. Default is anonymous; authenticated explicitly logs in and out and may write login audit records. Credentials are read locally, never from arguments. Authenticated port must match the configuration. Captcha/security settings are not changed.')
+        break
+      }
+      let config
+      if (flags.has('config')) {
+        try {
+          const local = JSON.parse((await fs.readFile(path.resolve(root, flags.get('config')), 'utf8')).replace(/^\uFEFF/, ''))
+          if (!local || typeof local !== 'object' || Array.isArray(local)) throw new Error('Invalid configuration')
+          config = { ...local, ...process.env }
+        } catch { throw new Error('Check local JSON configuration is unavailable or invalid; content is not printed.') }
+      } else config = await optionalEnvironment()
+      const result = await checkRuntime(config, { port: flags.get('port'), frontendPort: flags.get('frontend-port'),
+        noFrontend: flags.has('no-frontend'), authenticated: flags.has('authenticated') })
+      for (const name of result.checks) console.log(`PASS ${name}`)
+      console.log(`Runtime check passed: ${result.checks.length} checks; backend ${result.backendPort}; frontend ${result.frontendPort ?? 'not checked'}; authenticated=${result.authenticated}; business CRUD=false.`)
+      break
+    }
     case 'configure': {
       const result = await configure(root, { port: flags.get('port'), dbHost: flags.get('db-host'), dbPort: flags.get('db-port'), redisHost: flags.get('redis-host'), redisPort: flags.get('redis-port'), frontendPort: flags.get('frontend-port'), javaHome: flags.get('java-home') })
       console.log(result.created ? 'Created .twinkle/env.json with random local secrets. Review locally; do not share or commit.' : 'Existing .twinkle/env.json preserved; no values were changed.')
@@ -158,7 +182,7 @@ try {
       break
     }
     default:
-      console.log('Twinkle scaffold\n\nCommands: doctor | configure | audit | deps | deps-local | build | test | integration | init | start | frontend | up | stop\ncreate --name my-app --package com.example.app --target <new-path> [--dry-run]\n\nConfiguration: configure [--java-home <JDK25>] [--port 8080] [--frontend-port 5173] [--db-port 13306] [--redis-port 16379]\nNo reset command is provided. Existing databases and configuration are never deleted.')
+      console.log('Twinkle scaffold\n\nCommands: doctor | configure | check | audit | deps | deps-local | build | test | integration | init | start | frontend | up | stop\ncreate --name my-app --package com.example.app --target <new-path> [--dry-run]\n\nConfiguration: configure [--java-home <JDK25>] [--port 8080] [--frontend-port 5173] [--db-port 13306] [--redis-port 16379]\nNo reset command is provided. Existing databases and configuration are never deleted.')
   }
 } catch (error) {
   console.error(`[Twinkle] ${error.message}`)
