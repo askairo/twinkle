@@ -21,4 +21,6 @@ The combined migration is derived from upstream Apache-2.0 scripts, not claimed 
 
 `V7__isolated_activiti_historic_json_metadata.sql` is a Twinkle-owned compatibility supplement for historical JSON class metadata; it is **not** described as an unmodified official script or an upstream-published fix. Applied filenames/checksums are preserved.
 
-Flyway applies the scripts in order after the Twinkle foundation. Activiti automatic schema changes are disabled; engine version and schema scripts must be reviewed together when upgrading.
+`install.sql` and the byte-identical `db/install/B13__twinkle_install.sql` are consolidated installation forms derived from these Apache-2.0 engine scripts and the reviewed final engine structure. Indexes/foreign keys and current columns are integrated into CREATE TABLE, and initial schema metadata describes a fresh 9.1.1 schema. They are modified derivatives, not unmodified upstream files and not original Twinkle engine DDL. The same Apache-2.0 notice and license apply.
+
+Fresh databases execute the complete installation once. Existing managed development databases retain the ordered migration scripts and their original checksums. Activiti automatic schema changes are disabled; engine version and schema scripts must be reviewed together when upgrading.

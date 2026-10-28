@@ -51,7 +51,7 @@ MinIO容器端口由endpoint与console设置传入；已有TLS服务不由这个
 
 1. 校验适用JDK/编译器/Maven；旧JDK在启动依赖或写数据库前失败。
 2. 按显式`--local-deps`检查/准备本工作区依赖并认证；不杀占用者。
-3. 查询MySQL实际版本，9.7策略在任何CREATE之前检查；仅创建指定schema，非Flyway非空库拒绝接管。
+3. 查询MySQL实际版本，9.7策略在任何CREATE之前检查；仅创建指定schema，非Flyway非空库拒绝接管。空库一次执行完整安装资源（与 `database/install.sql` 一致），不逐个重放开发补丁；人工导入及官方baseline步骤见[完整安装说明](../database/README.md)。
 4. 默认完整`mvn clean verify`，不以旧target包或模块缓存假装新构建。
 5. 启动并核验本进程存活、HTTP健康、迁移、管理员和定义存在；MinIO仅创建缺失私有桶，不改既有策略/对象。
 6. 已有账号/密码/配置/数据/流程版本保留；没有reset/drop/repair默认命令。
@@ -92,6 +92,6 @@ Smoke和浏览器写入测试要求`_verify_`/`_accept_`库并核对实际运行
 node scripts/twinkle.mjs create --name my-app --package com.example.app --target <new-path> --dry-run
 ```
 
-实际生成先审计，不覆盖现有目录/源目录，不跟随符号链接，不复制`.git/.twinkle/node_modules/target`、环境文件或数据。Java与Velocity文本包引用、模块名、独立数据库/桶/缓存默认值被重写；新项目仍需配置独立服务、随机秘密与专属端口并重新验证。
+实际生成先审计，不覆盖现有目录/源目录，不跟随符号链接，不复制`.git/.twinkle/node_modules/target`、环境文件或数据。Java文本包引用、模块名、独立数据库/桶/缓存默认值被重写；新项目仍需配置独立服务、随机秘密与专属端口并重新验证。
 
 目前是从Twinkle模板派生后端项目；派生项目再次充当任意模板、全部业务生成模板、前后端成对生成、多平台与生产并非本轮承诺。

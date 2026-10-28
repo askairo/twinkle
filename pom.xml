@@ -39,7 +39,6 @@
         <oshi.version>6.5.0</oshi.version>
         <commons.io.version>2.13.0</commons.io.version>
         <poi.version>4.1.2</poi.version>
-        <velocity.version>2.3</velocity.version>
         <jwt.version>0.9.1</jwt.version>
         <!-- Lombok and test tooling follow Boot; logging aliases its managed version. -->
         <log4j.version>${log4j2.version}</log4j.version>
@@ -143,13 +142,6 @@
                 <groupId>org.apache.poi</groupId>
                 <artifactId>poi-ooxml</artifactId>
                 <version>${poi.version}</version>
-            </dependency>
-
-            <!-- velocity代码生成使用模板 -->
-            <dependency>
-                <groupId>org.apache.velocity</groupId>
-                <artifactId>velocity-engine-core</artifactId>
-                <version>${velocity.version}</version>
             </dependency>
 
             <!-- 阿里JSON解析器 -->
@@ -268,13 +260,6 @@
                 <version>${twinkle.version}</version>
             </dependency>
 
-            <!-- 代码生成-->
-            <dependency>
-                <groupId>com.twinkle</groupId>
-                <artifactId>twinkle-generator</artifactId>
-                <version>${twinkle.version}</version>
-            </dependency>
-
             <!-- 核心模块-->
             <dependency>
                 <groupId>com.twinkle</groupId>
@@ -332,7 +317,6 @@
         <module>twinkle-framework</module>
         <module>twinkle-system</module>
         <module>twinkle-quartz</module>
-        <module>twinkle-generator</module>
         <module>twinkle-common</module>
         <module>twinkle-activiti</module>
         <module>twinkle-biz</module>

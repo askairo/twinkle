@@ -67,13 +67,13 @@ test('generation excludes credentials, caches and git and rewrites Java paths', 
   assert.deepEqual(await listFiles(target), ['my-app-admin/src/main/java/org/example/app/App.java'.split('/').join(path.sep), 'pom.xml'])
 })
 
-test('generated defaults and Velocity package references are independent of the source project', async t => {
+test('generated defaults and Java package references are independent of the source project', async t => {
   const root = await fixture(t)
   const source = path.join(root, 'source')
   const generator = await fs.readFile(path.resolve(import.meta.dirname, '../lib/scaffold.mjs'), 'utf8')
   for (const [relative, text] of Object.entries({
     'scripts/lib/scaffold.mjs': generator,
-    'twinkle-generator/src/main/resources/vm/java/entity.java.vm': 'import com.twinkle.common.core.domain.BaseEntity;',
+    'twinkle-biz/src/main/java/com/twinkle/Fixture.java': 'package com.twinkle; import com.twinkle.common.core.domain.BaseEntity;',
     'twinkle-admin/src/main/resources/application.yml': 'spring:\n  application:\n    name: twinkle\n',
     'twinkle-admin/src/main/resources/application-scaffold.yml': 'twinkle:\n  name: Twinkle\nurl: ${TWINKLE_MYSQL_DATABASE:twinkle}\n',
     'twinkle-common/src/main/java/com/twinkle/Cache.java': 'String prefix="twinkle:cache:jackson3:v1::";'
@@ -91,18 +91,22 @@ test('generated defaults and Velocity package references are independent of the 
     assert.equal(config.TWINKLE_MYSQL_DATABASE, name.replaceAll('-', '_'))
     assert.equal(config.TWINKLE_STORAGE_BUCKET, `${name}-files`)
     assert.equal(config.TWINKLE_MINIO_ACCESS_KEY.length, 20)
-    const vm = await fs.readFile(path.join(target, `${name}-generator/src/main/resources/vm/java/entity.java.vm`), 'utf8')
-    assert.equal(vm, 'import org.example.amber.common.core.domain.BaseEntity;')
+    const java = await fs.readFile(path.join(target, `${name}-biz/src/main/java/org/example/amber/Fixture.java`), 'utf8')
+    assert.equal(java, 'package org.example.amber; import org.example.amber.common.core.domain.BaseEntity;')
     assert.match(await fs.readFile(path.join(target, `${name}-admin/src/main/resources/application.yml`), 'utf8'), new RegExp(`name: ${name}`))
     assert.equal((await fs.readFile(path.join(target, `${name}-common/src/main/java/org/example/amber/Cache.java`), 'utf8')).includes(`${name}:cache:jackson3:v1::`), true)
   }
 })
 
-test('Velocity resources are audited rather than silently copied as opaque bytes', async t => {
-  const root = await fixture(t)
-  const forbidden = ['com', String.fromCharCode(122, 110, 100, 101, 114)].join('.')
-  await fs.writeFile(path.join(root, 'entity.java.vm'), `import ${forbidden}.common.BaseEntity;`)
-  assert.deepEqual(await audit(root), [{ file: 'entity.java.vm', rule: 'brand-or-private-endpoint' }])
+test('retired templates cannot enter a derived project even if a local VM file remains', async t => {
+  const root = await fixture(t), source = path.join(root, 'source'), target = path.join(root, 'output')
+  await fs.mkdir(source)
+  await fs.writeFile(path.join(source, 'entity.java.vm'), 'retired local template')
+  await fs.writeFile(path.join(source, 'README.md'), 'current source')
+  assert.deepEqual(await listFiles(source), ['README.md'])
+  await createProject(await planProject(source, target, 'app', 'com.example'))
+  assert.deepEqual(await listFiles(target), ['README.md'])
+  await assert.rejects(fs.stat(path.join(target, 'entity.java.vm')), { code: 'ENOENT' })
 })
 
 test('generation never writes inside the source or into an existing target', async t => {

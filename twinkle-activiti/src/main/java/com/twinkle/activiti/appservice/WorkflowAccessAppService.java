@@ -33,7 +33,8 @@ public class WorkflowAccessAppService {
         || SecurityUtils.getUserId().equals(workflow.getApplicantId())
         || ProcessHelper.getHistoryService().createHistoricTaskInstanceQuery()
             .processInstanceId(workflow.getProcInstId()).taskAssignee(SecurityUtils.getUsername()).count() > 0;
-    var policies = readPolicies.orderedStream().filter(policy -> policy.model().equals(bizModel)).toList();
+    // 使用实际记录身份匹配策略，不能让数据库等价的请求别名跳过业务读授权。
+    var policies = readPolicies.orderedStream().filter(policy -> policy.model().equals(workflow.getBizModel())).toList();
     if (policies.size() > 1) throw new ServiceException("业务流程读授权配置重复，请联系管理员。", 403);
     if (!policies.isEmpty()) allowed = policies.getFirst().canRead(bizId);
     if (!allowed) throw new ServiceException("当前账号无权查看该流程。", 403);

@@ -13,7 +13,6 @@ import com.twinkle.web.controller.system.*;
 import com.twinkle.web.controller.monitor.*;
 import com.twinkle.quartz.controller.SysJobController;
 import com.twinkle.quartz.controller.SysJobLogController;
-import com.twinkle.generator.controller.GenController;
 import com.twinkle.activiti.controller.WorkflowController;
 import com.twinkle.common.controller.CommonAttachmentController;
 import com.twinkle.common.controller.ReportTaskController;
@@ -23,7 +22,6 @@ import io.swagger.v3.core.converter.AnnotatedType;
 import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.media.Schema;
 import java.lang.reflect.ParameterizedType;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
@@ -86,7 +84,7 @@ class PaginationFoundationContractTest {
     for (var type : List.of(SysConfigController.class, SysUserController.class, SysRoleController.class,
         SysDictDataController.class, SysDictTypeController.class, SysPostController.class, SysNoticeController.class,
         SysLogininforController.class, SysOperlogController.class, SysUserOnlineController.class,
-        SysJobController.class, SysJobLogController.class, GenController.class, WorkflowController.class,
+        SysJobController.class, SysJobLogController.class, WorkflowController.class,
         CommonAttachmentController.class, ReportTaskController.class, ApplicationController.class, SupplierController.class)) {
       for (var method : type.getDeclaredMethods()) if (method.getReturnType() == PageResult.class) {
         checked++;
@@ -96,7 +94,7 @@ class PaginationFoundationContractTest {
         assertNotEquals(Object.class, rows.getActualTypeArguments()[0]);
       }
     }
-    assertTrue(checked >= 24);
+    assertTrue(checked >= 21);
   }
 
   /** Swagger sees an actual rows array/model and a 64-bit total, not an untyped response. */
@@ -119,18 +117,6 @@ class PaginationFoundationContractTest {
     assertNull(entity.getCreateId()); assertNull(dto.getCreateId());
     entity.setCreateId(52L); dto.setUpdateId(53L);
     assertEquals(52L, entity.getCreateId()); assertEquals(53L, dto.getUpdateId());
-  }
-
-  /** Generated list/tab signatures follow the existing whole-container generic convention. */
-  @Test void workflowTemplatesUseListContainersForRows() throws Exception {
-    for (String name : List.of("applyController.java.vm", "processController.java.vm")) {
-      try (var input = getClass().getClassLoader().getResourceAsStream("vm/java/controller/" + name)) {
-        assertNotNull(input);
-        String source = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-        assertTrue(source.contains("PageResult<List<${ClassName}VO>> list"));
-        assertTrue(source.contains("PageResult<List<TabVO>> getTabs"));
-      }
-    }
   }
 
   /** Expose only the original paging-envelope helper for this pure fixture. */

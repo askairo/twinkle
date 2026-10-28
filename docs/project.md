@@ -16,11 +16,14 @@
 | twinkle-common | 通用模型、异常、上下文并发、文件/Excel 基础工具 |
 | twinkle-activiti | 统一审批、授权、历史目标筛选、流程定义管理 |
 | twinkle-quartz | 任务定义、执行与日志（内存调度器） |
-| twinkle-generator | 代码生成基础设施（全部模板规范仍需继续收敛） |
 | twinkle-mcp | Spring AI MCP Server：目录只读查询与待办统计（无消息发送） |
 | twinkle-biz | 通用申请示例、共享附件/导入导出/工作台扩展 |
 
 旧行业业务示例和含硬编码账号的演示入口已移出仓库，替换为 `com.twinkle.demo` 通用申请。新示例按 Controller -> AppService -> Service -> Mapper、DTO/Assembler/VO 落地。存量系统控制器仍需逐步统一，不能把规范文件更新当成全仓架构验收。
+
+## AI 业务接入
+
+业务生成器、生成API/配置UI与Velocity模板已退役，不属于运行工程。新增业务直接遵循[业务接入](business-module.md)、[最小CRUD形状](examples/minimal-crud.md)及AGENTS.md，以已验收供应商模块为真实分层/共享UI样例，按需裁剪，不整包复制审批、附件、导出。整项目派生CLI仍保留，与业务生成器不同。
 
 ## API响应
 
@@ -88,4 +91,4 @@
 
 Spring cache采用版本化Jackson3协议及按reader Bean的资源隔离；RedisTemplate会话/配置不统一改键。V7只补历史JSON类型元数据转换，正文/Blob不变。详见development-baseline.md。
 
-不自动安装系统服务或修改远程机器。生产、5.7数据搬迁、SQL/实体全面审计、旧Git历史与第三方许可、所有存量模板/接口、完整派生成对工程和跨平台验收仍单独完成；不把项目生成器的包名/模块重写通过当成全部业务模板规范化通过。
+不自动安装系统服务或修改远程机器。生产、5.7数据搬迁、SQL/实体全面审计、旧Git历史与第三方许可、所有存量接口、完整派生成对工程和跨平台验收仍单独完成；不把项目生成器的包名/模块重写通过当成全部派生业务验收通过。

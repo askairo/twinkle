@@ -19,4 +19,4 @@ All project models/templates with `@ExcelProperty` also use `@ExcelIgnoreUnannot
 
 ## Evidence boundaries
 
-Unit tests create and read real in-memory XLSX bytes for user-field whitelisting, text/integer/named dictionaries, updates/ambiguity, empty segments, dates and resource ownership. Representative ImportDTO/ExportVO/sub-domain Velocity outputs are compiled with the configured JDK25 and real Lombok. This is not certification of every generator template, numeric dictionary type, large-file workload, platform or optional cloud provider.
+Unit tests create and read real in-memory XLSX bytes for user-field whitelisting, text/integer/named dictionaries, updates/ambiguity, empty segments, dates and resource ownership. Business-specific Excel models use explicit column whitelists. The retired code-generation templates are no longer runtime resources or test targets. These tests are not certification of every numeric dictionary type, large-file workload, platform or optional cloud provider.

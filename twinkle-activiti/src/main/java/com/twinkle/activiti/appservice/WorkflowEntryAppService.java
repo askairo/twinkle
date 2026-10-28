@@ -76,6 +76,8 @@ public class WorkflowEntryAppService {
   @Transactional(rollbackFor = Exception.class)
   public void approval(ApprovalInfo2DTO dto) {
     if (workflows.lockApproval(dto.getBizModel(), dto.getBizId()) == null) throw new ServiceException("流程不存在，请刷新。");
+    var workflow = access.requireReadable(dto.getBizModel(), dto.getBizId());
+    dto.setBizModel(workflow.getBizModel());
     var task = access.requireTask(dto.getBizModel(), dto.getBizId(), dto.getTaskId());
     multi.snapshot(task.getProcessInstanceId());
     if (multi.isMulti(task) && (dto.getTaskId() == null || dto.getTaskId().isBlank())) throw new ServiceException("多人审批必须指定当前任务ID，请刷新待办后重试。", 409);
@@ -105,6 +107,7 @@ public class WorkflowEntryAppService {
     if (!SecurityUtils.isAdmin(SecurityUtils.getUserId()) && !SecurityUtils.getUserId().equals(workflow.getApplicantId())) {
       throw new ServiceException("只有申请人可作废该流程。");
     }
+    dto.setBizModel(workflow.getBizModel());
     factory.getService(dto.getBizModel()).invalid(dto);
   }
 
@@ -114,7 +117,8 @@ public class WorkflowEntryAppService {
    */
   @Transactional(rollbackFor = Exception.class)
   public void supplement(WorkflowApprovalRecordDTO dto) {
-    access.requireReadable(dto.getBizModel(), dto.getBizId());
+    Workflow workflow = access.requireReadable(dto.getBizModel(), dto.getBizId());
+    dto.setBizModel(workflow.getBizModel());
     factory.getService(dto.getBizModel()).supplement(dto);
   }
 }

@@ -106,7 +106,7 @@ node scripts/twinkle.mjs up
 node scripts/twinkle.mjs check
 ```
 
-`up`默认完整构建，再启动Flyway、缺失管理员/流程及前端。前端缺依赖时自动按lockfile安装；非同级路径须设置`TWINKLE_FRONTEND_DIR`。正式Flyway包含V1—V12、当前69表，**不要手工导入历史业务SQL**。
+`up`默认完整构建，再启动Flyway、缺失管理员/流程及前端。前端缺依赖时自动按lockfile安装；非同级路径须设置`TWINKLE_FRONTEND_DIR`。空库由Flyway一次执行完整安装脚本，最终67表（含Flyway历史表）；交付SQL见[完整安装](../database/README.md)，**不需要逐个执行开发补丁，也不要手工导入历史业务SQL**。
 
 打开本机`http://127.0.0.1:5173`（或配置前端端口），用本机配置的管理员登录；后端默认`http://127.0.0.1:8080`。如需开发者API文档，可打开后端`/swagger-ui.html`。
 

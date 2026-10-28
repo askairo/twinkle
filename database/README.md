@@ -1,50 +1,50 @@
-# Twinkle 数据库初始化
+# Twinkle 完整安装脚本
 
-## 唯一迁移入口
+面向首次使用者的交付文件是 [`install.sql`](install.sql)：**完整的最终表结构与必要种子**。不是开发补丁集合，不需要使用者依次修改表结构；不包含生成器表、生成器种子、旧JSON修补或手写Flyway历史。
 
-正式脚本位于 `twinkle-admin/src/main/resources/db/migration`，由 Flyway 按版本管理。不要手工创建 Flyway 历史行，不导入旧业务补丁，不重复手工执行 CREATE TABLE 脚本。
+目标：MySQL 9.7（已在9.7.4验证）、固定Activiti 9.1.0-alpha.98开发基线，不用于生产发布。
 
-| 文件 | 内容 |
-|---|---|
-| V1__twinkle_foundation.sql | 41 张基础表：人员、公司/部门树、岗位、角色关系、菜单、字典、配置、日志、任务、代码规则、生成器、文件与通用审批/申请等；只包含通用种子 |
-| V2__activiti_8_engine.sql | Activiti 8 官方 MySQL 引擎 DDL，17 张表 |
-| V3__activiti_8_history.sql | Activiti 8 官方 MySQL 历史 DDL，8 张表 |
-| V4__foundation_alignment.sql | 旧实体兼容列补齐，保留已有数据 |
-| V5__twinkle_workspace_menus.sql | 通用申请、流程定义、文件及显式引擎管理权限 |
-| V6__isolated_activiti_9_1_upgrade.sql | 固定官方升级步骤：列/索引、运行JSON类名及schema元数据升级到9.1.1 |
-| V7__isolated_activiti_historic_json_metadata.sql | 项目补充：只转换历史json/longJson的Jackson类名，不改正文或Blob |
-| V8__application_multi_approver_inputs.sql | 申请的单人/会审/或审模式及规范账号列表，旧数据默认单人 |
-| V9__workflow_multi_approver_summary_capacity.sql | 既有流程当前审批人摘要扩容，容纳30人；不重复建投票表 |
-| V10__supplier_onboarding_foundation.sql | 供应商主表/联系人两张业务表、编号规则、状态字典和菜单 |
-| V11__supplier_workflow_roles.sql | 两个workflow_role业务审批角色占位，账号值由管理员显式配置 |
-| V12__supplier_creation_idempotency.sql | 供应商创建请求幂等字段/索引，防重复创建 |
+## 推荐：由应用完成首次安装
 
-V1—V9的基础表41 + 引擎表25 + Flyway历史表1 = 67；V10新增两张业务表，当前V1—V12初始化合计69张表。组织根节点为 Twinkle，下设通用研发/运营示例部门，不包含原公司组织和人员。仅首次启动通过 Java 创建管理员及角色/岗位关系，SQL 不固化密码或密码散列。供应商审批账号不会自动生成；见[供应商配置](../docs/supplier-onboarding.md)和[从零启动](../docs/new-machine.md)。
+按[从零启动](../docs/new-machine.md)配置独立空库与秘密，然后使用正式 `up/init` 入口。空库由Flyway一次执行完整安装资源：
 
-## 非破坏性行为
+```text
+twinkle-admin/src/main/resources/db/install/B13__twinkle_install.sql
+```
 
-- 仅对配置的数据库执行 CREATE DATABASE IF NOT EXISTS；标识符经过校验。
-- 非空且没有 Flyway 历史的库拒绝接管，不自动 baseline、不清库。
-- `clean-disabled=true`，生产和开发均不提供默认 reset/drop。
-- Activiti 自动改表关闭；引擎版本升级必须同步审查官方 DDL。
-- 已应用的迁移不可修改、重命名或重新格式化。V6/V7保留原实验时文件名，以免已有验证历史失配；修复只能新增迁移。
-- V2/V3仍为8.0官方初始DDL，随后由V6升级；文件名含8不表示最终引擎仍是8。最终schema9.1.1与artifact9.1.0-alpha.98不同。
-- 项目JDK/实际MySQL9.7检查在CLI写入之前完成；不通过改Flyway历史或schema.version绕过兼容性。
+它与 `database/install.sql` 内容一致，有测试防止两份文件漂移。首次安装建立66张应用/引擎表，Flyway自行建立1张管理表，总计67张；重复启动不会重复安装。`13` 是当前结构版本标识，不是要求使用者执行前12份脚本。
 
-## 种子与管理员
+管理员账号/随机密码由本机配置提供并由应用初始化；SQL不固化人员、密码或密码hash。管理员已存在时不重置。通用申请和供应商流程由显式启用的应用初始化部署；角色审批账号须管理员自行配置，不虚构默认审批人。
 
-包含管理员角色、系统岗位、系统菜单/操作权限、基础字典、注册/验证码开关、Twinkle 品牌及申请状态字典。空字典返回空集合，不依赖虚构审批账号。
+## 可选：人工导入同一份完整SQL
 
-管理员 ID=1 与平台超级管理员判断保持一致。账号、随机初始密码来自本机 `TWINKLE_ADMIN_*`，BCrypt 后写入数据库；存在时不重置。初始化输出不会打印密码。
+仅用于**明确新建的空数据库**，不能用于已有数据库的覆盖、升级或重置。脚本不执行CREATE DATABASE、USE、DROP或已有数据清理。导入前核对实际主机、端口和空库，使用有界数据库账号；密码通过交互提示或受限本地配置提供。
 
-验证码开发种子默认关闭，注册默认关闭。生产部署需按安全策略开启验证码、配置访问控制与独立最小权限数据库账号，不应使用本机管理员连接作为生产应用账号。
+```sh
+mysql --host=<目标主机> --port=<目标端口> --user=<安装账号> --password --database=<新空库> --default-character-set=utf8mb4 < database/install.sql
+```
 
-## 版本与验收边界
+Windows PowerShell不支持上面的输入重定向语法时，可在MySQL客户端中对已核对的空库执行 `source database/install.sql`。不要使用 `--force` 忽略错误；MySQL DDL不能整体事务回滚，出现错误应停下检查，不继续覆盖或自动清库。
 
-当前是固定Activiti9.1.0-alpha.98开发基线，不用于生产发布。数据库目标MySQL9.7 LTS（已实测9.7.4），驱动9.7.0；不再把旧MySQL5.7启动成功当成兼容证明，实际历史查询需要窗口函数。
+人工导入后，尚未成为Flyway管理的库。先使用Flyway**官方baseline操作**登记结构版本13，再进入正常应用启动；不要手工插入历史行，也不要全局启用 `baseline-on-migrate`：
 
-已用自建旧8完成/在途/退回实例在9.7上演练真实V1—V5→V6/V7，验证密码/配置/定义/旧会话/变量/历史/续批与完整重启。JSON必须通过原生HistoryService验证ObjectNode/ArrayNode/longJson和VariableUpdate，不以普通审批成功代替。
+```sh
+# FLYWAY_URL、FLYWAY_USER、FLYWAY_PASSWORD由受限本地环境注入，不写进命令或Git。
+# FLYWAY_LOCATIONS指向本仓库的db/install和db/migration目录。
+flyway -baselineVersion=13 -baselineDescription="Twinkle complete installation" baseline
+flyway validate
+```
 
-该演练源/目标数据库均9.7，未认证真正5.7→9.7数据库搬迁。原3306/真实数据切换、备份/导入/回滚、其他数据库版本、Docker及生产必须单独授权和验收。派生项目使用新schema，不混用原项目数据/迁移历史。
+这个操作只能用于刚导入本文件且已核对完整性的新库；不能借此接管来源不明的非空库。普通用户优先使用上面的应用自动安装路线，无需另装Flyway CLI。现有CLI会继续拒绝未受管的非空库，不为人工导入旁路安全门禁。
 
-Activiti 官方脚本版权与许可见 THIRD-PARTY-NOTICES.md。测试不得读取或修改其他业务数据库。
+## 开发历史与对外安装分开
+
+`db/migration` 保留已应用迁移的原文件与checksum，供维护原有开发库。新库由完整安装资源起步，已有受管库不会执行完整安装去覆盖数据。不要把开发历史当成首次安装教程，也不要同时手工导入完整脚本并重放开发补丁。
+
+将来升级结构时，最终安装脚本继续表达当时的完整状态；已应用文件不改，已有环境的迁移单独管理。没有默认reset、repair、自动baseline或共享库清理操作。
+
+## 验证与许可
+
+本轮在全新本机隔离MySQL 9.7.4实例中执行了这份完整SQL，逐项对照最终结构：66张表、1051个字段、171条索引列记录、40个外键及种子一致。实际Flyway验证了空库一次完整安装、重复启动无新增迁移、已有开发库不被完整脚本覆盖，以及人工导入后的官方baseline接管。
+
+这不是生产、其他MySQL版本、跨平台或全部业务CRUD验收；没有连接共享验证库。Activiti引擎DDL是Apache-2.0上游派生内容，不伪称原创，详见[第三方说明](THIRD-PARTY-NOTICES.md)及[许可证](licenses/Apache-2.0.txt)。

@@ -93,7 +93,8 @@ spring:
     url: ${spring.datasource.druid.master.url}
     user: ${TWINKLE_MYSQL_USER:twinkle}
     password: ${TWINKLE_MYSQL_PASSWORD}
-    locations: classpath:db/migration
+    # Empty databases execute the complete installation once; managed databases keep their history.
+    locations: classpath:db/install,classpath:db/migration
     baseline-on-migrate: false
     validate-on-migrate: true
     clean-disabled: true

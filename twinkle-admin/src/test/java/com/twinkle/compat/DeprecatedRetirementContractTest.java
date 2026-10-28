@@ -28,6 +28,8 @@ class DeprecatedRetirementContractTest {
   @Test
   void retiredClassesAreAbsent() {
     for (String name : List.of(
+        "com.twinkle.common.util.BizPriceUtils",
+        "com.twinkle.common.util.StringSimilarityUtil",
         "com.twinkle.common.async.AsyncManager",
         "com.twinkle.common.utils.concurrent.AsyncTaskExecutor",
         "com.twinkle.common.utils.concurrent.AsyncSecurityExecutor",

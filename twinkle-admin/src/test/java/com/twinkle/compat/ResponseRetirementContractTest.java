@@ -7,10 +7,6 @@ import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.file.FileUploadUtils;
-import com.twinkle.generator.controller.GenController;
-import com.twinkle.generator.domain.GenTable;
-import com.twinkle.generator.domain.assembler.GenResponseAssembler;
-import com.twinkle.generator.service.IGenTableService;
 import com.twinkle.web.controller.common.CommonController;
 import com.twinkle.web.domain.assembler.CacheInfoAssembler;
 import com.twinkle.web.domain.assembler.LocalUploadAssembler;
@@ -18,17 +14,14 @@ import com.twinkle.web.domain.vo.CacheInfoVO;
 import com.twinkle.web.domain.vo.LocalUploadResponse;
 import com.twinkle.web.domain.vo.LocalUploadsResponse;
 import com.twinkle.framework.web.exception.GlobalExceptionHandler;
-import io.swagger.v3.core.converter.AnnotatedType;
 import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.media.Schema;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Properties;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.util.ReflectionTestUtils;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Retirement and the remaining special payloads; no actual uploads, Redis, SQL or code generation. */
@@ -104,30 +97,6 @@ class ResponseRetirementContractTest {
     assertEquals("007", tree.get("commandStats").get(0).get("value").asString());
     commands.setProperty("cmdstat_fixture", "unknown-format");
     assertTrue(json.valueToTree(CacheInfoAssembler.view(info, commands, null)).get("commandStats").get(0).get("value").isNull());
-  }
-
-  /** Generator detail fields stay inside data rather than becoming arbitrary response extensions. */
-  @Test void generatorConfigurationHasExplicitInfoRowsAndTables() {
-    var table = new GenTable(); table.setTableName("fixture_table");
-    var value = ApiResult.success(GenResponseAssembler.info(table, List.of(), List.of()));
-    var tree = json.valueToTree(value);
-    assertEquals("fixture_table", tree.get("data").get("info").get("tableName").asString());
-    assertTrue(tree.get("data").get("rows").isArray());
-    assertTrue(tree.get("data").get("tables").isArray());
-    assertFalse(tree.has("info"));
-  }
-
-  /** Preview really is a template-path-to-text dictionary, not Map<String,Object> metadata. */
-  @Test void generatorPreviewKeepsItsDynamicStringMap() throws Exception {
-    var service = mock(IGenTableService.class);
-    var controller = new GenController();
-    ReflectionTestUtils.setField(controller, "genTableService", service);
-    when(service.previewCode(42L)).thenReturn(Map.of("java/Fixture.java", "fixture source"));
-    assertEquals("fixture source", json.valueToTree(controller.preview(42L)).get("data").get("java/Fixture.java").asString());
-    Schema<?> schema = ModelConverters.getInstance().resolveAsResolvedSchema(new AnnotatedType(
-        GenController.class.getMethod("preview", Long.class).getGenericReturnType())).schema;
-    var values = (Schema<?>) schema.getProperties().get("data").getAdditionalProperties();
-    assertEquals("string", values.getType());
   }
 
   /** Named success payloads expose their actual fields, including dynamic metrics only at its proper leaf. */

@@ -3,8 +3,8 @@ import path from 'node:path'
 import { randomBytes, createHash } from 'node:crypto'
 
 export const excludedNames = new Set(['.git', '.idea', '.vscode', '.twinkle', 'node_modules', 'target', 'dist', 'logs', 'tools', 'bin'])
-const excluded = name => excludedNames.has(name) || name.startsWith('.tmp') || name === '.env' || (name.startsWith('.env.') && name !== '.env.example') || /\.(log|class|jar|zip|xlsx|pdf)$/i.test(name)
-const textExtensions = new Set(['.java', '.xml', '.yml', '.yaml', '.properties', '.sql', '.md', '.json', '.mjs', '.ts', '.vue', '.css', '.html', '.txt', '.ps1', '.sh', '.svg', '.bpmn', '.vm'])
+const excluded = name => excludedNames.has(name) || name.startsWith('.tmp') || name === '.env' || (name.startsWith('.env.') && name !== '.env.example') || /\.(log|class|jar|zip|xlsx|pdf|vm)$/i.test(name)
+const textExtensions = new Set(['.java', '.xml', '.yml', '.yaml', '.properties', '.sql', '.md', '.json', '.mjs', '.ts', '.vue', '.css', '.html', '.txt', '.ps1', '.sh', '.svg', '.bpmn'])
 
 /** Validate template parameters before touching the output directory. */
 export function validateIdentity(name, packageName) {

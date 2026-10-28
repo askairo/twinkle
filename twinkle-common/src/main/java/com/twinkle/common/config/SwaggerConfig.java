@@ -77,12 +77,4 @@ public class SwaggerConfig {
         .build();
   }
 
-  @Bean
-  public GroupedOpenApi generatorGroup() {
-    return GroupedOpenApi.builder()
-        .group("代码生成")
-        .packagesToScan("com.twinkle.generator.controller")
-        .pathsToMatch("/**")
-        .build();
-  }
 }

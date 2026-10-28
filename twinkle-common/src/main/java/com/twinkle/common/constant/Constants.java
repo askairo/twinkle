@@ -52,7 +52,6 @@ public class Constants {
     "org.springframework",
     "org.apache",
     "com.twinkle.common.utils.file",
-    "com.twinkle.common.config",
-    "com.twinkle.generator"
+    "com.twinkle.common.config"
   };
 }

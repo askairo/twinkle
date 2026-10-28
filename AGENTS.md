@@ -14,6 +14,14 @@ Twinkle 是 Java 25 / Spring Boot 4.0.7 的通用后端脚手架，不是行业 
 - 禁止在业务层使用 BeanUtils/BeanUtil.copyProperties 或散落手写映射。
 - 包结构：`com.twinkle.<module>/{controller,appservice,service/impl,mapper,domain/{dto,vo,assembler},config}`。
 
+## AI 接入与样例
+
+- 业务代码由 AI/开发者依据本规范与 `docs/business-module.md` 实现；不恢复 Generator、Velocity/.vm、生成 API 或配置 UI，也不维护另一套模板规范。
+- 真实样例按需阅读：供应商的 Controller/AppService/Assembler/Entity Service 与前端共享列表/抽屉；最小 CRUD 形状见 `docs/examples/minimal-crud.md`。样例不是整包复制许可，普通 CRUD 不引入审批、附件、导出、幂等或额外 Maven 模块。
+- 开始实现前明确字段、写入契约、可见范围和权限；只有明确需要时接共享能力。不得凭样例虚构已部署流程、审批账号、角色授权或业务状态。
+- 新接口必须具名 DTO/VO、完整响应泛型，分页转换保留 PageHelper total；AppService 对跨入口可调用的业务操作仍校验权限/归属。前端静态注册且复用共享 request、列表/分页/抽屉与工作区脏忙保护。
+- 新模块不得依赖模板替换后的“编译通过”自证业务正确；按改动验证真实调用路径、拒绝路径和事务边界。只改文档/退役入口不要求另造业务接入项目。
+
 ## 编码与数据
 
 - 一个方法只负责业务规则或流程编排；复杂方法拆分，不新增无需求的抽象、依赖或兼容层。
@@ -47,6 +55,7 @@ Twinkle 是 Java 25 / Spring Boot 4.0.7 的通用后端脚手架，不是行业 
 - 本地存储默认可用；云存储可选，未配置不能阻断基础启动。
 - 工具链检查必须核对实际 Java/javac/Maven JVM；只在子进程对齐项目 JDK25，不改系统环境。开发数据库为 MySQL9.7，不能覆盖旧3306或复用旧版本Docker卷。
 - 不重命名或编辑任何已应用迁移；V1—V9为原交付基线，后续已应用增量也必须保持checksum，新增修复用下一版本迁移。原生 JSON 历史值可读是独立门禁，不能由普通审批接口成功代替。
+- 对外首次安装交付完整定稿的 `database/install.sql`，与 `db/install` 中完整安装资源保持一致；新空库只执行完整安装，不要求用户逐个打开发补丁。本机已有库的增量维护与最终安装脚本分开；验证使用准备交付的同一份SQL及新隔离空库，不从本机业务数据dump交付。
 - 初始化不得覆盖已有配置或删除数据库；重置必须单独明确授权。
 - 新项目生成不复制 .git、缓存、日志、node_modules、target、本地配置和历史业务 SQL。
 
