@@ -28,4 +28,8 @@ public interface IReportTaskService extends IService<ReportTask> {
    * @return 该用户尚未结束的任务数
    */
   long activeCount(Long ownerId);
+  /**
+   * @return 未删除且仍处于 WAITING/RUNNING 的任务（启动收口扫描用）
+   */
+  List<ReportTask> listStuck();
 }

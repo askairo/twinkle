@@ -131,6 +131,31 @@ public class ReportTaskAppService {
   }
 
   /**
+   * 应用启动时将残留 WAITING/RUNNING 收成 FAIL；不自动重试、不伪造 SUCCESS。
+   * CAS transition 因状态已变失败则跳过并记日志，避免误杀已完成任务。
+   * @return 成功收口的任务数
+   */
+  public int failInterruptedOnStartup() {
+    var stuck=reportTaskService.listStuck();
+    int closed=0;
+    for(ReportTask task:stuck) {
+      task.setStatus("FAIL");task.setFileId(null);task.setRemark(ReportTaskAssembler.INTERRUPTED_CLOSE_MESSAGE);
+      try {
+        if(reportTaskService.transition(task,List.of("WAITING","RUNNING"))) {
+          closed++;
+          log.info("[report] interrupted task closed on startup, taskId={}",task.getId());
+        } else {
+          log.info("[report] interrupted close skipped (state changed), taskId={}",task.getId());
+        }
+      } catch(Exception persistence) {
+        log.warn("[report] interrupted close failed, taskId={}, type={}",task.getId(),persistence.getClass().getSimpleName());
+      }
+    }
+    if(closed>0)log.info("[report] interrupted close finished, closed={}",closed);
+    return closed;
+  }
+
+  /**
    * @param task 已创建任务
    * @param elapsed 耗时毫秒
    * @param error 原因只写类型，不向用户/日志泄露SQL、凭据或签名

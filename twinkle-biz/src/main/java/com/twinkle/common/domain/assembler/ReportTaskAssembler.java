@@ -12,6 +12,8 @@ import java.util.UUID;
 
 /** 报表任务与边界视图的纯白名单转换。 */
 public final class ReportTaskAssembler {
+  /** 启动收口写入的固定失败说明；视图据此区分普通导出失败，不含 SQL/凭据/堆栈。 */
+  public static final String INTERRUPTED_CLOSE_MESSAGE = "上次进程异常退出，任务已自动结束；请重新导出。";
   /** 禁止实例化。 */
   private ReportTaskAssembler() {}
 
@@ -45,7 +47,7 @@ public final class ReportTaskAssembler {
   public static ReportTaskVO view(ReportTask task) {
     var view=new ReportTaskVO();view.setId(task.getId().toString());view.setReportNum(task.getReportNum());view.setReportName(task.getReportName());view.setBizModel(task.getBizModel());
     view.setStatus(task.getStatus());view.setFileName(task.getFileName());view.setFileType(task.getFileType());view.setTc(task.getTc());view.setCreateTime(task.getCreateTime());view.setCreateName(task.getCreateName());
-    if("FAIL".equals(task.getStatus()))view.setFailureMessage("导出失败，请缩小筛选后重新导出；持续失败请联系管理员。");return view;
+    if("FAIL".equals(task.getStatus()))view.setFailureMessage(INTERRUPTED_CLOSE_MESSAGE.equals(task.getRemark())?INTERRUPTED_CLOSE_MESSAGE:"导出失败，请缩小筛选后重新导出；持续失败请联系管理员。");return view;
   }
 
   /**

@@ -8,6 +8,7 @@ import com.twinkle.common.appservice.*;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.domain.*;
+import com.twinkle.common.domain.assembler.ReportTaskAssembler;
 import com.twinkle.common.domain.DTO.ReportTaskQueryDTO;
 import com.twinkle.common.service.IReportTaskService;
 import com.twinkle.common.exception.ServiceException;
@@ -54,4 +55,45 @@ class ReportExportContractTest {
   @Test void ownerGetsShortLivedLink(){when(tasks.getById(42L)).thenReturn(task());when(files.url("fixture.xlsx")).thenReturn("http://localhost/generated.xlsx");var result=new ExportCenterAppService(tasks,files).download(42L);assertEquals(60,result.expiresInSeconds());assertEquals("fixture.xlsx",result.fileName());verify(files).url("fixture.xlsx");}
   /** Even root lists are forcibly filtered to its own identity and retain database total. */
   @Test void listAlwaysOwnsAndPreservesPagination(){login(1,"*:*:*");var page=new Page<ReportTask>(1,10);page.setTotal(87);page.add(task());when(tasks.owned(any())).thenAnswer(call->{assertEquals(1L,((ReportTaskFilter)call.getArgument(0)).getOwnerId());return page;});var result=new ExportCenterAppService(tasks,files).list(new ReportTaskQueryDTO());assertInstanceOf(Page.class,result);assertEquals(87,((Page<?>)result).getTotal());assertEquals("42",result.getFirst().getId());}
+
+  /** Startup closes residual WAITING/RUNNING into FAIL with a non-sensitive interrupt remark. */
+  @Test void startupClosesStuckWaitingAndRunning(){
+    var waiting=new ReportTask();waiting.setId(1L);waiting.setCreateId(9L);waiting.setIsDel(0);waiting.setStatus("WAITING");
+    var running=new ReportTask();running.setId(2L);running.setCreateId(9L);running.setIsDel(0);running.setStatus("RUNNING");
+    when(tasks.listStuck()).thenReturn(List.of(waiting,running));
+    doAnswer(call->{
+      ReportTask t=call.getArgument(0);
+      assertEquals("FAIL",t.getStatus());
+      assertNull(t.getFileId());
+      assertEquals(ReportTaskAssembler.INTERRUPTED_CLOSE_MESSAGE,t.getRemark());
+      String remark=t.getRemark().toLowerCase();
+      assertFalse(remark.contains("sql"));assertFalse(remark.contains("password"));assertFalse(remark.contains("exception"));assertFalse(remark.contains("stack"));
+      @SuppressWarnings("unchecked") List<String> expected=(List<String>)call.getArgument(1);
+      assertEquals(List.of("WAITING","RUNNING"),expected);
+      return true;
+    }).when(tasks).transition(any(),anyList());
+    assertEquals(2,new ReportTaskAppService(tasks,excel).failInterruptedOnStartup());
+    verify(tasks,times(2)).transition(any(),eq(List.of("WAITING","RUNNING")));
+  }
+  /** CAS loss (task already finished) is skipped and does not throw or count as closed. */
+  @Test void startupSkipsWhenTransitionLosesRace(){
+    var stuck=new ReportTask();stuck.setId(3L);stuck.setCreateId(9L);stuck.setIsDel(0);stuck.setStatus("RUNNING");
+    when(tasks.listStuck()).thenReturn(List.of(stuck));
+    doReturn(false).when(tasks).transition(any(),anyList());
+    assertEquals(0,new ReportTaskAppService(tasks,excel).failInterruptedOnStartup());
+  }
+  /** Terminal SUCCESS/FAIL are outside listStuck; empty scan leaves them untouched. */
+  @Test void startupLeavesTerminalsUntouchedWhenNothingStuck(){
+    when(tasks.listStuck()).thenReturn(List.of());
+    assertEquals(0,new ReportTaskAppService(tasks,excel).failInterruptedOnStartup());
+    verify(tasks,never()).transition(any(),anyList());
+  }
+  /** Export-center failure copy distinguishes interrupt close from ordinary export failure. */
+  @Test void interruptedFailureMessageDiffersFromOrdinary(){
+    var interrupted=task();interrupted.setStatus("FAIL");interrupted.setFileId(null);interrupted.setRemark(ReportTaskAssembler.INTERRUPTED_CLOSE_MESSAGE);
+    var ordinary=task();ordinary.setStatus("FAIL");ordinary.setFileId(null);ordinary.setRemark("导出失败，请缩小筛选后重试。");
+    assertEquals(ReportTaskAssembler.INTERRUPTED_CLOSE_MESSAGE,ReportTaskAssembler.view(interrupted).getFailureMessage());
+    assertEquals("导出失败，请缩小筛选后重新导出；持续失败请联系管理员。",ReportTaskAssembler.view(ordinary).getFailureMessage());
+    assertFalse(ReportTaskAssembler.view(interrupted).getFailureMessage().toLowerCase().contains("sql"));
+  }
 }

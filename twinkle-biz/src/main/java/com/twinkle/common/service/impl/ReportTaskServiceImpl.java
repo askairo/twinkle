@@ -36,6 +36,10 @@ public class ReportTaskServiceImpl extends ServiceImpl<ReportTaskMapper,ReportTa
    */
   @Override public long activeCount(Long ownerId) { return lambdaQuery().eq(ReportTask::getIsDel,0).eq(ReportTask::getCreateId,ownerId).in(ReportTask::getStatus,List.of("WAITING","RUNNING")).count(); }
   /**
+   * @return 未删除且状态仍为 WAITING/RUNNING 的任务
+   */
+  @Override public List<ReportTask> listStuck() { return lambdaQuery().eq(ReportTask::getIsDel,0).in(ReportTask::getStatus,List.of("WAITING","RUNNING")).list(); }
+  /**
    * @param task 当前任务ID、归属和新状态
    * @param expected 允许的原状态
    * @return CAS是否成功；独立提交以兼容事务提交后调度失败的记录
