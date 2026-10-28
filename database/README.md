@@ -9,10 +9,10 @@
 按[从零启动](../docs/new-machine.md)配置独立空库与秘密，然后使用正式 `up/init` 入口。空库由Flyway一次执行完整安装资源：
 
 ```text
-twinkle-admin/src/main/resources/db/install/B13__twinkle_install.sql
+twinkle-admin/src/main/resources/db/install/B14__twinkle_install.sql
 ```
 
-它与 `database/install.sql` 内容一致，有测试防止两份文件漂移。首次安装建立66张应用/引擎表，Flyway自行建立1张管理表，总计67张；重复启动不会重复安装。`13` 是当前结构版本标识，不是要求使用者执行前12份脚本。
+它与 `database/install.sql` 内容一致，包含备忘（Memo）结构及菜单，有测试防止两份文件漂移。首次安装建立67张应用/引擎表，Flyway自行建立1张管理表，总计68张；重复启动不会重复安装。`14` 是当前结构版本标识，不是要求使用者执行前13份脚本。
 
 管理员账号/随机密码由本机配置提供并由应用初始化；SQL不固化人员、密码或密码hash。管理员已存在时不重置。通用申请和供应商流程由显式启用的应用初始化部署；角色审批账号须管理员自行配置，不虚构默认审批人。
 
@@ -26,12 +26,12 @@ mysql --host=<目标主机> --port=<目标端口> --user=<安装账号> --passwo
 
 Windows PowerShell不支持上面的输入重定向语法时，可在MySQL客户端中对已核对的空库执行 `source database/install.sql`。不要使用 `--force` 忽略错误；MySQL DDL不能整体事务回滚，出现错误应停下检查，不继续覆盖或自动清库。
 
-人工导入后，尚未成为Flyway管理的库。先使用Flyway**官方baseline操作**登记结构版本13，再进入正常应用启动；不要手工插入历史行，也不要全局启用 `baseline-on-migrate`：
+人工导入后，尚未成为Flyway管理的库。先使用Flyway**官方baseline操作**登记结构版本14，再进入正常应用启动；不要手工插入历史行，也不要全局启用 `baseline-on-migrate`：
 
 ```sh
 # FLYWAY_URL、FLYWAY_USER、FLYWAY_PASSWORD由受限本地环境注入，不写进命令或Git。
 # FLYWAY_LOCATIONS指向本仓库的db/install和db/migration目录。
-flyway -baselineVersion=13 -baselineDescription="Twinkle complete installation" baseline
+flyway -baselineVersion=14 -baselineDescription="Twinkle complete installation" baseline
 flyway validate
 ```
 
@@ -41,10 +41,25 @@ flyway validate
 
 `db/migration` 保留已应用迁移的原文件与checksum，供维护原有开发库。新库由完整安装资源起步，已有受管库不会执行完整安装去覆盖数据。不要把开发历史当成首次安装教程，也不要同时手工导入完整脚本并重放开发补丁。
 
-将来升级结构时，最终安装脚本继续表达当时的完整状态；已应用文件不改，已有环境的迁移单独管理。没有默认reset、repair、自动baseline或共享库清理操作。
+将来升级结构时，最终安装脚本继续表达当时的完整状态，并用与所含最高迁移版本对应的新 `B<版本>` 资源承接。已执行的旧完整快照也须冻结原内容；当前Flyway的baseline校验不会自动拦截快照改写，不能替代文件hash回归。不能覆盖或重命名；B13保留原内容，新B14包含Memo/V14。新空库只执行B14；旧B13或V1—V13库通过原V14升级，已完成V14的库不重放。不能把新结构写回B13，再让V14重复建表，也不能用 `IF NOT EXISTS` 或repair掩盖问题。没有默认reset、repair、自动baseline或共享库清理操作。
 
 ## 验证与许可
 
-本轮在全新本机隔离MySQL 9.7.4实例中执行了这份完整SQL，逐项对照最终结构：66张表、1051个字段、171条索引列记录、40个外键及种子一致。实际Flyway验证了空库一次完整安装、重复启动无新增迁移、已有开发库不被完整脚本覆盖，以及人工导入后的官方baseline接管。
+安装回归位于admin的显式 `InstallSnapshotIT`，不启动Spring，只有核对实际datadir的独占临时MySQL 9.7实例才能运行。7项真实MySQL/Flyway用例覆盖错误B13重放复现、baseline校验不拦截快照改写的实际行为、新空库仅B14、旧B13/V13升级、已完成V14不覆盖、结构/种子等价、人工导入官方baseline14及重复执行。普通单测和常规compatibility-it不会连接这个专用实例；默认完整安装与手工导入使用同一份SQL。
+
+显式运行前，先自行准备本任务新建的独占MySQL9.7数据目录与空闲回环端口，不连接共享开发实例。仅给验证子进程注入以下环境变量，密码不写进命令/Git：
+
+| 变量 | 含义 |
+| --- | --- |
+| `TWINKLE_INSTALL_SNAPSHOT_OPT_IN` | 明确设置为 `owned-mysql97` |
+| `TWINKLE_INSTALL_SNAPSHOT_JDBC` | `jdbc:mysql://127.0.0.1:<动态端口>`，不含账号/密码或数据库路径 |
+| `TWINKLE_INSTALL_SNAPSHOT_DATADIR` | 当前工作区 `.twinkle/install-snapshot-verify/mysql-<唯一标识>` 下的新datadir，必须匹配服务器实际值 |
+| `TWINKLE_INSTALL_SNAPSHOT_USER/PASSWORD` | 此临时实例的专用凭据，需能创建本测试的合成schema，不复用应用/共享库凭据 |
+
+```sh
+mvn -pl twinkle-admin -am verify -Pinstall-snapshot-it -Dtest=CodeGenerationRetirementTest -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+用例只新建 `twinkle_install_verify_*` schema，不清库、不repair、不启动应用；验证后正常停止本任务临时mysqld。此profile与现有真实业务兼容性测试分离，缺少显式隔离配置时直接拒绝，不静默跳过。
 
 这不是生产、其他MySQL版本、跨平台或全部业务CRUD验收；没有连接共享验证库。Activiti引擎DDL是Apache-2.0上游派生内容，不伪称原创，详见[第三方说明](THIRD-PARTY-NOTICES.md)及[许可证](licenses/Apache-2.0.txt)。

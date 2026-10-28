@@ -121,6 +121,8 @@
                 <configuration>
                     <skipITs>${skipITs}</skipITs>
                     <failIfNoTests>true</failIfNoTests>
+                    <!-- Uses a separate owned mysqld, never the normal compatibility environment. -->
+                    <excludes><exclude>**/InstallSnapshotIT.java</exclude></excludes>
                 </configuration>
                 <executions>
                     <execution>
@@ -133,6 +135,18 @@
     </build>
 
     <profiles>
+        <profile>
+            <id>install-snapshot-it</id>
+            <properties><skipITs>false</skipITs></properties>
+            <build><plugins><plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <includes combine.self="override"><include>**/InstallSnapshotIT.java</include></includes>
+                    <excludes combine.self="override"/>
+                </configuration>
+            </plugin></plugins></build>
+        </profile>
         <profile>
             <id>compatibility-it</id>
             <properties><skipITs>false</skipITs></properties>

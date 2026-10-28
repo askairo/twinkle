@@ -22,7 +22,7 @@ test('runtime module graph and shippable files exclude business generation', asy
 test('already-applied migrations retain HEAD content apart from checkout line endings', async () => {
   for (const file of await fs.readdir(path.join(root, migrationDir))) {
     const version = Number(file.match(/^V(\d+)__/)?.[1])
-    if (!(version >= 1 && version <= 12)) continue
+    if (!(version >= 1 && version <= 14)) continue
     const relative = `${migrationDir}/${file}`
     const original = spawnSync('git', ['show', `HEAD:${relative}`], { cwd: root })
     assert.equal(original.status, 0, relative)
@@ -41,7 +41,7 @@ test('new initialization ends without generation tables and cleanup targets only
     for (const [, action, table] of events) action.toUpperCase().startsWith('CREATE') ? tables.add(table.toLowerCase()) : tables.delete(table.toLowerCase())
   }
   assert.ok(!tables.has('gen_table')); assert.ok(!tables.has('gen_table_column'))
-  assert.equal(tables.size, 66, 'Flyway adds its own history table as the 67th table')
+  assert.equal(tables.size, 67, 'Flyway adds its own history table as the 68th table')
   const cleanup = await fs.readFile(path.join(root, migrationDir, 'V13__retire_code_generation.sql'), 'utf8')
   assert.deepEqual([...cleanup.matchAll(/DROP TABLE IF EXISTS (\w+)/g)].map(match => match[1]), ['gen_table_column', 'gen_table'])
   assert.match(cleanup, /DELETE rm FROM sys_role_menu rm[\s\S]*JOIN sys_menu/)

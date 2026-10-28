@@ -48,10 +48,10 @@ test('malformed local check config never leaks parser excerpts',async t=>{
 
 test('onboarding and business guides document actual contracts and one complete installation',async()=>{
   const guide=await fs.readFile(path.join(repo,'docs/new-machine.md'),'utf8'),business=await fs.readFile(path.join(repo,'docs/business-module.md'),'utf8');
-  assert.match(guide,/npm ci/);assert.match(guide,/check --authenticated/);assert.match(guide,/尚未完成新电脑/);assert.match(guide,/不重复`deps`/);
+  assert.match(guide,/npm ci/);assert.match(guide,/check --authenticated/);assert.match(guide,/非空机认证/);assert.match(guide,/不重复`deps`/);
   assert.match(business,/PageResult<List<RowVO>>/);assert.match(business,/Controller → AppService → Service → Mapper/);assert.match(business,/src\/features\/workspace\/model.ts/);
   const db=await fs.readFile(path.join(repo,'database/README.md'),'utf8');
-  assert.match(db,/install\.sql/);assert.match(db,/B13__twinkle_install\.sql/);
+  assert.match(db,/install\.sql/);assert.match(db,/B14__twinkle_install\.sql/);
   assert.match(db,/完整的最终表结构与必要种子/);assert.match(db,/已有受管库不会执行完整安装/);
   assert.doesNotMatch(db,/\| V\d+__/);
 });

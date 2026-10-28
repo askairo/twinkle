@@ -2,10 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const delivery = await fs.readFile(path.join(root, 'database/install.sql'))
-const resource = await fs.readFile(path.join(root, 'twinkle-admin/src/main/resources/db/install/B13__twinkle_install.sql'))
+const resource = await fs.readFile(path.join(root, 'twinkle-admin/src/main/resources/db/install/B14__twinkle_install.sql'))
 const sql = delivery.toString('utf8')
 
 test('the SQL delivered to users and the automatic complete installation are identical', () => {
@@ -14,8 +15,9 @@ test('the SQL delivered to users and the automatic complete installation are ide
 
 test('complete installation creates final structure directly without generation or patch replay', () => {
   const tables = [...sql.matchAll(/^CREATE TABLE `([^`]+)`/gm)].map(match => match[1])
-  assert.equal(tables.length, 66)
-  assert.equal(new Set(tables.map(name => name.toLowerCase())).size, 66)
+  assert.equal(tables.length, 67)
+  assert.equal(new Set(tables.map(name => name.toLowerCase())).size, 67)
+  assert.ok(tables.includes('biz_memo'))
   assert.ok(!tables.some(name => name.startsWith('gen_')))
   assert.doesNotMatch(sql, /^\s*(?:ALTER\s+TABLE|DROP\s+|DELETE\s+|UPDATE\s+|PREPARE\s+|CREATE\s+DATABASE|USE\s+)/gmi)
   assert.doesNotMatch(sql, /gen_table|tool:gen:|V\d+__|flyway_schema_history|com\.fasterxml\.jackson/)
@@ -25,10 +27,22 @@ test('complete installation creates final structure directly without generation 
   assert.match(sql, /`approver_by` VARCHAR\(2048\)/)
 })
 
+test('the complete snapshot covering memo uses version 14 without rewriting B13', async () => {
+  const installDir = path.join(root, 'twinkle-admin/src/main/resources/db/install')
+  const snapshots = (await fs.readdir(installDir)).map(name => Number(name.match(/^B(\d+)__.*\.sql$/)?.[1])).filter(Number.isFinite)
+  const migrations = (await fs.readdir(path.join(root, 'twinkle-admin/src/main/resources/db/migration'))).map(name => Number(name.match(/^V(\d+)__.*\.sql$/)?.[1])).filter(Number.isFinite)
+  assert.equal(Math.max(...snapshots), 14)
+  assert.ok(migrations.includes(14), 'the memo snapshot must correspond to the original V14 migration; later incremental work may precede the next delivery snapshot')
+  const previous = (await fs.readFile(path.join(installDir, 'B13__twinkle_install.sql'), 'utf8')).replaceAll('\r\n', '\n')
+  assert.equal(createHash('sha256').update(previous).digest('hex'), '4a3a7887479a05748f6956f5a76c1c4196788132b7c79170620265e34b1f553c', 'applied B13 must keep its original content')
+  assert.doesNotMatch(previous, /CREATE TABLE\s+`?biz_memo`?/i)
+  for (const id of [3200, 3201, 3202, 3203, 3204]) assert.match(sql, new RegExp('\\(' + id + ','))
+})
+
 test('inline foreign keys reference tables already created or the same table', () => {
   const created = new Set()
   const definitions = [...sql.matchAll(/^CREATE TABLE `([^`]+)` \(([\s\S]*?)\) ENGINE[^;]+;/gm)]
-  assert.equal(definitions.length, 66)
+  assert.equal(definitions.length, 67)
   for (const [, name, body] of definitions) {
     created.add(name.toLowerCase())
     for (const [, reference] of body.matchAll(/\breferences\s+`?(\w+)`?/gi)) assert.ok(created.has(reference.toLowerCase()), name + ' references ' + reference)
@@ -42,11 +56,21 @@ test('generic seeds do not ship administrator credentials, business rows or auto
   assert.match(sql, /supplier_approve_role',''/)
 })
 
+test('installation integration tests require a dedicated opt-in profile, not the shared compatibility environment', async () => {
+  const pom = await fs.readFile(path.join(root, 'twinkle-admin/pom.xml'), 'utf8')
+  assert.match(pom, /<excludes><exclude>\*\*\/InstallSnapshotIT\.java<\/exclude><\/excludes>/)
+  const profile = pom.match(/<profile>\s*<id>install-snapshot-it<\/id>[\s\S]*?<\/profile>/)?.[0]
+  assert.ok(profile)
+  assert.match(profile, /<skipITs>false<\/skipITs>/)
+  assert.match(profile, /<includes combine.self="override"><include>\*\*\/InstallSnapshotIT\.java<\/include><\/includes>/)
+  assert.match(profile, /<excludes combine.self="override"\/>/)
+})
+
 test('the default application and initializer select the complete installation without enabling automatic baseline', async () => {
   const config = await fs.readFile(path.join(root, 'twinkle-admin/src/main/resources/application-scaffold.yml'), 'utf8')
   assert.match(config, /locations: classpath:db\/install,classpath:db\/migration/)
   assert.match(config, /baseline-on-migrate: false/)
   assert.match(config, /clean-disabled: true/)
   const cli = await fs.readFile(path.join(root, 'scripts/twinkle.mjs'), 'utf8')
-  assert.match(cli, /fs\.access\(path\.join\(root, 'twinkle-admin\/src\/main\/resources\/db\/install\/B13__twinkle_install\.sql'\)\)/)
+  assert.match(cli, /fs\.access\(path\.join\(root, 'twinkle-admin\/src\/main\/resources\/db\/install\/B14__twinkle_install\.sql'\)\)/)
 })
