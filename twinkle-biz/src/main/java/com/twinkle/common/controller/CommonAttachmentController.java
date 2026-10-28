@@ -8,8 +8,8 @@ import com.twinkle.common.appservice.CommonAttachmentHttpAppService;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.domain.CommonAttachment;
 import com.twinkle.common.domain.DTO.CommonAttachmentDTO;
 import com.twinkle.common.domain.DTO.CommonAttachmentQueryDTO;
@@ -35,7 +35,7 @@ public class CommonAttachmentController extends BaseController {
   /** @param query 查询边界 @return 排除受保护模型后的真实分页 */
   @GetMapping("/list") @Operation(summary="列表")
   @Log(title="业务通用附件-列表",businessType=BusinessType.QUERY,isSaveResponseData=false)
-  public TableDataInfo<List<CommonAttachmentVO>> list(CommonAttachmentQueryDTO query) { startPage();return getDataTable(attachments.list(query)); }
+  public PageResult<List<CommonAttachmentVO>> list(CommonAttachmentQueryDTO query) { startPage();return getDataTable(attachments.list(query)); }
   /** @param response 下载响应 @param query 查询边界 @throws UnsupportedEncodingException 响应编码失败 */
   @PostMapping("/export") @Operation(summary="导出")
   @Log(title="业务通用附件",businessType=BusinessType.EXPORT,isSaveRequestData=false,isSaveResponseData=false)
@@ -45,17 +45,17 @@ public class CommonAttachmentController extends BaseController {
   }
   /** @param id 关系ID @return 非受保护模型关系 */
   @GetMapping("/{id}") @Operation(summary="详情")
-  public AjaxResultNew<CommonAttachment> detail(@PathVariable Long id) { return AjaxResultNew.success(attachments.detail(id)); }
+  public ApiResult<CommonAttachment> detail(@PathVariable Long id) { return ApiResult.success(attachments.detail(id)); }
   /** @param dto 旧表单 @return 写入结果 */
   @PostMapping @Operation(summary="新增")
   @Log(title="业务通用附件",businessType=BusinessType.INSERT,isSaveRequestData=false,isSaveResponseData=false)
-  public AjaxResultNew<Void> add(@Valid @RequestBody CommonAttachmentDTO dto) { return toAjax(attachments.add(dto)); }
+  public ApiResult<Void> add(@Valid @RequestBody CommonAttachmentDTO dto) { return toAjax(attachments.add(dto)); }
   /** @param dto 旧表单和关系ID @return 写入结果 */
   @PutMapping @Operation(summary="修改")
   @Log(title="业务通用附件",businessType=BusinessType.UPDATE,isSaveRequestData=false,isSaveResponseData=false)
-  public AjaxResultNew<Void> edit(@Valid @RequestBody CommonAttachmentDTO dto) { return toAjax(attachments.edit(dto)); }
+  public ApiResult<Void> edit(@Valid @RequestBody CommonAttachmentDTO dto) { return toAjax(attachments.edit(dto)); }
   /** @param id 关系ID @return 删除结果 */
   @DeleteMapping("/{id}") @Operation(summary="删除")
   @Log(title="业务通用附件",businessType=BusinessType.DELETE,isSaveRequestData=false,isSaveResponseData=false)
-  public AjaxResultNew<Void> remove(@PathVariable Long id) { return toAjax(attachments.remove(id)); }
+  public ApiResult<Void> remove(@PathVariable Long id) { return toAjax(attachments.remove(id)); }
 }

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.file.FileUploadUtils;
 import com.twinkle.generator.controller.GenController;
@@ -41,7 +41,7 @@ class ResponseRetirementContractTest {
       assertThrows(ClassNotFoundException.class, () -> Class.forName(name, false, getClass().getClassLoader()));
     assertThrows(NoSuchMethodException.class, () -> BaseController.class.getDeclaredMethod("toAjaxNew", int.class));
     assertThrows(NoSuchMethodException.class, () -> BaseController.class.getDeclaredMethod("toAjaxNew", boolean.class));
-    assertThrows(NoSuchMethodException.class, () -> AjaxResultNew.class.getDeclaredMethod("success", String.class));
+    assertThrows(NoSuchMethodException.class, () -> ApiResult.class.getDeclaredMethod("success", String.class));
   }
 
   /** Integer and boolean helper paths both preserve the old success/failure boundary without data. */
@@ -109,7 +109,7 @@ class ResponseRetirementContractTest {
   /** Generator detail fields stay inside data rather than becoming arbitrary response extensions. */
   @Test void generatorConfigurationHasExplicitInfoRowsAndTables() {
     var table = new GenTable(); table.setTableName("fixture_table");
-    var value = AjaxResultNew.success(GenResponseAssembler.info(table, List.of(), List.of()));
+    var value = ApiResult.success(GenResponseAssembler.info(table, List.of(), List.of()));
     var tree = json.valueToTree(value);
     assertEquals("fixture_table", tree.get("data").get("info").get("tableName").asString());
     assertTrue(tree.get("data").get("rows").isArray());
@@ -145,8 +145,8 @@ class ResponseRetirementContractTest {
   /** Only exposes protected helper seams to this pure unit fixture. */
   private static class HelperFixture extends BaseController {
     /** @param rows synthetic affected rows @return helper response */
-    AjaxResultNew<Void> rows(int rows) { return toAjax(rows); }
+    ApiResult<Void> rows(int rows) { return toAjax(rows); }
     /** @param result synthetic operation result @return helper response */
-    AjaxResultNew<Void> result(boolean result) { return toAjax(result); }
+    ApiResult<Void> result(boolean result) { return toAjax(result); }
   }
 }

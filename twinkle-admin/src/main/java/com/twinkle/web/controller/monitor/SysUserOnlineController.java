@@ -14,9 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.constant.CacheConstants;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.model.LoginUser;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.core.redis.RedisCache;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.StringUtils;
@@ -41,7 +41,7 @@ public class SysUserOnlineController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:online:list')")
     /** @param ipaddr 地址筛选 @param userName 账号筛选 @return 原在线用户行数组与元数据 */
     @GetMapping("/list")
-    public TableDataInfo<List<SysUserOnline>> list(String ipaddr, String userName)
+    public PageResult<List<SysUserOnline>> list(String ipaddr, String userName)
     {
         Collection<String> keys = redisCache.keys(CacheConstants.LOGIN_TOKEN_KEY + "*");
         List<SysUserOnline> userOnlineList = new ArrayList<SysUserOnline>();
@@ -77,10 +77,10 @@ public class SysUserOnlineController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:online:forceLogout')")
     @Log(title = "在线用户", businessType = BusinessType.FORCE)
     @DeleteMapping("/{tokenId}")
-    public AjaxResultNew<Void> forceLogout(@PathVariable String tokenId)
+    public ApiResult<Void> forceLogout(@PathVariable String tokenId)
     {
         redisCache.deleteObject(CacheConstants.LOGIN_TOKEN_KEY + tokenId);
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 }
 

@@ -3,7 +3,7 @@ package com.twinkle.activiti.controller;
 
 import com.twinkle.activiti.domain.dto.ActivitiHighLineDTO;
 import com.twinkle.activiti.service.IActivitiHistoryService;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.utils.SecurityUtils;
 import org.activiti.bpmn.model.Process;
 import org.activiti.bpmn.model.*;
@@ -31,10 +31,10 @@ public class ActivitiHistoryController {
 
     /** @param instanceId 流程实例ID @return 原引擎管理权限下的高亮信息 */
     @GetMapping("/gethighLine")
-    public AjaxResultNew<ActivitiHighLineDTO> gethighLine(@RequestParam("instanceId") String instanceId) {
+    public ApiResult<ActivitiHighLineDTO> gethighLine(@RequestParam("instanceId") String instanceId) {
 
         ActivitiHighLineDTO activitiHighLineDTO = activitiHistoryService.gethighLine(instanceId);
-        return AjaxResultNew.success(activitiHighLineDTO);
+        return ApiResult.success(activitiHighLineDTO);
 
 
     }

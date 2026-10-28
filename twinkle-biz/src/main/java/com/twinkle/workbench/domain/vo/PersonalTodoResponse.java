@@ -1,6 +1,6 @@
 package com.twinkle.workbench.domain.vo;
 
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import lombok.Getter;
@@ -10,7 +10,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Schema(title = "本人待办摘要响应")
-public class PersonalTodoResponse extends AjaxResultNew<List<PersonalTodoGroupVO>> {
+public class PersonalTodoResponse extends ApiResult<List<PersonalTodoGroupVO>> {
   private static final long serialVersionUID = 1L;
   @Schema(description = "跨行动按业务模型与单据ID去重的可见单据总数", minimum = "0")
   private long todoTotal;

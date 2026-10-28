@@ -2,7 +2,7 @@ package com.twinkle.common.controller;
 
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.domain.DTO.SynRecordQueryDTO;
 import com.twinkle.common.domain.VO.SynRecordVO;
 import com.twinkle.common.enums.BusinessType;
@@ -28,7 +28,7 @@ public class SynRecordController extends BaseController {
 @Operation(summary = "列表")
   @Log(title = "同步记录-列表", businessType = BusinessType.QUERY, isSaveResponseData = false)
 @PostMapping("/list")
-  public TableDataInfo<List<SynRecordVO>> list(@RequestBody SynRecordQueryDTO synRecordQueryDTO) {
+  public PageResult<List<SynRecordVO>> list(@RequestBody SynRecordQueryDTO synRecordQueryDTO) {
     startPage();
     List<SynRecordVO> list = synRecordService.list(synRecordQueryDTO);
     return getDataTable(list);

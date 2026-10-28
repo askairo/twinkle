@@ -1,6 +1,6 @@
 package com.twinkle.web.controller.system;
 
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.system.domain.vo.RouterVo;
 import com.twinkle.web.domain.assembler.SessionResponseAssembler;
 import com.twinkle.web.domain.vo.LoginResponse;
@@ -83,10 +83,10 @@ public class SysLoginController {
    * @return 路由信息
    */
   @GetMapping("getRouters")
-  public AjaxResultNew<List<RouterVo>> getRouters() {
+  public ApiResult<List<RouterVo>> getRouters() {
     Long userId = SecurityUtils.getUserId();
     List<SysMenu> menus = menuService.selectMenuTreeByUserId(userId);
-    return AjaxResultNew.success(menuService.buildMenus(menus));
+    return ApiResult.success(menuService.buildMenus(menus));
   }
 }
 

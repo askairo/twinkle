@@ -6,8 +6,8 @@ import com.twinkle.common.BizTabFetcher;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.annotation.RepeatSubmit;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.domain.VO.TabVO;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
@@ -41,7 +41,7 @@ public class ${ClassName}ProcessController extends BaseController {
 
   @Operation(summary = "列表")
   @PostMapping("/list")
-  public TableDataInfo<List<${ClassName}VO>> list(@Valid @RequestBody ${ClassName}QueryDTO ${className}QueryDTO) {
+  public PageResult<List<${ClassName}VO>> list(@Valid @RequestBody ${ClassName}QueryDTO ${className}QueryDTO) {
     startPage();
     List<${ClassName}VO> list = ${className}Service.processList(${className}QueryDTO);
     return getDataTable(list);
@@ -57,7 +57,7 @@ public class ${ClassName}ProcessController extends BaseController {
 
   @GetMapping(value = "/tabs")
   @Operation(summary = "tab标签")
-  public TableDataInfo<List<TabVO>> getTabs() {
+  public PageResult<List<TabVO>> getTabs() {
     List<TabVO> list = BizTabFetcher.fetchApproveTabs(${ClassName}QueryDTO.class, ${className}Service::processList);
     return getDataTable(list);
   }
@@ -67,7 +67,7 @@ public class ${ClassName}ProcessController extends BaseController {
   @Operation(summary = "审批")
   @RepeatSubmit
   @Log(title = "${functionName}", businessType = BusinessType.APPROVE)
-  public AjaxResultNew<Void> approval(@Valid @RequestBody ApprovalInfo2DTO approvalInfoDTO) {
+  public ApiResult<Void> approval(@Valid @RequestBody ApprovalInfo2DTO approvalInfoDTO) {
     return toAjax(${className}ProcessService.approve(approvalInfoDTO));
   }
 }

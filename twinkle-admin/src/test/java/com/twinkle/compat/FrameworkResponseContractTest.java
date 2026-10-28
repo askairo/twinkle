@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.twinkle.common.annotation.RepeatSubmit;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.MessageUtils;
 import com.twinkle.framework.interceptor.RepeatSubmitInterceptor;
@@ -125,7 +125,7 @@ class FrameworkResponseContractTest {
     var value = handler.handleMethodArgumentNotValidException(new MethodArgumentNotValidException(parameter, fields));
     assertEquals("fixture-field-message", value.getMsg());
     assertFalse(json.valueToTree(value).has("data"));
-    assertEquals(AjaxResultNew.class, GlobalExceptionHandler.class
+    assertEquals(ApiResult.class, GlobalExceptionHandler.class
         .getMethod("handleMethodArgumentNotValidException", MethodArgumentNotValidException.class).getReturnType());
   }
 

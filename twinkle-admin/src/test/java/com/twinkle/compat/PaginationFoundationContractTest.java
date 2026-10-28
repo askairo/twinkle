@@ -7,7 +7,7 @@ import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.BaseDTO;
 import com.twinkle.common.core.domain.BaseEntity;
 import com.twinkle.common.core.domain.entity.SysUser;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.utils.PageUtils;
 import com.twinkle.web.controller.system.*;
 import com.twinkle.web.controller.monitor.*;
@@ -35,7 +35,7 @@ class PaginationFoundationContractTest {
   /** Constructor accepts a 64-bit total without truncation; its original default code/msg remain. */
   @Test void constructorPreservesLargeTotalsAndDefaultWireShape() {
     long count = (long) Integer.MAX_VALUE + 42;
-    var value = new TableDataInfo<>(List.of("fixture"), count);
+    var value = new PageResult<>(List.of("fixture"), count);
     var tree = json.valueToTree(value);
     assertEquals(count, value.getTotal());
     assertEquals(count, tree.get("total").asLong());
@@ -88,7 +88,7 @@ class PaginationFoundationContractTest {
         SysLogininforController.class, SysOperlogController.class, SysUserOnlineController.class,
         SysJobController.class, SysJobLogController.class, GenController.class, WorkflowController.class,
         CommonAttachmentController.class, ReportTaskController.class, ApplicationController.class, SupplierController.class)) {
-      for (var method : type.getDeclaredMethods()) if (method.getReturnType() == TableDataInfo.class) {
+      for (var method : type.getDeclaredMethods()) if (method.getReturnType() == PageResult.class) {
         checked++;
         var envelope = assertInstanceOf(ParameterizedType.class, method.getGenericReturnType(), method.toString());
         var rows = assertInstanceOf(ParameterizedType.class, envelope.getActualTypeArguments()[0], method.toString());
@@ -127,8 +127,8 @@ class PaginationFoundationContractTest {
       try (var input = getClass().getClassLoader().getResourceAsStream("vm/java/controller/" + name)) {
         assertNotNull(input);
         String source = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-        assertTrue(source.contains("TableDataInfo<List<${ClassName}VO>> list"));
-        assertTrue(source.contains("TableDataInfo<List<TabVO>> getTabs"));
+        assertTrue(source.contains("PageResult<List<${ClassName}VO>> list"));
+        assertTrue(source.contains("PageResult<List<TabVO>> getTabs"));
       }
     }
   }
@@ -136,6 +136,6 @@ class PaginationFoundationContractTest {
   /** Expose only the original paging-envelope helper for this pure fixture. */
   private static class Fixture extends BaseController {
     /** @param rows precomputed current page @param <T> actual row type @return original envelope */
-    <T> TableDataInfo<List<T>> page(List<T> rows) { return getDataTable(rows); }
+    <T> PageResult<List<T>> page(List<T> rows) { return getDataTable(rows); }
   }
 }

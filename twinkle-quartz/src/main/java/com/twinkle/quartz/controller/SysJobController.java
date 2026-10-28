@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.constant.Constants;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.exception.job.TaskException;
 import com.twinkle.common.utils.StringUtils;
@@ -48,7 +48,7 @@ public class SysJobController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:job:list')")
     @GetMapping("/list")
-    public TableDataInfo<List<SysJob>> list(SysJob sysJob)
+    public PageResult<List<SysJob>> list(SysJob sysJob)
     {
         startPage();
         List<SysJob> list = jobService.selectJobList(sysJob);
@@ -73,9 +73,9 @@ public class SysJobController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:job:query')")
     @GetMapping(value = "/{jobId}")
-    public AjaxResultNew<SysJob> getInfo(@PathVariable("jobId") Long jobId)
+    public ApiResult<SysJob> getInfo(@PathVariable("jobId") Long jobId)
     {
-        return AjaxResultNew.success(jobService.selectJobById(jobId));
+        return ApiResult.success(jobService.selectJobById(jobId));
     }
 
     /**
@@ -85,34 +85,34 @@ public class SysJobController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:add')")
     @Log(title = "定时任务", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResultNew<Void> add(@RequestBody SysJob job) throws SchedulerException, TaskException
+    public ApiResult<Void> add(@RequestBody SysJob job) throws SchedulerException, TaskException
     {
         if (!CronUtils.isValid(job.getCronExpression()))
         {
-            return AjaxResultNew.error("新增任务'" + job.getJobName() + "'失败，Cron表达式不正确");
+            return ApiResult.error("新增任务'" + job.getJobName() + "'失败，Cron表达式不正确");
         }
         else if (StringUtils.containsIgnoreCase(job.getInvokeTarget(), Constants.LOOKUP_RMI))
         {
-            return AjaxResultNew.error("新增任务'" + job.getJobName() + "'失败，目标字符串不允许'rmi'调用");
+            return ApiResult.error("新增任务'" + job.getJobName() + "'失败，目标字符串不允许'rmi'调用");
         }
         else if (StringUtils.containsAnyIgnoreCase(job.getInvokeTarget(), new String[] { Constants.LOOKUP_LDAP, Constants.LOOKUP_LDAPS }))
         {
-            return AjaxResultNew.error("新增任务'" + job.getJobName() + "'失败，目标字符串不允许'ldap(s)'调用");
+            return ApiResult.error("新增任务'" + job.getJobName() + "'失败，目标字符串不允许'ldap(s)'调用");
         }
         else if (StringUtils.containsAnyIgnoreCase(job.getInvokeTarget(), new String[] { Constants.HTTP, Constants.HTTPS }))
         {
-            return AjaxResultNew.error("新增任务'" + job.getJobName() + "'失败，目标字符串不允许'http(s)'调用");
+            return ApiResult.error("新增任务'" + job.getJobName() + "'失败，目标字符串不允许'http(s)'调用");
         }
         else if (StringUtils.containsAnyIgnoreCase(job.getInvokeTarget(), Constants.JOB_ERROR_STR))
         {
-            return AjaxResultNew.error("新增任务'" + job.getJobName() + "'失败，目标字符串存在违规");
+            return ApiResult.error("新增任务'" + job.getJobName() + "'失败，目标字符串存在违规");
         }
         else if (!ScheduleUtils.whiteList(job.getInvokeTarget()))
         {
-            return AjaxResultNew.error("新增任务'" + job.getJobName() + "'失败，目标字符串不在白名单内");
+            return ApiResult.error("新增任务'" + job.getJobName() + "'失败，目标字符串不在白名单内");
         }
         job.setCreateBy(getUsername());
-        return AjaxResultNew.fromRows(jobService.insertJob(job));
+        return ApiResult.fromRows(jobService.insertJob(job));
     }
 
     /**
@@ -122,34 +122,34 @@ public class SysJobController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:edit')")
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResultNew<Void> edit(@RequestBody SysJob job) throws SchedulerException, TaskException
+    public ApiResult<Void> edit(@RequestBody SysJob job) throws SchedulerException, TaskException
     {
         if (!CronUtils.isValid(job.getCronExpression()))
         {
-            return AjaxResultNew.error("修改任务'" + job.getJobName() + "'失败，Cron表达式不正确");
+            return ApiResult.error("修改任务'" + job.getJobName() + "'失败，Cron表达式不正确");
         }
         else if (StringUtils.containsIgnoreCase(job.getInvokeTarget(), Constants.LOOKUP_RMI))
         {
-            return AjaxResultNew.error("修改任务'" + job.getJobName() + "'失败，目标字符串不允许'rmi'调用");
+            return ApiResult.error("修改任务'" + job.getJobName() + "'失败，目标字符串不允许'rmi'调用");
         }
         else if (StringUtils.containsAnyIgnoreCase(job.getInvokeTarget(), new String[] { Constants.LOOKUP_LDAP, Constants.LOOKUP_LDAPS }))
         {
-            return AjaxResultNew.error("修改任务'" + job.getJobName() + "'失败，目标字符串不允许'ldap(s)'调用");
+            return ApiResult.error("修改任务'" + job.getJobName() + "'失败，目标字符串不允许'ldap(s)'调用");
         }
         else if (StringUtils.containsAnyIgnoreCase(job.getInvokeTarget(), new String[] { Constants.HTTP, Constants.HTTPS }))
         {
-            return AjaxResultNew.error("修改任务'" + job.getJobName() + "'失败，目标字符串不允许'http(s)'调用");
+            return ApiResult.error("修改任务'" + job.getJobName() + "'失败，目标字符串不允许'http(s)'调用");
         }
         else if (StringUtils.containsAnyIgnoreCase(job.getInvokeTarget(), Constants.JOB_ERROR_STR))
         {
-            return AjaxResultNew.error("修改任务'" + job.getJobName() + "'失败，目标字符串存在违规");
+            return ApiResult.error("修改任务'" + job.getJobName() + "'失败，目标字符串存在违规");
         }
         else if (!ScheduleUtils.whiteList(job.getInvokeTarget()))
         {
-            return AjaxResultNew.error("修改任务'" + job.getJobName() + "'失败，目标字符串不在白名单内");
+            return ApiResult.error("修改任务'" + job.getJobName() + "'失败，目标字符串不在白名单内");
         }
         job.setUpdateBy(getUsername());
-        return AjaxResultNew.fromRows(jobService.updateJob(job));
+        return ApiResult.fromRows(jobService.updateJob(job));
     }
 
     /**
@@ -159,11 +159,11 @@ public class SysJobController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:changeStatus')")
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public AjaxResultNew<Void> changeStatus(@RequestBody SysJob job) throws SchedulerException
+    public ApiResult<Void> changeStatus(@RequestBody SysJob job) throws SchedulerException
     {
         SysJob newJob = jobService.selectJobById(job.getJobId());
         newJob.setStatus(job.getStatus());
-        return AjaxResultNew.fromRows(jobService.changeStatus(newJob));
+        return ApiResult.fromRows(jobService.changeStatus(newJob));
     }
 
     /**
@@ -173,10 +173,10 @@ public class SysJobController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:changeStatus')")
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
     @PutMapping("/run")
-    public AjaxResultNew<Void> run(@RequestBody SysJob job) throws SchedulerException
+    public ApiResult<Void> run(@RequestBody SysJob job) throws SchedulerException
     {
         boolean result = jobService.run(job);
-        return result ? AjaxResultNew.success() : AjaxResultNew.error("任务不存在或已过期！");
+        return result ? ApiResult.success() : ApiResult.error("任务不存在或已过期！");
     }
 
     /**
@@ -186,10 +186,10 @@ public class SysJobController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:remove')")
     @Log(title = "定时任务", businessType = BusinessType.DELETE)
     @DeleteMapping("/{jobIds}")
-    public AjaxResultNew<Void> remove(@PathVariable Long[] jobIds) throws SchedulerException, TaskException
+    public ApiResult<Void> remove(@PathVariable Long[] jobIds) throws SchedulerException, TaskException
     {
         jobService.deleteJobByIds(jobIds);
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 }
 

@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.system.domain.SysNotice;
 import com.twinkle.system.service.ISysNoticeService;
@@ -42,7 +42,7 @@ public class SysNoticeController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:notice:list')")
     @GetMapping("/list")
-    public TableDataInfo<List<SysNotice>> list(SysNotice notice)
+    public PageResult<List<SysNotice>> list(SysNotice notice)
     {
         startPage();
         List<SysNotice> list = noticeService.selectNoticeList(notice);
@@ -55,9 +55,9 @@ public class SysNoticeController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:notice:query')")
     @GetMapping(value = "/{noticeId}")
-    public AjaxResultNew<SysNotice> getInfo(@PathVariable Long noticeId)
+    public ApiResult<SysNotice> getInfo(@PathVariable Long noticeId)
     {
-        return AjaxResultNew.success(noticeService.selectNoticeById(noticeId));
+        return ApiResult.success(noticeService.selectNoticeById(noticeId));
     }
 
     /**
@@ -67,10 +67,10 @@ public class SysNoticeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:notice:add')")
     @Log(title = "通知公告", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResultNew<Void> add(@Validated @RequestBody SysNotice notice)
+    public ApiResult<Void> add(@Validated @RequestBody SysNotice notice)
     {
         notice.setCreateBy(getUsername());
-        return AjaxResultNew.fromRows(noticeService.insertNotice(notice));
+        return ApiResult.fromRows(noticeService.insertNotice(notice));
     }
 
     /**
@@ -80,10 +80,10 @@ public class SysNoticeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:notice:edit')")
     @Log(title = "通知公告", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResultNew<Void> edit(@Validated @RequestBody SysNotice notice)
+    public ApiResult<Void> edit(@Validated @RequestBody SysNotice notice)
     {
         notice.setUpdateBy(getUsername());
-        return AjaxResultNew.fromRows(noticeService.updateNotice(notice));
+        return ApiResult.fromRows(noticeService.updateNotice(notice));
     }
 
     /**
@@ -93,9 +93,9 @@ public class SysNoticeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:notice:remove')")
     @Log(title = "通知公告", businessType = BusinessType.DELETE)
     @DeleteMapping("/{noticeIds}")
-    public AjaxResultNew<Void> remove(@PathVariable Long[] noticeIds)
+    public ApiResult<Void> remove(@PathVariable Long[] noticeIds)
     {
-        return AjaxResultNew.fromRows(noticeService.deleteNoticeByIds(noticeIds));
+        return ApiResult.fromRows(noticeService.deleteNoticeByIds(noticeIds));
     }
 }
 

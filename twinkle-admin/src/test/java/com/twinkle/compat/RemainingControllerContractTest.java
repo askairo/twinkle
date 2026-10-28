@@ -5,7 +5,7 @@ import static org.mockito.Mockito.*;
 
 import com.twinkle.common.constant.CacheConstants;
 import com.twinkle.common.constant.HttpStatus;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.entity.SysDept;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginUser;
@@ -231,7 +231,7 @@ class RemainingControllerContractTest {
         ActivitiHistoryController.class, ProcessDefinitionController.class, ExchangeRateController.class)) {
       int jsonMethods = 0;
       for (var method : type.getDeclaredMethods()) {
-        if (method.getReturnType() == AjaxResultNew.class) {
+        if (method.getReturnType() == ApiResult.class) {
           jsonMethods++;
           assertInstanceOf(ParameterizedType.class, method.getGenericReturnType(), method.toString());
           var payload = ((ParameterizedType) method.getGenericReturnType()).getActualTypeArguments()[0];

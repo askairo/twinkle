@@ -23,8 +23,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.system.domain.SysPost;
 import com.twinkle.system.service.ISysPostService;
@@ -48,7 +48,7 @@ public class SysPostController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:post:list')")
     @GetMapping("/list")
-    public TableDataInfo<List<SysPost>> list(SysPost post)
+    public PageResult<List<SysPost>> list(SysPost post)
     {
         startPage();
         List<SysPost> list = postService.selectPostList(post);
@@ -70,9 +70,9 @@ public class SysPostController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:post:query')")
     @GetMapping(value = "/{postId}")
-    public AjaxResultNew<SysPost> getInfo(@PathVariable Long postId)
+    public ApiResult<SysPost> getInfo(@PathVariable Long postId)
     {
-        return AjaxResultNew.success(postService.selectPostById(postId));
+        return ApiResult.success(postService.selectPostById(postId));
     }
 
     /**
@@ -82,18 +82,18 @@ public class SysPostController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:post:add')")
     @Log(title = "岗位管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResultNew<Void> add(@Validated @RequestBody SysPost post)
+    public ApiResult<Void> add(@Validated @RequestBody SysPost post)
     {
         if (!postService.checkPostNameUnique(post))
         {
-            return AjaxResultNew.error("新增岗位'" + post.getPostName() + "'失败，岗位名称已存在");
+            return ApiResult.error("新增岗位'" + post.getPostName() + "'失败，岗位名称已存在");
         }
         else if (!postService.checkPostCodeUnique(post))
         {
-            return AjaxResultNew.error("新增岗位'" + post.getPostName() + "'失败，岗位编码已存在");
+            return ApiResult.error("新增岗位'" + post.getPostName() + "'失败，岗位编码已存在");
         }
         post.setCreateBy(getUsername());
-        return AjaxResultNew.fromRows(postService.insertPost(post));
+        return ApiResult.fromRows(postService.insertPost(post));
     }
 
     /**
@@ -103,18 +103,18 @@ public class SysPostController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:post:edit')")
     @Log(title = "岗位管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResultNew<Void> edit(@Validated @RequestBody SysPost post)
+    public ApiResult<Void> edit(@Validated @RequestBody SysPost post)
     {
         if (!postService.checkPostNameUnique(post))
         {
-            return AjaxResultNew.error("修改岗位'" + post.getPostName() + "'失败，岗位名称已存在");
+            return ApiResult.error("修改岗位'" + post.getPostName() + "'失败，岗位名称已存在");
         }
         else if (!postService.checkPostCodeUnique(post))
         {
-            return AjaxResultNew.error("修改岗位'" + post.getPostName() + "'失败，岗位编码已存在");
+            return ApiResult.error("修改岗位'" + post.getPostName() + "'失败，岗位编码已存在");
         }
         post.setUpdateBy(getUsername());
-        return AjaxResultNew.fromRows(postService.updatePost(post));
+        return ApiResult.fromRows(postService.updatePost(post));
     }
 
     /**
@@ -124,9 +124,9 @@ public class SysPostController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:post:remove')")
     @Log(title = "岗位管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{postIds}")
-    public AjaxResultNew<Void> remove(@PathVariable Long[] postIds)
+    public ApiResult<Void> remove(@PathVariable Long[] postIds)
     {
-        return AjaxResultNew.fromRows(postService.deletePostByIds(postIds));
+        return ApiResult.fromRows(postService.deletePostByIds(postIds));
     }
 
     /**
@@ -134,10 +134,10 @@ public class SysPostController extends BaseController
      * @return 现有岗位选项
      */
     @GetMapping("/optionselect")
-    public AjaxResultNew<List<SysPost>> optionselect()
+    public ApiResult<List<SysPost>> optionselect()
     {
         List<SysPost> posts = postService.selectPostAll();
-        return AjaxResultNew.success(posts);
+        return ApiResult.success(posts);
     }
 }
 

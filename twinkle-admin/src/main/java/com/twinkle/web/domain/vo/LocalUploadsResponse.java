@@ -1,6 +1,6 @@
 package com.twinkle.web.domain.vo;
 
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,7 +9,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Schema(title = "本地批量上传响应")
-public class LocalUploadsResponse extends AjaxResultNew<Void> {
+public class LocalUploadsResponse extends ApiResult<Void> {
   private static final long serialVersionUID = 1L;
   @Schema(description = "逗号拼接的访问地址") private String urls;
   @Schema(description = "逗号拼接的存储路径") private String fileNames;

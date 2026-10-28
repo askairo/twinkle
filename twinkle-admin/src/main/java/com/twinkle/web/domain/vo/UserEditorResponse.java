@@ -1,7 +1,7 @@
 package com.twinkle.web.domain.vo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.entity.SysRole;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.system.domain.SysPost;
@@ -14,7 +14,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Schema(title = "用户编辑响应")
-public class UserEditorResponse extends AjaxResultNew<SysUser> {
+public class UserEditorResponse extends ApiResult<SysUser> {
   private static final long serialVersionUID = 1L;
   @Schema(description = "可选角色，沿用现有管理员角色过滤规则")
   private List<SysRole> roles;

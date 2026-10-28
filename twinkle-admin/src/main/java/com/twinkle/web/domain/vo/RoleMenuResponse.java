@@ -1,6 +1,6 @@
 package com.twinkle.web.domain.vo;
 
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.TreeSelect;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
@@ -11,7 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Schema(title = "角色菜单树响应")
-public class RoleMenuResponse extends AjaxResultNew<Void> {
+public class RoleMenuResponse extends ApiResult<Void> {
   private static final long serialVersionUID = 1L;
   @Schema(description = "已选菜单ID")
   private List<Long> checkedKeys;

@@ -5,8 +5,8 @@ import com.twinkle.common.BizTabFetcher;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.annotation.RepeatSubmit;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.domain.VO.TabVO;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
@@ -42,7 +42,7 @@ public class ${ClassName}Controller extends BaseController {
 
   @Operation(summary = "列表")
   @PostMapping("/list")
-  public TableDataInfo<List<${ClassName}VO>> list(@Valid @RequestBody ${ClassName}QueryDTO ${className}QueryDTO) {
+  public PageResult<List<${ClassName}VO>> list(@Valid @RequestBody ${ClassName}QueryDTO ${className}QueryDTO) {
     startPage();
     List<${ClassName}VO> list = ${className}Service.list(${className}QueryDTO);
     return getDataTable(list);
@@ -57,15 +57,15 @@ public class ${ClassName}Controller extends BaseController {
   }
   @Operation(summary = "详情")
   @GetMapping(value = "/{${pkColumn.javaField}}")
-  public AjaxResultNew<${ClassName}DetailVO> getInfo(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
-    return AjaxResultNew.success(${className}Service.getInfo(${pkColumn.javaField}));
+  public ApiResult<${ClassName}DetailVO> getInfo(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
+    return ApiResult.success(${className}Service.getInfo(${pkColumn.javaField}));
   }
 
   /** @param ${className}DTO 可编辑字段 @return 无载荷新增结果 */
   @Operation(summary = "新增")
   @Log(title = "${functionName}", businessType = BusinessType.INSERT)
   @PostMapping
-  public AjaxResultNew<Void> add(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
+  public ApiResult<Void> add(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
     return toAjax(${className}Service.add(${className}DTO));
   }
 
@@ -73,21 +73,21 @@ public class ${ClassName}Controller extends BaseController {
   @Log(title = "${functionName}", businessType = BusinessType.APPLY)
   @PostMapping("/submit")
   @RepeatSubmit
-  public AjaxResultNew<Integer> submit(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
-    return AjaxResultNew.success(${className}ProcessService.submit(${className}DTO));
+  public ApiResult<Integer> submit(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
+    return ApiResult.success(${className}ProcessService.submit(${className}DTO));
   }
 
   /** @param ${pkColumn.javaField} 主键 @return 无载荷删除结果 */
   @Operation(summary = "删除")
   @Log(title = "${functionName}", businessType = BusinessType.DELETE)
   @DeleteMapping("/{${pkColumn.javaField}}")
-  public AjaxResultNew<Void> remove(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
+  public ApiResult<Void> remove(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
     return toAjax(${className}Service.remove(${pkColumn.javaField}));
   }
 
   @GetMapping(value = "/tabs")
   @Operation(summary = "tab标签")
-  public TableDataInfo<List<TabVO>> getTabs() {
+  public PageResult<List<TabVO>> getTabs() {
     List<TabVO> list = BizTabFetcher.fetchApplyTabs(${ClassName}QueryDTO.class, ${className}Service::list);
     return getDataTable(list);
   }

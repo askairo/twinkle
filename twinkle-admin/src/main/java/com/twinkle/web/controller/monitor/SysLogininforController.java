@@ -16,8 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.framework.web.service.SysPasswordService;
 import com.twinkle.system.domain.SysLogininfor;
@@ -41,7 +41,7 @@ public class SysLogininforController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:logininfor:list')")
     /** @param logininfor 查询条件 @return 登录日志行数组与原分页元数据 */
     @GetMapping("/list")
-    public TableDataInfo<List<SysLogininfor>> list(SysLogininfor logininfor)
+    public PageResult<List<SysLogininfor>> list(SysLogininfor logininfor)
     {
         startPage();
         List<SysLogininfor> list = logininforService.selectLogininforList(logininfor);
@@ -61,29 +61,29 @@ public class SysLogininforController extends BaseController
     @Log(title = "登录日志", businessType = BusinessType.DELETE)
     /** @param infoIds 日志ID集合 @return 删除结果 */
     @DeleteMapping("/{infoIds}")
-    public AjaxResultNew<Void> remove(@PathVariable Long[] infoIds)
+    public ApiResult<Void> remove(@PathVariable Long[] infoIds)
     {
-        return AjaxResultNew.fromRows(logininforService.deleteLogininforByIds(infoIds));
+        return ApiResult.fromRows(logininforService.deleteLogininforByIds(infoIds));
     }
 
     @PreAuthorize("@ss.hasPermi('monitor:logininfor:remove')")
     @Log(title = "登录日志", businessType = BusinessType.CLEAN)
     /** @return 清理结果 */
     @DeleteMapping("/clean")
-    public AjaxResultNew<Void> clean()
+    public ApiResult<Void> clean()
     {
         logininforService.cleanLogininfor();
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 
     @PreAuthorize("@ss.hasPermi('monitor:logininfor:unlock')")
     @Log(title = "账户解锁", businessType = BusinessType.OTHER)
     /** @param userName 目标账号 @return 原解锁结果 */
     @GetMapping("/unlock/{userName}")
-    public AjaxResultNew<Void> unlock(@PathVariable("userName") String userName)
+    public ApiResult<Void> unlock(@PathVariable("userName") String userName)
     {
         passwordService.clearLoginRecordCache(userName);
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 }
 

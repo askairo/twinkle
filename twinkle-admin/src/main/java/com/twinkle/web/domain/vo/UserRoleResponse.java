@@ -1,6 +1,6 @@
 package com.twinkle.web.domain.vo;
 
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.entity.SysRole;
 import com.twinkle.common.core.domain.entity.SysUser;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -12,7 +12,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Schema(title = "用户角色授权响应")
-public class UserRoleResponse extends AjaxResultNew<Void> {
+public class UserRoleResponse extends ApiResult<Void> {
   private static final long serialVersionUID = 1L;
   @Schema(description = "授权目标用户")
   private SysUser user;

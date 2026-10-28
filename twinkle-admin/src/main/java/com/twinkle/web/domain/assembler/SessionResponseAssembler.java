@@ -1,7 +1,7 @@
 package com.twinkle.web.domain.assembler;
 
 import com.twinkle.common.constant.HttpStatus;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.web.domain.vo.AvatarResponse;
 import com.twinkle.web.domain.vo.CaptchaResponse;
@@ -82,14 +82,14 @@ public final class SessionResponseAssembler {
   }
 
   /** @param response 具体端点响应 @param message 返回消息 @param <R> 响应类型 @return 成功响应 */
-  private static <R extends AjaxResultNew<?>> R success(R response, String message) {
+  private static <R extends ApiResult<?>> R success(R response, String message) {
     response.setCode(HttpStatus.SUCCESS);
     response.setMsg(message);
     return response;
   }
 
   /** @param response 具体端点响应 @param message 失败原因 @param <R> 响应类型 @return 失败响应 */
-  private static <R extends AjaxResultNew<?>> R failure(R response, String message) {
+  private static <R extends ApiResult<?>> R failure(R response, String message) {
     response.setCode(HttpStatus.ERROR);
     response.setMsg(message);
     return response;

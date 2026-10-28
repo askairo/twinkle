@@ -7,9 +7,9 @@ import com.twinkle.activiti.domain.vo.ApprovalProgressVO;
 import com.twinkle.activiti.domain.vo.ApprovalTaskVO;
 import com.twinkle.activiti.domain.vo.ApprovalRecordGroupVO;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import java.util.List;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.page.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -32,14 +32,14 @@ public class WorkflowController extends BaseController {
    */
   @GetMapping("/approval/progress")
   @Operation(summary = "审批进度")
-  public TableDataInfo<List<ApprovalProgressVO>> progress(@RequestParam String bizModel, @RequestParam Long bizId) {
+  public PageResult<List<ApprovalProgressVO>> progress(@RequestParam String bizModel, @RequestParam Long bizId) {
     return getDataTable(entry.progress(bizModel, bizId));
   }
 
   /** @param bizModel business model @param bizId business id @return actual per-person task rounds */
   @GetMapping("/approval/tasks")
   @Operation(summary = "审批人员及轮次")
-  public TableDataInfo<List<ApprovalTaskVO>> tasks(@RequestParam String bizModel, @RequestParam Long bizId) {
+  public PageResult<List<ApprovalTaskVO>> tasks(@RequestParam String bizModel, @RequestParam Long bizId) {
     return getDataTable(entry.tasks(bizModel, bizId));
   }
 
@@ -51,7 +51,7 @@ public class WorkflowController extends BaseController {
    */
   @GetMapping("/approval/record")
   @Operation(summary = "审批记录")
-  public TableDataInfo<List<ApprovalRecordGroupVO>> record(@RequestParam String bizModel, @RequestParam Long bizId) {
+  public PageResult<List<ApprovalRecordGroupVO>> record(@RequestParam String bizModel, @RequestParam Long bizId) {
     return getDataTable(entry.records(bizModel, bizId));
   }
 
@@ -63,8 +63,8 @@ public class WorkflowController extends BaseController {
    */
   @GetMapping("/approval/rollback-targets")
   @Operation(summary = "可驳回历史节点")
-  public AjaxResultNew<List<String>> rollbackTargets(@RequestParam String bizModel, @RequestParam Long bizId) {
-    return AjaxResultNew.success("成功", entry.rollbackTargets(bizModel, bizId));
+  public ApiResult<List<String>> rollbackTargets(@RequestParam String bizModel, @RequestParam Long bizId) {
+    return ApiResult.success("成功", entry.rollbackTargets(bizModel, bizId));
   }
 
   /**
@@ -74,8 +74,8 @@ public class WorkflowController extends BaseController {
    */
   @PostMapping("/approval")
   @Operation(summary = "审批或驳回")
-  public AjaxResultNew<Void> approval(@Valid @RequestBody ApprovalInfo2DTO dto) {
-    entry.approval(dto); return AjaxResultNew.success();
+  public ApiResult<Void> approval(@Valid @RequestBody ApprovalInfo2DTO dto) {
+    entry.approval(dto); return ApiResult.success();
   }
 
   /**
@@ -85,8 +85,8 @@ public class WorkflowController extends BaseController {
    */
   @PostMapping("/approval/invalid")
   @Operation(summary = "作废流程")
-  public AjaxResultNew<Void> invalid(@Valid @RequestBody ApprovalInfo2DTO dto) {
-    entry.invalid(dto); return AjaxResultNew.success();
+  public ApiResult<Void> invalid(@Valid @RequestBody ApprovalInfo2DTO dto) {
+    entry.invalid(dto); return ApiResult.success();
   }
 
   /**
@@ -95,7 +95,7 @@ public class WorkflowController extends BaseController {
    * @return 执行结果
    */
   @PostMapping("/approval/supplement")
-  public AjaxResultNew<Void> supplement(@Valid @RequestBody WorkflowApprovalRecordDTO dto) {
-    entry.supplement(dto); return AjaxResultNew.success();
+  public ApiResult<Void> supplement(@Valid @RequestBody WorkflowApprovalRecordDTO dto) {
+    entry.supplement(dto); return ApiResult.success();
   }
 }

@@ -23,10 +23,10 @@ import com.alibaba.druid.sql.ast.SQLStatement;
 import com.alibaba.druid.sql.dialect.mysql.ast.statement.MySqlCreateTableStatement;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.generator.domain.assembler.GenResponseAssembler;
 import com.twinkle.generator.domain.vo.GenTableInfoVO;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.core.text.Convert;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.SecurityUtils;
@@ -57,7 +57,7 @@ public class GenController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:list')")
     @GetMapping("/list")
-    public TableDataInfo<List<GenTable>> genList(GenTable genTable)
+    public PageResult<List<GenTable>> genList(GenTable genTable)
     {
         startPage();
         List<GenTable> list = genTableService.selectGenTableList(genTable);
@@ -70,12 +70,12 @@ public class GenController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:query')")
     @GetMapping(value = "/{tableId}")
-    public AjaxResultNew<GenTableInfoVO> getInfo(@PathVariable Long tableId)
+    public ApiResult<GenTableInfoVO> getInfo(@PathVariable Long tableId)
     {
         GenTable table = genTableService.selectGenTableById(tableId);
         List<GenTable> tables = genTableService.selectGenTableAll();
         List<GenTableColumn> list = genTableColumnService.selectGenTableColumnListByTableId(tableId);
-        return AjaxResultNew.success(GenResponseAssembler.info(table, list, tables));
+        return ApiResult.success(GenResponseAssembler.info(table, list, tables));
     }
 
     /**
@@ -84,7 +84,7 @@ public class GenController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:list')")
     @GetMapping("/db/list")
-    public TableDataInfo<List<GenTable>> dataList(GenTable genTable)
+    public PageResult<List<GenTable>> dataList(GenTable genTable)
     {
         startPage();
         List<GenTable> list = genTableService.selectDbTableList(genTable);
@@ -97,9 +97,9 @@ public class GenController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:list')")
     @GetMapping(value = "/column/{tableId}")
-    public TableDataInfo<List<GenTableColumn>> columnList(Long tableId)
+    public PageResult<List<GenTableColumn>> columnList(Long tableId)
     {
-        TableDataInfo<List<GenTableColumn>> dataInfo = new TableDataInfo<>();
+        PageResult<List<GenTableColumn>> dataInfo = new PageResult<>();
         List<GenTableColumn> list = genTableColumnService.selectGenTableColumnListByTableId(tableId);
         dataInfo.setRows(list);
         dataInfo.setTotal(list.size());
@@ -113,7 +113,7 @@ public class GenController extends BaseController
     @PreAuthorize("@ss.hasPermi('tool:gen:import')")
     @Log(title = "代码生成", businessType = BusinessType.IMPORT)
     @PostMapping("/importTable")
-    public AjaxResultNew<Void> importTableSave(String tables)
+    public ApiResult<Void> importTableSave(String tables)
     {
         String[] tableNames = Convert.toStrArray(tables);
         // 查询表信息
@@ -129,7 +129,7 @@ public class GenController extends BaseController
     @PreAuthorize("@ss.hasRole('admin')")
     @Log(title = "创建表", businessType = BusinessType.OTHER)
     @PostMapping("/createTable")
-    public AjaxResultNew<Void> createTableSave(String sql)
+    public ApiResult<Void> createTableSave(String sql)
     {
         try
         {
@@ -151,12 +151,12 @@ public class GenController extends BaseController
             List<GenTable> tableList = genTableService.selectDbTableListByNames(tableNames.toArray(new String[tableNames.size()]));
             String operName = SecurityUtils.getUsername();
             genTableService.importGenTable(tableList, operName);
-            return AjaxResultNew.success();
+            return ApiResult.success();
         }
         catch (Exception e)
         {
             logger.error(e.getMessage(), e);
-            return AjaxResultNew.error("创建表结构异常");
+            return ApiResult.error("创建表结构异常");
         }
     }
 
@@ -167,7 +167,7 @@ public class GenController extends BaseController
     @PreAuthorize("@ss.hasPermi('tool:gen:edit')")
     @Log(title = "代码生成", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResultNew<Void> editSave(@Validated @RequestBody GenTable genTable)
+    public ApiResult<Void> editSave(@Validated @RequestBody GenTable genTable)
     {
         genTableService.validateEdit(genTable);
         genTableService.updateGenTable(genTable);
@@ -181,7 +181,7 @@ public class GenController extends BaseController
     @PreAuthorize("@ss.hasPermi('tool:gen:remove')")
     @Log(title = "代码生成", businessType = BusinessType.DELETE)
     @DeleteMapping("/{tableIds}")
-    public AjaxResultNew<Void> remove(@PathVariable Long[] tableIds)
+    public ApiResult<Void> remove(@PathVariable Long[] tableIds)
     {
         genTableService.deleteGenTableByIds(tableIds);
         return success();
@@ -193,10 +193,10 @@ public class GenController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:preview')")
     @GetMapping("/preview/{tableId}")
-    public AjaxResultNew<Map<String, String>> preview(@PathVariable("tableId") Long tableId) throws IOException
+    public ApiResult<Map<String, String>> preview(@PathVariable("tableId") Long tableId) throws IOException
     {
         Map<String, String> dataMap = genTableService.previewCode(tableId);
-        return AjaxResultNew.success(dataMap);
+        return ApiResult.success(dataMap);
     }
 
     /**
@@ -218,7 +218,7 @@ public class GenController extends BaseController
     @PreAuthorize("@ss.hasPermi('tool:gen:code')")
     @Log(title = "代码生成", businessType = BusinessType.GENCODE)
     @GetMapping("/genCode/{tableName}")
-    public AjaxResultNew<Void> genCode(@PathVariable("tableName") String tableName)
+    public ApiResult<Void> genCode(@PathVariable("tableName") String tableName)
     {
         genTableService.generatorCode(tableName);
         return success();
@@ -231,7 +231,7 @@ public class GenController extends BaseController
     @PreAuthorize("@ss.hasPermi('tool:gen:edit')")
     @Log(title = "代码生成", businessType = BusinessType.UPDATE)
     @GetMapping("/synchDb/{tableName}")
-    public AjaxResultNew<Void> synchDb(@PathVariable("tableName") String tableName)
+    public ApiResult<Void> synchDb(@PathVariable("tableName") String tableName)
     {
         genTableService.synchDb(tableName);
         return success();

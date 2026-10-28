@@ -1,7 +1,7 @@
 package com.twinkle.system.controller;
 
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.system.domain.BizOperationLog;
 import com.twinkle.system.domain.BizOperationLogAssembler;
 import com.twinkle.system.domain.vo.BizOperationLogVO;
@@ -30,13 +30,13 @@ public class OperationLogController extends BaseController {
 
   @Operation(summary = "业务操作日志")
   @GetMapping(value = "/{bizModel}/{id}")
-  public AjaxResultNew<List<BizOperationLogVO>> list(
+  public ApiResult<List<BizOperationLogVO>> list(
       @Parameter(name = "bizModel", required = true) @PathVariable("bizModel") String bizModel,
       @Parameter(name = "id", required = true) @PathVariable("id") Long id) {
     List<BizOperationLog> logs =
         bizOperationLogService.selectBizOperationLogList(
             BizOperationLog.builder().bizId(id).bizModel(bizModel).build());
-    return AjaxResultNew.success(BizOperationLogAssembler.toVOs(logs));
+    return ApiResult.success(BizOperationLogAssembler.toVOs(logs));
   }
 }
 

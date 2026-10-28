@@ -16,7 +16,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.appservice.ReportTaskAppService;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.AutoFillUtil;
 import ${packageName}.domain.${ClassName};
@@ -28,7 +28,7 @@ import ${packageName}.domain.vo.${ClassName}ExportVO;
 import ${packageName}.service.I${ClassName}Service;
 import ${packageName}.appservice.${ClassName}AppService;
 #if($table.crud || $table.sub)
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.page.PageResult;
 #elseif($table.tree)
 #end
 
@@ -50,7 +50,7 @@ public class ${ClassName}Controller extends BaseController {
   @Operation(summary = "列表")
   @Log(title = "${functionName}-列表", businessType = BusinessType.QUERY, isSaveResponseData = false)
   @PostMapping("/list")
-  public TableDataInfo<List<${ClassName}VO>> list(@Valid @RequestBody ${ClassName}QueryDTO ${className}QueryDTO) {
+  public PageResult<List<${ClassName}VO>> list(@Valid @RequestBody ${ClassName}QueryDTO ${className}QueryDTO) {
     startPage();
     List<${ClassName}VO> list = ${className}Service.list(${className}QueryDTO);
     return getDataTable(list);
@@ -59,9 +59,9 @@ public class ${ClassName}Controller extends BaseController {
   @Operation(summary = "导出")
   @Log(title = "${functionName}", businessType = BusinessType.EXPORT, isSaveResponseData = false)
   @PostMapping("/export")
-  public AjaxResultNew<Long> export(
+  public ApiResult<Long> export(
           @RequestBody ${ClassName}QueryDTO ${className}QueryDTO) {
-    return AjaxResultNew.success(
+    return ApiResult.success(
             reportTaskAppService.export(
                     "${functionName}",
                     ${ClassName}.BIZ_MODEL,
@@ -72,15 +72,15 @@ public class ${ClassName}Controller extends BaseController {
 
   @Operation(summary = "详情")
   @GetMapping(value = "/{${pkColumn.javaField}}")
-  public AjaxResultNew<${ClassName}> getInfo(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
-    return AjaxResultNew.success(${className}Service.getById(${pkColumn.javaField}));
+  public ApiResult<${ClassName}> getInfo(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
+    return ApiResult.success(${className}Service.getById(${pkColumn.javaField}));
   }
 
   /** @param ${className}DTO 可编辑字段 @return 无载荷新增结果 */
   @Operation(summary = "新增")
   @Log(title = "${functionName}", businessType = BusinessType.INSERT)
   @PostMapping
-  public AjaxResultNew<Void> add(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
+  public ApiResult<Void> add(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
     ${ClassName} ${className} = ${ClassName}Assembler.toEntity(${className}DTO);
     AutoFillUtil.autoFill(${className}, BusinessType.INSERT);
     return toAjax(${className}Service.save(${className}));
@@ -90,7 +90,7 @@ public class ${ClassName}Controller extends BaseController {
   @Operation(summary = "修改")
   @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
   @PutMapping
-  public AjaxResultNew<Void> edit(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
+  public ApiResult<Void> edit(@Valid @RequestBody ${ClassName}DTO ${className}DTO) {
     ${ClassName} ${className} = ${ClassName}Assembler.toEntity(${className}DTO);
     AutoFillUtil.autoFill(${className}, BusinessType.UPDATE);
     return toAjax(${className}Service.updateById(${className}));
@@ -100,7 +100,7 @@ public class ${ClassName}Controller extends BaseController {
   @Operation(summary = "删除")
   @Log(title = "${functionName}", businessType = BusinessType.DELETE)
   @DeleteMapping("/{${pkColumn.javaField}}")
-  public AjaxResultNew<Void> remove(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
+  public ApiResult<Void> remove(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
     return toAjax(${className}Service.removeById(${pkColumn.javaField}));
   }
 }

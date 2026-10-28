@@ -20,7 +20,7 @@
 
 ## API响应
 
-标准信封使用明确泛型的AjaxResultNew<T>，无载荷Void；旧HashMap型AjaxResult、重复R和toAjaxNew已从源码退役。特殊接口由具名响应类型保持字段位置，前端不自动解包；String成功数据与消息不再共享单参重载。协议、保留的历史行为与本地验证边界见[API响应契约](api-responses.md)。这不代表运行预览已替换或存量控制器分层全部整改。
+标准信封使用明确泛型的ApiResult<T>，无载荷Void；旧HashMap型AjaxResult、重复R和toAjaxNew已从源码退役。特殊接口由具名响应类型保持字段位置，前端不自动解包；String成功数据与消息不再共享单参重载。协议、保留的历史行为与本地验证边界见[API响应契约](api-responses.md)。这不代表运行预览已替换或存量控制器分层全部整改。
 
 ## 个人行动工作台与全局提醒
 

@@ -23,9 +23,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.entity.SysDictType;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.system.service.ISysDictTypeService;
 
@@ -45,7 +45,7 @@ public class SysDictTypeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dict:list')")
     /** @param dictType 查询条件 @return 字典类型行数组与原分页元数据 */
     @GetMapping("/list")
-    public TableDataInfo<List<SysDictType>> list(SysDictType dictType)
+    public PageResult<List<SysDictType>> list(SysDictType dictType)
     {
         startPage();
         List<SysDictType> list = dictTypeService.selectDictTypeList(dictType);
@@ -67,9 +67,9 @@ public class SysDictTypeController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:dict:query')")
     @GetMapping(value = "/{dictId}")
-    public AjaxResultNew<SysDictType> getInfo(@PathVariable Long dictId)
+    public ApiResult<SysDictType> getInfo(@PathVariable Long dictId)
     {
-        return AjaxResultNew.success(dictTypeService.selectDictTypeById(dictId));
+        return ApiResult.success(dictTypeService.selectDictTypeById(dictId));
     }
 
     /**
@@ -79,14 +79,14 @@ public class SysDictTypeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dict:add')")
     @Log(title = "字典类型", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResultNew<Void> add(@Validated @RequestBody SysDictType dict)
+    public ApiResult<Void> add(@Validated @RequestBody SysDictType dict)
     {
         if (!dictTypeService.checkDictTypeUnique(dict))
         {
-            return AjaxResultNew.error("新增字典'" + dict.getDictName() + "'失败，字典类型已存在");
+            return ApiResult.error("新增字典'" + dict.getDictName() + "'失败，字典类型已存在");
         }
         dict.setCreateBy(getUsername());
-        return AjaxResultNew.fromRows(dictTypeService.insertDictType(dict));
+        return ApiResult.fromRows(dictTypeService.insertDictType(dict));
     }
 
     /**
@@ -96,14 +96,14 @@ public class SysDictTypeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dict:edit')")
     @Log(title = "字典类型", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResultNew<Void> edit(@Validated @RequestBody SysDictType dict)
+    public ApiResult<Void> edit(@Validated @RequestBody SysDictType dict)
     {
         if (!dictTypeService.checkDictTypeUnique(dict))
         {
-            return AjaxResultNew.error("修改字典'" + dict.getDictName() + "'失败，字典类型已存在");
+            return ApiResult.error("修改字典'" + dict.getDictName() + "'失败，字典类型已存在");
         }
         dict.setUpdateBy(getUsername());
-        return AjaxResultNew.fromRows(dictTypeService.updateDictType(dict));
+        return ApiResult.fromRows(dictTypeService.updateDictType(dict));
     }
 
     /**
@@ -113,10 +113,10 @@ public class SysDictTypeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dict:remove')")
     @Log(title = "字典类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{dictIds}")
-    public AjaxResultNew<Void> remove(@PathVariable Long[] dictIds)
+    public ApiResult<Void> remove(@PathVariable Long[] dictIds)
     {
         dictTypeService.deleteDictTypeByIds(dictIds);
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 
     /**
@@ -126,10 +126,10 @@ public class SysDictTypeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dict:remove')")
     @Log(title = "字典类型", businessType = BusinessType.CLEAN)
     @DeleteMapping("/refreshCache")
-    public AjaxResultNew<Void> refreshCache()
+    public ApiResult<Void> refreshCache()
     {
         dictTypeService.resetDictCache();
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 
     /**
@@ -137,10 +137,10 @@ public class SysDictTypeController extends BaseController
      * @return 字典类型选项
      */
     @GetMapping("/optionselect")
-    public AjaxResultNew<List<SysDictType>> optionselect()
+    public ApiResult<List<SysDictType>> optionselect()
     {
         List<SysDictType> dictTypes = dictTypeService.selectDictTypeAll();
-        return AjaxResultNew.success(dictTypes);
+        return ApiResult.success(dictTypes);
     }
 }
 

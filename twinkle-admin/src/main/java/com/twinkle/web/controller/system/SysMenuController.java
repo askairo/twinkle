@@ -3,7 +3,7 @@ package com.twinkle.web.controller.system;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.constant.UserConstants;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.TreeSelect;
 import com.twinkle.web.domain.assembler.SystemResponseAssembler;
 import com.twinkle.web.domain.vo.RoleMenuResponse;
@@ -44,10 +44,10 @@ public class SysMenuController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:menu:list')")
     @GetMapping("/list")
-    public AjaxResultNew<List<SysMenu>> list(SysMenu menu)
+    public ApiResult<List<SysMenu>> list(SysMenu menu)
     {
         List<SysMenu> menus = menuService.selectMenuList(menu, getUserId());
-        return AjaxResultNew.success(menus);
+        return ApiResult.success(menus);
     }
 
     /**
@@ -56,9 +56,9 @@ public class SysMenuController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:menu:query')")
     @GetMapping(value = "/{menuId}")
-    public AjaxResultNew<SysMenu> getInfo(@PathVariable Long menuId)
+    public ApiResult<SysMenu> getInfo(@PathVariable Long menuId)
     {
-        return AjaxResultNew.success(menuService.selectMenuById(menuId));
+        return ApiResult.success(menuService.selectMenuById(menuId));
     }
 
     /**
@@ -66,10 +66,10 @@ public class SysMenuController extends BaseController
      * @param menu 查询条件 @return 现有菜单树
      */
     @GetMapping("/treeselect")
-    public AjaxResultNew<List<TreeSelect>> treeselect(SysMenu menu)
+    public ApiResult<List<TreeSelect>> treeselect(SysMenu menu)
     {
         List<SysMenu> menus = menuService.selectMenuList(menu, getUserId());
-        return AjaxResultNew.success(menuService.buildMenuTreeSelect(menus));
+        return ApiResult.success(menuService.buildMenuTreeSelect(menus));
     }
 
     /**
@@ -91,18 +91,18 @@ public class SysMenuController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:menu:add')")
     @Log(title = "菜单管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResultNew<Void> add(@Validated @RequestBody SysMenu menu)
+    public ApiResult<Void> add(@Validated @RequestBody SysMenu menu)
     {
         if (!menuService.checkMenuNameUnique(menu))
         {
-            return AjaxResultNew.error("新增菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
+            return ApiResult.error("新增菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
         }
         else if (UserConstants.YES_FRAME.equals(menu.getIsFrame()) && !StringUtils.ishttp(menu.getPath()))
         {
-            return AjaxResultNew.error("新增菜单'" + menu.getMenuName() + "'失败，地址必须以http(s)://开头");
+            return ApiResult.error("新增菜单'" + menu.getMenuName() + "'失败，地址必须以http(s)://开头");
         }
         menu.setCreateBy(getUsername());
-        return AjaxResultNew.fromRows(menuService.insertMenu(menu));
+        return ApiResult.fromRows(menuService.insertMenu(menu));
     }
 
     /**
@@ -112,22 +112,22 @@ public class SysMenuController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:menu:edit')")
     @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResultNew<Void> edit(@Validated @RequestBody SysMenu menu)
+    public ApiResult<Void> edit(@Validated @RequestBody SysMenu menu)
     {
         if (!menuService.checkMenuNameUnique(menu))
         {
-            return AjaxResultNew.error("修改菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
+            return ApiResult.error("修改菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
         }
         else if (UserConstants.YES_FRAME.equals(menu.getIsFrame()) && !StringUtils.ishttp(menu.getPath()))
         {
-            return AjaxResultNew.error("修改菜单'" + menu.getMenuName() + "'失败，地址必须以http(s)://开头");
+            return ApiResult.error("修改菜单'" + menu.getMenuName() + "'失败，地址必须以http(s)://开头");
         }
         else if (menu.getMenuId().equals(menu.getParentId()))
         {
-            return AjaxResultNew.error("修改菜单'" + menu.getMenuName() + "'失败，上级菜单不能选择自己");
+            return ApiResult.error("修改菜单'" + menu.getMenuName() + "'失败，上级菜单不能选择自己");
         }
         menu.setUpdateBy(getUsername());
-        return AjaxResultNew.fromRows(menuService.updateMenu(menu));
+        return ApiResult.fromRows(menuService.updateMenu(menu));
     }
 
     /**
@@ -137,17 +137,17 @@ public class SysMenuController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:menu:remove')")
     @Log(title = "菜单管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{menuId}")
-    public AjaxResultNew<Void> remove(@PathVariable("menuId") Long menuId)
+    public ApiResult<Void> remove(@PathVariable("menuId") Long menuId)
     {
         if (menuService.hasChildByMenuId(menuId))
         {
-            return AjaxResultNew.warn("存在子菜单,不允许删除");
+            return ApiResult.warn("存在子菜单,不允许删除");
         }
         if (menuService.checkMenuExistRole(menuId))
         {
-            return AjaxResultNew.warn("菜单已分配,不允许删除");
+            return ApiResult.warn("菜单已分配,不允许删除");
         }
-        return AjaxResultNew.fromRows(menuService.deleteMenuById(menuId));
+        return ApiResult.fromRows(menuService.deleteMenuById(menuId));
     }
 
   @Operation(summary = "导出")
@@ -160,7 +160,7 @@ public class SysMenuController extends BaseController
   @Operation(summary = "导入")
     @Log(title = "菜单管理", businessType = BusinessType.IMPORT)
     @PostMapping("/import")
-    public AjaxResultNew<Void> importData(@RequestParam("file") MultipartFile file,@RequestParam(value = "menuId",required = false)Long menuId) throws Exception {
-        return AjaxResultNew.success(appService.importData(file,menuId), null);
+    public ApiResult<Void> importData(@RequestParam("file") MultipartFile file,@RequestParam(value = "menuId",required = false)Long menuId) throws Exception {
+        return ApiResult.success(appService.importData(file,menuId), null);
     }
 }

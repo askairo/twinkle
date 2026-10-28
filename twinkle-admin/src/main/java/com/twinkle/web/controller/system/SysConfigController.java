@@ -23,8 +23,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.system.domain.SysConfig;
 import com.twinkle.system.service.ISysConfigService;
@@ -48,7 +48,7 @@ public class SysConfigController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:config:list')")
     @GetMapping("/list")
-    public TableDataInfo<List<SysConfig>> list(SysConfig config)
+    public PageResult<List<SysConfig>> list(SysConfig config)
     {
         startPage();
         List<SysConfig> list = configService.selectConfigList(config);
@@ -70,9 +70,9 @@ public class SysConfigController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:config:query')")
     @GetMapping(value = "/{configId}")
-    public AjaxResultNew<SysConfig> getInfo(@PathVariable Long configId)
+    public ApiResult<SysConfig> getInfo(@PathVariable Long configId)
     {
-        return AjaxResultNew.success(configService.selectConfigById(configId));
+        return ApiResult.success(configService.selectConfigById(configId));
     }
 
     /**
@@ -80,9 +80,9 @@ public class SysConfigController extends BaseController
      * @param configKey 参数键 @return 历史消息字段响应，不迁入data
      */
     @GetMapping(value = "/configKey/{configKey}")
-    public AjaxResultNew<Void> getConfigKey(@PathVariable String configKey)
+    public ApiResult<Void> getConfigKey(@PathVariable String configKey)
     {
-        return AjaxResultNew.success(configService.selectConfigByKey(configKey), null);
+        return ApiResult.success(configService.selectConfigByKey(configKey), null);
     }
 
     /**
@@ -92,14 +92,14 @@ public class SysConfigController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:config:add')")
     @Log(title = "参数管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResultNew<Void> add(@Validated @RequestBody SysConfig config)
+    public ApiResult<Void> add(@Validated @RequestBody SysConfig config)
     {
         if (!configService.checkConfigKeyUnique(config))
         {
-            return AjaxResultNew.error("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
+            return ApiResult.error("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
         config.setCreateBy(getUsername());
-        return AjaxResultNew.fromRows(configService.insertConfig(config));
+        return ApiResult.fromRows(configService.insertConfig(config));
     }
 
     /**
@@ -109,14 +109,14 @@ public class SysConfigController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:config:edit')")
     @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResultNew<Void> edit(@Validated @RequestBody SysConfig config)
+    public ApiResult<Void> edit(@Validated @RequestBody SysConfig config)
     {
         if (!configService.checkConfigKeyUnique(config))
         {
-            return AjaxResultNew.error("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");
+            return ApiResult.error("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
         config.setUpdateBy(getUsername());
-        return AjaxResultNew.fromRows(configService.updateConfig(config));
+        return ApiResult.fromRows(configService.updateConfig(config));
     }
 
     /**
@@ -126,10 +126,10 @@ public class SysConfigController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:config:remove')")
     @Log(title = "参数管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{configIds}")
-    public AjaxResultNew<Void> remove(@PathVariable Long[] configIds)
+    public ApiResult<Void> remove(@PathVariable Long[] configIds)
     {
         configService.deleteConfigByIds(configIds);
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 
     /**
@@ -139,10 +139,10 @@ public class SysConfigController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:config:remove')")
     @Log(title = "参数管理", businessType = BusinessType.CLEAN)
     @DeleteMapping("/refreshCache")
-    public AjaxResultNew<Void> refreshCache()
+    public ApiResult<Void> refreshCache()
     {
         configService.resetConfigCache();
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 }
 

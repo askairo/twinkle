@@ -3,8 +3,8 @@ package com.twinkle.system.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.system.domain.UserExtendProperty;
 import com.twinkle.system.domain.dto.userextend.UserExtendDTO;
@@ -38,7 +38,7 @@ public class UserExtendPropertyController extends BaseController {
 
 @Operation(summary = "列表")
   @PostMapping("/list")
-  public TableDataInfo<List<UserExtendPropertyVO>> list(
+  public PageResult<List<UserExtendPropertyVO>> list(
       @RequestBody UserExtendPropertyQueryDTO userExtendPropertyQueryDTO) {
     startPage();
     List<UserExtendPropertyVO> list = userExtendPropertyService.list(userExtendPropertyQueryDTO);
@@ -49,7 +49,7 @@ public class UserExtendPropertyController extends BaseController {
 @Operation(summary = "修改")
   @Log(title = "用户扩展属性", businessType = BusinessType.UPDATE)
   @PutMapping
-  public AjaxResultNew<Void> submit(@Valid @RequestBody UserExtendDTO userExtendDTO) {
+  public ApiResult<Void> submit(@Valid @RequestBody UserExtendDTO userExtendDTO) {
     return toAjax(userExtendPropertyService.submit(userExtendDTO));
   }
 
@@ -57,7 +57,7 @@ public class UserExtendPropertyController extends BaseController {
 @Operation(summary = "删除")
   @Log(title = "用户扩展属性", businessType = BusinessType.DELETE)
   @DeleteMapping("/{userId}/{type}")
-  public AjaxResultNew<Void> remove(
+  public ApiResult<Void> remove(
       @PathVariable("userId") Long userId, @PathVariable("type") String type) {
     return toAjax(
         userExtendPropertyService.remove(

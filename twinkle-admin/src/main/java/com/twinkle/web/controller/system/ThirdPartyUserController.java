@@ -1,7 +1,7 @@
 package com.twinkle.web.controller.system;
 
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.system.domain.dto.dingtalk.DingtalkUser;
 import com.twinkle.system.service.DingTalkUserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,7 +24,7 @@ public class ThirdPartyUserController extends BaseController {
   /** 获取钉钉用户列表 */
   @Operation(summary = "获取钉钉所有用户")
   @GetMapping("/dingtalk/user")
-  public AjaxResultNew<List<DingtalkUser>> dingtalkUsers() {
-    return AjaxResultNew.success(dingTalkUserService.getAllUsers());
+  public ApiResult<List<DingtalkUser>> dingtalkUsers() {
+    return ApiResult.success(dingTalkUserService.getAllUsers());
   }
 }

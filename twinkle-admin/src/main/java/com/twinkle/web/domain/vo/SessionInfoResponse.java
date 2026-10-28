@@ -1,7 +1,7 @@
 package com.twinkle.web.domain.vo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.workbench.domain.vo.PersonalWorkbenchCapabilitiesVO;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -14,7 +14,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Schema(title = "当前会话信息")
-public class SessionInfoResponse extends AjaxResultNew<Void> {
+public class SessionInfoResponse extends ApiResult<Void> {
   private static final long serialVersionUID = 1L;
   @Schema(description = "当前登录用户") private SysUser user;
   @Schema(description = "角色标识集合") private Set<String> roles;

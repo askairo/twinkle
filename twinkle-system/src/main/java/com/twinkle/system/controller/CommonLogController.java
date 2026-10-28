@@ -1,8 +1,8 @@
 package com.twinkle.system.controller;
 
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.system.domain.CommonLog;
 import com.twinkle.system.domain.dto.CommonLogQueryDTO;
 import com.twinkle.system.domain.vo.CommonLogVO;
@@ -30,7 +30,7 @@ public class CommonLogController extends BaseController {
 
   @Operation(summary = "列表")
   @PostMapping("/list")
-  public TableDataInfo<List<CommonLogVO>> list(@Valid @RequestBody CommonLogQueryDTO commonLogQueryDTO) {
+  public PageResult<List<CommonLogVO>> list(@Valid @RequestBody CommonLogQueryDTO commonLogQueryDTO) {
     startPage();
     List<CommonLogVO> list = commonLogService.list(commonLogQueryDTO);
     return getDataTable(list);
@@ -38,18 +38,18 @@ public class CommonLogController extends BaseController {
 
   @Operation(summary = "详情")
   @GetMapping("/{id}")
-  public AjaxResultNew<CommonLog> getInfo(@PathVariable("id") Long id) {
-    return AjaxResultNew.success(commonLogService.getById(id));
+  public ApiResult<CommonLog> getInfo(@PathVariable("id") Long id) {
+    return ApiResult.success(commonLogService.getById(id));
   }
 
   @Operation(summary = "列表")
   @PostMapping("/test")
-  public AjaxResultNew<Void> asyncAdd() {
+  public ApiResult<Void> asyncAdd() {
     Logger.info("search", "bizModel", "content");
     Logger.error("search", "bizModel", "content", "exception");
     Logger.warn("search", "bizModel", "content", "exception");
     Logger.debug("search", "bizModel", "content");
-    return AjaxResultNew.success();
+    return ApiResult.success();
   }
 }
 

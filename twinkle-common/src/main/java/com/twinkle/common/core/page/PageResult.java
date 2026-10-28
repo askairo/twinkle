@@ -9,8 +9,8 @@ import java.io.Serializable;
  * 
  * @author twinkle
  */
-@Schema(title = "分页响应", description = "T表示rows完整容器，列表接口使用TableDataInfo<List<行视图>>")
-public class TableDataInfo<T> implements Serializable
+@Schema(title = "分页响应", description = "T表示rows完整容器，列表接口使用PageResult<List<行视图>>")
+public class PageResult<T> implements Serializable
 {
     private static final long serialVersionUID = 1L;
 
@@ -33,7 +33,7 @@ public class TableDataInfo<T> implements Serializable
     /**
      * 表格数据对象
      */
-    public TableDataInfo()
+    public PageResult()
     {
     }
 
@@ -43,7 +43,7 @@ public class TableDataInfo<T> implements Serializable
      * @param list 列表数据
      * @param total 总记录数
      */
-    public TableDataInfo(T list, long total)
+    public PageResult(T list, long total)
     {
         this.rows = list;
         this.total = total;
@@ -89,4 +89,3 @@ public class TableDataInfo<T> implements Serializable
         this.msg = msg;
     }
 }
-

@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.quartz.domain.SysJobLog;
 import com.twinkle.quartz.service.ISysJobLogService;
@@ -42,7 +42,7 @@ public class SysJobLogController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:job:list')")
     @GetMapping("/list")
-    public TableDataInfo<List<SysJobLog>> list(SysJobLogQuery sysJobLogQuery)
+    public PageResult<List<SysJobLog>> list(SysJobLogQuery sysJobLogQuery)
     {
         startPage();
         List<SysJobLog> list = jobLogService.selectJobLogList(sysJobLogQuery);
@@ -67,9 +67,9 @@ public class SysJobLogController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:job:query')")
     @GetMapping(value = "/{jobLogId}")
-    public AjaxResultNew<SysJobLog> getInfo(@PathVariable Long jobLogId)
+    public ApiResult<SysJobLog> getInfo(@PathVariable Long jobLogId)
     {
-        return AjaxResultNew.success(jobLogService.selectJobLogById(jobLogId));
+        return ApiResult.success(jobLogService.selectJobLogById(jobLogId));
     }
 
 
@@ -80,9 +80,9 @@ public class SysJobLogController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:remove')")
     @Log(title = "定时任务调度日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/{jobLogIds}")
-    public AjaxResultNew<Void> remove(@PathVariable Long[] jobLogIds)
+    public ApiResult<Void> remove(@PathVariable Long[] jobLogIds)
     {
-        return AjaxResultNew.fromRows(jobLogService.deleteJobLogByIds(jobLogIds));
+        return ApiResult.fromRows(jobLogService.deleteJobLogByIds(jobLogIds));
     }
 
     /**
@@ -92,10 +92,10 @@ public class SysJobLogController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:remove')")
     @Log(title = "调度日志", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clean")
-    public AjaxResultNew<Void> clean()
+    public ApiResult<Void> clean()
     {
         jobLogService.cleanJobLog();
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 }
 

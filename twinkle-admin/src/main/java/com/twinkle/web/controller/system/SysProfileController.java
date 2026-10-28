@@ -2,7 +2,7 @@ package com.twinkle.web.controller.system;
 
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.web.domain.assembler.SessionResponseAssembler;
 import com.twinkle.web.domain.vo.ProfileResponse;
 import com.twinkle.web.domain.vo.AvatarResponse;
@@ -55,7 +55,7 @@ public class SysProfileController extends BaseController {
   /** @param user 仅接收当前用户可编辑资料 @return 更新结果 */
   @Log(title = "个人信息", businessType = BusinessType.UPDATE)
   @PutMapping
-  public AjaxResultNew<Void> updateProfile(@RequestBody SysUser user) {
+  public ApiResult<Void> updateProfile(@RequestBody SysUser user) {
     LoginUser loginUser = getLoginUser();
     SysUser currentUser = loginUser.getUser();
     currentUser.setNickName(user.getNickName());
@@ -63,17 +63,17 @@ public class SysProfileController extends BaseController {
     currentUser.setPhonenumber(user.getPhonenumber());
     currentUser.setSex(user.getSex());
     if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(currentUser)) {
-      return AjaxResultNew.error("修改用户'" + loginUser.getUsername() + "'失败，手机号码已存在");
+      return ApiResult.error("修改用户'" + loginUser.getUsername() + "'失败，手机号码已存在");
     }
     if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(currentUser)) {
-      return AjaxResultNew.error("修改用户'" + loginUser.getUsername() + "'失败，邮箱账号已存在");
+      return ApiResult.error("修改用户'" + loginUser.getUsername() + "'失败，邮箱账号已存在");
     }
     if (userService.updateUserProfile(currentUser) > 0) {
       // 更新缓存用户信息
       tokenService.setLoginUser(loginUser);
-      return AjaxResultNew.success();
+      return ApiResult.success();
     }
-    return AjaxResultNew.error("修改个人信息异常，请联系管理员");
+    return ApiResult.error("修改个人信息异常，请联系管理员");
   }
 
   /** @param oldPassword 当前密码 @param newPassword 新密码 @return 验证结果或新登录凭据 */

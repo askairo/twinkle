@@ -1,7 +1,7 @@
 package com.twinkle.web.domain.assembler;
 
 import com.twinkle.common.constant.HttpStatus;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.TreeSelect;
 import com.twinkle.common.core.domain.entity.SysRole;
 import com.twinkle.common.core.domain.entity.SysUser;
@@ -58,7 +58,7 @@ public final class SystemResponseAssembler {
   }
 
   /** @param response 具体端点响应 @param <R> 具体响应类型 @return 默认成功响应 */
-  private static <R extends AjaxResultNew<?>> R success(R response) {
+  private static <R extends ApiResult<?>> R success(R response) {
     response.setCode(HttpStatus.SUCCESS);
     response.setMsg("操作成功");
     return response;

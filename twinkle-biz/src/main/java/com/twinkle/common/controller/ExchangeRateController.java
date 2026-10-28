@@ -23,10 +23,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.service.IExchangeRateService;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.page.PageResult;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -49,7 +49,7 @@ public class ExchangeRateController extends BaseController
      */
     @GetMapping("/list")
   @Operation(summary = "", description = "根据条件查询汇率")
-    public TableDataInfo<List<ExchangeRateVo>> list(ExchangeRateQuery exchangeRateQuery)
+    public PageResult<List<ExchangeRateVo>> list(ExchangeRateQuery exchangeRateQuery)
     {
         startPage();
         List<ExchangeRateVo> list = exchangeRateService.selectExchangeRateList(exchangeRateQuery);
@@ -63,9 +63,9 @@ public class ExchangeRateController extends BaseController
      */
     @GetMapping(value = "/{id}")
   @Operation(summary = "", description = "获取业务汇率详细信息")
-    public AjaxResultNew<ExchangeRateVo> getInfo(@PathVariable("id") Long id)
+    public ApiResult<ExchangeRateVo> getInfo(@PathVariable("id") Long id)
     {
-        return AjaxResultNew.success(exchangeRateService.selectExchangeRateById(id));
+        return ApiResult.success(exchangeRateService.selectExchangeRateById(id));
     }
 
     /**
@@ -75,9 +75,9 @@ public class ExchangeRateController extends BaseController
     @Log(title = "汇率管理-新增汇率", businessType = BusinessType.INSERT)
     @PostMapping
   @Operation(summary = "", description = "新增业务汇率")
-    public AjaxResultNew<Void> add(@RequestBody ExchangeRateDto exchangeRate)
+    public ApiResult<Void> add(@RequestBody ExchangeRateDto exchangeRate)
     {
-        return AjaxResultNew.fromRows(exchangeRateService.insertExchangeRate(exchangeRate));
+        return ApiResult.fromRows(exchangeRateService.insertExchangeRate(exchangeRate));
     }
 
     /**
@@ -87,9 +87,9 @@ public class ExchangeRateController extends BaseController
     @Log(title = "汇率管理-修改汇率", businessType = BusinessType.UPDATE)
     @PutMapping
   @Operation(summary = "", description = "修改业务汇率")
-    public AjaxResultNew<Void> edit(@RequestBody ExchangeRateDto exchangeRate)
+    public ApiResult<Void> edit(@RequestBody ExchangeRateDto exchangeRate)
     {
-        return AjaxResultNew.fromRows(exchangeRateService.updateExchangeRate(exchangeRate));
+        return ApiResult.fromRows(exchangeRateService.updateExchangeRate(exchangeRate));
     }
 
     /**
@@ -99,9 +99,9 @@ public class ExchangeRateController extends BaseController
     @Log(title = "汇率管理-删除汇率", businessType = BusinessType.DELETE)
   @Operation(summary = "", description = "删除业务汇率")
 	@DeleteMapping("/{ids}")
-    public AjaxResultNew<Void> remove(@PathVariable Long[] ids)
+    public ApiResult<Void> remove(@PathVariable Long[] ids)
     {
-        return AjaxResultNew.fromRows(exchangeRateService.deleteExchangeRateByIds(ids));
+        return ApiResult.fromRows(exchangeRateService.deleteExchangeRateByIds(ids));
     }
     /**
      * 导出新品开发模块-计划单列表

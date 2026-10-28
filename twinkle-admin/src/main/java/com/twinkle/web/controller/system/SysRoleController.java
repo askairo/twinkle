@@ -8,7 +8,7 @@ import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.system.domain.dto.SysRoleColumnDTO;
 import com.twinkle.system.service.ISysRoleColumnService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,7 +31,7 @@ import com.twinkle.common.core.domain.entity.SysDept;
 import com.twinkle.common.core.domain.entity.SysRole;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginUser;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.framework.web.service.SysPermissionService;
@@ -70,7 +70,7 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:list')")
     /** @param role 查询条件 @return 角色行数组与原分页元数据 */
     @GetMapping("/list")
-    public TableDataInfo<List<SysRole>> list(SysRole role)
+    public PageResult<List<SysRole>> list(SysRole role)
     {
         startPage();
         List<SysRole> list = roleService.selectRoleList(role);
@@ -92,10 +92,10 @@ public class SysRoleController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:role:query')")
     @GetMapping(value = "/{roleId}")
-    public AjaxResultNew<SysRole> getInfo(@PathVariable Long roleId)
+    public ApiResult<SysRole> getInfo(@PathVariable Long roleId)
     {
         roleService.checkRoleDataScope(roleId);
-        return AjaxResultNew.success(roleService.selectRoleById(roleId));
+        return ApiResult.success(roleService.selectRoleById(roleId));
     }
 
     /**
@@ -105,18 +105,18 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:add')")
     @Log(title = "角色管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResultNew<Void> add(@Validated @RequestBody SysRole role)
+    public ApiResult<Void> add(@Validated @RequestBody SysRole role)
     {
         if (!roleService.checkRoleNameUnique(role))
         {
-            return AjaxResultNew.error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
+            return ApiResult.error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
         }
         else if (!roleService.checkRoleKeyUnique(role))
         {
-            return AjaxResultNew.error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
+            return ApiResult.error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
         }
         role.setCreateBy(getUsername());
-        return AjaxResultNew.fromRows(roleService.insertRole(role));
+        return ApiResult.fromRows(roleService.insertRole(role));
 
     }
 
@@ -127,17 +127,17 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResultNew<Void> edit(@Validated @RequestBody SysRole role)
+    public ApiResult<Void> edit(@Validated @RequestBody SysRole role)
     {
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
         if (!roleService.checkRoleNameUnique(role))
         {
-            return AjaxResultNew.error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
+            return ApiResult.error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
         }
         else if (!roleService.checkRoleKeyUnique(role))
         {
-            return AjaxResultNew.error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
+            return ApiResult.error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
         }
         role.setUpdateBy(getUsername());
         
@@ -151,9 +151,9 @@ public class SysRoleController extends BaseController
                 loginUser.setUser(userService.selectUserByUserName(loginUser.getUser().getUserName()));
                 tokenService.setLoginUser(loginUser);
             }
-            return AjaxResultNew.success();
+            return ApiResult.success();
         }
-        return AjaxResultNew.error("修改角色'" + role.getRoleName() + "'失败，请联系管理员");
+        return ApiResult.error("修改角色'" + role.getRoleName() + "'失败，请联系管理员");
     }
 
     /**
@@ -163,11 +163,11 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/dataScope")
-    public AjaxResultNew<Void> dataScope(@RequestBody SysRole role)
+    public ApiResult<Void> dataScope(@RequestBody SysRole role)
     {
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
-        return AjaxResultNew.fromRows(roleService.authDataScope(role));
+        return ApiResult.fromRows(roleService.authDataScope(role));
     }
 
     /**
@@ -177,12 +177,12 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public AjaxResultNew<Void> changeStatus(@RequestBody SysRole role)
+    public ApiResult<Void> changeStatus(@RequestBody SysRole role)
     {
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
         role.setUpdateBy(getUsername());
-        return AjaxResultNew.fromRows(roleService.updateRoleStatus(role));
+        return ApiResult.fromRows(roleService.updateRoleStatus(role));
     }
 
     /**
@@ -192,9 +192,9 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:remove')")
     @Log(title = "角色管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{roleIds}")
-    public AjaxResultNew<Void> remove(@PathVariable Long[] roleIds)
+    public ApiResult<Void> remove(@PathVariable Long[] roleIds)
     {
-        return AjaxResultNew.fromRows(roleService.deleteRoleByIds(roleIds));
+        return ApiResult.fromRows(roleService.deleteRoleByIds(roleIds));
     }
 
     /**
@@ -203,9 +203,9 @@ public class SysRoleController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:role:query')")
     @GetMapping("/optionselect")
-    public AjaxResultNew<List<SysRole>> optionselect()
+    public ApiResult<List<SysRole>> optionselect()
     {
-        return AjaxResultNew.success(roleService.selectRoleAll());
+        return ApiResult.success(roleService.selectRoleAll());
     }
 
     /**
@@ -214,7 +214,7 @@ public class SysRoleController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:role:list')")
     @GetMapping("/authUser/allocatedList")
-    public TableDataInfo<List<SysUser>> allocatedList(SysUser user)
+    public PageResult<List<SysUser>> allocatedList(SysUser user)
     {
         startPage();
         List<SysUser> list = userService.selectAllocatedList(user);
@@ -227,7 +227,7 @@ public class SysRoleController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:role:list')")
     @GetMapping("/authUser/unallocatedList")
-    public TableDataInfo<List<SysUser>> unallocatedList(SysUser user)
+    public PageResult<List<SysUser>> unallocatedList(SysUser user)
     {
         startPage();
         List<SysUser> list = userService.selectUnallocatedList(user);
@@ -241,9 +241,9 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancel")
-    public AjaxResultNew<Void> cancelAuthUser(@RequestBody SysUserRole userRole)
+    public ApiResult<Void> cancelAuthUser(@RequestBody SysUserRole userRole)
     {
-        return AjaxResultNew.fromRows(roleService.deleteAuthUser(userRole));
+        return ApiResult.fromRows(roleService.deleteAuthUser(userRole));
     }
 
     /**
@@ -253,9 +253,9 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancelAll")
-    public AjaxResultNew<Void> cancelAuthUserAll(Long roleId, Long[] userIds)
+    public ApiResult<Void> cancelAuthUserAll(Long roleId, Long[] userIds)
     {
-        return AjaxResultNew.fromRows(roleService.deleteAuthUsers(roleId, userIds));
+        return ApiResult.fromRows(roleService.deleteAuthUsers(roleId, userIds));
     }
 
     /**
@@ -265,10 +265,10 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/selectAll")
-    public AjaxResultNew<Void> selectAuthUserAll(Long roleId, Long[] userIds)
+    public ApiResult<Void> selectAuthUserAll(Long roleId, Long[] userIds)
     {
         roleService.checkRoleDataScope(roleId);
-        return AjaxResultNew.fromRows(roleService.insertAuthUsers(roleId, userIds));
+        return ApiResult.fromRows(roleService.insertAuthUsers(roleId, userIds));
     }
 
     /**
@@ -287,8 +287,8 @@ public class SysRoleController extends BaseController
   @Operation(summary = "字段权限")
     @Log(title = "角色管理", businessType = BusinessType.OTHER)
     @PostMapping(value = "/column")
-    public AjaxResultNew<Integer> updateRoleColumn(@Valid @RequestBody SysRoleColumnDTO roleColumn) {
-        return AjaxResultNew.success(roleColumnService.updateRoleColumn(roleColumn));
+    public ApiResult<Integer> updateRoleColumn(@Valid @RequestBody SysRoleColumnDTO roleColumn) {
+        return ApiResult.success(roleColumnService.updateRoleColumn(roleColumn));
     }
 }
 

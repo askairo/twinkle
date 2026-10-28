@@ -7,8 +7,8 @@ import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import cn.hutool.extra.cglib.CglibUtil;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.utils.file.FileUtils;
 import com.twinkle.system.domain.EmailSendRecord;
@@ -41,7 +41,7 @@ public class EmailSendRecordController extends BaseController {
 
 @Operation(summary = "列表")
   @PostMapping("/list")
-  public TableDataInfo<List<EmailSendRecordVO>> list(
+  public PageResult<List<EmailSendRecordVO>> list(
       @Valid @RequestBody EmailSendRecordQueryDTO emailSendRecordQueryDTO) {
     startPage();
     List<EmailSendRecordVO> list = emailSendRecordService.list(emailSendRecordQueryDTO);
@@ -59,24 +59,24 @@ public class EmailSendRecordController extends BaseController {
 
 @Operation(summary = "详情")
   @GetMapping(value = "/{id}")
-  public AjaxResultNew<EmailSendRecord> getInfo(@PathVariable("id") Long id) {
-    return AjaxResultNew.success(emailSendRecordService.getById(id));
+  public ApiResult<EmailSendRecord> getInfo(@PathVariable("id") Long id) {
+    return ApiResult.success(emailSendRecordService.getById(id));
   }
 
 @Operation(summary = "失败信息")
   @GetMapping("/error-msg")
-  public AjaxResultNew<List<String>> errorMsgList(
+  public ApiResult<List<String>> errorMsgList(
       @RequestParam("bizId") Long bizId, @RequestParam("bizModel") String bizModel) {
-    return AjaxResultNew.success(emailSendRecordService.errorMsgList(bizId, bizModel));
+    return ApiResult.success(emailSendRecordService.errorMsgList(bizId, bizModel));
   }
 
 @Operation(summary = "发送记录——业务相关")
   @GetMapping("/{bizModel}/{bizId}")
-  public AjaxResultNew<List<EmailSendRecordVO>> list(
+  public ApiResult<List<EmailSendRecordVO>> list(
       @PathVariable("bizModel") String bizModel,
       @PathVariable("bizId") Long bizId,
       @RequestParam("status") Integer status) {
-    return AjaxResultNew.success(
+    return ApiResult.success(
         emailSendRecordService.list(
             EmailSendRecordQueryDTO.builder()
                 .bizId(bizId)

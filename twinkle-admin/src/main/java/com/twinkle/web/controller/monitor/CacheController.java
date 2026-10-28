@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.twinkle.common.constant.CacheConstants;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.web.domain.assembler.CacheInfoAssembler;
 import com.twinkle.web.domain.vo.CacheInfoVO;
 import com.twinkle.system.domain.SysCache;
@@ -49,68 +49,68 @@ public class CacheController
     @PreAuthorize("@ss.hasPermi('monitor:cache:list')")
     /** @return 原INFO、库大小与命令统计的固定字段视图 */
     @GetMapping()
-    public AjaxResultNew<CacheInfoVO> getInfo() throws Exception
+    public ApiResult<CacheInfoVO> getInfo() throws Exception
     {
         Properties info = (Properties) redisTemplate.execute((RedisCallback<Object>) connection -> connection.info());
         Properties commandStats = (Properties) redisTemplate.execute((RedisCallback<Object>) connection -> connection.info("commandstats"));
         Long dbSize = redisTemplate.execute((RedisCallback<Long>) connection -> connection.dbSize());
-        return AjaxResultNew.success(CacheInfoAssembler.view(info, commandStats, dbSize));
+        return ApiResult.success(CacheInfoAssembler.view(info, commandStats, dbSize));
     }
 
     @PreAuthorize("@ss.hasPermi('monitor:cache:list')")
     /** @return 现有缓存名称集合 */
     @GetMapping("/getNames")
-    public AjaxResultNew<List<SysCache>> cache()
+    public ApiResult<List<SysCache>> cache()
     {
-        return AjaxResultNew.success(caches);
+        return ApiResult.success(caches);
     }
 
     @PreAuthorize("@ss.hasPermi('monitor:cache:list')")
     /** @param cacheName 缓存前缀 @return 原排序键集合；本次不改变KEYS策略 */
     @GetMapping("/getKeys/{cacheName}")
-    public AjaxResultNew<Set<String>> getCacheKeys(@PathVariable String cacheName)
+    public ApiResult<Set<String>> getCacheKeys(@PathVariable String cacheName)
     {
         Set<String> cacheKeys = redisTemplate.keys(cacheName + "*");
-        return AjaxResultNew.success(new TreeSet<>(cacheKeys));
+        return ApiResult.success(new TreeSet<>(cacheKeys));
     }
 
     @PreAuthorize("@ss.hasPermi('monitor:cache:list')")
     /** @param cacheName 缓存名称 @param cacheKey 键 @return 原缓存值视图 */
     @GetMapping("/getValue/{cacheName}/{cacheKey}")
-    public AjaxResultNew<SysCache> getCacheValue(@PathVariable String cacheName, @PathVariable String cacheKey)
+    public ApiResult<SysCache> getCacheValue(@PathVariable String cacheName, @PathVariable String cacheKey)
     {
         String cacheValue = redisTemplate.opsForValue().get(cacheKey);
         SysCache sysCache = new SysCache(cacheName, cacheKey, cacheValue);
-        return AjaxResultNew.success(sysCache);
+        return ApiResult.success(sysCache);
     }
 
     @PreAuthorize("@ss.hasPermi('monitor:cache:list')")
     /** @param cacheName 缓存前缀 @return 原清理结果 */
     @DeleteMapping("/clearCacheName/{cacheName}")
-    public AjaxResultNew<Void> clearCacheName(@PathVariable String cacheName)
+    public ApiResult<Void> clearCacheName(@PathVariable String cacheName)
     {
         Collection<String> cacheKeys = redisTemplate.keys(cacheName + "*");
         redisTemplate.delete(cacheKeys);
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 
     @PreAuthorize("@ss.hasPermi('monitor:cache:list')")
     /** @param cacheKey 缓存键 @return 原删除结果 */
     @DeleteMapping("/clearCacheKey/{cacheKey}")
-    public AjaxResultNew<Void> clearCacheKey(@PathVariable String cacheKey)
+    public ApiResult<Void> clearCacheKey(@PathVariable String cacheKey)
     {
         redisTemplate.delete(cacheKey);
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 
     @PreAuthorize("@ss.hasPermi('monitor:cache:list')")
     /** @return 原清理结果；本次不调用此入口或修改删除策略 */
     @DeleteMapping("/clearCacheAll")
-    public AjaxResultNew<Void> clearCacheAll()
+    public ApiResult<Void> clearCacheAll()
     {
         Collection<String> cacheKeys = redisTemplate.keys("*");
         redisTemplate.delete(cacheKeys);
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 }
 

@@ -3,10 +3,10 @@ package com.twinkle.common.core.controller;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.twinkle.common.constant.HttpStatus;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.core.page.PageDomain;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.core.page.TableSupport;
 import com.twinkle.common.utils.DateUtils;
 import com.twinkle.common.utils.PageUtils;
@@ -83,8 +83,8 @@ public class BaseController {
   }
 
   /** 响应请求分页数据 */
-  protected <T> TableDataInfo<List<T>> getDataTable(List<T> list) {
-    TableDataInfo<List<T>> rspData = new TableDataInfo<>();
+  protected <T> PageResult<List<T>> getDataTable(List<T> list) {
+    PageResult<List<T>> rspData = new PageResult<>();
     rspData.setCode(HttpStatus.SUCCESS);
     rspData.setMsg("查询成功");
     rspData.setRows(list);
@@ -93,18 +93,18 @@ public class BaseController {
   }
 
   /** @return 无业务载荷的默认成功响应 */
-  public AjaxResultNew<Void> success() {
-    return AjaxResultNew.success();
+  public ApiResult<Void> success() {
+    return ApiResult.success();
   }
 
   /** @param rows 受影响行数 @return 正数成功，零或负数失败的无载荷结果 */
-  protected AjaxResultNew<Void> toAjax(int rows) {
-    return AjaxResultNew.fromRows(rows);
+  protected ApiResult<Void> toAjax(int rows) {
+    return ApiResult.fromRows(rows);
   }
 
   /** @param result 原操作结果 @return 保持原布尔语义的无载荷结果 */
-  protected AjaxResultNew<Void> toAjax(boolean result) {
-    return result ? AjaxResultNew.success() : AjaxResultNew.error();
+  protected ApiResult<Void> toAjax(boolean result) {
+    return result ? ApiResult.success() : ApiResult.error();
   }
 
   /** 页面跳转 */

@@ -1,6 +1,6 @@
 package com.twinkle.web.domain.vo;
 
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,7 +9,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Schema(title = "本地上传响应")
-public class LocalUploadResponse extends AjaxResultNew<Void> {
+public class LocalUploadResponse extends ApiResult<Void> {
   private static final long serialVersionUID = 1L;
   @Schema(description = "文件访问地址") private String url;
   @Schema(description = "存储文件路径") private String fileName;

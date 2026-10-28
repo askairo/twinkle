@@ -8,9 +8,9 @@ import com.twinkle.activiti.appservice.IProcessAppService;
 import com.twinkle.activiti.utils.ProcessHelper;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.common.core.domain.AjaxResultNew;
+import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.activiti.domain.dto.DefinitionIdDTO;
-import com.twinkle.common.core.page.TableDataInfo;
+import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.enums.BusinessType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;import org.springframework.beans.factory.annotation.Autowired;
@@ -43,7 +43,7 @@ public class ProcessDefinitionController extends BaseController {
      */
   @Operation(summary = "列表")
     @GetMapping(value = "/list")
-    public TableDataInfo<List<ProcessDefinitionVO>> list(QueryProcessDefinitionDTO processDefinition) {
+    public PageResult<List<ProcessDefinitionVO>> list(QueryProcessDefinitionDTO processDefinition) {
         startPage();
         List<ProcessDefinitionVO> list = processDefinitionService.selectProcessDefinitionList(processDefinition);
         return getDataTable(list);
@@ -57,8 +57,8 @@ public class ProcessDefinitionController extends BaseController {
      * @return 结果
      */
     @GetMapping(value = "/getDefinitions/{instanceId}")
-    public AjaxResultNew<DefinitionIdDTO> getDefinitionsByInstanceId(@PathVariable("instanceId") String instanceId) {
-        return AjaxResultNew.success(processDefinitionService.getDefinitionsByInstanceId(instanceId));
+    public ApiResult<DefinitionIdDTO> getDefinitionsByInstanceId(@PathVariable("instanceId") String instanceId) {
+        return ApiResult.success(processDefinitionService.getDefinitionsByInstanceId(instanceId));
     }
 
     /**
@@ -69,8 +69,8 @@ public class ProcessDefinitionController extends BaseController {
      */
     @Log(title = "流程定义管理", businessType = BusinessType.DELETE)
     @DeleteMapping(value = "/remove/{deploymentId}")
-    public AjaxResultNew<Void> delDefinition(@PathVariable("deploymentId") String deploymentId) {
-        return AjaxResultNew.fromRows(processDefinitionService.deleteProcessDefinitionById(deploymentId));
+    public ApiResult<Void> delDefinition(@PathVariable("deploymentId") String deploymentId) {
+        return ApiResult.fromRows(processDefinitionService.deleteProcessDefinitionById(deploymentId));
     }
 
     /**
@@ -82,9 +82,9 @@ public class ProcessDefinitionController extends BaseController {
      */
     @Log(title = "流程定义管理", businessType = BusinessType.IMPORT)
     @PostMapping(value = "/uploadStreamAndDeployment")
-    public AjaxResultNew<Void> uploadStreamAndDeployment(@RequestParam("file") MultipartFile file) throws IOException {
+    public ApiResult<Void> uploadStreamAndDeployment(@RequestParam("file") MultipartFile file) throws IOException {
         processDefinitionService.uploadStreamAndDeployment(file);
-        return AjaxResultNew.success();
+        return ApiResult.success();
 
     }
 
@@ -97,9 +97,9 @@ public class ProcessDefinitionController extends BaseController {
     @Log(title = "流程定义管理", businessType = BusinessType.UPDATE)
     @PostMapping("/suspendOrActiveApply")
     @ResponseBody
-    public AjaxResultNew<Void> suspendOrActiveApply(@RequestBody ProcessDefinitionDTO processDefinition) {
+    public ApiResult<Void> suspendOrActiveApply(@RequestBody ProcessDefinitionDTO processDefinition) {
         processDefinitionService.suspendOrActiveApply(processDefinition.getId(), processDefinition.getSuspendState());
-        return AjaxResultNew.success();
+        return ApiResult.success();
     }
 
     /**
@@ -111,14 +111,14 @@ public class ProcessDefinitionController extends BaseController {
      */
     @Log(title = "流程定义管理", businessType = BusinessType.IMPORT)
     @PostMapping(value = "/upload")
-    public AjaxResultNew<String> upload(@RequestParam("processFile") MultipartFile multipartFile) throws IOException {
+    public ApiResult<String> upload(@RequestParam("processFile") MultipartFile multipartFile) throws IOException {
 
         if (!multipartFile.isEmpty()) {
             String fileName = processDefinitionService.upload(multipartFile);
-            return AjaxResultNew.success("操作成功", fileName);
+            return ApiResult.success("操作成功", fileName);
 
         }
-        return AjaxResultNew.error("不允许上传空文件！");
+        return ApiResult.error("不允许上传空文件！");
     }
 
 
@@ -129,9 +129,9 @@ public class ProcessDefinitionController extends BaseController {
      * @return 原部署结果
      */
     @PostMapping(value = "/addDeploymentByString")
-    public AjaxResultNew<Void> addDeploymentByString(@RequestParam("stringBPMN") String stringBPMN) {
+    public ApiResult<Void> addDeploymentByString(@RequestParam("stringBPMN") String stringBPMN) {
         processDefinitionService.addDeploymentByString(stringBPMN);
-        return AjaxResultNew.success();
+        return ApiResult.success();
 
     }
 
