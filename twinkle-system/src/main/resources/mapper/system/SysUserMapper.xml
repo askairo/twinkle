@@ -387,5 +387,30 @@
         </foreach>
     </delete>
 
-</mapper> 
+    <select id="selectActiveUsersByKeyword" resultMap="SysUserResult">
+        select u.user_id, u.user_name, u.nick_name, u.status, u.del_flag
+        from sys_user u
+        where u.del_flag = '0' and u.status = '0'
+        <if test="keyword != null and keyword != ''">
+            and (u.user_name like concat('%', #{keyword}, '%')
+              or u.nick_name like concat('%', #{keyword}, '%'))
+        </if>
+        order by u.user_name
+    </select>
 
+    <select id="selectUsersByUserNamesForPicker" resultMap="SysUserResult">
+        select u.user_id, u.user_name, u.nick_name, u.status, u.del_flag
+        from sys_user u
+        where u.del_flag = '0'
+        <if test="userNames != null and userNames.size() &gt; 0">
+            and u.user_name in
+            <foreach collection="userNames" item="name" open="(" separator="," close=")">
+                #{name}
+            </foreach>
+        </if>
+        <if test="userNames == null or userNames.size() == 0">
+            and 1 = 0
+        </if>
+    </select>
+
+</mapper>

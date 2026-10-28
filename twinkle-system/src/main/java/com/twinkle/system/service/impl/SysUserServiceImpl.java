@@ -829,5 +829,26 @@ public class SysUserServiceImpl implements ISysUserService
     }
 
 
-}
 
+    /**
+     * 选人搜索：仅启用账号，故意不加 @DataScope，避免普通业务选人被部门范围挡住。
+     * @param keyword 可选关键词
+     * @return 候选实体
+     */
+    @Override
+    public List<SysUser> searchActiveByKeyword(String keyword)
+    {
+        return userMapper.selectActiveUsersByKeyword(keyword);
+    }
+
+    /**
+     * 选人回显：含停用，不加 @DataScope。
+     * @param userNames 账号列表
+     * @return 匹配实体
+     */
+    @Override
+    public List<SysUser> findByUserNamesForPicker(List<String> userNames)
+    {
+        return userMapper.selectUsersByUserNamesForPicker(userNames);
+    }
+}

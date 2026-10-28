@@ -177,5 +177,22 @@ public interface SysUserMapper {
    * @return
    */
   public List<SysUser> selectUserByUserNames(String[] userNames);
+
+  /**
+   * 选人器用：仅启用且未删除账号；可选关键词匹配账号或昵称；无数据范围。
+   *
+   * @param keyword 可选关键词，空白表示不限制
+   * @return 候选用户（调用方再做字段白名单）
+   */
+  public List<SysUser> selectActiveUsersByKeyword(@Param("keyword") String keyword);
+
+  /**
+   * 选人器回显：按账号精确取未删除用户（含停用），无数据范围。
+   *
+   * @param userNames 账号列表
+   * @return 匹配用户
+   */
+  public List<SysUser> selectUsersByUserNamesForPicker(@Param("userNames") List<String> userNames);
 }
+
 

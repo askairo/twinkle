@@ -282,5 +282,18 @@ public interface ISysUserService
     public int updateUserPlatform(SysUser user);
 
     public SysUserVO getUserWithExtendProperty(Long userId);
-}
 
+    /**
+     * 选人搜索：仅启用账号，无数据范围过滤。
+     * @param keyword 可选账号/昵称关键词
+     * @return 候选实体
+     */
+    public List<SysUser> searchActiveByKeyword(String keyword);
+
+    /**
+     * 选人回显：按账号精确查找未删除用户（含停用），无数据范围。
+     * @param userNames 账号列表
+     * @return 匹配实体
+     */
+    public List<SysUser> findByUserNamesForPicker(List<String> userNames);
+}
