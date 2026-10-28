@@ -2,7 +2,9 @@
 
 目标：只依赖两个远程仓库、明示的开发工具及本机私有配置，启动一个**新的开发环境**。不复制原电脑`.twinkle`、数据库、账号、对象文件或服务；恢复旧数据是另一项迁移工作。
 
-> 当前为Java25 / Boot4 / 固定Activiti9.1.0-alpha.98开发基线，非生产发布。本文补齐正式路径；**尚未完成新电脑、空依赖缓存或真实Docker从零验收**，不能把本机已有服务通过当作这些结论。Windows为当前实际开发平台，Shell入口不等于Linux/macOS已认证。
+> 当前为Java25 / Boot4 / 固定Activiti9.1.0-alpha.98开发基线，非生产发布。业务代码由 AI/开发者按仓库规范手写接入；**Generator 已退役**，不要再走生成器 UI/API/模板路径。空库首次安装使用完整 [`database/install.sql`](../database/README.md)（与 `db/install` 的 B13 一致）；已有受管开发库用 Flyway 增量（含 `V13__retire_code_generation` 清理 `gen_*`），**不要**把开发补丁当首次安装教程，也不要恢复生成器表。
+>
+> **复现边界（2026-10-28 核对）**：Windows 仍是日常开发主平台。Mac Apple Silicon + OrbStack 上，本机已有工具链/镜像/产物缓存前提下，本地 `twinkle-orbstack/up.mjs` 全栈容器曾部署并通过正式 `check`（5 项匿名只读）。这**不是**「全新空机、空依赖缓存、仅凭远程仓库从零」认证，也不能把暖缓存成功说成空机通过。详见下方「Mac Apple Silicon + OrbStack」专节。
 
 ## 1. 准备工具与两仓目录
 
@@ -93,9 +95,43 @@ Compose从本机配置注入随机秘密，创建独立项目/持久卷/数据�
 
 Compose首次初始化MySQL时设置`lower_case_table_names=1`，让Linux容器内迁移创建的大写Activiti表名与Activiti发出的小写查询兼容。该MySQL选项必须在数据目录首次初始化前确定；已有卷不能原地切换，需用新的隔离卷重新初始化，不能删除或覆盖其他项目的数据卷。
 
-开发依赖容器使用`restart: unless-stopped`，OrbStack重启后会恢复运行。应用本身仍由`up`脚本在主机启动；该流程不等于后端/前端已容器化。
+开发依赖容器使用`restart: unless-stopped`，OrbStack/Docker 重启后会恢复运行。**仓库根 `compose.yml` 只含 MySQL/Redis/MinIO**；应用本身仍由主机上的 `node scripts/twinkle.mjs up` 启动。Mac 上另有一份**本机私有、不进 Git** 的全栈编排（含 backend/frontend 容器），见下一节，不要把两条路线混称。
 
 已有依赖运行后日常只启动应用，不重复`deps`；它遇到占用端口会拒绝。失败时检查Docker/标签/网络/端口，不用删除卷或关闭守卫来重试，不运行`down -v`。
+
+
+## 3.1 Mac Apple Silicon + OrbStack（已部分验证，非空机认证）
+
+适用：本机已安装 OrbStack（Docker 兼容）、已有 JDK25 / Node / **Maven 3.9.x**，且后端/前端仓库已在本机检出并可构建产物。
+
+### 已在本机核对过的事实（2026-10-28，Asia/Shanghai）
+
+| 项 | 事实 |
+|---|---|
+| 基线 SHA | 后端 `main` `45c34e8`；前端 `main` `e0ad341`（Generator 退役与完整安装交付） |
+| 本机入口目录 | `/Users/xiadingsheng/Projects/twinkle-orbstack`（**不是 Git 仓库**；含硬编码本机绝对路径，不可直接当跨机器模板推送） |
+| 启动脚本 | `node /Users/xiadingsheng/Projects/twinkle-orbstack/up.mjs`：校验 compose → 拉起 MySQL9.7（`lower_case_table_names=1`）/Redis/MinIO/backend/frontend → 再跑仓库 `scripts/twinkle.mjs check` → 抽查前端 `theme.js` |
+| 正式只读检查 | 对已运行栈执行 `node scripts/twinkle.mjs check`：**5/5 PASS**（health / 匿名拒绝 / ApiResult 模型 / 前端 HTML / 代理模型；`authenticated=false`） |
+| 工具链坑 | Homebrew 默认 `mvn` 曾为 **3.10.0**；仓库 Enforcer 与 `doctor` **只接受 Maven 3.9.x**（`[3.9,3.10)`）。系统 PATH 上的 3.10 会使 `doctor` 失败。请改用本机安装的 3.9.x，并让 PATH/`mvn` 实际指向它；私有目录里若已有 `.twinkle/tools/apache-maven-3.9.11`，仍须保证 `doctor` 探测到的是 3.9，而不是 Homebrew 3.10 |
+| JDK | 私有配置 `TWINKLE_JAVA_HOME` 指向 JDK25（例如 Homebrew `openjdk@25`）。默认 `java -version` 仍可能是 17——以 `doctor` 与项目子进程为准，不要只改系统默认 |
+| 安装语义 | 新空库走完整 `install.sql` / B13；Generator 相关菜单与 `gen_*` 表由 V13 退役，**不要**再找生成器入口 |
+
+### 与 Windows / 仓库 deps 路线的差异
+
+1. **Windows 日常**：`configure` → 已有服务或 `deps`（仅依赖容器）→ 主机 `up` 启前后端。
+2. **仓库 `compose.yml`**：只编排依赖；注释也面向 macOS/OrbStack 的表名大小写，但**不含**应用容器。
+3. **`twinkle-orbstack`**：本机私有全栈（backend 镜像构建上下文指向已打包的 `twinkle-admin/target`，frontend 指向 `twinkle-vue/dist`）。先在本机构建 JAR/`dist`，再 `up.mjs`；不是「clone 后一条命令从源码空缓存装完」。
+4. 编排里的绝对路径、MinIO 临时镜像（`bitnamilegacy/minio:…`）等属于本机权宜，**未**提升为远程仓库正式交付物。
+
+### 明确未宣称 / 未认证
+
+- 全新空机（未预装 OrbStack/JDK/Node/Maven、空 Maven/npm 缓存、无既有镜像层）从零验收。
+- 仅凭 GitHub 远程内容、不依赖本机私有 `twinkle-orbstack` 与硬编码路径的可重复全栈容器交付。
+- Windows 上真实 Docker Desktop 从零拉镜像验收。
+- 把当前暖缓存、已存在 volume、已构建 `target`/`dist` 上的成功，说成空机或空缓存证明。
+- 恢复 Generator / 生成器 UI 作为接入路径。
+
+需要另一次「空机/空缓存」演练时，须单独授权新隔离卷与下载边界；本手册不自动执行。
 
 ## 4. 初始化并启动前后端
 
@@ -144,6 +180,7 @@ node scripts/twinkle.mjs check --authenticated
 | 情况 | 处理 |
 |---|---|
 | JDK/Maven JVM不匹配 | 修改私有JDK选择，doctor重新确认；不改系统环境凑版本 |
+| Maven 3.10.x / 非 3.9 | Enforcer 与 doctor 拒绝；安装并用 PATH 指向 Maven 3.9.x。Homebrew 当前若给出 3.10，不能当作已通过 |
 | 端口占用 | 核对占用者；为新环境选空闲端口，不杀其他实例 |
 | MySQL拒绝连接/认证 | 核对服务、实际9.7、专用账号/目标schema授权与JSON；不改其他库 |
 | MinIO健康但应用未UP | 核对API端口、实际认证和桶权限；不开放匿名桶绕过 |
