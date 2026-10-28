@@ -3,7 +3,11 @@
 services:
   mysql:
     image: mysql:9.7.4
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    restart: unless-stopped
+    # Linux defaults to case-sensitive table names; the schema includes uppercase Activiti
+    # identifiers while Activiti queries them in lowercase. Set before the fresh data volume
+    # is initialized so macOS/OrbStack behaves like the Windows development database.
+    command: --lower-case-table-names=1 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     environment:
       MYSQL_DATABASE: ${TWINKLE_MYSQL_DATABASE:?Run Twinkle configure}
       MYSQL_USER: ${TWINKLE_MYSQL_USER:?Run Twinkle configure}
@@ -22,6 +26,7 @@ services:
       start_period: 30s
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     environment:
       REDIS_PASSWORD: ${TWINKLE_REDIS_PASSWORD:?Run Twinkle configure}
     command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
@@ -36,6 +41,7 @@ services:
       retries: 20
   minio:
     image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
+    restart: unless-stopped
     command: server /data --console-address ':9001'
     environment:
       MINIO_ROOT_USER: ${TWINKLE_MINIO_ACCESS_KEY:?Run Twinkle configure}
