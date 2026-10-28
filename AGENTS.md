@@ -13,6 +13,7 @@ Twinkle 是 Java 25 / Spring Boot 4.0.7 的通用后端脚手架，不是行业 
 - 全部 Entity/DTO/VO、集合/Map 等纯数据结构转换归入 `domain/assembler/XxxAssembler`；业务规则不能塞进 Assembler。
 - 禁止在业务层使用 BeanUtils/BeanUtil.copyProperties 或散落手写映射。
 - 包结构：`com.twinkle.<module>/{controller,appservice,service/impl,mapper,domain/{dto,vo,assembler},config}`。
+- 普通单表 Mapper 可只继承 `BaseMapper` 并用 Service `lambdaQuery`；复杂 SQL 再补 `resources/mapper/<module>/` XML。 增量业务先加下一版 Flyway；`database/install.sql` 在安装交付前再对齐。
 
 ## AI 接入与样例
 

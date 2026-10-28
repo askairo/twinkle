@@ -1,0 +1,3 @@
+-- Draft mirror note for feat-docs-driven-crud-drill.
+-- Formal delivery: twinkle-admin/src/main/resources/db/migration/V14__memo_minimal_crud.sql
+-- Do not execute this draft against a database that already applied V14.

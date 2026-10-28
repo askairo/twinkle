@@ -16,7 +16,7 @@
 | Controller | 调用 AppService；校验 DTO、方法权限、日志与响应包装；列表使用 BaseController 分页入口 |
 | AppService | `list(query)`、`detail(id)`、`create(dto)`、`update(id,dto)`、`remove(id)`；权限/归属、存在性、事务、审计及更新行数检查 |
 | Service/Impl | 接收 Entity / 主键，不接 DTO、VO；只负责实体规则和本模块 Mapper 调用 |
-| Mapper/XML | 明确查询列及绑定参数；逻辑删除与筛选范围一致；不接受自由 SQL |
+| Mapper/XML | 明确查询列及绑定参数；逻辑删除与筛选范围一致；不接受自由 SQL。普通单表可用 `BaseMapper` + Service `lambdaQuery()`/`QueryWrapper`，**不强制**为本表新建 Mapper XML；复杂 SQL、多表或需显式列清单时再补 `resources/mapper/<业务名>/` |
 
 ## 一条请求应当怎样经过各层
 
@@ -63,6 +63,12 @@ src/features/workspace/model.ts 静态菜单、标题和权限
 ## 真实样例如何裁剪
 
 从供应商样例只取分层与权限/映射/共享 UI 的用法。**普通 CRUD 不复制**联系人主从、资质附件、编号规则、审批读策略/业务钩子、报表、创建幂等、工作台提醒等特有流程。确需审批时再读当前公开审批入口和 `AbstractWorkflowService`；不能复制引擎/历史表或硬编码人员。
+
+## 迁移与安装脚本
+
+- 已有库：只新增下一版 Flyway（本演练为 `V14__…`），**不改**已应用 V1–Vn 内容/checksum。
+- 草案可先放 `sql/features/<任务分支>.sql`，评审后再进 `db/migration`。
+- `database/install.sql` / 完整安装资源是面向**新空库**的定稿包；演练/增量任务可先只交 Flyway，在安装交付或 Release 前再把新表/菜单并入完整安装并保持一致。不要把增量脚本当成新用户唯一安装路径。
 
 ## 最小验证
 

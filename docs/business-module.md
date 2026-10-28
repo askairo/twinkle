@@ -23,7 +23,7 @@ com.twinkle.<业务名>/
     dto/                       写入/查询请求
     vo/                        明确的展示字段
     assembler/                 纯数据转换
-resources/mapper/<业务名>/     对应XML
+resources/mapper/<业务名>/     对应XML（可选：普通单表若 BaseMapper+lambda 已覆盖查询可暂不建 XML）
 ```
 
 调用顺序固定`Controller → AppService → Service → Mapper`：Service不接请求DTO；跨模块调用对方公开AppService，不能跨模块直接取Mapper/Service。Entity/DTO/VO转换集中Assembler，不能到处BeanUtils复制；Assembler不做授权、查询或状态推进。
@@ -32,7 +32,7 @@ resources/mapper/<业务名>/     对应XML
 
 ## 3. 数据库和种子
 
-- 首次交付使用 `database/install.sql` 的完整结构，应用从对应完整安装资源起步。开发迁移与最终安装分开维护；任务开始时检查最新版本，只新增下一版本，不重写已应用文件/历史checksum。
+- 首次交付使用 `database/install.sql` 的完整结构，应用从对应完整安装资源起步。开发迁移与最终安装分开维护；任务开始时检查最新版本，只新增下一版本，不重写已应用文件/历史checksum。普通业务演练可先只交付新 Flyway；把表/菜单并入 `database/install.sql` 留给安装交付或 Release 前统一对齐。
 - 业务表沿现有约定：bigint主键、必要审计/remark、逻辑删除；主从关系、唯一键、历史快照和并发约束按业务设计。
 - SQL草案可先放`sql/features/<任务分支>.sql`，正式交付再按评审进入Flyway；不把草案和迁移重复执行。
 - 菜单、按钮权限、字典是显式种子；不写真实人员/客户、固定审批账号、密码或密码hash，不自动给普通角色授权。
@@ -86,7 +86,7 @@ AppService转换分页Entity列表到VO时沿用`PageUtils.toPage`保留PageHelp
 
 1. 明确API/VO与输入模型，长ID沿模块已约定的字符串策略传递，不转Number丢精度；不全局改既有序列化。
 2. 在`src/router.ts`注册本地可信组件的懒加载路由；不要执行服务端传来的任意组件路径。
-3. 在`src/features/workspace/model.ts`的静态菜单表注册路径/标题/icon/权限；再配置服务端菜单和角色权限。菜单/路由不是只改数据库就自动生成页面。
+3. 在`src/features/workspace/model.ts`的静态菜单表注册路径/标题/icon/权限；再配置服务端菜单和角色权限。菜单/路由不是只改数据库就自动生成页面。前端 `icon` 必须是 `WorkspaceLayout.vue` 内 `icons` 白名单键（如 `book`/`briefcase`）；未知键会得到空图标。
 4. 用`PageHeader`、`PaginationBar`、`DrawerPanel`及共享ui.css；保留全宽紧凑布局、亮暗/手机/减少动画。
 5. 通过workspace上下文和现有导航方法接入，保持总计8个标签（含固定首页）、FIFO、脏/忙保护、后台不抢前台；不在模块里另造标签容器。
 6. 详情/编辑若使用路由抽屉，沿样板保留背景列表的已应用筛选、分页、滚动，不以打开详情重查全部列表。
