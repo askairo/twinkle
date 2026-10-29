@@ -157,6 +157,8 @@ alioss:
   bucketName: ${TWINKLE_STORAGE_BUCKET:twinkle}
 minio:
   endpoint: ${TWINKLE_MINIO_ENDPOINT:http://127.0.0.1:19000}
+  # Browser-reachable host for presigned download URLs; blank falls back to endpoint.
+  endpointPublic: ${TWINKLE_MINIO_PUBLIC_ENDPOINT:}
   accessKey: ${TWINKLE_MINIO_ACCESS_KEY}
   secretKey: ${TWINKLE_MINIO_SECRET_KEY}
   bucketName: ${TWINKLE_STORAGE_BUCKET:twinkle}

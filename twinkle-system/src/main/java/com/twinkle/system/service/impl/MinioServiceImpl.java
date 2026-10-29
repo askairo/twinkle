@@ -16,7 +16,8 @@ import jakarta.annotation.PostConstruct;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Base64;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaTypeFactory;
@@ -25,11 +26,31 @@ import org.springframework.web.multipart.MultipartFile;
 
 /** Twinkle 本地 S3 存储适配，桶保持私有，仅通过认证接口和短期签名访问。 */
 @Service
-@RequiredArgsConstructor
 @ConditionalOnProperty(name = "oss.provider", havingValue = "minio")
 public class MinioServiceImpl implements OSSService {
   private final MinioClient client;
+  private final MinioClient presignClient;
   @Value("${minio.bucketName}") private String defaultBucket;
+
+  /**
+   * Single-client construction for tests and same-endpoint local runs.
+   * @param client shared MinIO client for put/get and presign
+   */
+  public MinioServiceImpl(MinioClient client) {
+    this(client, client);
+  }
+
+  /**
+   * Split internal vs presign clients so Docker service-name endpoints stay off browser URLs.
+   * @param client put/get/health/bucket client (internal endpoint)
+   * @param presignClient client whose endpoint is embedded in signed URLs
+   */
+  @Autowired
+  public MinioServiceImpl(
+      MinioClient client, @Qualifier("minioPresignClient") MinioClient presignClient) {
+    this.client = client;
+    this.presignClient = presignClient;
+  }
 
   /** 检查并仅创建缺失的专用桶，不改变已有桶权限或内容。 */
   @PostConstruct
@@ -83,7 +104,7 @@ public class MinioServiceImpl implements OSSService {
   }
 
   /**
-   * 创建短期 GET 签名 URL。
+   * 创建短期 GET 签名 URL（签名绑签发客户端 endpoint，禁止事后改 host）。
    * @param bucketName 私有桶
    * @param objectName 对象标识
    * @param expires 有效秒数，范围 1 到 3600
@@ -93,7 +114,7 @@ public class MinioServiceImpl implements OSSService {
   public String getPresignedObjectUrl(String bucketName, String objectName, Integer expires) {
     try {
       int seconds = Math.max(1, Math.min(expires == null ? 60 : expires, 3600));
-      return client.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder().bucket(bucketName).object(objectName)
+      return presignClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder().bucket(bucketName).object(objectName)
           .method(Method.GET).expiry(seconds).build());
     } catch (Exception error) { throw new IllegalStateException("无法生成文件访问链接。", error); }
   }

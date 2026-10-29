@@ -20,7 +20,8 @@ Doctor不连接数据库，核对java/javac/Maven实际JVM。普通build/test和
 - `TWINKLE_JAVA_HOME`：可信JDK25绝对路径；`TWINKLE_JAVA_COMMAND`为可选Java可执行文件路径，不接受命令行参数。
 - `TWINKLE_MYSQL_HOST/PORT/DATABASE/USER/PASSWORD`：独立MySQL9.7与仅目标schema权限账号；不直接照搬root连接。
 - `TWINKLE_REDIS_HOST/PORT/PASSWORD/COMMAND`：独立Redis及可信可执行文件路径。默认原始键空间不应跨项目共用。
-- `TWINKLE_MINIO_ENDPOINT/ACCESS_KEY/SECRET_KEY`、`TWINKLE_STORAGE_BUCKET`：私有MinIO；`TWINKLE_MINIO_COMMAND`可指定可信本地二进制。
+- `TWINKLE_MINIO_ENDPOINT/ACCESS_KEY/SECRET_KEY`、`TWINKLE_STORAGE_BUCKET`：私有MinIO；`TWINKLE_MINIO_COMMAND`可指定可信本地二进制。容器内 API 可用服务名；签发对外端点见下一项。
+- `TWINKLE_MINIO_PUBLIC_ENDPOINT`：可选。签发短时下载链接使用的浏览器可达端点；空则与 `TWINKLE_MINIO_ENDPOINT` 相同（本机非容器可省略）。Docker/OrbStack 中 backend 连 `http://minio:9000` 时，对外默认 `http://127.0.0.1:${TWINKLE_MINIO_PORT:-19000}`。签名绑 endpoint，禁止事后改写 host；桶保持私有，默认有效期仍约 60s。
 - `TWINKLE_MINIO_CONSOLE_PORT`：可选，默认API端口+1；API/console必须不同，不能固定占用另一个实例19001。
 - `TWINKLE_PORT`、`TWINKLE_FRONTEND_PORT`、`TWINKLE_FRONTEND_DIR`：后端/前端端口及非同级前端路径。
 - `TWINKLE_ADMIN_USERNAME/PASSWORD`、`TWINKLE_TOKEN_SECRET`：首次管理员及独立环境JWT秘密。本地脚手架默认管理员为 `admin`/`admin`，方便初始化登录；存在账号不重置密码。

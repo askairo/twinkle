@@ -39,6 +39,10 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+  # Dependency-only template (no backend service). Container backends that talk to
+  # MinIO via the Compose service name must set TWINKLE_MINIO_PUBLIC_ENDPOINT to the
+  # host-mapped loopback API (default http://127.0.0.1:${TWINKLE_MINIO_PORT:-19000})
+  # so presigned download URLs are browser-reachable; put/get keep TWINKLE_MINIO_ENDPOINT.
   minio:
     image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
     restart: unless-stopped
