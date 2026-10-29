@@ -60,11 +60,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 			<if test="endTime != null">
 				AND date_format(b.DEPLOY_TIME_,'%y%m%d') &lt;= date_format(#{endTime},'%y%m%d')
 			</if>
-			<if test="suspendState == 0">
-				AND a.SUSPENSION_STATE_ = 1
-			</if>
-			<if test="suspendState == 1">
-				AND a.SUSPENSION_STATE_ = 2
+			<!-- suspendState 与行字段一致：1 激活，2 挂起 -->
+			<if test="suspendState != null">
+				AND a.SUSPENSION_STATE_ = #{suspendState}
 			</if>
 		</where>
 	</select>

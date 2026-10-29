@@ -1,12 +1,14 @@
 package com.twinkle.activiti.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.twinkle.activiti.domain.vo.ActReDeploymentVO;
 import com.twinkle.common.core.domain.BaseEntity;
-import org.activiti.engine.impl.persistence.entity.ProcessDefinitionEntityImpl;
 
 import java.util.Date;
 
+/**
+ * 流程定义传输对象。请求体仅使用无参构造 + setter（id/suspendState 等），
+ * 禁止再提供 Entity 映射构造，以免 Jackson 反序列化误入并 NPE。
+ */
 public class ProcessDefinitionDTO extends BaseEntity {
 
     private static final long serialVersionUID = 1L;
@@ -24,23 +26,10 @@ public class ProcessDefinitionDTO extends BaseEntity {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date deploymentTime;
 
-
-
-    /** 流程实例状态 1 激活 2 挂起 */
+    /** 流程定义状态 1 激活 2 挂起 */
     private Integer suspendState;
 
     public ProcessDefinitionDTO() {
-    }
-
-    public ProcessDefinitionDTO(ProcessDefinitionEntityImpl processDefinition, ActReDeploymentVO actReDeploymentVO) {
-        this.id = processDefinition.getId();
-        this.name = processDefinition.getName();
-        this.key = processDefinition.getKey();
-        this.version = processDefinition.getVersion();
-        this.deploymentId = processDefinition.getDeploymentId();
-        this.resourceName = processDefinition.getResourceName();
-        this.deploymentTime = actReDeploymentVO.getDeployTime();
-        this.suspendState = processDefinition.getSuspensionState();
     }
 
     public String getId() {
@@ -83,8 +72,6 @@ public class ProcessDefinitionDTO extends BaseEntity {
         this.version = version;
     }
 
-
-
     public String getDeploymentId() {
         return deploymentId;
     }
@@ -101,7 +88,6 @@ public class ProcessDefinitionDTO extends BaseEntity {
         this.deploymentTime = deploymentTime;
     }
 
-
     public Integer getSuspendState() {
         return suspendState;
     }
@@ -110,4 +96,3 @@ public class ProcessDefinitionDTO extends BaseEntity {
         this.suspendState = suspendState;
     }
 }
-
