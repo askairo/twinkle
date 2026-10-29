@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class BizExampleAttachmentAppService implements ProtectedAttachmentModel {
-  public static final String TYPE="supplier_qualification";
+  public static final String TYPE="biz_example_qualification";
   private final CommonAttachmentReferenceAppService relations;
   private final FileStorageAppService files;
   /** @return 本业务的受保护模型 */

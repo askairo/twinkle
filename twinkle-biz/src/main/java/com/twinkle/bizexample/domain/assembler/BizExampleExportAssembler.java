@@ -36,6 +36,6 @@ public final class BizExampleExportAssembler {
    */
   private static BizExampleExportRow row(BizExampleVO source) {
     var row=new BizExampleExportRow();row.setId(source.id());row.setBizExampleCode(source.bizExampleCode());row.setBizExampleName(source.bizExampleName());row.setShortName(source.shortName());row.setCreditCode(source.creditCode());
-    row.setAddress(source.address());row.setApprovalStatus(LABELS.getOrDefault(source.approvalStatus(),source.approvalStatus()));row.setApplicantName(source.applicantName());row.setCreateTime(source.createTime());row.setUpdateTime(source.updateTime());row.setRemark(source.remark());return row;
+    row.setAddress(source.address());row.setApprovalStatus(LABELS.getOrDefault(source.approvalStatus(),source.approvalStatus()));row.setApplicantName(source.applicantName());row.setApplicantId(source.applicantId());row.setCreateTime(source.createTime());row.setUpdateTime(source.updateTime());row.setRemark(source.remark());return row;
   }
 }

@@ -45,6 +45,7 @@ Twinkle 是 Java 25 / Spring Boot 4.0.7 的通用后端脚手架，不是行业 
 - 审批业务继承 AbstractWorkflowService，只实现业务钩子；推进、驳回、作废走通用审批入口。
 - 写接口（创建/提交/审批推进等幂等性差的 POST/PUT/DELETE）应挂 `@RepeatSubmit`；沿用现有短窗同用户同接口壳，不另造防重框架，也不给查询接口误标。
 - 样例（Memo / 业务功能示例 / 流程示例）应演示既有壳接线：写路径挂 `@EnableOperateLog`、有编号字段时走 SysCode `generateCode`、列表状态 Tab 走 `BizTabFetcher`；只接线不重做框架。
+- 业务功能示例应演示字段权限双路径：接口返参用 `@JsonFieldPermission`（序列化），Excel 导出用 `@FieldPermission` + `@EnableFieldPermission`（注解切面）；只接线不重做框架，不重做角色 DataScope、不做店铺特殊 DataScope 产品。
 - 跳过节点通过 BPMN skipExpression 和流程变量，不用业务状态模拟。
 - 驳回尊重 toTaskDefinitionKey；不传则回上一历史节点。显式目标必须属于当前实例已执行历史。
 - BPMN 标识与 ProcessConstants 一致，含可展示的 DI；不支持任意前向跳转。

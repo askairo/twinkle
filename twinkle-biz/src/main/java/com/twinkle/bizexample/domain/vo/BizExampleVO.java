@@ -1,19 +1,21 @@
 package com.twinkle.bizexample.domain.vo;
 
+import com.twinkle.common.annotation.field.JsonFieldPermission;
+import com.twinkle.common.annotation.field.OwnerUser;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 import java.util.List;
 
-/** 长整型ID以字符串输出，避免JavaScript精度损失。 */
+/** 长整型ID以字符串输出，避免JavaScript精度损失。字段权限：creditCode/address 走序列化路径。 */
 public record BizExampleVO(
-    @Schema(description = "供应商ID字符串") String id,
-    @Schema(description = "供应商编号") String bizExampleCode,
-    @Schema(description = "供应商名称") String bizExampleName,
+    @Schema(description = "业务单据ID字符串") String id,
+    @Schema(description = "业务单据编号") String bizExampleCode,
+    @Schema(description = "业务单据名称") String bizExampleName,
     @Schema(description = "简称") String shortName,
-    @Schema(description = "统一社会信用代码") String creditCode,
-    @Schema(description = "地址") String address,
+    @JsonFieldPermission("bizExample:creditCode") @Schema(description = "统一社会信用代码（字段权限）") String creditCode,
+    @JsonFieldPermission("bizExample:address") @Schema(description = "地址（字段权限）") String address,
     @Schema(description = "业务状态") String approvalStatus,
-    @Schema(description = "申请人ID字符串") String applicantId,
+    @OwnerUser @Schema(description = "申请人ID字符串") String applicantId,
     @Schema(description = "申请人姓名快照") String applicantName,
     @Schema(description = "备注") String remark,
     @Schema(description = "资料版本") Long revision,

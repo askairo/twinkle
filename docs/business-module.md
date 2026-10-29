@@ -74,6 +74,7 @@ AppService转换分页Entity列表到VO时沿用`PageUtils.toPage`保留PageHelp
 - 审批：继承`AbstractWorkflowService`的业务钩子，推进/驳回/作废走统一入口；遵守`workflow_role`、`TASK_APPLY_NODE`与申请人身份，不复制另一套审批记录。需要配置时明确提示，不假造默认审批人。
 - 写接口应挂`@RepeatSubmit`（创建/提交/审批等）；防重沿用现有拦截壳，不全仓扫 POST。
 - 样例应演示`@EnableOperateLog`、SysCode `generateCode`（有编号字段时）、`BizTabFetcher` 状态 Tab；只接线既有壳。
+- 业务功能示例应演示字段权限双路径：`@JsonFieldPermission`（API 序列化）与 `@FieldPermission` + `@EnableFieldPermission`（Excel 导出）；不重做角色 DataScope；店铺等特殊业务数据权限不做产品。
 - 文件：经公开文件AppService，私有桶、上传归属和业务关联授权；使用`OSSService.openObjectStream`并由调用方关闭，不能回退匿名链接。
 - 导出：复用`ReportTaskAppService`及私有文件能力，指定列、同范围筛选/权限、本人下载和有界批次；不是当前页导出，也不放宽管理员代查本人任务规则。
 - 待办：只有确有正向办理动作时接现有待办扩展，保持本人范围和行动/单据两种去重口径；不要每个列表各轮询一套提醒。
