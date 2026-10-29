@@ -82,4 +82,41 @@ class MinioPresignEndpointTest {
     config.setEndpointPublic("http://127.0.0.1:19000");
     assertSame(internal, config.minioPresignClient(internal, http));
   }
+
+  /**
+   * With a fixed region, signing against a distinct public endpoint must not open any HTTP
+   * connection to that host (Docker cannot reach the host loopback publish address).
+   */
+  @Test
+  void presignDoesNotContactPublicEndpointWhenRegionFixed() throws Exception {
+    java.util.concurrent.atomic.AtomicInteger httpCalls = new java.util.concurrent.atomic.AtomicInteger();
+    okhttp3.OkHttpClient http =
+        new okhttp3.OkHttpClient.Builder()
+            .addInterceptor(
+                chain -> {
+                  httpCalls.incrementAndGet();
+                  throw new java.io.IOException("presign must not contact the public endpoint");
+                })
+            .build();
+    MinioConfig config = new MinioConfig();
+    config.setEndpoint("http://minio:9000");
+    config.setEndpointPublic("http://127.0.0.1:19000");
+    config.setAccessKey("twinkle-ak");
+    config.setSecretKey("twinkle-sk-fixture");
+    MinioClient internal = mock(MinioClient.class);
+    MinioClient presign = config.minioPresignClient(internal, http);
+    assertNotSame(internal, presign);
+    String url =
+        presign.getPresignedObjectUrl(
+            GetPresignedObjectUrlArgs.builder()
+                .bucket("twinkle")
+                .object("exports/fixture.xlsx")
+                .method(io.minio.http.Method.GET)
+                .expiry(60)
+                .build());
+    java.net.URI uri = java.net.URI.create(url);
+    assertEquals("127.0.0.1", uri.getHost());
+    assertEquals(19000, uri.getPort());
+    assertEquals(0, httpCalls.get(), "getPresignedObjectUrl must stay offline against public endpoint");
+  }
 }

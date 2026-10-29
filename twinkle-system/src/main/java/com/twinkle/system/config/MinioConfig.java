@@ -63,9 +63,12 @@ public class MinioConfig {
     }
 
     private MinioClient buildClient(String targetEndpoint, okhttp3.OkHttpClient httpClient) {
+        // Fixed region keeps getPresignedObjectUrl local (no HTTP region lookup against
+        // endpointPublic, which is often unreachable from inside Docker).
         return MinioClient.builder()
                 .endpoint(targetEndpoint)
                 .credentials(accessKey, secretKey)
+                .region("us-east-1")
                 .httpClient(httpClient)
                 .build();
     }
