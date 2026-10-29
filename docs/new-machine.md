@@ -168,7 +168,7 @@ node scripts/twinkle.mjs check --authenticated
 
 ## 5. 从“能登录”到“业务能办理”
 
-基础系统启动不等于普通账号已获业务权限。先按业务创建账号、角色并明确授权；供应商审批还要在`workflow_role`字典将`bizExample_review_role`与`bizExample_approve_role`映射到有效账号。种子故意留空，不编造审批人。见[供应商样板](supplier-onboarding.md)。
+基础系统启动不等于普通账号已获业务权限。先按业务创建账号、角色并明确授权；业务功能示例审批读取`workflow_role`字典的`bizExample_review_role`/`bizExample_approve_role`。V20起空白项种子落到默认 bootstrap 账号`admin`（可在配置中心改成其他有效账号；已配置非空值不被覆盖）。见[业务功能示例样板](bizexample-onboarding.md)。
 
 新业务从[业务模块接入指南](business-module.md)进入，不复制临时验证账号/数据，不绕开权限守卫，也不为每个模块另造文件/审批/导出系统。
 

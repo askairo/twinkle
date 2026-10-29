@@ -71,7 +71,7 @@ AppService转换分页Entity列表到VO时沿用`PageUtils.toPage`保留PageHelp
 ## 5. 权限与共享能力按需接入
 
 - 读/写动作先定义如`example:list/query/add/edit/remove`的权限，再配菜单/角色；后端`@PreAuthorize`及记录归属检查不能只靠前端隐藏按钮。
-- 审批：继承`AbstractWorkflowService`的业务钩子，推进/驳回/作废走统一入口；遵守`workflow_role`、`TASK_APPLY_NODE`与申请人身份，不复制另一套审批记录。需要配置时明确提示，不假造默认审批人。
+- 审批：继承`AbstractWorkflowService`的业务钩子，推进/驳回/作废走统一入口；遵守`workflow_role`、`TASK_APPLY_NODE`与申请人身份，不复制另一套审批记录。样板`bizExample_*`角色在V20空白种子为`admin`；缺/重/停用仍明确提示，不静默伪造审批人。
 - 写接口应挂`@RepeatSubmit`（创建/提交/审批等）；防重沿用现有拦截壳，不全仓扫 POST。
 - 样例应演示`@EnableOperateLog`、SysCode `generateCode`（有编号字段时）、`BizTabFetcher` 状态 Tab；只接线既有壳。
 - 业务功能示例应演示字段权限双路径：`@JsonFieldPermission`（API 序列化）与 `@FieldPermission` + `@EnableFieldPermission`（Excel 导出）；不重做角色 DataScope；店铺等特殊业务数据权限不做产品。

@@ -129,8 +129,11 @@ try {
   assert.ok(captcha.uuid && captcha.img)
   await call('/login', { method: 'POST', as: null, expect: 'denied', body: { username: config.TWINKLE_ADMIN_USERNAME, password: config.TWINKLE_ADMIN_PASSWORD, code: '', uuid: '' } })
   await restoreCaptcha()
-  assert.deepEqual((await call('/system/dict/data/type/workflow_role')).data, [])
-  mark('captcha switch is enforced and empty dictionaries return safe empty collections')
+  assert.deepEqual((await call('/system/dict/data/type/__twinkle_missing_dict__')).data, [])
+  const workflowRoles = (await call('/system/dict/data/type/workflow_role')).data || []
+  assert.ok(workflowRoles.some(row => row.dictLabel === 'bizExample_review_role' && String(row.dictValue || '').trim()), 'workflow_role review assignee seeded')
+  assert.ok(workflowRoles.some(row => row.dictLabel === 'bizExample_approve_role' && String(row.dictValue || '').trim()), 'workflow_role approve assignee seeded')
+  mark('captcha switch is enforced; missing dicts stay empty; workflow_role demo assignees are seeded')
 
   const fileContent = `Twinkle storage verification ${stamp}`
   const form = new FormData(); form.append('file', new Blob([fileContent], { type: 'text/plain' }), 'twinkle-verification.txt')

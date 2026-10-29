@@ -8,7 +8,7 @@
 
 - 页面权限：`bizExample:list/query/add/edit/remove/submit/approve/download/manage`。普通角色不自动获得权限；查看/办理角色需配好list/query及相应动作权限。manage只扩大查看范围，不赋予冒领他人任务/改他人资料的能力。
 - `workflow_role`字典的label为`bizExample_review_role`、`bizExample_approve_role`，value分别填有效系统账号。不是系统权限角色，也不是客户端自由选人。
-- 新初始化不写死审批账号，角色缺失、重复或停用会拒绝提交/推进。可先保存草稿再完成配置。普通申请与现有流程定义保留，供应商独立key为`twinkleBizExampleOnboarding`。
+- V20起空白`workflow_role`项种子为默认 bootstrap 账号`admin`，便于样板提交冒烟；已配置非空值保留。角色缺失、重复或停用仍拒绝提交/推进。可在配置中心改成其他有效账号。普通申请与现有流程定义保留，样板独立key为`twinkleBizExampleOnboarding`。
 
 ## 生命周期
 
