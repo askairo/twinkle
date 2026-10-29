@@ -72,6 +72,7 @@ GRANT ALL PRIVILEGES ON `twinkle`.* TO 'twinkle'@'127.0.0.1';
 | `TWINKLE_REDIS_HOST/PORT/PASSWORD` | 实际独立Redis及认证 |
 | `TWINKLE_MINIO_ENDPOINT/ACCESS_KEY/SECRET_KEY` | 实际对象存储API与认证，不是console端口；容器内 put/get 可用服务名（如 `http://minio:9000`） |
 | `TWINKLE_MINIO_PUBLIC_ENDPOINT` | 签发短时下载 URL 用的对外端点；空则回退到 `TWINKLE_MINIO_ENDPOINT`。Compose/OrbStack 容器部署默认 `http://127.0.0.1:${TWINKLE_MINIO_PORT:-19000}`；不改桶公开策略、不把签名 URL 写入日志 |
+| `TWINKLE_MINIO_REGION` | 可选 S3 region。自定义/非默认 region 部署须显式配置；空则内部 client 由 SDK 对可达 endpoint 探测，Docker 下 public≠internal 签发回退 `us-east-1` 以保持离线签名 |
 | `TWINKLE_STORAGE_BUCKET` | 本项目私有桶，身份须具备必要创建/读写权限或预建桶 |
 | `TWINKLE_REDIS_COMMAND / TWINKLE_MINIO_COMMAND` | 仅本地二进制路线需要，设置可信安装路径 |
 | `TWINKLE_MINIO_CONSOLE_PORT` | 本地MinIO控制台端口，与API端口不同 |

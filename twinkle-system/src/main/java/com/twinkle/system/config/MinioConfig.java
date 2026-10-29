@@ -22,6 +22,12 @@ public class MinioConfig {
     private String accessKey;
     private String secretKey;
     private String bucketName;
+    /**
+     * Optional S3 region ({@code TWINKLE_MINIO_REGION}). Blank lets the SDK probe a reachable
+     * internal endpoint; when signing offline against an unreachable public host, falls back to
+     * {@code us-east-1} unless this is set.
+     */
+    private String region;
 
     /**
      * Resolve the endpoint used when signing short-lived download URLs.
@@ -35,6 +41,24 @@ public class MinioConfig {
     }
 
     /**
+     * Resolve which region string to pass to {@link MinioClient.Builder#region(String)}.
+     *
+     * @param offlineSignRequired true when building a dedicated presign client whose endpoint is
+     *     often unreachable from inside Docker (public ≠ internal)
+     * @return configured region, {@code us-east-1} offline fallback, or {@code null} to omit
+     *     {@code .region(...)} so the SDK can probe a reachable endpoint
+     */
+    public String resolveRegion(boolean offlineSignRequired) {
+        if (StringUtils.hasText(region)) {
+            return region.trim();
+        }
+        if (offlineSignRequired) {
+            return "us-east-1";
+        }
+        return null;
+    }
+
+    /**
      * 使用统一、有界超时的 HTTP 客户端构建 MinIO 连接（容器内 put/get/health）。
      * @param httpClient 平台 HTTP 客户端
      * @return S3 兼容客户端
@@ -42,7 +66,7 @@ public class MinioConfig {
     @Bean
     @Primary
     public MinioClient minioClient(okhttp3.OkHttpClient httpClient) {
-        return buildClient(endpoint, httpClient);
+        return buildClient(endpoint, httpClient, false);
     }
 
     /**
@@ -59,18 +83,21 @@ public class MinioConfig {
         if (presignEndpoint == null || presignEndpoint.equals(endpoint)) {
             return minioClient;
         }
-        return buildClient(presignEndpoint, httpClient);
+        return buildClient(presignEndpoint, httpClient, true);
     }
 
-    private MinioClient buildClient(String targetEndpoint, okhttp3.OkHttpClient httpClient) {
-        // Fixed region keeps getPresignedObjectUrl local (no HTTP region lookup against
-        // endpointPublic, which is often unreachable from inside Docker).
-        return MinioClient.builder()
-                .endpoint(targetEndpoint)
-                .credentials(accessKey, secretKey)
-                .region("us-east-1")
-                .httpClient(httpClient)
-                .build();
+    private MinioClient buildClient(
+            String targetEndpoint, okhttp3.OkHttpClient httpClient, boolean offlineSignRequired) {
+        MinioClient.Builder builder =
+                MinioClient.builder()
+                        .endpoint(targetEndpoint)
+                        .credentials(accessKey, secretKey)
+                        .httpClient(httpClient);
+        String resolvedRegion = resolveRegion(offlineSignRequired);
+        if (resolvedRegion != null) {
+            builder.region(resolvedRegion);
+        }
+        return builder.build();
     }
 
 }

@@ -83,13 +83,72 @@ class MinioPresignEndpointTest {
     assertSame(internal, config.minioPresignClient(internal, http));
   }
 
+  /** resolveRegion: configured value wins (trimmed); offline fallback; omit for probe. */
+  @Test
+  void resolveRegionCoversConfiguredOfflineAndProbeBranches() {
+    MinioConfig config = new MinioConfig();
+    config.setRegion(" eu-west-1 ");
+    assertEquals("eu-west-1", config.resolveRegion(true));
+    assertEquals("eu-west-1", config.resolveRegion(false));
+
+    config.setRegion("");
+    assertEquals("us-east-1", config.resolveRegion(true));
+    assertNull(config.resolveRegion(false));
+
+    config.setRegion(null);
+    assertEquals("us-east-1", config.resolveRegion(true));
+    assertNull(config.resolveRegion(false));
+  }
+
   /**
-   * With a fixed region, signing against a distinct public endpoint must not open any HTTP
-   * connection to that host (Docker cannot reach the host loopback publish address).
+   * Configured non-default region appears in credential scope; public≠internal stays offline.
+   */
+  @Test
+  void configuredRegionAppearsInPresignScopeWithoutPublicHttp() throws Exception {
+    java.util.concurrent.atomic.AtomicInteger httpCalls =
+        new java.util.concurrent.atomic.AtomicInteger();
+    okhttp3.OkHttpClient http =
+        new okhttp3.OkHttpClient.Builder()
+            .addInterceptor(
+                chain -> {
+                  httpCalls.incrementAndGet();
+                  throw new java.io.IOException("presign must not contact the public endpoint");
+                })
+            .build();
+    MinioConfig config = new MinioConfig();
+    config.setEndpoint("http://minio:9000");
+    config.setEndpointPublic("http://127.0.0.1:19000");
+    config.setRegion("eu-west-1");
+    config.setAccessKey("twinkle-ak");
+    config.setSecretKey("twinkle-sk-fixture");
+    MinioClient internal = mock(MinioClient.class);
+    MinioClient presign = config.minioPresignClient(internal, http);
+    assertNotSame(internal, presign);
+    String url =
+        presign.getPresignedObjectUrl(
+            GetPresignedObjectUrlArgs.builder()
+                .bucket("twinkle")
+                .object("exports/fixture.xlsx")
+                .method(io.minio.http.Method.GET)
+                .expiry(60)
+                .build());
+    java.net.URI uri = java.net.URI.create(url);
+    assertEquals("127.0.0.1", uri.getHost());
+    assertEquals(19000, uri.getPort());
+    assertTrue(
+        url.contains("eu-west-1"),
+        "credential scope must embed configured region");
+    assertFalse(url.contains("us-east-1"));
+    assertEquals(0, httpCalls.get(), "configured region must keep offline sign");
+  }
+
+  /**
+   * No region config + public≠internal: offline fallback us-east-1, zero HTTP to public.
    */
   @Test
   void presignDoesNotContactPublicEndpointWhenRegionFixed() throws Exception {
-    java.util.concurrent.atomic.AtomicInteger httpCalls = new java.util.concurrent.atomic.AtomicInteger();
+    java.util.concurrent.atomic.AtomicInteger httpCalls =
+        new java.util.concurrent.atomic.AtomicInteger();
     okhttp3.OkHttpClient http =
         new okhttp3.OkHttpClient.Builder()
             .addInterceptor(
@@ -117,6 +176,8 @@ class MinioPresignEndpointTest {
     java.net.URI uri = java.net.URI.create(url);
     assertEquals("127.0.0.1", uri.getHost());
     assertEquals(19000, uri.getPort());
-    assertEquals(0, httpCalls.get(), "getPresignedObjectUrl must stay offline against public endpoint");
+    assertTrue(url.contains("us-east-1"), "offline fallback region in credential scope");
+    assertEquals(
+        0, httpCalls.get(), "getPresignedObjectUrl must stay offline against public endpoint");
   }
 }
