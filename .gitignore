@@ -26,3 +26,4 @@ logs/
 Thumbs.db
 
 # Never ignore shared contributor and runtime documentation.
+.tools/

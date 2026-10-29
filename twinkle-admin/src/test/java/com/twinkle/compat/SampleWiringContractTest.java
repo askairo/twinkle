@@ -13,12 +13,12 @@ import com.twinkle.memo.appservice.MemoAppService;
 import com.twinkle.memo.domain.Memo;
 import com.twinkle.memo.domain.dto.MemoDTO;
 import com.twinkle.memo.service.MemoService;
-import com.twinkle.supplier.appservice.SupplierAppService;
-import com.twinkle.supplier.domain.Supplier;
-import com.twinkle.supplier.domain.SupplierApprovalStatus;
-import com.twinkle.supplier.domain.dto.SupplierDTO;
-import com.twinkle.supplier.domain.dto.SupplierQueryDTO;
-import com.twinkle.supplier.service.SupplierService;
+import com.twinkle.bizexample.appservice.BizExampleAppService;
+import com.twinkle.bizexample.domain.BizExample;
+import com.twinkle.bizexample.domain.BizExampleApprovalStatus;
+import com.twinkle.bizexample.domain.dto.BizExampleDTO;
+import com.twinkle.bizexample.domain.dto.BizExampleQueryDTO;
+import com.twinkle.bizexample.service.BizExampleService;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -40,7 +40,7 @@ class SampleWiringContractTest {
     assertEquals(Object.class, around.getReturnType());
   }
 
-  /** Memo / Application / Supplier write paths mount EnableOperateLog on create/update/delete(/submit). */
+  /** Memo / Application / BizExample write paths mount EnableOperateLog on create/update/delete(/submit). */
   @Test
   void sampleWritePathsMountEnableOperateLog() throws Exception {
     assertMounted(MemoService.class, "create", BusinessType.INSERT, Memo.class);
@@ -52,16 +52,16 @@ class SampleWiringContractTest {
     assertMounted(ApplicationAppService.class, "delete", BusinessType.DELETE, Long.class);
     assertMounted(ApplicationAppService.class, "submit", BusinessType.UPDATE, Long.class);
 
-    assertMounted(SupplierService.class, "create", BusinessType.INSERT, Supplier.class);
-    assertMounted(SupplierAppService.class, "update", BusinessType.UPDATE, Long.class, SupplierDTO.class);
-    assertMounted(SupplierAppService.class, "submit", BusinessType.UPDATE, Long.class);
-    assertMounted(SupplierAppService.class, "delete", BusinessType.DELETE, Long.class);
+    assertMounted(BizExampleService.class, "create", BusinessType.INSERT, BizExample.class);
+    assertMounted(BizExampleAppService.class, "update", BusinessType.UPDATE, Long.class, BizExampleDTO.class);
+    assertMounted(BizExampleAppService.class, "submit", BusinessType.UPDATE, Long.class);
+    assertMounted(BizExampleAppService.class, "delete", BusinessType.DELETE, Long.class);
   }
 
   /** SysCode rule key remains on supplier create; BizTabFetcher status enums + Application /tabs exist. */
   @Test
   void sysCodeAndBizTabSurfacesPresent() throws Exception {
-    assertEquals("draft", SupplierApprovalStatus.DRAFT.getCode());
+    assertEquals("draft", BizExampleApprovalStatus.DRAFT.getCode());
     assertEquals("draft", ApplicationStatus.DRAFT.getCode());
     assertTrue(ApplicationStatus.codes().contains("invalid"));
 
@@ -69,14 +69,14 @@ class SampleWiringContractTest {
     assertNotNull(tabs);
     Method appCounts = ApplicationAppService.class.getDeclaredMethod("counts", java.util.List.class, String.class);
     assertNotNull(appCounts);
-    Method supplierCounts = SupplierAppService.class.getDeclaredMethod("counts", SupplierQueryDTO.class);
+    Method supplierCounts = BizExampleAppService.class.getDeclaredMethod("counts", BizExampleQueryDTO.class);
     assertNotNull(supplierCounts);
 
     Path repo = resolveRepoRoot();
     String supplierSrc =
-        Files.readString(repo.resolve("twinkle-biz/src/main/java/com/twinkle/supplier/appservice/SupplierAppService.java"));
+        Files.readString(repo.resolve("twinkle-biz/src/main/java/com/twinkle/bizexample/appservice/BizExampleAppService.java"));
     assertTrue(supplierSrc.contains("BizTabFetcher.fetchTabsWithStatusEnumQuery"));
-    assertTrue(supplierSrc.contains("codes.generate(\"supplier\")"));
+    assertTrue(supplierSrc.contains("codes.generate(\"bizExample\")"));
     String applicationSrc =
         Files.readString(repo.resolve("twinkle-biz/src/main/java/com/twinkle/demo/appservice/ApplicationAppService.java"));
     assertTrue(applicationSrc.contains("BizTabFetcher.fetchTabsWithStatusEnumQuery"));

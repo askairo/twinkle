@@ -50,10 +50,10 @@ test('inline foreign keys reference tables already created or the same table', (
 })
 
 test('generic seeds do not ship administrator credentials, business rows or automatic role grants', () => {
-  assert.doesNotMatch(sql, /INSERT\s+INTO\s+`?(?:sys_user|sys_role_menu|biz_supplier|biz_supplier_contact|biz_application|biz_workflow)`?\s*(?:\(|VALUES)/i)
-  assert.doesNotMatch(sql, /'生成代码'|supplier_review_role'\s*,\s*'[^']/)
-  assert.match(sql, /supplier_review_role',''/)
-  assert.match(sql, /supplier_approve_role',''/)
+  assert.doesNotMatch(sql, /INSERT\s+INTO\s+`?(?:sys_user|sys_role_menu|biz_example|biz_example_contact|biz_application|biz_workflow)`?\s*(?:\(|VALUES)/i)
+  assert.doesNotMatch(sql, /'生成代码'|bizExample_review_role'\s*,\s*'[^']/)
+  assert.match(sql, /bizExample_review_role',''/)
+  assert.match(sql, /bizExample_approve_role',''/)
 })
 
 test('installation integration tests require a dedicated opt-in profile, not the shared compatibility environment', async () => {

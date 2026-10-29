@@ -93,7 +93,7 @@ class DeprecatedRetirementContractTest {
   @Test
   void currentBusinessWorkflowContractRemains() throws Exception {
     assertNotNull(WorkflowEntryAppService.class.getMethod("approval", ApprovalInfo2DTO.class));
-    for (String file : List.of("twinkle-application.bpmn20.xml", "twinkle-application-multi.bpmn20.xml", "twinkle-supplier-onboarding.bpmn20.xml")) {
+    for (String file : List.of("twinkle-application.bpmn20.xml", "twinkle-application-multi.bpmn20.xml", "twinkle-biz-example-onboarding.bpmn20.xml")) {
       assertNotNull(getClass().getClassLoader().getResource("processes/" + file), file);
     }
     assertNotNull(com.twinkle.common.server.OSSService.class.getMethod("openObjectStream", String.class, String.class));

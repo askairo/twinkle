@@ -22,7 +22,7 @@ public class WorkItemFactAppService {
    * @return grouped document/action facts ordered by business ID ascending, including across window boundaries */
   @Transactional(readOnly=true)
   public List<WorkItemFactVO> window(String model,long offset,int limit) {
-    if(model==null||!Set.of("biz_supplier","biz_application").contains(model)||offset<0||limit<1||limit>500)
+    if(model==null||!Set.of("biz_example","biz_application").contains(model)||offset<0||limit<1||limit>500)
       throw new IllegalArgumentException("Invalid personal todo fact query");
     var actor=SecurityUtils.requireLoginUser();
     if(actor.getUser()==null||actor.getUsername()==null||actor.getUsername().isBlank())throw new ServiceException("请重新登录后查询待办。",401);

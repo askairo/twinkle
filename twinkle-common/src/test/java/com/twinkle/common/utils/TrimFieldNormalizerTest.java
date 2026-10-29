@@ -20,14 +20,14 @@ class TrimFieldNormalizerTest {
     row.setCreditCode("   ");
     row.setCreateRequestKey("  req-001  ");
     row.setRemark("  keep spaces  ");
-    row.setSupplierName("  Acme  ");
+    row.setBizExampleName("  Acme  ");
 
     TrimFieldNormalizer.normalizeObject(row);
 
     assertNull(row.getCreditCode());
     assertEquals("req-001", row.getCreateRequestKey());
     assertEquals("  keep spaces  ", row.getRemark());
-    assertEquals("  Acme  ", row.getSupplierName());
+    assertEquals("  Acme  ", row.getBizExampleName());
   }
 
   @Test
@@ -71,7 +71,7 @@ class TrimFieldNormalizerTest {
     @TrimField private String creditCode;
     @TrimField private String createRequestKey;
     private String remark;
-    private String supplierName;
+    private String bizExampleName;
 
     String getCreditCode() {
       return creditCode;
@@ -97,12 +97,12 @@ class TrimFieldNormalizerTest {
       this.remark = remark;
     }
 
-    String getSupplierName() {
-      return supplierName;
+    String getBizExampleName() {
+      return bizExampleName;
     }
 
-    void setSupplierName(String supplierName) {
-      this.supplierName = supplierName;
+    void setBizExampleName(String bizExampleName) {
+      this.bizExampleName = bizExampleName;
     }
   }
 

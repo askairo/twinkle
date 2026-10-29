@@ -11,7 +11,7 @@ import com.twinkle.common.core.redis.RedisCache;
 import com.twinkle.demo.controller.ApplicationController;
 import com.twinkle.framework.interceptor.impl.SameUrlDataInterceptor;
 import com.twinkle.memo.controller.MemoController;
-import com.twinkle.supplier.controller.SupplierController;
+import com.twinkle.bizexample.controller.BizExampleController;
 import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -38,11 +38,11 @@ class RepeatSubmitMountContractTest {
     assertAnnotated(MemoController.class, "update", Long.class, com.twinkle.memo.domain.dto.MemoDTO.class);
     assertAnnotated(MemoController.class, "remove", Long.class);
 
-    assertAnnotated(SupplierController.class, "create", com.twinkle.supplier.domain.dto.SupplierDTO.class, boolean.class);
-    assertAnnotated(SupplierController.class, "update", Long.class, com.twinkle.supplier.domain.dto.SupplierDTO.class, boolean.class);
-    assertAnnotated(SupplierController.class, "submit", Long.class);
-    assertAnnotated(SupplierController.class, "approve", Long.class, com.twinkle.supplier.domain.dto.SupplierApprovalDTO.class);
-    assertAnnotated(SupplierController.class, "delete", Long.class);
+    assertAnnotated(BizExampleController.class, "create", com.twinkle.bizexample.domain.dto.BizExampleDTO.class, boolean.class);
+    assertAnnotated(BizExampleController.class, "update", Long.class, com.twinkle.bizexample.domain.dto.BizExampleDTO.class, boolean.class);
+    assertAnnotated(BizExampleController.class, "submit", Long.class);
+    assertAnnotated(BizExampleController.class, "approve", Long.class, com.twinkle.bizexample.domain.dto.BizExampleApprovalDTO.class);
+    assertAnnotated(BizExampleController.class, "delete", Long.class);
 
     assertAnnotated(WorkflowController.class, "approval", com.twinkle.activiti.domain.dto.ApprovalInfo2DTO.class);
     assertAnnotated(WorkflowController.class, "batchApproval", com.twinkle.activiti.domain.dto.BatchApprovalDTO.class);

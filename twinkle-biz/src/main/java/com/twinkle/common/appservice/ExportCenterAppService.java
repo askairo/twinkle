@@ -85,6 +85,6 @@ public class ExportCenterAppService {
   /** @param task 已确认归属的任务，当前业务权限仍需有效 */
   private void requireDownloadable(ReportTask task) {
     if(!"SUCCESS".equals(task.getStatus())||task.getFileId()==null||task.getFileId().isBlank())throw new ServiceException("任务尚无可下载文件，请刷新任务状态。",409);
-    if("biz_supplier".equals(task.getBizModel())&&(!SecurityUtils.hasPermi("supplier:list")||!SecurityUtils.hasPermi("supplier:query")))throw new ServiceException("供应商读取权限已不可用，不能下载该报表。",403);
+    if("biz_example".equals(task.getBizModel())&&(!SecurityUtils.hasPermi("bizExample:list")||!SecurityUtils.hasPermi("bizExample:query")))throw new ServiceException("业务功能示例读取权限已不可用，不能下载该报表。",403);
   }
 }

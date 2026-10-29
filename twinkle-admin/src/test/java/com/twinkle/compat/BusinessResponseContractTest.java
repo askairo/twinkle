@@ -7,10 +7,10 @@ import com.twinkle.common.exception.ServiceException;
 import com.twinkle.demo.appservice.ApplicationAppService;
 import com.twinkle.demo.controller.ApplicationController;
 import com.twinkle.demo.domain.dto.ApplicationDTO;
-import com.twinkle.supplier.appservice.*;
-import com.twinkle.supplier.controller.SupplierController;
-import com.twinkle.supplier.domain.dto.SupplierDTO;
-import com.twinkle.supplier.domain.dto.SupplierQueryDTO;
+import com.twinkle.bizexample.appservice.*;
+import com.twinkle.bizexample.controller.BizExampleController;
+import com.twinkle.bizexample.domain.dto.BizExampleDTO;
+import com.twinkle.bizexample.domain.dto.BizExampleQueryDTO;
 import com.twinkle.system.appservice.FileStorageAppService;
 import com.twinkle.web.controller.common.OSSController;
 import com.twinkle.workbench.domain.assembler.PersonalTodoAssembler;
@@ -49,18 +49,18 @@ class BusinessResponseContractTest {
 
   /** A string supplier ID must stay in data rather than the message overload. */
   @Test void supplierCreationAndExportKeepExactStringIds() {
-    var creations = mock(SupplierCreationAppService.class);
-    var exports = mock(SupplierExportAppService.class);
-    var controller = new SupplierController(mock(SupplierAppService.class), mock(SupplierCommandAppService.class),
-        creations, mock(SupplierApprovalAppService.class), exports);
-    var dto = new SupplierDTO();
+    var creations = mock(BizExampleCreationAppService.class);
+    var exports = mock(BizExampleExportAppService.class);
+    var controller = new BizExampleController(mock(BizExampleAppService.class), mock(BizExampleCommandAppService.class),
+        creations, mock(BizExampleApprovalAppService.class), exports);
+    var dto = new BizExampleDTO();
     when(creations.create(dto, true)).thenReturn("9007199254740993");
     when(exports.export(any())).thenReturn("9007199254740995");
     var create = json.valueToTree(controller.create(dto, true));
     assertTrue(create.get("data").isString());
     assertEquals("9007199254740993", create.get("data").asString());
     assertEquals("已提交审批", create.get("msg").asString());
-    var export = json.valueToTree(controller.export(new SupplierQueryDTO()));
+    var export = json.valueToTree(controller.export(new BizExampleQueryDTO()));
     assertEquals("9007199254740995", export.get("data").asString());
     assertEquals("导出任务已创建", export.get("msg").asString());
     verify(creations).create(dto, true);
@@ -102,11 +102,11 @@ class BusinessResponseContractTest {
   /** Endpoint generic signatures resolve into concrete schemas, not untyped Map payloads. */
   @Test void swaggerResolvesBusinessPayloadTypes() throws Exception {
     var converter = ModelConverters.getInstance();
-    var supplierType = SupplierController.class.getMethod("detail", Long.class).getGenericReturnType();
+    var supplierType = BizExampleController.class.getMethod("detail", Long.class).getGenericReturnType();
     Schema<?> supplier = converter.resolveAsResolvedSchema(new AnnotatedType(supplierType)).schema;
     assertNotNull(supplier.getProperties().get("data").get$ref());
-    assertTrue(supplier.getProperties().get("data").get$ref().endsWith("SupplierVO"));
-    var exportType = SupplierController.class.getMethod("export", SupplierQueryDTO.class).getGenericReturnType();
+    assertTrue(supplier.getProperties().get("data").get$ref().endsWith("BizExampleVO"));
+    var exportType = BizExampleController.class.getMethod("export", BizExampleQueryDTO.class).getGenericReturnType();
     Schema<?> export = converter.resolveAsResolvedSchema(new AnnotatedType(exportType)).schema;
     assertEquals("string", export.getProperties().get("data").getType());
     Schema<?> todo = converter.readAll(PersonalTodoResponse.class).get("PersonalTodoResponse");

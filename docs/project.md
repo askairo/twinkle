@@ -47,9 +47,9 @@
 
 原BPMN `processes/twinkle-application.bpmn20.xml`和单人key保持；多人另用`twinkle-application-multi.bpmn20.xml`/`twinkleApplicationMulti`，名单由业务服务生成。V8新增业务输入字段、V9扩展摘要容量，不重复建投票记录表，旧迁移不编辑。
 
-## 供应商准入业务样板
+## 业务功能示例业务样板
 
-独立com.twinkle.supplier模块使用Supplier/Contact主从表、公共资质关联、编号公开AppService与两级twinkleSupplierOnboarding定义，仍继承AbstractWorkflowService。业务读策略仅注册供应商；通用HTTP默认不接受任意流程变量，供应商共享读取不开放历史补写或作废。原参与者权限、上一历史节点驳回及all/any保留。细节与配置见supplier-onboarding.md。V10—V12为增量，原V1—V9不变。
+独立com.twinkle.bizexample模块使用Supplier/Contact主从表、公共资质关联、编号公开AppService与两级twinkleBizExampleOnboarding定义，仍继承AbstractWorkflowService。业务读策略仅注册供应商；通用HTTP默认不接受任意流程变量，供应商共享读取不开放历史补写或作废。原参与者权限、上一历史节点驳回及all/any保留。细节与配置见supplier-onboarding.md。V10—V12为增量，原V1—V9不变。
 
 ## 本人导出中心
 

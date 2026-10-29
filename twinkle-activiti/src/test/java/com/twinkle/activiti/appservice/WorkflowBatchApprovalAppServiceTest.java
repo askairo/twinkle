@@ -73,7 +73,7 @@ class WorkflowBatchApprovalAppServiceTest {
     doNothing().when(items).approveOne(any());
     WorkflowBatchApprovalAppService batch = new WorkflowBatchApprovalAppService(items);
     BatchApprovalDTO request = new BatchApprovalDTO();
-    request.setItems(List.of(item("biz_supplier", 11L, 1), item("biz_supplier", 12L, 0)));
+    request.setItems(List.of(item("biz_example", 11L, 1), item("biz_example", 12L, 0)));
 
     BatchApprovalResultVO result = batch.batchApproval(request);
 

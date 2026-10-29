@@ -5,7 +5,7 @@ import java.util.List;
 
 /** Nonempty personal business action group, shared by homepage and header. */
 public record PersonalTodoGroupVO(
-    @Schema(description="Registered supplier/application type") String businessType,
+    @Schema(description="Registered bizExample/application type") String businessType,
     @Schema(description="Business display name") String businessName,
     @Schema(description="Only positive current-caller actions") List<Action> actions) {
   /** Count is distinct actionable documents, not task votes or unread messages. */
