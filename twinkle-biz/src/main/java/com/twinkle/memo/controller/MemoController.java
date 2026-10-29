@@ -1,6 +1,7 @@
 package com.twinkle.memo.controller;
 
 import com.twinkle.common.annotation.Log;
+import com.twinkle.common.annotation.RepeatSubmit;
 import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.page.PageResult;
@@ -56,6 +57,7 @@ public class MemoController extends BaseController {
   @Operation(summary = "新建备忘")
   @PreAuthorize("@ss.hasPermi('memo:add')")
   @Log(title = "备忘", businessType = BusinessType.INSERT, isSaveRequestData = false, isSaveResponseData = false)
+  @RepeatSubmit
   public ApiResult<String> create(@Valid @RequestBody MemoDTO dto) {
     return ApiResult.success("保存成功", memos.create(dto));
   }
@@ -69,6 +71,7 @@ public class MemoController extends BaseController {
   @Operation(summary = "更新备忘")
   @PreAuthorize("@ss.hasPermi('memo:edit')")
   @Log(title = "备忘", businessType = BusinessType.UPDATE, isSaveRequestData = false, isSaveResponseData = false)
+  @RepeatSubmit
   public ApiResult<Void> update(@PathVariable Long id, @Valid @RequestBody MemoDTO dto) {
     memos.update(id, dto);
     return ApiResult.success();
@@ -82,6 +85,7 @@ public class MemoController extends BaseController {
   @Operation(summary = "删除备忘")
   @PreAuthorize("@ss.hasPermi('memo:remove')")
   @Log(title = "备忘", businessType = BusinessType.DELETE, isSaveRequestData = false, isSaveResponseData = false)
+  @RepeatSubmit
   public ApiResult<Void> remove(@PathVariable Long id) {
     memos.remove(id);
     return ApiResult.success();

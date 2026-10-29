@@ -2,6 +2,7 @@ package com.twinkle.supplier.controller;
 
 import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.annotation.Log;
+import com.twinkle.common.annotation.RepeatSubmit;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.supplier.domain.vo.SupplierVO;
@@ -60,6 +61,7 @@ public class SupplierController extends BaseController {
   @PostMapping @Operation(summary = "保存供应商草稿")
   @PreAuthorize("@ss.hasPermi('supplier:add')")
   @Log(title="供应商准入",businessType=BusinessType.INSERT,isSaveRequestData=false,isSaveResponseData=false)
+  @RepeatSubmit
   public ApiResult<String> create(@Valid @RequestBody SupplierDTO dto, @RequestParam(defaultValue="false") boolean submit) {
     return ApiResult.success(submit ? "已提交审批" : "草稿已保存", creations.create(dto,submit));
   }
@@ -68,6 +70,7 @@ public class SupplierController extends BaseController {
   @PutMapping("/{id}") @Operation(summary = "更新本人可编辑资料")
   @PreAuthorize("@ss.hasPermi('supplier:edit')")
   @Log(title="供应商准入",businessType=BusinessType.UPDATE,isSaveRequestData=false,isSaveResponseData=false)
+  @RepeatSubmit
   public ApiResult<Void> update(@PathVariable Long id, @Valid @RequestBody SupplierDTO dto, @RequestParam(defaultValue="false") boolean submit) {
     commands.update(id,dto,submit); return ApiResult.success();
   }
@@ -75,6 +78,7 @@ public class SupplierController extends BaseController {
   /** @param id 供应商ID @return 提交结果 */
   @PostMapping("/{id}/submit") @PreAuthorize("@ss.hasPermi('supplier:submit')")
   @Log(title="供应商提交",businessType=BusinessType.UPDATE,isSaveRequestData=false,isSaveResponseData=false)
+  @RepeatSubmit
   public ApiResult<Void> submit(@PathVariable Long id) { suppliers.submit(id); return ApiResult.success(); }
 
   /** @param id 供应商ID @return 真实流程快照 */
@@ -84,12 +88,14 @@ public class SupplierController extends BaseController {
   /** @param id 供应商ID @param dto 审批白名单 @return 办理结果 */
   @PostMapping("/{id}/approval") @PreAuthorize("@ss.hasPermi('supplier:approve')")
   @Log(title="供应商审批",businessType=BusinessType.APPROVE,isSaveRequestData=false,isSaveResponseData=false)
+  @RepeatSubmit
   public ApiResult<Void> approve(@PathVariable Long id,@Valid @RequestBody SupplierApprovalDTO dto) { approvals.approve(id,dto); return ApiResult.success(); }
 
   /** @param id 本人未提交草稿 @return 删除结果 */
   @DeleteMapping("/{id}") @Operation(summary = "删除未提交草稿")
   @PreAuthorize("@ss.hasPermi('supplier:remove')")
   @Log(title="供应商草稿",businessType=BusinessType.DELETE,isSaveRequestData=false,isSaveResponseData=false)
+  @RepeatSubmit
   public ApiResult<Void> delete(@PathVariable Long id) { suppliers.delete(id); return ApiResult.success(); }
 
   /** @param name 名称 @param id 当前供应商或null @return 同名提示，不返回冲突记录详情 */

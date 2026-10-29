@@ -1,5 +1,6 @@
 package com.twinkle.demo.controller;
 
+import com.twinkle.common.annotation.RepeatSubmit;
 import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.demo.domain.vo.ApplicationVO;
@@ -43,6 +44,7 @@ public class ApplicationController extends BaseController {
    * @return 新申请 ID
    */
   @PostMapping
+  @RepeatSubmit
   public ApiResult<Long> create(@Valid @RequestBody ApplicationDTO dto) { return ApiResult.success("创建成功", applications.create(dto)); }
 
   /**
@@ -52,6 +54,7 @@ public class ApplicationController extends BaseController {
    * @return 结果
    */
   @PutMapping("/{id}")
+  @RepeatSubmit
   public ApiResult<Void> update(@PathVariable Long id, @Valid @RequestBody ApplicationDTO dto) { applications.update(id, dto); return ApiResult.success(); }
 
   /**
@@ -60,6 +63,7 @@ public class ApplicationController extends BaseController {
    * @return 结果
    */
   @DeleteMapping("/{id}")
+  @RepeatSubmit
   public ApiResult<Void> delete(@PathVariable Long id) { applications.delete(id); return ApiResult.success(); }
 
   /**
@@ -68,5 +72,6 @@ public class ApplicationController extends BaseController {
    * @return 结果
    */
   @PostMapping("/{id}/submit")
+  @RepeatSubmit
   public ApiResult<Void> submit(@PathVariable Long id) { applications.submit(id); return ApiResult.success(); }
 }

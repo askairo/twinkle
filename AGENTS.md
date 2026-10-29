@@ -43,6 +43,7 @@ Twinkle 是 Java 25 / Spring Boot 4.0.7 的通用后端脚手架，不是行业 
 - Excel模型必须显式列白名单（ExcelProperty + ExcelIgnoreUnannotated），不可把JSON隐藏字段当Excel保护。报表复用ReportTaskAppService；启动时将残留WAITING/RUNNING收成FAIL且不自动重试；MinIO导出用通用分页临时文件上传，不调用阿里专属分片。跨模块文件传输经FileTransferAppService，报表任务与文件入口都检查归属，签名按需短期生成，不记录或持久化。容器内 MinIO put/get 用 `TWINKLE_MINIO_ENDPOINT`；签发下载链接用 `TWINKLE_MINIO_PUBLIC_ENDPOINT`（空则回退 endpoint），禁止对已签名 URL 改写 host；自定义 region 设 `TWINKLE_MINIO_REGION`。
 - 对象流使用OSSService.openObjectStream，由调用方关闭；提供者不得在读取结束前关闭客户端。弃用入口必须迁移调用/测试/文档后删除，不能只去掉注解。
 - 审批业务继承 AbstractWorkflowService，只实现业务钩子；推进、驳回、作废走通用审批入口。
+- 写接口（创建/提交/审批推进等幂等性差的 POST/PUT/DELETE）应挂 `@RepeatSubmit`；沿用现有短窗同用户同接口壳，不另造防重框架，也不给查询接口误标。
 - 跳过节点通过 BPMN skipExpression 和流程变量，不用业务状态模拟。
 - 驳回尊重 toTaskDefinitionKey；不传则回上一历史节点。显式目标必须属于当前实例已执行历史。
 - BPMN 标识与 ProcessConstants 一致，含可展示的 DI；不支持任意前向跳转。

@@ -9,6 +9,7 @@ import com.twinkle.activiti.domain.vo.ApprovalProgressVO;
 import com.twinkle.activiti.domain.vo.ApprovalTaskVO;
 import com.twinkle.activiti.domain.vo.ApprovalRecordGroupVO;
 import com.twinkle.activiti.domain.vo.BatchApprovalResultVO;
+import com.twinkle.common.annotation.RepeatSubmit;
 import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.ApiResult;
 import java.util.List;
@@ -78,6 +79,7 @@ public class WorkflowController extends BaseController {
    */
   @PostMapping("/approval")
   @Operation(summary = "审批或驳回")
+  @RepeatSubmit
   public ApiResult<Void> approval(@Valid @RequestBody ApprovalInfo2DTO dto) {
     entry.approval(dto); return ApiResult.success();
   }
@@ -89,6 +91,7 @@ public class WorkflowController extends BaseController {
    */
   @PostMapping("/approval/batch")
   @Operation(summary = "批量审批或驳回")
+  @RepeatSubmit
   public ApiResult<BatchApprovalResultVO> batchApproval(@Valid @RequestBody BatchApprovalDTO dto) {
     return ApiResult.success(batch.batchApproval(dto));
   }
@@ -100,6 +103,7 @@ public class WorkflowController extends BaseController {
    */
   @PostMapping("/approval/invalid")
   @Operation(summary = "作废流程")
+  @RepeatSubmit
   public ApiResult<Void> invalid(@Valid @RequestBody ApprovalInfo2DTO dto) {
     entry.invalid(dto); return ApiResult.success();
   }
@@ -110,6 +114,7 @@ public class WorkflowController extends BaseController {
    * @return 执行结果
    */
   @PostMapping("/approval/supplement")
+  @RepeatSubmit
   public ApiResult<Void> supplement(@Valid @RequestBody WorkflowApprovalRecordDTO dto) {
     entry.supplement(dto); return ApiResult.success();
   }
