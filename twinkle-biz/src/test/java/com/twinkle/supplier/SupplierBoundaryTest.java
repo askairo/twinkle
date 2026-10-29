@@ -37,11 +37,11 @@ class SupplierBoundaryTest {
   /** 未注册业务仍默认上一历史节点，供应商单独回申请人。 */
   @Test void rollbackDefaultIsBusinessSpecific() {
     WorkflowService normal=mock(WorkflowService.class,CALLS_REAL_METHODS);assertNull(normal.defaultRollbackTarget());
-    assertEquals(ProcessConstants.TASK_APPLY_NODE,new SupplierWorkflowAppService(mock(SupplierAppService.class)).defaultRollbackTarget());
+    assertEquals(ProcessConstants.TASK_APPLY_NODE,new SupplierWorkflowAppService(mock(SupplierAppService.class), mock(com.twinkle.todoremind.appservice.TodoRemindAppService.class)).defaultRollbackTarget());
   }
   /** 查看共享资料不能通过通用接口补写历史或作废。 */
   @Test void sharedReadNeverAuthorizesUnsupportedWrites() {
-    var workflow=new SupplierWorkflowAppService(mock(SupplierAppService.class));
+    var workflow=new SupplierWorkflowAppService(mock(SupplierAppService.class), mock(com.twinkle.todoremind.appservice.TodoRemindAppService.class));
     assertThrows(ServiceException.class,()->workflow.supplement(new com.twinkle.activiti.domain.dto.WorkflowApprovalRecordDTO()));
     assertThrows(ServiceException.class,()->workflow.invalid(new com.twinkle.activiti.domain.dto.ApprovalInfo2DTO()));
   }
