@@ -13,6 +13,7 @@ import com.twinkle.activiti.constants.ProcessConstants;
 import com.twinkle.common.core.domain.BaseEntity;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.SecurityUtils;
+import com.twinkle.common.utils.TrimFieldNormalizer;
 import com.twinkle.supplier.domain.*;
 import com.twinkle.supplier.domain.assembler.SupplierAssembler;
 import com.twinkle.supplier.domain.dto.*;
@@ -81,6 +82,7 @@ public class SupplierAppService {
   /** @param dto 创建资料 @param submitIntent 是否保存并提交，参与幂等摘要 @return 新草稿ID */
   @Transactional(rollbackFor=Exception.class)
   public String create(SupplierDTO dto,boolean submitIntent) {
+    TrimFieldNormalizer.normalizeObject(dto);
     Supplier entity = SupplierAssembler.entity(dto);
     List<SupplierContact> contacts = SupplierAssembler.contacts(dto, null);
     SupplierRules.validate(entity, contacts, false); SupplierRules.requireContactOwnership(List.of(), contacts);
@@ -105,6 +107,7 @@ public class SupplierAppService {
    * @param dto 原创建意图 @param submitIntent 原提交意图 @return 同一请求已提交的ID或null */
   @Transactional(readOnly=true)
   public String createdRequest(SupplierDTO dto,boolean submitIntent) {
+    TrimFieldNormalizer.normalizeObject(dto);
     if(dto.getCreateRequestKey()==null)return null;
     Supplier row=suppliers.creation(SecurityUtils.getLoginUser().getUserId(),dto.getCreateRequestKey().toLowerCase(Locale.ROOT));
     if(row==null)return null;
@@ -118,6 +121,7 @@ public class SupplierAppService {
    * @param id 当前供应商 @param dto 完整编辑资料及旧版本 */
   @Transactional(rollbackFor = Exception.class)
   public void update(Long id, SupplierDTO dto) {
+    TrimFieldNormalizer.normalizeObject(dto);
     Supplier old = requireEditable(id);
     if (dto.getRevision() == null || !Objects.equals(dto.getRevision(), old.getRevision()))
       throw new ServiceException("供应商资料已被修改，请刷新核对后再保存。", 409);

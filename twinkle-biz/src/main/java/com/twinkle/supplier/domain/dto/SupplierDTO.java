@@ -1,5 +1,6 @@
 package com.twinkle.supplier.domain.dto;
 
+import com.twinkle.common.annotation.TrimField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -10,11 +11,12 @@ import lombok.Data;
 /** 供应商资料白名单，不接收申请人、编号或业务/引擎状态。 */
 @Data
 public class SupplierDTO {
+  @TrimField
   @Pattern(regexp="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
   @Schema(description="创建请求UUID，同一表单重试保留；修改资料忽略") private String createRequestKey;
   @NotBlank @Size(max = 200) @Schema(description = "名称，草稿也必填") private String supplierName;
   @Size(max = 100) @Schema(description = "简称") private String shortName;
-  @Size(max = 18) @Schema(description = "统一社会信用代码，可空") private String creditCode;
+  @TrimField @Size(max = 18) @Schema(description = "统一社会信用代码，可空") private String creditCode;
   @Size(max = 500) @Schema(description = "地址") private String address;
   @Size(max = 1000) @Schema(description = "备注") private String remark;
   @PositiveOrZero @Schema(description = "修改时必须提交当前资料版本") private Long revision;
