@@ -23,21 +23,21 @@ public class OperateLogAspect {
   IOperationLogManager operationLogManager;
 
   /**
-   * 执行业务操作并延迟保存前后快照日志。
+   * 执行业务操作并延迟保存前后快照日志；必须原样返回业务结果，不能丢弃 proceed 返回值。
    * @param joinPoint 业务切点
    * @param enableOperateLog 日志规则
-   * @return 原有成功标记
+   * @return 被拦截方法的真实返回值（void 时为 null）
    * @throws Throwable 业务执行异常
    */
   @Around("@annotation(enableOperateLog)")
-  public int around(ProceedingJoinPoint joinPoint, EnableOperateLog enableOperateLog) throws Throwable {
+  public Object around(ProceedingJoinPoint joinPoint, EnableOperateLog enableOperateLog) throws Throwable {
     ContentParser contentParser = SpringUtil.getBean(enableOperateLog.parseClass());
 
     Object oldResult = null;
     if (BusinessType.UPDATE.equals(enableOperateLog.operateType())||BusinessType.DELETE.equals(enableOperateLog.operateType())) {
       oldResult = contentParser.getOldResult(joinPoint, enableOperateLog);
     }
-    joinPoint.proceed();
+    Object proceedResult = joinPoint.proceed();
     Object newResult = null;
     if (!BusinessType.DELETE.equals(enableOperateLog.operateType())) {
        newResult = contentParser.getNewResult(joinPoint, enableOperateLog);
@@ -45,8 +45,7 @@ public class OperateLogAspect {
 
     DelayedAsyncExecutor.me().execute(AsyncFactory.recordOperationLog(oldResult, newResult, enableOperateLog));
 
-    return 1;
+    return proceedResult;
   }
 
 }
-

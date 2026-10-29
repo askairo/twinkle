@@ -10,7 +10,11 @@ import com.twinkle.activiti.domain.dto.StartWorkflowDTO;
 import com.twinkle.activiti.utils.ProcessHelper;
 import com.twinkle.activiti.appservice.WorkflowParticipationAppService;
 import com.twinkle.activiti.constants.ProcessConstants;
+import com.twinkle.common.BizTabFetcher;
+import com.twinkle.common.annotation.EnableOperateLog;
 import com.twinkle.common.core.domain.BaseEntity;
+import com.twinkle.common.domain.VO.TabVO;
+import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.common.utils.TrimFieldNormalizer;
@@ -69,7 +73,24 @@ public class SupplierAppService {
 
   /** @param query 同列表过滤（计数忽略当前状态） @return 同数据范围的全部状态计数 */
   @Transactional(readOnly = true)
-  public List<SupplierCountVO> counts(SupplierQueryDTO query) { return suppliers.counts(filter(query)); }
+  public List<SupplierCountVO> counts(SupplierQueryDTO query) {
+    SupplierQueryDTO tabQuery = new SupplierQueryDTO();
+    tabQuery.setKeyword(query.getKeyword());
+    tabQuery.setCreatedFrom(query.getCreatedFrom());
+    tabQuery.setCreatedTo(query.getCreatedTo());
+    tabQuery.setTodo(query.getTodo());
+    tabQuery.setPersonParam(query.getPersonParam());
+    SupplierFilter base = filter(tabQuery);
+    List<TabVO> tabs = BizTabFetcher.fetchTabsWithStatusEnumQuery(base, suppliers::visible, SupplierApprovalStatus.class);
+    List<SupplierCountVO> out = new ArrayList<>();
+    for (TabVO tab : tabs) {
+      SupplierCountVO vo = new SupplierCountVO();
+      vo.setStatus(String.valueOf(tab.getKey()));
+      vo.setCount(tab.getCount());
+      out.add(vo);
+    }
+    return out;
+  }
 
   /** @param id 供应商ID @return 有权读取的完整主从资料 */
   @Transactional(readOnly = true)
@@ -95,7 +116,7 @@ public class SupplierAppService {
       entity.setCreateRequestHash(SupplierAssembler.creationHash(dto,submitIntent));
     }
     stamp(entity, true);
-    try { if (!suppliers.save(entity)) throw new ServiceException("供应商草稿未能保存，请重试。"); }
+    try { if (!suppliers.create(entity)) throw new ServiceException("供应商草稿未能保存，请重试。"); }
     catch (DuplicateKeyException error) { throw duplicate(); }
     for (SupplierContact row : contacts) { row.setSupplierId(entity.getId()); stamp(row, true); }
     suppliers.saveContacts(entity.getId(), contacts);
@@ -119,6 +140,7 @@ public class SupplierAppService {
 
   /** 完整更新资料；明细归属、并发版本和状态均在行锁后校验。
    * @param id 当前供应商 @param dto 完整编辑资料及旧版本 */
+  @EnableOperateLog(operateType = BusinessType.UPDATE, serviceClass = SupplierService.class, bizModel = "业务功能示例")
   @Transactional(rollbackFor = Exception.class)
   public void update(Long id, SupplierDTO dto) {
     TrimFieldNormalizer.normalizeObject(dto);
@@ -141,6 +163,7 @@ public class SupplierAppService {
 
   /** 发起或重提；沿用统一引擎，角色与资料只能由服务器验证。
    * @param id 本人供应商草稿或退回记录 */
+  @EnableOperateLog(operateType = BusinessType.UPDATE, serviceClass = SupplierService.class, bizModel = "业务功能示例")
   @Transactional(rollbackFor = Exception.class)
   public void submit(Long id) {
     if (!SecurityUtils.hasPermi("supplier:submit")) throw new ServiceException("缺少供应商提交权限。", 403);
@@ -196,6 +219,7 @@ public class SupplierAppService {
   }
 
   /** @param id 本人从未提交的草稿 */
+  @EnableOperateLog(operateType = BusinessType.DELETE, serviceClass = SupplierService.class, bizModel = "业务功能示例")
   @Transactional(rollbackFor = Exception.class)
   public void delete(Long id) {
     Supplier entity = requireEditable(id);

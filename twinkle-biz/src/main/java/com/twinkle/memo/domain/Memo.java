@@ -3,6 +3,7 @@ package com.twinkle.memo.domain;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.twinkle.common.annotation.LogField;
 import com.twinkle.common.core.domain.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -17,9 +18,11 @@ public class Memo extends BaseEntity {
   @Schema(description = "主键")
   private Long id;
 
+  @LogField(name = "标题")
   @Schema(description = "标题")
   private String title;
 
+  @LogField(name = "正文")
   @Schema(description = "正文")
   private String content;
 

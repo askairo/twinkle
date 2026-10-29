@@ -3,6 +3,7 @@ package com.twinkle.demo.domain;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.twinkle.common.annotation.LogField;
 import com.twinkle.common.core.domain.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -13,9 +14,9 @@ import lombok.EqualsAndHashCode;
 @TableName("biz_application")
 public class Application extends BaseEntity {
   @TableId(type = IdType.AUTO) private Long id;
-  private String title;
-  private String content;
-  private String status;
+  @LogField(name = "标题") private String title;
+  @LogField(name = "说明") private String content;
+  @LogField(name = "状态") private String status;
   private Long applicantId;
   private String reviewer;
   private String approver;

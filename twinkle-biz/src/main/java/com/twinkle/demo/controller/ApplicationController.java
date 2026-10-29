@@ -3,6 +3,7 @@ package com.twinkle.demo.controller;
 import com.twinkle.common.annotation.RepeatSubmit;
 import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.demo.domain.vo.ApplicationCountVO;
 import com.twinkle.demo.domain.vo.ApplicationVO;
 import com.twinkle.common.core.page.PageResult;
 import com.twinkle.demo.appservice.ApplicationAppService;
@@ -28,7 +29,19 @@ public class ApplicationController extends BaseController {
    */
   @GetMapping
   @Operation(summary = "申请列表")
-  public PageResult<java.util.List<ApplicationVO>> list(@RequestParam(required=false) java.util.List<Long> personParam,@RequestParam(required=false) String todo) { startPage(); return getDataTable(applications.list(personParam,todo)); }
+  public PageResult<java.util.List<ApplicationVO>> list(@RequestParam(required=false) java.util.List<Long> personParam,@RequestParam(required=false) String todo,@RequestParam(required=false) String status) { startPage(); return getDataTable(applications.list(personParam,todo,status)); }
+
+  /**
+   * 同列表可见范围的状态数量（忽略当前 status）。
+   * @param personParam optional current-person filter
+   * @param todo optional personal action
+   * @return 各状态计数
+   */
+  @GetMapping("/tabs")
+  @Operation(summary = "申请状态数量")
+  public ApiResult<java.util.List<ApplicationCountVO>> tabs(@RequestParam(required=false) java.util.List<Long> personParam,@RequestParam(required=false) String todo) {
+    return ApiResult.success(applications.counts(personParam, todo));
+  }
 
   /**
    * 获取申请详情。

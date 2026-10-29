@@ -2,6 +2,8 @@ package com.twinkle.supplier.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.twinkle.common.annotation.EnableOperateLog;
+import com.twinkle.common.enums.BusinessType;
 import com.twinkle.supplier.domain.*;
 import com.twinkle.supplier.domain.vo.SupplierCountVO;
 import com.twinkle.supplier.mapper.*;
@@ -16,6 +18,13 @@ public class SupplierService extends ServiceImpl<SupplierMapper, Supplier> {
 
   /** @param filter 已授权过滤 @return 可分页的实体集合 */
   public List<Supplier> visible(SupplierFilter filter) { return baseMapper.visible(filter); }
+  /**
+   * 持久化新草稿；挂操作日志以便创建后按主键回读快照。
+   * @param entity 已填编号与审计的实体
+   * @return 是否插入成功
+   */
+  @EnableOperateLog(operateType = BusinessType.INSERT, serviceClass = SupplierService.class, bizModel = "业务功能示例")
+  public boolean create(Supplier entity) { return save(entity); }
   /** @param filter 同列表过滤 @return 各状态计数 */
   public List<SupplierCountVO> counts(SupplierFilter filter) { return baseMapper.counts(filter); }
   /** @param id 主键 @return 行锁保护实体 */

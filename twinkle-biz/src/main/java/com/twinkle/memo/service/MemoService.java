@@ -1,6 +1,8 @@
 package com.twinkle.memo.service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.twinkle.common.annotation.EnableOperateLog;
+import com.twinkle.common.enums.BusinessType;
 import com.twinkle.memo.domain.Memo;
 import com.twinkle.memo.mapper.MemoMapper;
 import java.util.Date;
@@ -44,6 +46,7 @@ public class MemoService extends ServiceImpl<MemoMapper, Memo> {
    * @param entity 已填审计与归属的新实体
    * @return 是否插入成功
    */
+  @EnableOperateLog(operateType = BusinessType.INSERT, serviceClass = MemoService.class, bizModel = "备忘")
   @Transactional(rollbackFor = Exception.class)
   public boolean create(Memo entity) {
     return save(entity);

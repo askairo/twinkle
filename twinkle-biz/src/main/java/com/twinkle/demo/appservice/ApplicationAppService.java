@@ -6,7 +6,14 @@ import com.twinkle.activiti.constants.ProcessConstants;
 import com.twinkle.activiti.domain.dto.ApprovalInfo2DTO;
 import com.twinkle.activiti.domain.dto.StartWorkflowDTO;
 import com.twinkle.activiti.utils.ProcessHelper;
+import com.twinkle.common.annotation.EnableOperateLog;
+import com.twinkle.common.domain.VO.TabVO;
+import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.exception.ServiceException;
+import com.twinkle.common.BizTabFetcher;
+import com.twinkle.demo.domain.ApplicationStatus;
+import com.twinkle.demo.domain.ApplicationTabQuery;
+import com.twinkle.demo.domain.vo.ApplicationCountVO;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.demo.domain.Application;
 import com.twinkle.demo.domain.assembler.ApplicationAssembler;
@@ -39,18 +46,55 @@ public class ApplicationAppService {
    * @return 稳定视图列表
    */
   @Transactional(readOnly = true)
-  public List<ApplicationVO> list() {return list(null,null);}
+  public List<ApplicationVO> list() {return list(null,null,null);}
 
   /** @param people ERP-style caller filter @param todo registered personal action
    * @return original business list under the exact current-caller action intersection */
   @Transactional(readOnly=true)
-  public List<ApplicationVO> list(List<Long> people,String todo) {
+  public List<ApplicationVO> list(List<Long> people,String todo) { return list(people, todo, null); }
+
+  /**
+   * @param people ERP-style caller filter
+   * @param todo registered personal action
+   * @param status optional business status tab
+   * @return original business list under the exact current-caller action intersection
+   */
+  @Transactional(readOnly=true)
+  public List<ApplicationVO> list(List<Long> people,String todo,String status) {
+    if (status != null && !status.isBlank() && !ApplicationStatus.codes().contains(status)) {
+      throw new ServiceException("请选择有效申请状态。");
+    }
     var page=com.github.pagehelper.PageHelper.getLocalPage();com.github.pagehelper.PageHelper.clearPage();
     try {
       var ids=todo==null&&people==null?null:personalFacts.personalTaskIds(BIZ_MODEL,todo,people);
       if(page!=null)com.github.pagehelper.PageHelper.setLocalPage(page);
-      return ApplicationAssembler.toVOs(applications.visible(SecurityUtils.getUserId(),SecurityUtils.getUsername(),SecurityUtils.isAdmin(SecurityUtils.getUserId()),ids,null));
+      return ApplicationAssembler.toVOs(applications.visible(SecurityUtils.getUserId(),SecurityUtils.getUsername(),SecurityUtils.isAdmin(SecurityUtils.getUserId()),ids,null,status));
     } finally {com.github.pagehelper.PageHelper.clearPage();}
+  }
+
+  /**
+   * 同列表可见范围的状态 Tab 计数（忽略当前 status 筛选）。
+   * @param people optional person filter with todo
+   * @param todo optional personal action
+   * @return 各业务状态数量
+   */
+  @Transactional(readOnly = true)
+  public List<ApplicationCountVO> counts(List<Long> people, String todo) {
+    ApplicationTabQuery base = new ApplicationTabQuery();
+    base.setUserId(SecurityUtils.getUserId());
+    base.setUsername(SecurityUtils.getUsername());
+    base.setAdministrator(SecurityUtils.isAdmin(base.getUserId()));
+    base.setIds(todo == null && people == null ? null : personalFacts.personalTaskIds(BIZ_MODEL, todo, people));
+    List<TabVO> tabs = BizTabFetcher.fetchTabsWithStatusEnumQuery(
+        base,
+        query -> applications.visible(query.getUserId(), query.getUsername(), query.isAdministrator(), query.getIds(), null, query.getStatus()),
+        ApplicationStatus.class);
+    return tabs.stream().map(tab -> {
+      ApplicationCountVO vo = new ApplicationCountVO();
+      vo.setStatus(String.valueOf(tab.getKey()));
+      vo.setCount(tab.getCount());
+      return vo;
+    }).toList();
   }
 
   /** @param ids bounded engine fact IDs @param keyword applied title filter
@@ -84,7 +128,9 @@ public class ApplicationAppService {
     entity.setApplicantId(SecurityUtils.getUserId()); entity.setStatus("draft"); entity.setIsDel(0);
     entity.setCreateId(SecurityUtils.getUserId()); entity.setCreateBy(SecurityUtils.getUsername());
     entity.setCreateName(SecurityUtils.getNickName()); entity.setCreateTime(new Date());
-    applications.save(entity);
+    if (!applications.create(entity) || entity.getId() == null) {
+      throw new ServiceException("申请保存失败，请重试。");
+    }
     return entity.getId();
   }
 
@@ -93,6 +139,7 @@ public class ApplicationAppService {
    * @param id 申请 ID
    * @param dto 表单
    */
+  @EnableOperateLog(operateType = BusinessType.UPDATE, serviceClass = ApplicationService.class, bizModel = "通用申请")
   @Transactional(rollbackFor = Exception.class)
   public void update(Long id, ApplicationDTO dto) {
     Application old = requireOwner(id);
@@ -113,6 +160,7 @@ public class ApplicationAppService {
    * 删除本人草稿；已发起流程不得直接删除。
    * @param id 申请 ID
    */
+  @EnableOperateLog(operateType = BusinessType.DELETE, serviceClass = ApplicationService.class, bizModel = "通用申请")
   @Transactional(rollbackFor = Exception.class)
   public void delete(Long id) {
     Application entity = requireOwner(id);
@@ -124,6 +172,7 @@ public class ApplicationAppService {
    * 发起流程或重新提交退回申请，不创建重复流程实例。
    * @param id 申请 ID
    */
+  @EnableOperateLog(operateType = BusinessType.UPDATE, serviceClass = ApplicationService.class, bizModel = "通用申请")
   @Transactional(rollbackFor = Exception.class)
   public void submit(Long id) {
     access.lockWorkflow(BIZ_MODEL, id);
