@@ -40,6 +40,7 @@ public abstract class AbstractWorkflowService implements WorkflowService {
     } else {
       doBizRollback(dto);
       processAppService.rollback(dto);
+      doBizAfterRollback(dto);
     }
   }
 
@@ -82,5 +83,8 @@ public abstract class AbstractWorkflowService implements WorkflowService {
 
   /** 默认空实现，可被子类重写 */
   protected void doBizRollback(ApprovalInfo2DTO dto) {}
+
+  /** 引擎驳回完成后调用；提醒 sync 等依赖新 active task 的逻辑放这里。 */
+  protected void doBizAfterRollback(ApprovalInfo2DTO dto) {}
 }
 

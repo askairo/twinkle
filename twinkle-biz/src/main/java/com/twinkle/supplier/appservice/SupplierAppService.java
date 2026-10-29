@@ -19,6 +19,7 @@ import com.twinkle.supplier.domain.dto.*;
 import com.twinkle.supplier.domain.vo.*;
 import com.twinkle.supplier.service.SupplierService;
 import com.twinkle.system.appservice.CodeReferenceAppService;
+import com.twinkle.todoremind.appservice.TodoRemindAppService;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
@@ -38,6 +39,7 @@ public class SupplierAppService {
   private final IProcessAppService processes;
   private final WorkflowRoleAppService roles;
   private final SupplierAttachmentAppService attachments;
+  private final TodoRemindAppService todoRemind;
   public static final String REVIEW_ROLE = "supplier_review_role";
   public static final String APPROVAL_ROLE = "supplier_approve_role";
 
@@ -152,6 +154,7 @@ public class SupplierAppService {
       processes.approval(request);
     }
     changeStatus(entity, "in_review");
+    todoRemind.syncAfterWorkflow(BIZ_MODEL, id);
   }
 
   /** 通用入口调用前校验真实任务、业务状态、权限及下一角色。

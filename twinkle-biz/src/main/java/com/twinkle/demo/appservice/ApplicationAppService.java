@@ -14,6 +14,7 @@ import com.twinkle.demo.domain.dto.ApplicationDTO;
 import com.twinkle.demo.domain.vo.ApplicationVO;
 import com.twinkle.demo.service.ApplicationService;
 import com.twinkle.system.appservice.UserReferenceAppService;
+import com.twinkle.todoremind.appservice.TodoRemindAppService;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -31,6 +32,7 @@ public class ApplicationAppService {
   private final IProcessAppService processes;
   private final WorkflowAccessAppService access;
   private final com.twinkle.activiti.appservice.WorkItemFactAppService personalFacts;
+  private final TodoRemindAppService todoRemind;
 
   /**
    * 查询当前用户可见申请。
@@ -140,6 +142,7 @@ public class ApplicationAppService {
       processes.approval(approval);
     } else throw new ServiceException("当前申请已提交或结束，请勿重复发起流程。", 409);
     changeStatus(id, "in_review");
+    todoRemind.syncAfterWorkflow(BIZ_MODEL, id);
   }
 
   /**

@@ -30,10 +30,14 @@ public class SupplierWorkflowAppService extends AbstractWorkflowService {
     todoRemind.syncAfterWorkflow("biz_supplier", dto.getBizId());
   }
 
-  /** @param dto 待驳回请求 */
+  /** @param dto 待驳回请求；业务校验与状态在引擎驳回前完成 */
   @Override protected void doBizRollback(ApprovalInfo2DTO dto) {
     suppliers.requireApprovable(dto);
     suppliers.approvalResult(dto, true);
+  }
+
+  /** @param dto 引擎已驳回；再 sync 新目标 assignee 提醒 */
+  @Override protected void doBizAfterRollback(ApprovalInfo2DTO dto) {
     todoRemind.syncAfterWorkflow("biz_supplier", dto.getBizId());
   }
 

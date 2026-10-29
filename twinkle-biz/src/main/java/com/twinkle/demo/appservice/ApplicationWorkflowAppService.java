@@ -26,12 +26,20 @@ public class ApplicationWorkflowAppService extends AbstractWorkflowService {
   }
 
   /**
-   * 驳回申请节点时恢复可编辑状态，其余目标仍为审批中；并可选 sync 提醒。
+   * 驳回申请节点时恢复可编辑状态，其余目标仍为审批中。提醒 sync 在引擎状态变更后执行。
    * @param dto 已校验并解析目标节点的请求
    */
   @Override
   protected void doBizRollback(ApprovalInfo2DTO dto) {
     applications.approvalResult(dto, true);
+  }
+
+  /**
+   * 引擎驳回完成后同步提醒项（关闭旧审批人 pending，按新 active task 建项）。
+   * @param dto 已完成引擎驳回的请求
+   */
+  @Override
+  protected void doBizAfterRollback(ApprovalInfo2DTO dto) {
     todoRemind.syncAfterWorkflow(ApplicationAppService.BIZ_MODEL, dto.getBizId());
   }
 
