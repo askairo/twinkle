@@ -15,7 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 描述: WorkflowService的通用实现
  *
- * <p>通过@BizModel，来执行各自特殊的业务逻辑
+ * <p>通过@BizModel，来执行各自特殊的业务逻辑。
+ *
+ * <p>批量通过/驳回不在此循环：走紧邻的 {@link WorkflowBatchApprovalAppService}，
+ * 逐条独立事务后再进入 {@link #approval(ApprovalInfo2DTO)}，业务只调通用 HTTP/API。
  *
  * <p>创建日期: 2026-10-26
  *

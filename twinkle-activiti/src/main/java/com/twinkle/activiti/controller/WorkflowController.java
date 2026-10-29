@@ -1,11 +1,14 @@
 package com.twinkle.activiti.controller;
 
+import com.twinkle.activiti.appservice.WorkflowBatchApprovalAppService;
 import com.twinkle.activiti.appservice.WorkflowEntryAppService;
 import com.twinkle.activiti.domain.dto.ApprovalInfo2DTO;
+import com.twinkle.activiti.domain.dto.BatchApprovalDTO;
 import com.twinkle.activiti.domain.dto.WorkflowApprovalRecordDTO;
 import com.twinkle.activiti.domain.vo.ApprovalProgressVO;
 import com.twinkle.activiti.domain.vo.ApprovalTaskVO;
 import com.twinkle.activiti.domain.vo.ApprovalRecordGroupVO;
+import com.twinkle.activiti.domain.vo.BatchApprovalResultVO;
 import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.ApiResult;
 import java.util.List;
@@ -23,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class WorkflowController extends BaseController {
   private final WorkflowEntryAppService entry;
+  private final WorkflowBatchApprovalAppService batch;
 
   /**
    * 查询审批进度。
@@ -76,6 +80,17 @@ public class WorkflowController extends BaseController {
   @Operation(summary = "审批或驳回")
   public ApiResult<Void> approval(@Valid @RequestBody ApprovalInfo2DTO dto) {
     entry.approval(dto); return ApiResult.success();
+  }
+
+  /**
+   * 批量通过或驳回：逐条独立事务，返回成功/失败汇总。
+   * @param dto 批量审批请求
+   * @return 汇总结果
+   */
+  @PostMapping("/approval/batch")
+  @Operation(summary = "批量审批或驳回")
+  public ApiResult<BatchApprovalResultVO> batchApproval(@Valid @RequestBody BatchApprovalDTO dto) {
+    return ApiResult.success(batch.batchApproval(dto));
   }
 
   /**
