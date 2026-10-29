@@ -1,6 +1,7 @@
 package com.twinkle.system.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.twinkle.common.utils.DateUtils;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.system.domain.BizOperationLog;
 import com.twinkle.system.mapper.BizOperationLogMapper;
@@ -50,6 +51,10 @@ public class BizOperationLogServiceImpl extends ServiceImpl<BizOperationLogMappe
      */
     @Override
     public int insertBizOperationLog(BizOperationLog bizOperationLog) {
+        // Shell gap: table column is nullable with no DB default; detail Tab needs operateTime.
+        if (bizOperationLog.getOperateTime() == null) {
+            bizOperationLog.setOperateTime(DateUtils.getNowDate());
+        }
         return bizOperationLogMapper.insertBizOperationLog(bizOperationLog);
     }
 

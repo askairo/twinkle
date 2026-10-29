@@ -48,6 +48,7 @@
             <if test="operatorId != null">operator_id,</if>
             <if test="operateType != null">operate_type,</if>
             <if test="operatorName != null and operatorName != ''">operator_name,</if>
+            <if test="operateTime != null">operate_time,</if>
             <if test="content != null and content != ''">content,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
@@ -57,6 +58,7 @@
             <if test="operatorId != null">#{operatorId},</if>
             <if test="operateType != null">#{operateType},</if>
             <if test="operatorName != null and operatorName != ''">#{operatorName},</if>
+            <if test="operateTime != null">#{operateTime},</if>
             <if test="content != null and content != ''">#{content},</if>
         </trim>
     </insert>
