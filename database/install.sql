@@ -364,24 +364,6 @@ CREATE TABLE `sys_job_log` (
   `is_del` INT NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `sys_notice` (
-  notice_id int(4) not null auto_increment comment '公告ID',
-  notice_title varchar(50) not null comment '公告标题',
-  notice_type char(1) not null comment '公告类型（1通知 2公告）',
-  notice_content longblob default null comment '公告内容',
-  status char(1) default '0' comment '公告状态（0正常 1关闭）',
-  create_by varchar(64) default '' comment '创建者',
-  create_time datetime comment '创建时间',
-  update_by varchar(64) default '' comment '更新者',
-  update_time datetime comment '更新时间',
-  remark varchar(255) default null comment '备注',
-  primary key (notice_id),
-  `create_id` BIGINT NULL,
-  `create_name` VARCHAR(64) DEFAULT '',
-  `update_id` BIGINT NULL,
-  `update_name` VARCHAR(64) DEFAULT '',
-  `is_del` INT NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `act_workflow_formdata` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
@@ -1508,7 +1490,6 @@ INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`co
 ('104','岗位管理','1','5','post','system/post/index','','1','0','C','0','0','system:post:list','post','admin',NOW(),'',NULL,'岗位管理菜单',NULL,'',NULL,'','0'),
 ('105','字典管理','3303','1','dict','system/dict/index','','1','0','C','0','0','system:dict:list','dict','admin',NOW(),'bootstrap',NOW(),'P-config-center: under 配置中心; values via FE type drill-in',NULL,'',NULL,'','0'),
 ('106','系统配置','3303','2','config','system/config/index','','1','0','C','0','0','system:config:list','edit','admin',NOW(),'bootstrap',NOW(),'P-config-center: renamed from 参数设置; under 配置中心',NULL,'',NULL,'','0'),
-('107','通知公告','1','8','notice','system/notice/index','','1','0','C','0','0','system:notice:list','message','admin',NOW(),'',NULL,'通知公告菜单',NULL,'',NULL,'','0'),
 ('108','日志管理','1','9','log','','','1','0','M','0','0','','log','admin',NOW(),'',NULL,'日志管理菜单',NULL,'',NULL,'','0'),
 ('109','在线用户','2','1','online','monitor/online/index','','1','0','C','0','0','monitor:online:list','online','admin',NOW(),'',NULL,'在线用户菜单',NULL,'',NULL,'','0'),
 ('110','定时任务','2','2','job','monitor/job/index','','1','0','C','0','0','monitor:job:list','job','admin',NOW(),'',NULL,'定时任务菜单',NULL,'',NULL,'','0'),
@@ -1557,10 +1538,6 @@ INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`co
 ('1032','参数修改','106','3','#','','','1','0','F','0','0','system:config:edit','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
 ('1033','参数删除','106','4','#','','','1','0','F','0','0','system:config:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
 ('1034','参数导出','106','5','#','','','1','0','F','0','0','system:config:export','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
-('1035','公告查询','107','1','#','','','1','0','F','0','0','system:notice:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
-('1036','公告新增','107','2','#','','','1','0','F','0','0','system:notice:add','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
-('1037','公告修改','107','3','#','','','1','0','F','0','0','system:notice:edit','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
-('1038','公告删除','107','4','#','','','1','0','F','0','0','system:notice:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
 ('1039','操作查询','500','1','#','','','1','0','F','0','0','monitor:operlog:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
 ('1040','操作删除','500','2','#','','','1','0','F','0','0','monitor:operlog:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0');
 
@@ -1611,8 +1588,6 @@ INSERT INTO `sys_dict_type` (`dict_id`,`dict_name`,`dict_type`,`status`,`create_
 ('4','任务状态','sys_job_status','0','admin',NOW(),'',NULL,'任务状态列表',NULL,'',NULL,'','0'),
 ('5','任务分组','sys_job_group','0','admin',NOW(),'',NULL,'任务分组列表',NULL,'',NULL,'','0'),
 ('6','系统是否','sys_yes_no','0','admin',NOW(),'',NULL,'系统是否列表',NULL,'',NULL,'','0'),
-('7','通知类型','sys_notice_type','0','admin',NOW(),'',NULL,'通知类型列表',NULL,'',NULL,'','0'),
-('8','通知状态','sys_notice_status','0','admin',NOW(),'',NULL,'通知状态列表',NULL,'',NULL,'','0'),
 ('9','操作类型','sys_oper_type','0','admin',NOW(),'',NULL,'操作类型列表',NULL,'',NULL,'','0'),
 ('10','系统状态','sys_common_status','0','admin',NOW(),'',NULL,'登录状态列表',NULL,'',NULL,'','0'),
 ('11','工作流角色','workflow_role','0','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
@@ -1633,10 +1608,6 @@ INSERT INTO `sys_dict_data` (`dict_code`,`dict_sort`,`dict_label`,`dict_value`,`
 ('11','2','系统','SYSTEM','sys_job_group','','','N','0','admin',NOW(),'',NULL,'系统分组',NULL,'',NULL,'','0'),
 ('12','1','是','Y','sys_yes_no','','primary','Y','0','admin',NOW(),'',NULL,'系统默认是',NULL,'',NULL,'','0'),
 ('13','2','否','N','sys_yes_no','','danger','N','0','admin',NOW(),'',NULL,'系统默认否',NULL,'',NULL,'','0'),
-('14','1','通知','1','sys_notice_type','','warning','Y','0','admin',NOW(),'',NULL,'通知',NULL,'',NULL,'','0'),
-('15','2','公告','2','sys_notice_type','','success','N','0','admin',NOW(),'',NULL,'公告',NULL,'',NULL,'','0'),
-('16','1','正常','0','sys_notice_status','','primary','Y','0','admin',NOW(),'',NULL,'正常状态',NULL,'',NULL,'','0'),
-('17','2','关闭','1','sys_notice_status','','danger','N','0','admin',NOW(),'',NULL,'关闭状态',NULL,'',NULL,'','0'),
 ('18','99','其他','0','sys_oper_type','','info','N','0','admin',NOW(),'',NULL,'其他操作',NULL,'',NULL,'','0'),
 ('19','1','新增','1','sys_oper_type','','info','N','0','admin',NOW(),'',NULL,'新增操作',NULL,'',NULL,'','0'),
 ('20','2','修改','2','sys_oper_type','','info','N','0','admin',NOW(),'',NULL,'修改操作',NULL,'',NULL,'','0');

@@ -17,7 +17,6 @@ import com.twinkle.quartz.controller.SysJobLogController;
 import com.twinkle.quartz.domain.SysJob;
 import com.twinkle.quartz.service.ISysJobService;
 import com.twinkle.quartz.service.ISysJobLogService;
-import com.twinkle.system.domain.SysNotice;
 import com.twinkle.system.domain.SysPost;
 import com.twinkle.system.service.*;
 import com.twinkle.web.controller.monitor.*;
@@ -182,18 +181,6 @@ class RemainingControllerContractTest {
     verify(service, never()).insertPost(any());
   }
 
-  /** Notice updates preserve actor stamping and do not return a fabricated Integer data field. */
-  @Test void noticeUpdateKeepsActorAndVoidResponse() {
-    var service = mock(ISysNoticeService.class);
-    var controller = new SysNoticeController();
-    ReflectionTestUtils.setField(controller, "noticeService", service);
-    var notice = new SysNotice();
-    when(service.updateNotice(notice)).thenReturn(1);
-    var response = controller.edit(notice);
-    assertEquals("fixture-admin", notice.getUpdateBy());
-    assertEquals(200, response.getCode());
-    assertFalse(json.valueToTree(response).has("data"));
-  }
 
   /** Scheduler target validation remains intact; forbidden targets never reach the scheduler service. */
   @Test void schedulerValidationStillRejectsUnsafeTargets() throws Exception {
@@ -225,7 +212,7 @@ class RemainingControllerContractTest {
   /** All migrated JSON signatures explicitly identify a payload type; void streams/pages stay untouched. */
   @Test void migratedControllerSignaturesAreTyped() {
     for (var type : List.of(SysConfigController.class, SysDeptController.class, SysDictDataController.class,
-        SysDictTypeController.class, SysPostController.class, SysNoticeController.class, SysRegisterController.class,
+        SysDictTypeController.class, SysPostController.class, SysRegisterController.class,
         SysCodeController.class, ServerController.class, SysLogininforController.class, SysOperlogController.class,
         SysUserOnlineController.class, SysJobController.class, SysJobLogController.class,
         ActivitiHistoryController.class, ProcessDefinitionController.class, ExchangeRateController.class)) {

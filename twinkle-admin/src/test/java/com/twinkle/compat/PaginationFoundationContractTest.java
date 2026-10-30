@@ -82,7 +82,7 @@ class PaginationFoundationContractTest {
   @Test void controllerPaginationTypesAreConcreteContainers() {
     int checked = 0;
     for (var type : List.of(SysConfigController.class, SysUserController.class, SysRoleController.class,
-        SysDictDataController.class, SysDictTypeController.class, SysPostController.class, SysNoticeController.class,
+        SysDictDataController.class, SysDictTypeController.class, SysPostController.class,
         SysLogininforController.class, SysOperlogController.class, SysUserOnlineController.class,
         SysJobController.class, SysJobLogController.class, WorkflowController.class,
         CommonAttachmentController.class, ReportTaskController.class, ApplicationController.class, BizExampleController.class)) {

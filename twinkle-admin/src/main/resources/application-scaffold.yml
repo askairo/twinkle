@@ -132,7 +132,7 @@ http:
     read-timeout: 10000
 xss:
   enabled: true
-  excludes: /system/notice
+  excludes: ""
   urlPatterns: /system/*,/monitor/*
 management:
   endpoints:
