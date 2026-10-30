@@ -70,7 +70,7 @@ async function environment() {
 /** Initialize only after dependency checks, then verify real database and engine readiness. */
 async function initialize() {
   const env = requireToolchain(await environment(), { build: !flags.has('skip-build') })
-  await fs.access(path.join(root, 'twinkle-admin/src/main/resources/db/install/B14__twinkle_install.sql'))
+  await fs.access(path.join(root, 'twinkle-admin/src/main/resources/db/install/B20__twinkle_install.sql'))
   if (flags.has('local-deps')) await localDependencies(root, env)
   await redisPing(env)
   if (!['minio', 'ali'].includes(env.TWINKLE_STORAGE_PROVIDER)) throw new Error('Supported storage providers are minio and ali.')

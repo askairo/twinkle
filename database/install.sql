@@ -5,6 +5,7 @@
 -- Engine DDL is derived from Activiti (Apache-2.0), not original Twinkle engine code.
 -- See database/THIRD-PARTY-NOTICES.md and database/licenses/Apache-2.0.txt.
 -- No users, passwords, business records or hand-written Flyway history are included.
+-- Snapshot B20 aligns empty-database install with migration V20 final product surface.
 
 SET NAMES utf8mb4;
 
@@ -1073,10 +1074,10 @@ CREATE TABLE `ACT_HI_IDENTITYLINK` (
   DETAILS_ LONGBLOB
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE utf8_bin;
 
-CREATE TABLE `biz_supplier` (
+CREATE TABLE `biz_example` (
   id BIGINT NOT NULL AUTO_INCREMENT,
-  supplier_code VARCHAR(32) NOT NULL,
-  supplier_name VARCHAR(200) NOT NULL,
+  biz_example_code VARCHAR(32) NOT NULL,
+  biz_example_name VARCHAR(200) NOT NULL,
   short_name VARCHAR(100) NULL,
   credit_code VARCHAR(18) NULL,
   address VARCHAR(500) NULL,
@@ -1096,7 +1097,7 @@ CREATE TABLE `biz_supplier` (
   is_del INT NOT NULL DEFAULT 0,
   live_credit_code VARCHAR(18) GENERATED ALWAYS AS (CASE WHEN is_del=0 THEN credit_code ELSE NULL END) STORED,
   PRIMARY KEY (id),
-  UNIQUE KEY uk_supplier_code (supplier_code),
+  UNIQUE KEY uk_supplier_code (biz_example_code),
   UNIQUE KEY uk_supplier_live_credit (live_credit_code),
   KEY idx_supplier_owner (applicant_id,is_del,id),
   KEY idx_supplier_status (approval_status,is_del,id),
@@ -1107,15 +1108,15 @@ CREATE TABLE `biz_supplier` (
   UNIQUE KEY uk_supplier_creation_request (applicant_id,create_request_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `biz_supplier_contact` (
+CREATE TABLE `biz_example_contact` (
   id BIGINT NOT NULL AUTO_INCREMENT,
-  supplier_id BIGINT NOT NULL,
+  biz_example_id BIGINT NOT NULL,
   name VARCHAR(100) NULL,
   phone VARCHAR(40) NULL,
   email VARCHAR(254) NULL,
   position VARCHAR(100) NULL,
   order_num INT NOT NULL DEFAULT 0,
-  primary_contact BOOLEAN NOT NULL DEFAULT FALSE,
+  primary_contact TINYINT(1) NOT NULL DEFAULT 0,
   create_id BIGINT NULL,
   create_by VARCHAR(64) NULL,
   create_name VARCHAR(100) NULL,
@@ -1127,8 +1128,101 @@ CREATE TABLE `biz_supplier_contact` (
   remark VARCHAR(1000) NULL,
   is_del INT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
-  KEY idx_supplier_contact (supplier_id,is_del,order_num,id),
-  CONSTRAINT fk_supplier_contact FOREIGN KEY (supplier_id) REFERENCES biz_supplier(id)
+  KEY idx_supplier_contact (biz_example_id,is_del,order_num,id),
+  CONSTRAINT fk_biz_example_contact FOREIGN KEY (biz_example_id) REFERENCES biz_example(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `biz_memo` (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  title VARCHAR(200) NOT NULL,
+  content VARCHAR(10000) NULL,
+  owner_id BIGINT NOT NULL,
+  create_id BIGINT NULL,
+  create_by VARCHAR(64) NULL,
+  create_name VARCHAR(100) NULL,
+  create_time DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  update_id BIGINT NULL,
+  update_by VARCHAR(64) NULL,
+  update_name VARCHAR(100) NULL,
+  update_time DATETIME(3) NULL,
+  remark VARCHAR(1000) NULL,
+  is_del INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_memo_owner (owner_id, is_del, id),
+  KEY idx_memo_created (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `todo_remind_rule` (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  rule_code VARCHAR(64) NOT NULL COMMENT 'stable rule key',
+  biz_model VARCHAR(64) NOT NULL COMMENT 'registered workflow biz model',
+  channel VARCHAR(32) NOT NULL DEFAULT 'log' COMMENT 'notifier channel key',
+  enabled TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'rule-level enable; global switch still gates',
+  interval_minutes INT NOT NULL DEFAULT 60 COMMENT 'min minutes between sends for same item',
+  batch_limit INT NOT NULL DEFAULT 100 COMMENT 'max items per send batch',
+  create_id BIGINT NULL,
+  create_by VARCHAR(64) NULL,
+  create_name VARCHAR(100) NULL,
+  create_time DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  update_id BIGINT NULL,
+  update_by VARCHAR(64) NULL,
+  update_name VARCHAR(100) NULL,
+  update_time DATETIME(3) NULL,
+  remark VARCHAR(1000) NULL,
+  is_del INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_todo_remind_rule_code (rule_code),
+  KEY idx_todo_remind_rule_model (biz_model, is_del)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `todo_remind_item` (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  rule_id BIGINT NOT NULL,
+  biz_model VARCHAR(64) NOT NULL,
+  biz_id BIGINT NOT NULL,
+  task_kind VARCHAR(32) NOT NULL COMMENT 'approve/resubmit',
+  assignee VARCHAR(64) NOT NULL COMMENT 'activiti task assignee username',
+  title VARCHAR(200) NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'pending' COMMENT 'pending/sent/closed/failed',
+  next_send_time DATETIME(3) NULL,
+  last_send_time DATETIME(3) NULL,
+  send_count INT NOT NULL DEFAULT 0,
+  last_error VARCHAR(1000) NULL,
+  create_id BIGINT NULL,
+  create_by VARCHAR(64) NULL,
+  create_name VARCHAR(100) NULL,
+  create_time DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  update_id BIGINT NULL,
+  update_by VARCHAR(64) NULL,
+  update_name VARCHAR(100) NULL,
+  update_time DATETIME(3) NULL,
+  remark VARCHAR(1000) NULL,
+  is_del INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_todo_remind_item (biz_model, biz_id, task_kind, assignee),
+  KEY idx_todo_remind_pending (status, next_send_time, id),
+  KEY idx_todo_remind_biz (biz_model, biz_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `todo_remind_send_log` (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  item_id BIGINT NOT NULL,
+  channel VARCHAR(32) NOT NULL,
+  success TINYINT(1) NOT NULL,
+  message VARCHAR(1000) NULL,
+  sent_at DATETIME(3) NOT NULL,
+  create_id BIGINT NULL,
+  create_by VARCHAR(64) NULL,
+  create_name VARCHAR(100) NULL,
+  create_time DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  update_id BIGINT NULL,
+  update_by VARCHAR(64) NULL,
+  update_name VARCHAR(100) NULL,
+  update_time DATETIME(3) NULL,
+  remark VARCHAR(1000) NULL,
+  is_del INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_todo_remind_send_item (item_id, sent_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `ACT_GE_BYTEARRAY` (
@@ -1412,314 +1506,211 @@ CREATE TABLE `ACT_RU_INTEGRATION` (
   constraint ACT_FK_INT_PROC_DEF foreign key (PROC_DEF_ID_) references ACT_RE_PROCDEF (ID_)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE utf8_bin;
 
--- Required generic seed data. Administrator and process deployment are application initialization.
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1', '系统管理', '0', '1', 'system',           null, '', 1, 0, 'M', '0', '0', '', 'system',   'admin', sysdate(), '', null, '系统管理目录');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('2', '系统监控', '0', '2', 'monitor',          null, '', 1, 0, 'M', '0', '0', '', 'monitor',  'admin', sysdate(), '', null, '系统监控目录');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('100',  '用户管理', '1',   '1', 'user',       'system/user/index',        '', 1, 0, 'C', '0', '0', 'system:user:list',        'user',          'admin', sysdate(), '', null, '用户管理菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('101',  '角色管理', '1',   '2', 'role',       'system/role/index',        '', 1, 0, 'C', '0', '0', 'system:role:list',        'peoples',       'admin', sysdate(), '', null, '角色管理菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('102',  '菜单管理', '1',   '3', 'menu',       'system/menu/index',        '', 1, 0, 'C', '0', '0', 'system:menu:list',        'tree-table',    'admin', sysdate(), '', null, '菜单管理菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('103',  '部门管理', '1',   '4', 'dept',       'system/dept/index',        '', 1, 0, 'C', '0', '0', 'system:dept:list',        'tree',          'admin', sysdate(), '', null, '部门管理菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('104',  '岗位管理', '1',   '5', 'post',       'system/post/index',        '', 1, 0, 'C', '0', '0', 'system:post:list',        'post',          'admin', sysdate(), '', null, '岗位管理菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('105',  '字典管理', '1',   '6', 'dict',       'system/dict/index',        '', 1, 0, 'C', '0', '0', 'system:dict:list',        'dict',          'admin', sysdate(), '', null, '字典管理菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('106',  '参数设置', '1',   '7', 'config',     'system/config/index',      '', 1, 0, 'C', '0', '0', 'system:config:list',      'edit',          'admin', sysdate(), '', null, '参数设置菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('107',  '通知公告', '1',   '8', 'notice',     'system/notice/index',      '', 1, 0, 'C', '0', '0', 'system:notice:list',      'message',       'admin', sysdate(), '', null, '通知公告菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('108',  '日志管理', '1',   '9', 'log',        '',                         '', 1, 0, 'M', '0', '0', '',                        'log',           'admin', sysdate(), '', null, '日志管理菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('109',  '在线用户', '2',   '1', 'online',     'monitor/online/index',     '', 1, 0, 'C', '0', '0', 'monitor:online:list',     'online',        'admin', sysdate(), '', null, '在线用户菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('110',  '定时任务', '2',   '2', 'job',        'monitor/job/index',        '', 1, 0, 'C', '0', '0', 'monitor:job:list',        'job',           'admin', sysdate(), '', null, '定时任务菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('111',  '数据监控', '2',   '3', 'druid',      'monitor/druid/index',      '', 1, 0, 'C', '0', '0', 'monitor:druid:list',      'druid',         'admin', sysdate(), '', null, '数据监控菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('112',  '服务监控', '2',   '4', 'server',     'monitor/server/index',     '', 1, 0, 'C', '0', '0', 'monitor:server:list',     'server',        'admin', sysdate(), '', null, '服务监控菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('113',  '缓存监控', '2',   '5', 'cache',      'monitor/cache/index',      '', 1, 0, 'C', '0', '0', 'monitor:cache:list',      'redis',         'admin', sysdate(), '', null, '缓存监控菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('114',  '缓存列表', '2',   '6', 'cacheList',  'monitor/cache/list',       '', 1, 0, 'C', '0', '0', 'monitor:cache:list',      'redis-list',    'admin', sysdate(), '', null, '缓存列表菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('500',  '操作日志', '108', '1', 'operlog',    'monitor/operlog/index',    '', 1, 0, 'C', '0', '0', 'monitor:operlog:list',    'form',          'admin', sysdate(), '', null, '操作日志菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('501',  '登录日志', '108', '2', 'logininfor', 'monitor/logininfor/index', '', 1, 0, 'C', '0', '0', 'monitor:logininfor:list', 'logininfor',    'admin', sysdate(), '', null, '登录日志菜单');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1000', '用户查询', '100', '1',  '', '', '', 1, 0, 'F', '0', '0', 'system:user:query',          '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1001', '用户新增', '100', '2',  '', '', '', 1, 0, 'F', '0', '0', 'system:user:add',            '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1002', '用户修改', '100', '3',  '', '', '', 1, 0, 'F', '0', '0', 'system:user:edit',           '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1003', '用户删除', '100', '4',  '', '', '', 1, 0, 'F', '0', '0', 'system:user:remove',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1004', '用户导出', '100', '5',  '', '', '', 1, 0, 'F', '0', '0', 'system:user:export',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1005', '用户导入', '100', '6',  '', '', '', 1, 0, 'F', '0', '0', 'system:user:import',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1006', '重置密码', '100', '7',  '', '', '', 1, 0, 'F', '0', '0', 'system:user:resetPwd',       '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1007', '角色查询', '101', '1',  '', '', '', 1, 0, 'F', '0', '0', 'system:role:query',          '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1008', '角色新增', '101', '2',  '', '', '', 1, 0, 'F', '0', '0', 'system:role:add',            '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1009', '角色修改', '101', '3',  '', '', '', 1, 0, 'F', '0', '0', 'system:role:edit',           '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1010', '角色删除', '101', '4',  '', '', '', 1, 0, 'F', '0', '0', 'system:role:remove',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1011', '角色导出', '101', '5',  '', '', '', 1, 0, 'F', '0', '0', 'system:role:export',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1012', '菜单查询', '102', '1',  '', '', '', 1, 0, 'F', '0', '0', 'system:menu:query',          '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1013', '菜单新增', '102', '2',  '', '', '', 1, 0, 'F', '0', '0', 'system:menu:add',            '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1014', '菜单修改', '102', '3',  '', '', '', 1, 0, 'F', '0', '0', 'system:menu:edit',           '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1015', '菜单删除', '102', '4',  '', '', '', 1, 0, 'F', '0', '0', 'system:menu:remove',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1016', '部门查询', '103', '1',  '', '', '', 1, 0, 'F', '0', '0', 'system:dept:query',          '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1017', '部门新增', '103', '2',  '', '', '', 1, 0, 'F', '0', '0', 'system:dept:add',            '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1018', '部门修改', '103', '3',  '', '', '', 1, 0, 'F', '0', '0', 'system:dept:edit',           '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1019', '部门删除', '103', '4',  '', '', '', 1, 0, 'F', '0', '0', 'system:dept:remove',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1020', '岗位查询', '104', '1',  '', '', '', 1, 0, 'F', '0', '0', 'system:post:query',          '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1021', '岗位新增', '104', '2',  '', '', '', 1, 0, 'F', '0', '0', 'system:post:add',            '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1022', '岗位修改', '104', '3',  '', '', '', 1, 0, 'F', '0', '0', 'system:post:edit',           '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1023', '岗位删除', '104', '4',  '', '', '', 1, 0, 'F', '0', '0', 'system:post:remove',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1024', '岗位导出', '104', '5',  '', '', '', 1, 0, 'F', '0', '0', 'system:post:export',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1025', '字典查询', '105', '1', '#', '', '', 1, 0, 'F', '0', '0', 'system:dict:query',          '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1026', '字典新增', '105', '2', '#', '', '', 1, 0, 'F', '0', '0', 'system:dict:add',            '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1027', '字典修改', '105', '3', '#', '', '', 1, 0, 'F', '0', '0', 'system:dict:edit',           '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1028', '字典删除', '105', '4', '#', '', '', 1, 0, 'F', '0', '0', 'system:dict:remove',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1029', '字典导出', '105', '5', '#', '', '', 1, 0, 'F', '0', '0', 'system:dict:export',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1030', '参数查询', '106', '1', '#', '', '', 1, 0, 'F', '0', '0', 'system:config:query',        '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1031', '参数新增', '106', '2', '#', '', '', 1, 0, 'F', '0', '0', 'system:config:add',          '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1032', '参数修改', '106', '3', '#', '', '', 1, 0, 'F', '0', '0', 'system:config:edit',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1033', '参数删除', '106', '4', '#', '', '', 1, 0, 'F', '0', '0', 'system:config:remove',       '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1034', '参数导出', '106', '5', '#', '', '', 1, 0, 'F', '0', '0', 'system:config:export',       '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1035', '公告查询', '107', '1', '#', '', '', 1, 0, 'F', '0', '0', 'system:notice:query',        '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1036', '公告新增', '107', '2', '#', '', '', 1, 0, 'F', '0', '0', 'system:notice:add',          '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1037', '公告修改', '107', '3', '#', '', '', 1, 0, 'F', '0', '0', 'system:notice:edit',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1038', '公告删除', '107', '4', '#', '', '', 1, 0, 'F', '0', '0', 'system:notice:remove',       '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1039', '操作查询', '500', '1', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:operlog:query',      '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1040', '操作删除', '500', '2', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:operlog:remove',     '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1041', '日志导出', '500', '3', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:operlog:export',     '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1042', '登录查询', '501', '1', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:query',   '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1043', '登录删除', '501', '2', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:remove',  '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1044', '日志导出', '501', '3', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:export',  '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1045', '账户解锁', '501', '4', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:unlock',  '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1046', '在线查询', '109', '1', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:online:query',       '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1047', '批量强退', '109', '2', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:online:batchLogout', '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1048', '单条强退', '109', '3', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:online:forceLogout', '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1049', '任务查询', '110', '1', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:job:query',          '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1050', '任务新增', '110', '2', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:job:add',            '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1051', '任务修改', '110', '3', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:job:edit',           '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1052', '任务删除', '110', '4', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:job:remove',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1053', '状态修改', '110', '5', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:job:changeStatus',   '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query,is_frame,is_cache,menu_type,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark) VALUES('1054', '任务导出', '110', '6', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:job:export',         '#', 'admin', sysdate(), '', null, '');
-
-INSERT INTO sys_dict_type (dict_id,dict_name,dict_type,status,create_by,create_time,update_by,update_time,remark) VALUES(1,  '用户性别', 'sys_user_sex',        '0', 'admin', sysdate(), '', null, '用户性别列表');
-
-INSERT INTO sys_dict_type (dict_id,dict_name,dict_type,status,create_by,create_time,update_by,update_time,remark) VALUES(2,  '菜单状态', 'sys_show_hide',       '0', 'admin', sysdate(), '', null, '菜单状态列表');
-
-INSERT INTO sys_dict_type (dict_id,dict_name,dict_type,status,create_by,create_time,update_by,update_time,remark) VALUES(3,  '系统开关', 'sys_normal_disable',  '0', 'admin', sysdate(), '', null, '系统开关列表');
-
-INSERT INTO sys_dict_type (dict_id,dict_name,dict_type,status,create_by,create_time,update_by,update_time,remark) VALUES(4,  '任务状态', 'sys_job_status',      '0', 'admin', sysdate(), '', null, '任务状态列表');
-
-INSERT INTO sys_dict_type (dict_id,dict_name,dict_type,status,create_by,create_time,update_by,update_time,remark) VALUES(5,  '任务分组', 'sys_job_group',       '0', 'admin', sysdate(), '', null, '任务分组列表');
-
-INSERT INTO sys_dict_type (dict_id,dict_name,dict_type,status,create_by,create_time,update_by,update_time,remark) VALUES(6,  '系统是否', 'sys_yes_no',          '0', 'admin', sysdate(), '', null, '系统是否列表');
-
-INSERT INTO sys_dict_type (dict_id,dict_name,dict_type,status,create_by,create_time,update_by,update_time,remark) VALUES(7,  '通知类型', 'sys_notice_type',     '0', 'admin', sysdate(), '', null, '通知类型列表');
-
-INSERT INTO sys_dict_type (dict_id,dict_name,dict_type,status,create_by,create_time,update_by,update_time,remark) VALUES(8,  '通知状态', 'sys_notice_status',   '0', 'admin', sysdate(), '', null, '通知状态列表');
-
-INSERT INTO sys_dict_type (dict_id,dict_name,dict_type,status,create_by,create_time,update_by,update_time,remark) VALUES(9,  '操作类型', 'sys_oper_type',       '0', 'admin', sysdate(), '', null, '操作类型列表');
-
-INSERT INTO sys_dict_type (dict_id,dict_name,dict_type,status,create_by,create_time,update_by,update_time,remark) VALUES(10, '系统状态', 'sys_common_status',   '0', 'admin', sysdate(), '', null, '登录状态列表');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(1,  1,  '男',       '0',       'sys_user_sex',        '',   '',        'Y', '0', 'admin', sysdate(), '', null, '性别男');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(2,  2,  '女',       '1',       'sys_user_sex',        '',   '',        'N', '0', 'admin', sysdate(), '', null, '性别女');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(3,  3,  '未知',     '2',       'sys_user_sex',        '',   '',        'N', '0', 'admin', sysdate(), '', null, '性别未知');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(4,  1,  '显示',     '0',       'sys_show_hide',       '',   'primary', 'Y', '0', 'admin', sysdate(), '', null, '显示菜单');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(5,  2,  '隐藏',     '1',       'sys_show_hide',       '',   'danger',  'N', '0', 'admin', sysdate(), '', null, '隐藏菜单');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(6,  1,  '正常',     '0',       'sys_normal_disable',  '',   'primary', 'Y', '0', 'admin', sysdate(), '', null, '正常状态');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(7,  2,  '停用',     '1',       'sys_normal_disable',  '',   'danger',  'N', '0', 'admin', sysdate(), '', null, '停用状态');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(8,  1,  '正常',     '0',       'sys_job_status',      '',   'primary', 'Y', '0', 'admin', sysdate(), '', null, '正常状态');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(9,  2,  '暂停',     '1',       'sys_job_status',      '',   'danger',  'N', '0', 'admin', sysdate(), '', null, '停用状态');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(10, 1,  '默认',     'DEFAULT', 'sys_job_group',       '',   '',        'Y', '0', 'admin', sysdate(), '', null, '默认分组');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(11, 2,  '系统',     'SYSTEM',  'sys_job_group',       '',   '',        'N', '0', 'admin', sysdate(), '', null, '系统分组');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(12, 1,  '是',       'Y',       'sys_yes_no',          '',   'primary', 'Y', '0', 'admin', sysdate(), '', null, '系统默认是');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(13, 2,  '否',       'N',       'sys_yes_no',          '',   'danger',  'N', '0', 'admin', sysdate(), '', null, '系统默认否');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(14, 1,  '通知',     '1',       'sys_notice_type',     '',   'warning', 'Y', '0', 'admin', sysdate(), '', null, '通知');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(15, 2,  '公告',     '2',       'sys_notice_type',     '',   'success', 'N', '0', 'admin', sysdate(), '', null, '公告');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(16, 1,  '正常',     '0',       'sys_notice_status',   '',   'primary', 'Y', '0', 'admin', sysdate(), '', null, '正常状态');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(17, 2,  '关闭',     '1',       'sys_notice_status',   '',   'danger',  'N', '0', 'admin', sysdate(), '', null, '关闭状态');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(18, 99, '其他',     '0',       'sys_oper_type',       '',   'info',    'N', '0', 'admin', sysdate(), '', null, '其他操作');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(19, 1,  '新增',     '1',       'sys_oper_type',       '',   'info',    'N', '0', 'admin', sysdate(), '', null, '新增操作');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(20, 2,  '修改',     '2',       'sys_oper_type',       '',   'info',    'N', '0', 'admin', sysdate(), '', null, '修改操作');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(21, 3,  '删除',     '3',       'sys_oper_type',       '',   'danger',  'N', '0', 'admin', sysdate(), '', null, '删除操作');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(22, 4,  '授权',     '4',       'sys_oper_type',       '',   'primary', 'N', '0', 'admin', sysdate(), '', null, '授权操作');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(23, 5,  '导出',     '5',       'sys_oper_type',       '',   'warning', 'N', '0', 'admin', sysdate(), '', null, '导出操作');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(24, 6,  '导入',     '6',       'sys_oper_type',       '',   'warning', 'N', '0', 'admin', sysdate(), '', null, '导入操作');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(25, 7,  '强退',     '7',       'sys_oper_type',       '',   'danger',  'N', '0', 'admin', sysdate(), '', null, '强退操作');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(27, 9,  '清空数据', '9',       'sys_oper_type',       '',   'danger',  'N', '0', 'admin', sysdate(), '', null, '清空操作');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(28, 1,  '成功',     '0',       'sys_common_status',   '',   'primary', 'N', '0', 'admin', sysdate(), '', null, '正常状态');
-
-INSERT INTO sys_dict_data (dict_code,dict_sort,dict_label,dict_value,dict_type,css_class,list_class,is_default,status,create_by,create_time,update_by,update_time,remark) VALUES(29, 2,  '失败',     '1',       'sys_common_status',   '',   'danger',  'N', '0', 'admin', sysdate(), '', null, '停用状态');
-
-INSERT INTO sys_dept (dept_id,parent_id,ancestors,dept_name,order_num,status,del_flag,create_by,create_time) VALUES (100,0,'0','Twinkle',0,'0','0','bootstrap',NOW()),(101,100,'0,100','研发部',1,'0','0','bootstrap',NOW()),(102,100,'0,100','运营部',2,'0','0','bootstrap',NOW());
-
-INSERT INTO sys_role (role_id,role_name,role_key,role_sort,status,del_flag,create_by,create_time) VALUES (1,'Twinkle 管理员','admin',1,'0','0','bootstrap',NOW());
-
-INSERT INTO sys_post (post_id,post_code,post_name,post_sort,status,create_by,create_time) VALUES (1,'administrator','系统管理员',1,'0','bootstrap',NOW());
-
-INSERT INTO sys_config (config_name,config_key,config_value,config_type,create_by,create_time) VALUES ('Twinkle 品牌名称','twinkle.brand','Twinkle','Y','bootstrap',NOW()),('登录验证码','sys.account.captchaEnabled','false','Y','bootstrap',NOW()),('允许自助注册','sys.account.registerUser','false','Y','bootstrap',NOW()),('登录黑名单','sys.login.blackIPList','','Y','bootstrap',NOW()),('密码过期天数','sys.account.passwordValidateDays','0','Y','bootstrap',NOW()),('初始密码提醒','sys.account.initPasswordModify','0','Y','bootstrap',NOW());
-
-INSERT INTO sys_dict_type (dict_name,dict_type,status,create_by,create_time) VALUES ('工作流角色','workflow_role','0','bootstrap',NOW()),('申请状态','twinkle_application_status','0','bootstrap',NOW());
-
-INSERT INTO sys_dict_data (dict_label,dict_value,dict_type,status,dict_sort,create_by,create_time) VALUES ('草稿','draft','twinkle_application_status','0',1,'bootstrap',NOW()),('审批中','in_review','twinkle_application_status','0',2,'bootstrap',NOW()),('已通过','approved','twinkle_application_status','0',3,'bootstrap',NOW()),('已驳回','returned','twinkle_application_status','0',4,'bootstrap',NOW()),('已作废','invalid','twinkle_application_status','0',5,'bootstrap',NOW());
-
-INSERT INTO sys_menu
-(menu_id,menu_name,parent_id,order_num,path,component,menu_type,visible,status,perms,is_frame,is_cache,icon,create_by,create_time)
-VALUES
-(3000,'通用申请',0,3,'applications','demo/applications/index','C','0','0','',1,0,'workflow','bootstrap',NOW()),
-(3001,'流程定义',0,4,'definitions','workflow/definitions/index','C','0','0','activiti:definition:manage',1,0,'workflow','bootstrap',NOW()),
-(3002,'文件存储',0,5,'files','common/files/index','C','0','0','',1,0,'attachment','bootstrap',NOW()),
-(3003,'引擎底层维护',3001,1,'','','F','1','0','activiti:engine:manage',1,0,'#','bootstrap',NOW());
-
-INSERT INTO sys_code(name,code,is_del,create_by,create_time)
-VALUES ('供应商编号','supplier',0,'bootstrap',NOW());
-
-SET @supplier_code_id = LAST_INSERT_ID();
-
-INSERT INTO sys_code_rule(code_id,type,template,serial_number,zero_padding,length,step,model,cycle,sort,is_del,create_by,create_time)
-VALUES (@supplier_code_id,'10','SUP',0,0,3,1,'normal','not',1,0,'bootstrap',NOW()),
-       (@supplier_code_id,'30','1',1,1,9,1,'normal','not',2,0,'bootstrap',NOW());
-
-INSERT INTO sys_dict_type(dict_name,dict_type,status,create_by,create_time)
-VALUES ('供应商准入状态','twinkle_supplier_status','0','bootstrap',NOW());
-
-INSERT INTO sys_dict_data(dict_sort,dict_label,dict_value,dict_type,status,create_by,create_time)
-VALUES (1,'草稿','draft','twinkle_supplier_status','0','bootstrap',NOW()),
-       (2,'审批中','in_review','twinkle_supplier_status','0','bootstrap',NOW()),
-       (3,'已退回','returned','twinkle_supplier_status','0','bootstrap',NOW()),
-       (4,'已通过','approved','twinkle_supplier_status','0','bootstrap',NOW());
-
-INSERT INTO sys_menu
-(menu_id,menu_name,parent_id,order_num,path,component,menu_type,visible,status,perms,is_frame,is_cache,icon,create_by,create_time)
-VALUES
-(3100,'供应商准入',0,6,'suppliers','supplier/index','C','0','0','supplier:list',1,0,'partner','bootstrap',NOW()),
-(3101,'查看资料',3100,1,'','','F','1','0','supplier:query',1,0,'#','bootstrap',NOW()),
-(3102,'新增草稿',3100,2,'','','F','1','0','supplier:add',1,0,'#','bootstrap',NOW()),
-(3103,'编辑资料',3100,3,'','','F','1','0','supplier:edit',1,0,'#','bootstrap',NOW()),
-(3104,'删除草稿',3100,4,'','','F','1','0','supplier:remove',1,0,'#','bootstrap',NOW()),
-(3105,'提交审批',3100,5,'','','F','1','0','supplier:submit',1,0,'#','bootstrap',NOW()),
-(3106,'办理审批',3100,6,'','','F','1','0','supplier:approve',1,0,'#','bootstrap',NOW()),
-(3107,'下载资料',3100,7,'','','F','1','0','supplier:download',1,0,'#','bootstrap',NOW()),
-(3108,'跨申请人查看',3100,8,'','','F','1','0','supplier:manage',1,0,'#','bootstrap',NOW());
-
-INSERT INTO ACT_GE_PROPERTY (NAME_, VALUE_, REV_) VALUES ('schema.version', '9.1.1', 1), ('schema.history', 'create(9.1.1)', 1), ('next.dbid', '1', 1);
-
-INSERT INTO sys_dict_data (dict_sort,dict_label,dict_value,dict_type,status,create_by,create_time) VALUES (1001,'supplier_review_role','','workflow_role','0','bootstrap',NOW()), (1002,'supplier_approve_role','','workflow_role','0','bootstrap',NOW());
-
--- Personal memo structure and explicit menu permissions.
-
-CREATE TABLE `biz_memo` (
-  id BIGINT NOT NULL AUTO_INCREMENT,
-  title VARCHAR(200) NOT NULL,
-  content VARCHAR(10000) NULL,
-  owner_id BIGINT NOT NULL,
-  create_id BIGINT NULL,
-  create_by VARCHAR(64) NULL,
-  create_name VARCHAR(100) NULL,
-  create_time DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  update_id BIGINT NULL,
-  update_by VARCHAR(64) NULL,
-  update_name VARCHAR(100) NULL,
-  update_time DATETIME(3) NULL,
-  remark VARCHAR(1000) NULL,
-  is_del INT NOT NULL DEFAULT 0,
-  PRIMARY KEY (id),
-  KEY idx_memo_owner (owner_id, is_del, id),
-  KEY idx_memo_created (create_time)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT INTO sys_menu
-(menu_id,menu_name,parent_id,order_num,path,component,menu_type,visible,status,perms,is_frame,is_cache,icon,create_by,create_time)
-VALUES
-(3200,'备忘',0,7,'memos','memo/index','C','0','0','memo:list',1,0,'book','bootstrap',NOW()),
-(3201,'查看备忘',3200,1,'','','F','1','0','memo:query',1,0,'#','bootstrap',NOW()),
-(3202,'新增备忘',3200,2,'','','F','1','0','memo:add',1,0,'#','bootstrap',NOW()),
-(3203,'编辑备忘',3200,3,'','','F','1','0','memo:edit',1,0,'#','bootstrap',NOW()),
-(3204,'删除备忘',3200,4,'','','F','1','0','memo:remove',1,0,'#','bootstrap',NOW());
+INSERT INTO `sys_dept` (`dept_id`,`parent_id`,`ancestors`,`dept_name`,`order_num`,`leader`,`phone`,`email`,`status`,`del_flag`,`create_by`,`create_time`,`update_by`,`update_time`,`create_id`,`create_name`,`update_id`,`update_name`,`remark`,`is_del`) VALUES
+('100','0','0','Twinkle','0',NULL,NULL,NULL,'0','0','bootstrap',NOW(),'',NULL,NULL,'',NULL,'',NULL,'0'),
+('101','100','0,100','研发部','1',NULL,NULL,NULL,'0','0','bootstrap',NOW(),'',NULL,NULL,'',NULL,'',NULL,'0'),
+('102','100','0,100','运营部','2',NULL,NULL,NULL,'0','0','bootstrap',NOW(),'',NULL,NULL,'',NULL,'',NULL,'0');
+
+INSERT INTO `sys_post` (`post_id`,`post_code`,`post_name`,`post_sort`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
+('1','administrator','系统管理员','1','0','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0');
+
+INSERT INTO `sys_role` (`role_id`,`role_name`,`role_key`,`role_sort`,`data_scope`,`menu_check_strictly`,`dept_check_strictly`,`status`,`del_flag`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
+('1','Twinkle 管理员','admin','1','1','1','1','0','0','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0');
+
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
+('1','系统管理','0','1','system',NULL,'','1','0','M','0','0','','system','admin',NOW(),'',NULL,'系统管理目录',NULL,'',NULL,'','0'),
+('2','系统监控','0','2','monitor',NULL,'','1','0','M','0','0','','monitor','admin',NOW(),'',NULL,'系统监控目录',NULL,'',NULL,'','0'),
+('100','用户管理','1','1','user','system/user/index','','1','0','C','0','0','system:user:list','user','admin',NOW(),'',NULL,'用户管理菜单',NULL,'',NULL,'','0'),
+('101','角色管理','1','2','role','system/role/index','','1','0','C','0','0','system:role:list','peoples','admin',NOW(),'',NULL,'角色管理菜单',NULL,'',NULL,'','0'),
+('102','菜单管理','1','3','menu','system/menu/index','','1','0','C','0','0','system:menu:list','tree-table','admin',NOW(),'',NULL,'菜单管理菜单',NULL,'',NULL,'','0'),
+('103','部门管理','1','4','dept','system/dept/index','','1','0','C','0','0','system:dept:list','tree','admin',NOW(),'',NULL,'部门管理菜单',NULL,'',NULL,'','0'),
+('104','岗位管理','1','5','post','system/post/index','','1','0','C','0','0','system:post:list','post','admin',NOW(),'',NULL,'岗位管理菜单',NULL,'',NULL,'','0'),
+('105','字典管理','3303','1','dict','system/dict/index','','1','0','C','0','0','system:dict:list','dict','admin',NOW(),'bootstrap',NOW(),'P-config-center: under 配置中心; values via FE type drill-in',NULL,'',NULL,'','0'),
+('106','系统配置','3303','2','config','system/config/index','','1','0','C','0','0','system:config:list','edit','admin',NOW(),'bootstrap',NOW(),'P-config-center: renamed from 参数设置; under 配置中心',NULL,'',NULL,'','0'),
+('107','通知公告','1','8','notice','system/notice/index','','1','0','C','0','0','system:notice:list','message','admin',NOW(),'',NULL,'通知公告菜单',NULL,'',NULL,'','0'),
+('108','日志管理','1','9','log','','','1','0','M','0','0','','log','admin',NOW(),'',NULL,'日志管理菜单',NULL,'',NULL,'','0'),
+('109','在线用户','2','1','online','monitor/online/index','','1','0','C','0','0','monitor:online:list','online','admin',NOW(),'',NULL,'在线用户菜单',NULL,'',NULL,'','0'),
+('110','定时任务','2','2','job','monitor/job/index','','1','0','C','0','0','monitor:job:list','job','admin',NOW(),'',NULL,'定时任务菜单',NULL,'',NULL,'','0'),
+('111','数据监控','2','3','druid','monitor/druid/index','','1','0','C','0','0','monitor:druid:list','druid','admin',NOW(),'',NULL,'数据监控菜单',NULL,'',NULL,'','0'),
+('112','服务监控','2','4','server','monitor/server/index','','1','0','C','0','0','monitor:server:list','server','admin',NOW(),'',NULL,'服务监控菜单',NULL,'',NULL,'','0'),
+('113','缓存监控','2','5','cache','monitor/cache/index','','1','0','C','0','0','monitor:cache:list','redis','admin',NOW(),'',NULL,'缓存监控菜单',NULL,'',NULL,'','0'),
+('114','缓存列表','2','6','cacheList','monitor/cache/list','','1','0','C','0','0','monitor:cache:list','redis-list','admin',NOW(),'',NULL,'缓存列表菜单',NULL,'',NULL,'','0'),
+('500','操作日志','108','1','operlog','monitor/operlog/index','','1','0','C','0','0','monitor:operlog:list','form','admin',NOW(),'',NULL,'操作日志菜单',NULL,'',NULL,'','0'),
+('501','登录日志','108','2','logininfor','monitor/logininfor/index','','1','0','C','0','0','monitor:logininfor:list','logininfor','admin',NOW(),'',NULL,'登录日志菜单',NULL,'',NULL,'','0'),
+('1000','用户查询','100','1','','','','1','0','F','0','0','system:user:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0');
+
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
+('1001','用户新增','100','2','','','','1','0','F','0','0','system:user:add','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1002','用户修改','100','3','','','','1','0','F','0','0','system:user:edit','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1003','用户删除','100','4','','','','1','0','F','0','0','system:user:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1004','用户导出','100','5','','','','1','0','F','0','0','system:user:export','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1005','用户导入','100','6','','','','1','0','F','0','0','system:user:import','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1006','重置密码','100','7','','','','1','0','F','0','0','system:user:resetPwd','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1007','角色查询','101','1','','','','1','0','F','0','0','system:role:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1008','角色新增','101','2','','','','1','0','F','0','0','system:role:add','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1009','角色修改','101','3','','','','1','0','F','0','0','system:role:edit','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1010','角色删除','101','4','','','','1','0','F','0','0','system:role:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1011','角色导出','101','5','','','','1','0','F','0','0','system:role:export','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1012','菜单查询','102','1','','','','1','0','F','0','0','system:menu:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1013','菜单新增','102','2','','','','1','0','F','0','0','system:menu:add','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1014','菜单修改','102','3','','','','1','0','F','0','0','system:menu:edit','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1015','菜单删除','102','4','','','','1','0','F','0','0','system:menu:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1016','部门查询','103','1','','','','1','0','F','0','0','system:dept:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1017','部门新增','103','2','','','','1','0','F','0','0','system:dept:add','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1018','部门修改','103','3','','','','1','0','F','0','0','system:dept:edit','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1019','部门删除','103','4','','','','1','0','F','0','0','system:dept:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1020','岗位查询','104','1','','','','1','0','F','0','0','system:post:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0');
+
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
+('1021','岗位新增','104','2','','','','1','0','F','0','0','system:post:add','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1022','岗位修改','104','3','','','','1','0','F','0','0','system:post:edit','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1023','岗位删除','104','4','','','','1','0','F','0','0','system:post:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1024','岗位导出','104','5','','','','1','0','F','0','0','system:post:export','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1025','字典查询','105','1','#','','','1','0','F','0','0','system:dict:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1026','字典新增','105','2','#','','','1','0','F','0','0','system:dict:add','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1027','字典修改','105','3','#','','','1','0','F','0','0','system:dict:edit','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1028','字典删除','105','4','#','','','1','0','F','0','0','system:dict:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1029','字典导出','105','5','#','','','1','0','F','0','0','system:dict:export','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1030','参数查询','106','1','#','','','1','0','F','0','0','system:config:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1031','参数新增','106','2','#','','','1','0','F','0','0','system:config:add','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1032','参数修改','106','3','#','','','1','0','F','0','0','system:config:edit','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1033','参数删除','106','4','#','','','1','0','F','0','0','system:config:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1034','参数导出','106','5','#','','','1','0','F','0','0','system:config:export','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1035','公告查询','107','1','#','','','1','0','F','0','0','system:notice:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1036','公告新增','107','2','#','','','1','0','F','0','0','system:notice:add','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1037','公告修改','107','3','#','','','1','0','F','0','0','system:notice:edit','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1038','公告删除','107','4','#','','','1','0','F','0','0','system:notice:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1039','操作查询','500','1','#','','','1','0','F','0','0','monitor:operlog:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1040','操作删除','500','2','#','','','1','0','F','0','0','monitor:operlog:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0');
+
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
+('1041','日志导出','500','3','#','','','1','0','F','0','0','monitor:operlog:export','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1042','登录查询','501','1','#','','','1','0','F','0','0','monitor:logininfor:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1043','登录删除','501','2','#','','','1','0','F','0','0','monitor:logininfor:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1044','日志导出','501','3','#','','','1','0','F','0','0','monitor:logininfor:export','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1045','账户解锁','501','4','#','','','1','0','F','0','0','monitor:logininfor:unlock','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1046','在线查询','109','1','#','','','1','0','F','0','0','monitor:online:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1047','批量强退','109','2','#','','','1','0','F','0','0','monitor:online:batchLogout','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1048','单条强退','109','3','#','','','1','0','F','0','0','monitor:online:forceLogout','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1049','任务查询','110','1','#','','','1','0','F','0','0','monitor:job:query','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1050','任务新增','110','2','#','','','1','0','F','0','0','monitor:job:add','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1051','任务修改','110','3','#','','','1','0','F','0','0','monitor:job:edit','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1052','任务删除','110','4','#','','','1','0','F','0','0','monitor:job:remove','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1053','状态修改','110','5','#','','','1','0','F','0','0','monitor:job:changeStatus','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('1054','任务导出','110','6','#','','','1','0','F','0','0','monitor:job:export','#','admin',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('3000','通用申请（已下线导航）','0','99','applications','demo/applications/index',NULL,'1','0','C','1','0','','workflow','bootstrap',NOW(),'bootstrap',NOW(),'P-menu-ia: left product nav; BE demo package retained',NULL,'',NULL,'','0'),
+('3001','流程定义','3300','1','definitions','workflow/definitions/index',NULL,'1','0','C','0','0','activiti:definition:manage','workflow','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3002','文件存储','3302','1','files','common/files/index',NULL,'1','0','C','0','0','','attachment','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3003','引擎底层维护','3300','2','','',NULL,'1','0','F','1','0','activiti:engine:manage','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3100','业务功能示例','0','2','biz-examples','bizexample/index',NULL,'1','0','C','0','0','bizExample:list','partner','bootstrap',NOW(),'bootstrap',NOW(),'P-supplier-neutralize: path/perms neutralized',NULL,'',NULL,'','0'),
+('3101','查看资料','3100','1','','',NULL,'1','0','F','1','0','bizExample:query','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0');
+
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
+('3102','新增草稿','3100','2','','',NULL,'1','0','F','1','0','bizExample:add','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3103','编辑资料','3100','3','','',NULL,'1','0','F','1','0','bizExample:edit','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3104','删除草稿','3100','4','','',NULL,'1','0','F','1','0','bizExample:remove','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3105','提交审批','3100','5','','',NULL,'1','0','F','1','0','bizExample:submit','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3106','办理审批','3100','6','','',NULL,'1','0','F','1','0','bizExample:approve','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3107','下载资料','3100','7','','',NULL,'1','0','F','1','0','bizExample:download','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3108','跨申请人查看','3100','8','','',NULL,'1','0','F','1','0','bizExample:manage','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3200','备忘','3301','1','memos','memo/index',NULL,'1','0','C','0','0','memo:list','book','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3201','查看备忘','3200','1','','',NULL,'1','0','F','1','0','memo:query','#','bootstrap',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('3202','新增备忘','3200','2','','',NULL,'1','0','F','1','0','memo:add','#','bootstrap',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('3203','编辑备忘','3200','3','','',NULL,'1','0','F','1','0','memo:edit','#','bootstrap',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('3204','删除备忘','3200','4','','',NULL,'1','0','F','1','0','memo:remove','#','bootstrap',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
+('3300','流程','0','4','workflow-group',NULL,NULL,'1','0','M','0','0','','workflow','bootstrap',NOW(),'',NULL,'P-menu-ia flow group',NULL,'',NULL,'','0'),
+('3301','协作','0','5','collab-group',NULL,NULL,'1','0','M','0','0','','book','bootstrap',NOW(),'',NULL,'P-menu-ia collab group',NULL,'',NULL,'','0'),
+('3302','文件与报表','0','6','files-group',NULL,NULL,'1','0','M','0','0','','attachment','bootstrap',NOW(),'',NULL,'P-menu-ia files/reports group',NULL,'',NULL,'','0'),
+('3303','配置中心','0','8','config-center',NULL,NULL,'1','0','M','0','0','','edit','bootstrap',NOW(),'',NULL,'P-config-center group',NULL,'',NULL,'','0');
+
+INSERT INTO `sys_dict_type` (`dict_id`,`dict_name`,`dict_type`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
+('1','用户性别','sys_user_sex','0','admin',NOW(),'',NULL,'用户性别列表',NULL,'',NULL,'','0'),
+('2','菜单状态','sys_show_hide','0','admin',NOW(),'',NULL,'菜单状态列表',NULL,'',NULL,'','0'),
+('3','系统开关','sys_normal_disable','0','admin',NOW(),'',NULL,'系统开关列表',NULL,'',NULL,'','0'),
+('4','任务状态','sys_job_status','0','admin',NOW(),'',NULL,'任务状态列表',NULL,'',NULL,'','0'),
+('5','任务分组','sys_job_group','0','admin',NOW(),'',NULL,'任务分组列表',NULL,'',NULL,'','0'),
+('6','系统是否','sys_yes_no','0','admin',NOW(),'',NULL,'系统是否列表',NULL,'',NULL,'','0'),
+('7','通知类型','sys_notice_type','0','admin',NOW(),'',NULL,'通知类型列表',NULL,'',NULL,'','0'),
+('8','通知状态','sys_notice_status','0','admin',NOW(),'',NULL,'通知状态列表',NULL,'',NULL,'','0'),
+('9','操作类型','sys_oper_type','0','admin',NOW(),'',NULL,'操作类型列表',NULL,'',NULL,'','0'),
+('10','系统状态','sys_common_status','0','admin',NOW(),'',NULL,'登录状态列表',NULL,'',NULL,'','0'),
+('11','工作流角色','workflow_role','0','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('12','申请状态','twinkle_application_status','0','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('13','业务功能示例状态','twinkle_biz_example_status','0','bootstrap',NOW(),'bootstrap',NOW(),NULL,NULL,'',NULL,'','0');
+
+INSERT INTO `sys_dict_data` (`dict_code`,`dict_sort`,`dict_label`,`dict_value`,`dict_type`,`css_class`,`list_class`,`is_default`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
+('1','1','男','0','sys_user_sex','','','Y','0','admin',NOW(),'',NULL,'性别男',NULL,'',NULL,'','0'),
+('2','2','女','1','sys_user_sex','','','N','0','admin',NOW(),'',NULL,'性别女',NULL,'',NULL,'','0'),
+('3','3','未知','2','sys_user_sex','','','N','0','admin',NOW(),'',NULL,'性别未知',NULL,'',NULL,'','0'),
+('4','1','显示','0','sys_show_hide','','primary','Y','0','admin',NOW(),'',NULL,'显示菜单',NULL,'',NULL,'','0'),
+('5','2','隐藏','1','sys_show_hide','','danger','N','0','admin',NOW(),'',NULL,'隐藏菜单',NULL,'',NULL,'','0'),
+('6','1','正常','0','sys_normal_disable','','primary','Y','0','admin',NOW(),'',NULL,'正常状态',NULL,'',NULL,'','0'),
+('7','2','停用','1','sys_normal_disable','','danger','N','0','admin',NOW(),'',NULL,'停用状态',NULL,'',NULL,'','0'),
+('8','1','正常','0','sys_job_status','','primary','Y','0','admin',NOW(),'',NULL,'正常状态',NULL,'',NULL,'','0'),
+('9','2','暂停','1','sys_job_status','','danger','N','0','admin',NOW(),'',NULL,'停用状态',NULL,'',NULL,'','0'),
+('10','1','默认','DEFAULT','sys_job_group','','','Y','0','admin',NOW(),'',NULL,'默认分组',NULL,'',NULL,'','0'),
+('11','2','系统','SYSTEM','sys_job_group','','','N','0','admin',NOW(),'',NULL,'系统分组',NULL,'',NULL,'','0'),
+('12','1','是','Y','sys_yes_no','','primary','Y','0','admin',NOW(),'',NULL,'系统默认是',NULL,'',NULL,'','0'),
+('13','2','否','N','sys_yes_no','','danger','N','0','admin',NOW(),'',NULL,'系统默认否',NULL,'',NULL,'','0'),
+('14','1','通知','1','sys_notice_type','','warning','Y','0','admin',NOW(),'',NULL,'通知',NULL,'',NULL,'','0'),
+('15','2','公告','2','sys_notice_type','','success','N','0','admin',NOW(),'',NULL,'公告',NULL,'',NULL,'','0'),
+('16','1','正常','0','sys_notice_status','','primary','Y','0','admin',NOW(),'',NULL,'正常状态',NULL,'',NULL,'','0'),
+('17','2','关闭','1','sys_notice_status','','danger','N','0','admin',NOW(),'',NULL,'关闭状态',NULL,'',NULL,'','0'),
+('18','99','其他','0','sys_oper_type','','info','N','0','admin',NOW(),'',NULL,'其他操作',NULL,'',NULL,'','0'),
+('19','1','新增','1','sys_oper_type','','info','N','0','admin',NOW(),'',NULL,'新增操作',NULL,'',NULL,'','0'),
+('20','2','修改','2','sys_oper_type','','info','N','0','admin',NOW(),'',NULL,'修改操作',NULL,'',NULL,'','0');
+
+INSERT INTO `sys_dict_data` (`dict_code`,`dict_sort`,`dict_label`,`dict_value`,`dict_type`,`css_class`,`list_class`,`is_default`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
+('21','3','删除','3','sys_oper_type','','danger','N','0','admin',NOW(),'',NULL,'删除操作',NULL,'',NULL,'','0'),
+('22','4','授权','4','sys_oper_type','','primary','N','0','admin',NOW(),'',NULL,'授权操作',NULL,'',NULL,'','0'),
+('23','5','导出','5','sys_oper_type','','warning','N','0','admin',NOW(),'',NULL,'导出操作',NULL,'',NULL,'','0'),
+('24','6','导入','6','sys_oper_type','','warning','N','0','admin',NOW(),'',NULL,'导入操作',NULL,'',NULL,'','0'),
+('25','7','强退','7','sys_oper_type','','danger','N','0','admin',NOW(),'',NULL,'强退操作',NULL,'',NULL,'','0'),
+('27','9','清空数据','9','sys_oper_type','','danger','N','0','admin',NOW(),'',NULL,'清空操作',NULL,'',NULL,'','0'),
+('28','1','成功','0','sys_common_status','','primary','N','0','admin',NOW(),'',NULL,'正常状态',NULL,'',NULL,'','0'),
+('29','2','失败','1','sys_common_status','','danger','N','0','admin',NOW(),'',NULL,'停用状态',NULL,'',NULL,'','0'),
+('30','1','草稿','draft','twinkle_application_status',NULL,NULL,'N','0','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('31','2','审批中','in_review','twinkle_application_status',NULL,NULL,'N','0','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('32','3','已通过','approved','twinkle_application_status',NULL,NULL,'N','0','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('33','4','已驳回','returned','twinkle_application_status',NULL,NULL,'N','0','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('34','5','已作废','invalid','twinkle_application_status',NULL,NULL,'N','0','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('35','1','草稿','draft','twinkle_biz_example_status',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),NULL,NULL,'',NULL,'','0'),
+('36','2','审批中','in_review','twinkle_biz_example_status',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),NULL,NULL,'',NULL,'','0'),
+('37','3','已退回','returned','twinkle_biz_example_status',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),NULL,NULL,'',NULL,'','0'),
+('38','4','已通过','approved','twinkle_biz_example_status',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),NULL,NULL,'',NULL,'','0'),
+('39','1001','bizExample_review_role','admin','workflow_role',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),'P-workflow-role-dict demo assignee',NULL,'',NULL,'','0'),
+('40','1002','bizExample_approve_role','admin','workflow_role',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),'P-workflow-role-dict demo assignee',NULL,'',NULL,'','0');
+
+INSERT INTO `sys_config` (`config_id`,`config_name`,`config_key`,`config_value`,`config_type`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
+('1','Twinkle 品牌名称','twinkle.brand','Twinkle','Y','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('2','登录验证码','sys.account.captchaEnabled','false','Y','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('3','允许自助注册','sys.account.registerUser','false','Y','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('4','登录黑名单','sys.login.blackIPList','','Y','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('5','密码过期天数','sys.account.passwordValidateDays','0','Y','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('6','初始密码提醒','sys.account.initPasswordModify','0','Y','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
+('7','待办提醒总开关','todo.remind.enabled','false','Y','bootstrap',NOW(),'',NULL,'P-todo-remind: default OFF; no sync/schedule/send when false',NULL,'',NULL,'','0'),
+('8','待办提醒通道','todo.remind.channel','log','Y','bootstrap',NOW(),'',NULL,'P-todo-remind: notifier SPI channel (noop|log|inapp); no DingTalk',NULL,'',NULL,'','0'),
+('9','待办提醒批次上限','todo.remind.batch-limit','100','Y','bootstrap',NOW(),'',NULL,'P-todo-remind: max pending items per send batch',NULL,'',NULL,'','0');
+
+INSERT INTO `sys_job` (`job_id`,`job_name`,`job_group`,`invoke_target`,`cron_expression`,`misfire_policy`,`concurrent`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
+('1','待办提醒发送','DEFAULT','todoRemindTask.sendPending()','0 0/15 * * * ?','3','1','1','bootstrap',NOW(),'',NULL,'P-todo-remind: paused; gated by todo.remind.enabled',NULL,'',NULL,'','0');
+
+INSERT INTO `sys_code` (`id`,`name`,`code`,`is_del`,`create_id`,`create_name`,`update_id`,`update_name`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES
+('1','业务功能示例编号','bizExample','0',NULL,NULL,NULL,NULL,'bootstrap',NOW(),'bootstrap',NOW(),NULL);
+
+INSERT INTO `sys_code_rule` (`id`,`code_id`,`type`,`template`,`serial_number`,`zero_padding`,`length`,`step`,`model`,`cycle`,`cur_date`,`sort`,`create_id`,`create_by`,`create_name`,`create_time`,`update_id`,`update_by`,`update_name`,`update_time`,`remark`,`is_del`) VALUES
+('1','1','10','SUP','0','0','3','1','normal','not',NULL,'1',NULL,'bootstrap','',NOW(),NULL,'','',NULL,NULL,'0'),
+('2','1','30','1','1','1','9','1','normal','not',NULL,'2',NULL,'bootstrap','',NOW(),NULL,'','',NULL,NULL,'0');
+
+INSERT INTO `sys_role_column` (`role_id`,`permission_column`,`create_id`,`create_by`,`create_name`,`create_time`,`update_id`,`update_by`,`update_name`,`update_time`,`remark`,`is_del`,`id`) VALUES
+('1','bizExample:creditCode',NULL,'bootstrap','',NOW(),NULL,'','',NULL,'P-field-permission: serialize+annotate demo','0','1'),
+('1','bizExample:address',NULL,'bootstrap','',NOW(),NULL,'','',NULL,'P-field-permission: serialize+annotate demo','0','2');
+
+INSERT INTO `ACT_GE_PROPERTY` (`NAME_`,`VALUE_`,`REV_`) VALUES
+('schema.version', '9.1.1', 1),
+('schema.history', 'create(9.1.1)', 1),
+('next.dbid', '1', 1);
+
+INSERT INTO `todo_remind_rule` (`id`,`rule_code`,`biz_model`,`channel`,`enabled`,`interval_minutes`,`batch_limit`,`create_id`,`create_by`,`create_name`,`update_id`,`update_by`,`update_name`,`update_time`,`remark`,`is_del`) VALUES
+('1','application_pending','biz_application','log','1','60','100',NULL,'bootstrap',NULL,NULL,NULL,NULL,NULL,'通用审批样例待办提醒','0'),
+('2','bizExample_pending','biz_example','log','1','60','100',NULL,'bootstrap',NULL,NULL,'bootstrap',NULL,NOW(),'业务功能示例待办提醒','0');

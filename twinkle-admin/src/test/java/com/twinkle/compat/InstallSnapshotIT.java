@@ -21,8 +21,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** 显式真实MySQL安装契约测试，不启动Spring；仅允许本任务自建临时mysqld。 */
 class InstallSnapshotIT {
-    private static final String OLD_SNAPSHOT = "db/install/B13__twinkle_install.sql";
-    private static final String CURRENT_SNAPSHOT = "db/install/B14__twinkle_install.sql";
+    private static final String SNAPSHOT_B13 = "db/install/B13__twinkle_install.sql";
+    private static final String SNAPSHOT_B14 = "db/install/B14__twinkle_install.sql";
+    private static final String CURRENT_SNAPSHOT = "db/install/B20__twinkle_install.sql";
     private static final String PREFIX = "twinkle_install_verify_" + Long.toUnsignedString(System.nanoTime()) + "_";
     private static String baseUrl;
     private static String username;
@@ -82,17 +83,17 @@ class InstallSnapshotIT {
         }
     }
 
-    /** @param name 临时目录名 @param sql 待复现快照文本 @return 仅含该B13的文件资源位置；不修改仓库快照 */
-    private String snapshotLocation(String name, String sql) throws Exception {
+    /** @param name 临时目录名 @param fileName 快照文件名 @param sql 待复现快照文本 @return 仅含该快照的文件资源位置；不修改仓库快照 */
+    private String snapshotLocation(String name, String fileName, String sql) throws Exception {
         var folder = Files.createDirectory(temporary.resolve(name));
-        Files.writeString(folder.resolve("B13__twinkle_install.sql"), sql, StandardCharsets.UTF_8);
+        Files.writeString(folder.resolve(fileName), sql, StandardCharsets.UTF_8);
         return "filesystem:" + folder.toAbsolutePath().toString().replace('\\', '/');
     }
 
-    /** B13若包含memo再保留V14，真实新库必然重放CREATE TABLE；文本一致性不能证明安装成功。 */
+    /** B13若包含终态再保留V14，真实新库必然重放CREATE TABLE；文本一致性不能证明安装成功。 */
     @Test void overwrittenB13ReproducesDuplicateMemoCreation() throws Exception {
         var schema = schema("bad_replay");
-        var wrong = snapshotLocation("wrong", resource(CURRENT_SNAPSHOT));
+        var wrong = snapshotLocation("wrong", "B13__twinkle_install.sql", resource(CURRENT_SNAPSHOT));
         var error = assertThrows(FlywayException.class, () -> flyway(schema, wrong, "classpath:db/migration").migrate());
         String failure = error.toString();
         for (Throwable cause = error.getCause(); cause != null; cause = cause.getCause()) failure += " " + cause.getMessage();
@@ -104,38 +105,38 @@ class InstallSnapshotIT {
     /** 当前Flyway不会靠baseline校验阻止B13改写，必须另以原文件hash保护，不冒称checksum报错。 */
     @Test void baselineValidationDoesNotProtectAgainstOverwritingAnAppliedSnapshot() throws Exception {
         var schema = schema("baseline_validation");
-        assertEquals(1, flyway(schema, snapshotLocation("old", resource(OLD_SNAPSHOT))).migrate().migrationsExecuted);
+        assertEquals(1, flyway(schema, snapshotLocation("old", "B13__twinkle_install.sql", resource(SNAPSHOT_B13))).migrate().migrationsExecuted);
         var registered = rows(schema, "SELECT checksum FROM flyway_schema_history WHERE version='13'");
-        var changed = flyway(schema, snapshotLocation("changed", resource(CURRENT_SNAPSHOT)));
+        var changed = flyway(schema, snapshotLocation("changed", "B13__twinkle_install.sql", resource(CURRENT_SNAPSHOT)));
         changed.validate(); assertEquals(0, changed.migrate().migrationsExecuted);
         assertEquals(registered, rows(schema, "SELECT checksum FROM flyway_schema_history WHERE version='13'"));
         assertEquals(0, scalar(schema, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='biz_memo'"));
     }
 
-    /** 新库只执行B14一次，包含memo/5项权限；重复运行不重放任何V脚本。 */
+    /** 新库只执行B20一次，包含biz_example/todo_remind/菜单终态；重复运行不重放任何V脚本。 */
     @Test void freshDatabaseExecutesOnlyLatestSnapshot() throws Exception {
         var schema = schema("fresh");
         var installer = flyway(schema, "classpath:db/install", "classpath:db/migration");
         assertEquals(1, installer.migrate().migrationsExecuted); installer.validate();
-        assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM flyway_schema_history WHERE version='14' AND type='SQL_BASELINE' AND success=1"));
+        assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM flyway_schema_history WHERE version='20' AND type='SQL_BASELINE' AND success=1"));
         assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM flyway_schema_history WHERE success=1"));
         assertFinalState(schema); assertEquals(0, installer.migrate().migrationsExecuted);
     }
 
-    /** 旧B13安装库只新增V14，原配置和B13校验保持；新B14不会替换已有schema。 */
-    @Test void previousSnapshotUpgradesThroughV14WithoutChangingItsChecksum() throws Exception {
+    /** 旧B14安装库只新增V15—V20，原配置和B14校验保持；新B20不会替换已有schema。 */
+    @Test void previousSnapshotUpgradesThroughAdditiveMigrationsWithoutChangingItsChecksum() throws Exception {
         var schema = schema("old_snapshot");
-        assertEquals(1, flyway(schema, snapshotLocation("previous", resource(OLD_SNAPSHOT))).migrate().migrationsExecuted);
-        var before = rows(schema, "SELECT checksum FROM flyway_schema_history WHERE version='13'");
+        assertEquals(1, flyway(schema, snapshotLocation("previous", "B14__twinkle_install.sql", resource(SNAPSHOT_B14))).migrate().migrationsExecuted);
+        var before = rows(schema, "SELECT checksum FROM flyway_schema_history WHERE version='14'");
         preserveMarker(schema);
         var upgrade = flyway(schema, "classpath:db/install", "classpath:db/migration");
-        assertEquals(1, upgrade.migrate().migrationsExecuted); upgrade.validate();
-        assertEquals(before, rows(schema, "SELECT checksum FROM flyway_schema_history WHERE version='13'"));
-        assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM flyway_schema_history WHERE version='14' AND type='SQL' AND success=1"));
+        assertEquals(6, upgrade.migrate().migrationsExecuted); upgrade.validate();
+        assertEquals(before, rows(schema, "SELECT checksum FROM flyway_schema_history WHERE version='14'"));
+        assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM flyway_schema_history WHERE version='20' AND type='SQL' AND success=1"));
         assertFinalState(schema); assertMarker(schema); assertEquals(0, upgrade.migrate().migrationsExecuted);
     }
 
-    /** 传统V1—V13库仅执行V14，已应用历史和业务配置不被完整安装覆盖。 */
+    /** 传统V1—V13库执行V14—V20，已应用历史和业务配置不被完整安装覆盖。 */
     @Test void legacyVersion13UpgradesOnce() throws Exception {
         var schema = schema("legacy13");
         var old = Flyway.configure().dataSource(baseUrl + "/" + schema + "?allowPublicKeyRetrieval=true&useSSL=false", username, password)
@@ -143,15 +144,15 @@ class InstallSnapshotIT {
         assertEquals(13, old.migrate().migrationsExecuted);
         var before = rows(schema, "SELECT version,checksum FROM flyway_schema_history ORDER BY installed_rank"); preserveMarker(schema);
         var upgrade = flyway(schema, "classpath:db/install", "classpath:db/migration");
-        assertEquals(1, upgrade.migrate().migrationsExecuted); upgrade.validate();
-        assertEquals(before, rows(schema, "SELECT version,checksum FROM flyway_schema_history WHERE version <> '14' ORDER BY installed_rank"));
+        assertEquals(7, upgrade.migrate().migrationsExecuted); upgrade.validate();
+        assertEquals(before, rows(schema, "SELECT version,checksum FROM flyway_schema_history WHERE CAST(version AS DECIMAL) <= 13 ORDER BY installed_rank"));
         assertFinalState(schema); assertMarker(schema); assertEquals(0, upgrade.migrate().migrationsExecuted);
     }
 
-    /** 全V链与新快照最终结构/种子等价；已完成V14的库接入完整快照仍是无操作。 */
+    /** 全V链与新快照最终结构/种子等价；已完成V20的库接入完整快照仍是无操作。 */
     @Test void completedLegacyChainAndFreshSnapshotHaveEquivalentCatalogsAndSeeds() throws Exception {
-        var legacy = schema("legacy14");
-        assertEquals(14, flyway(legacy, "classpath:db/migration").migrate().migrationsExecuted);
+        var legacy = schema("legacy20");
+        assertEquals(20, flyway(legacy, "classpath:db/migration").migrate().migrationsExecuted);
         var before = rows(legacy, "SELECT version,checksum FROM flyway_schema_history ORDER BY installed_rank");
         var adopted = flyway(legacy, "classpath:db/install", "classpath:db/migration");
         adopted.validate(); assertEquals(0, adopted.migrate().migrationsExecuted);
@@ -173,8 +174,8 @@ class InstallSnapshotIT {
         }
     }
 
-    /** 人工导入当前完整SQL后官方baseline14可接管，不能再跑V14或写手工历史行。 */
-    @Test void manualInstallationUsesOfficialBaseline14WithoutReplay() throws Exception {
+    /** 人工导入当前完整SQL后官方baseline20可接管，不能再跑V20或写手工历史行。 */
+    @Test void manualInstallationUsesOfficialBaseline20WithoutReplay() throws Exception {
         var manual = schema("manual_sql");
         // Multi-statement execution is allowed only for this fixed installation SQL in the owned fixture.
         try (var connection = DriverManager.getConnection(baseUrl + "/" + manual + "?allowPublicKeyRetrieval=true&useSSL=false&allowMultiQueries=true", username, password);
@@ -183,9 +184,9 @@ class InstallSnapshotIT {
             while (statement.getMoreResults() || statement.getUpdateCount() != -1) { /* Drain the bounded installation statements. */ }
         }
         var config = Flyway.configure().dataSource(baseUrl + "/" + manual + "?allowPublicKeyRetrieval=true&useSSL=false", username, password)
-                .locations("classpath:db/install", "classpath:db/migration").baselineVersion("14").cleanDisabled(true).load();
+                .locations("classpath:db/install", "classpath:db/migration").baselineVersion("20").cleanDisabled(true).load();
         config.baseline(); config.validate(); assertEquals(0, config.migrate().migrationsExecuted); assertFinalState(manual);
-        assertEquals(1, scalar(manual, "SELECT COUNT(*) FROM flyway_schema_history WHERE version='14' AND type='BASELINE' AND success=1"));
+        assertEquals(1, scalar(manual, "SELECT COUNT(*) FROM flyway_schema_history WHERE version='20' AND type='BASELINE' AND success=1"));
     }
 
     /** @param schema 本测试schema @param sql 只读SQL @return 单行数值 */
@@ -231,10 +232,14 @@ class InstallSnapshotIT {
 
     /** @param schema 本测试schema，最终表/菜单/引擎版本不得重复或包含生成器 */
     private void assertFinalState(String schema) throws Exception {
-        assertEquals(68, scalar(schema, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE()"));
+        assertEquals(71, scalar(schema, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE()"));
+        assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='biz_example'"));
         assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='biz_memo'"));
-        assertEquals(0, scalar(schema, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('gen_table','gen_table_column')"));
+        assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='todo_remind_rule'"));
+        assertEquals(0, scalar(schema, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('biz_supplier','gen_table','gen_table_column')"));
         assertEquals(5, scalar(schema, "SELECT COUNT(*) FROM sys_menu WHERE menu_id BETWEEN 3200 AND 3204"));
+        assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM sys_menu WHERE menu_id=3100 AND menu_name='业务功能示例' AND path='biz-examples' AND perms='bizExample:list'"));
+        assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM sys_menu WHERE menu_id=3303 AND menu_name='配置中心'"));
         assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM ACT_GE_PROPERTY WHERE NAME_='schema.version' AND VALUE_='9.1.1'"));
     }
 }
