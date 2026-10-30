@@ -1446,7 +1446,7 @@ INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`co
 ('103','部门管理','1','4','dept','system/dept/index','','1','0','C','0','0','system:dept:list','tree','admin',NOW(),'',NULL,'部门管理菜单',NULL,'',NULL,'','0'),
 ('104','岗位管理','1','5','post','system/post/index','','1','0','C','0','0','system:post:list','post','admin',NOW(),'',NULL,'岗位管理菜单',NULL,'',NULL,'','0'),
 ('105','字典管理','3303','1','dict','system/dict/index','','1','0','C','0','0','system:dict:list','dict','admin',NOW(),'bootstrap',NOW(),'P-config-center: under 配置中心; values via FE type drill-in',NULL,'',NULL,'','0'),
-('106','系统配置','3303','2','config','system/config/index','','1','0','C','0','0','system:config:list','edit','admin',NOW(),'bootstrap',NOW(),'P-config-center: renamed from 参数设置; under 配置中心',NULL,'',NULL,'','0'),
+('106','配置管理','3303','2','config','system/config/index','','1','0','C','0','0','system:config:list','edit','admin',NOW(),'bootstrap',NOW(),'P-config-center: renamed from 参数设置; under 配置中心',NULL,'',NULL,'','0'),
 ('108','日志管理','1','9','log','','','1','0','M','0','0','','log','admin',NOW(),'',NULL,'日志管理菜单',NULL,'',NULL,'','0'),
 ('110','定时任务','2','2','job','monitor/job/index','','1','0','C','0','0','monitor:job:list','job','admin',NOW(),'',NULL,'定时任务菜单',NULL,'',NULL,'','0'),
 ('500','操作日志','108','1','operlog','monitor/operlog/index','','1','0','C','0','0','monitor:operlog:list','form','admin',NOW(),'',NULL,'操作日志菜单',NULL,'',NULL,'','0'),

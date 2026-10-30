@@ -15,7 +15,7 @@ const previous21 = await fs.readFile(path.join(installDir, 'B21__twinkle_install
 const previous20 = await fs.readFile(path.join(installDir, 'B20__twinkle_install.sql'))
 const sql = delivery.toString('utf8')
 /** Tip content freeze for delivered B24 / database/install.sql (sha256 of tip bytes). */
-const B24_SHA256 = '487045801b8314f5cdce3fc76630793c472846de5609360319b70480f06191d6'
+const B24_SHA256 = 'd12640b223372079af306a4b20b661cf565a54b1b040ba7468e3007fa5e8e2ae'
 /** Frozen prior complete snapshot B23 (no longer ≡ install.sql). */
 const B23_SHA256 = '565d76e2bf319ebace53f4324245925b7b829e89f16dbaacca80b0ba3610ca31'
 /** Frozen prior complete snapshot B22 (no longer ≡ install.sql). */
