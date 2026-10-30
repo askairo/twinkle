@@ -1,8 +1,0 @@
--- Supplier onboarding task SQL manifest (not an additional executable migration).
--- Authoritative additive DDL/seeds:
--- twinkle-admin/src/main/resources/db/migration/V10__supplier_onboarding_foundation.sql
--- twinkle-admin/src/main/resources/db/migration/V11__supplier_workflow_roles.sql
--- twinkle-admin/src/main/resources/db/migration/V12__supplier_creation_idempotency.sql
--- Apply through Flyway exactly once after isolated environment preflight.
--- Do NOT run this feature manifest as a replacement for Flyway or edit V1-V9.
--- No database has been modified merely by creating this manifest/migration.
