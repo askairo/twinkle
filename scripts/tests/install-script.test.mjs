@@ -8,12 +8,15 @@ const root = path.resolve(import.meta.dirname, '../..')
 const installDir = path.join(root, 'twinkle-admin/src/main/resources/db/install')
 const migrationDir = path.join(root, 'twinkle-admin/src/main/resources/db/migration')
 const delivery = await fs.readFile(path.join(root, 'database/install.sql'))
-const resource = await fs.readFile(path.join(installDir, 'B23__twinkle_install.sql'))
+const resource = await fs.readFile(path.join(installDir, 'B24__twinkle_install.sql'))
+const previous23 = await fs.readFile(path.join(installDir, 'B23__twinkle_install.sql'))
 const previous22 = await fs.readFile(path.join(installDir, 'B22__twinkle_install.sql'))
 const previous21 = await fs.readFile(path.join(installDir, 'B21__twinkle_install.sql'))
 const previous20 = await fs.readFile(path.join(installDir, 'B20__twinkle_install.sql'))
 const sql = delivery.toString('utf8')
-/** Tip content freeze for delivered B23 / database/install.sql (sha256 of tip bytes). */
+/** Tip content freeze for delivered B24 / database/install.sql (sha256 of tip bytes). */
+const B24_SHA256 = '487045801b8314f5cdce3fc76630793c472846de5609360319b70480f06191d6'
+/** Frozen prior complete snapshot B23 (no longer ≡ install.sql). */
 const B23_SHA256 = '565d76e2bf319ebace53f4324245925b7b829e89f16dbaacca80b0ba3610ca31'
 /** Frozen prior complete snapshot B22 (no longer ≡ install.sql). */
 const B22_SHA256 = 'c90c8614efd2a98c15ee0bfc311297edeadeaefdf5393656e68a7bdb95e0043f'
@@ -30,9 +33,10 @@ test('the SQL delivered to users and the automatic complete installation are ide
   assert.deepEqual(delivery, resource)
 })
 
-test('delivered B23 and install.sql stay frozen at the tip content hash', () => {
-  assert.equal(createHash('sha256').update(resource).digest('hex'), B23_SHA256, 'applied B23 must keep its tip content')
-  assert.equal(createHash('sha256').update(delivery).digest('hex'), B23_SHA256, 'database/install.sql must match frozen B23 content')
+test('delivered B24 and install.sql stay frozen at the tip content hash', () => {
+  assert.equal(createHash('sha256').update(resource).digest('hex'), B24_SHA256, 'applied B24 must keep its tip content')
+  assert.equal(createHash('sha256').update(delivery).digest('hex'), B24_SHA256, 'database/install.sql must match frozen B24 content')
+  assert.equal(createHash('sha256').update(previous23).digest('hex'), B23_SHA256, 'applied B23 must keep its original content')
   assert.equal(createHash('sha256').update(previous22).digest('hex'), B22_SHA256, 'applied B22 must keep its original content')
   assert.equal(createHash('sha256').update(previous21).digest('hex'), B21_SHA256, 'applied B21 must keep its original content')
   assert.equal(createHash('sha256').update(previous20).digest('hex'), B20_SHA256, 'applied B20 must keep its original content')
@@ -60,7 +64,7 @@ test('complete installation creates final structure directly without generation 
 })
 
 test('the complete snapshot equals the highest migration without rewriting B13/B14', async () => {
-  // Tip currently ships B23 ≡ V23; gate scans directories rather than hardcoding includes(N).
+  // Tip currently ships B24 ≡ V24; gate scans directories rather than hardcoding includes(N).
   const snapshots = versionNumbers(await fs.readdir(installDir), /^B(\d+)__.*\.sql$/)
   const migrations = versionNumbers(await fs.readdir(migrationDir), /^V(\d+)__.*\.sql$/)
   assert.ok(snapshots.length > 0, 'at least one complete install snapshot is required')
@@ -120,4 +124,5 @@ test('the default application and initializer select the complete installation w
   assert.doesNotMatch(cli, /db\/install\/B21__twinkle_install\.sql/)
   assert.doesNotMatch(cli, /db\/install\/B22__twinkle_install\.sql/)
   assert.doesNotMatch(cli, /db\/install\/B23__twinkle_install\.sql/)
+  assert.doesNotMatch(cli, /db\/install\/B24__twinkle_install\.sql/)
 })

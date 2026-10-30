@@ -83,7 +83,7 @@ class PaginationFoundationContractTest {
     int checked = 0;
     for (var type : List.of(SysConfigController.class, SysUserController.class, SysRoleController.class,
         SysDictDataController.class, SysDictTypeController.class, SysPostController.class,
-        SysLogininforController.class, SysOperlogController.class, SysUserOnlineController.class,
+        SysLogininforController.class, SysOperlogController.class,
         SysJobController.class, SysJobLogController.class, WorkflowController.class,
         CommonAttachmentController.class, ReportTaskController.class, ApplicationController.class, BizExampleController.class)) {
       for (var method : type.getDeclaredMethods()) if (method.getReturnType() == PageResult.class) {
@@ -94,7 +94,7 @@ class PaginationFoundationContractTest {
         assertNotEquals(Object.class, rows.getActualTypeArguments()[0]);
       }
     }
-    assertTrue(checked >= 21);
+    assertTrue(checked >= 20);
   }
 
   /** Swagger sees an actual rows array/model and a 64-bit total, not an untyped response. */

@@ -61,15 +61,4 @@ public class CacheConstants
      * Fedex轨迹token
      */
     public static final String FEDEX_TRACKING_TOKEN = "fedex_tracking_token";
-
-    /**
-     * Weilchain CA仓可用发件地址
-     */
-    public static final String WEIL_CHAIN_SHIP_CODE_CA = "WeilChainShipCodeCA";
-    /**
-     * Weilchain PA仓可用发件地址
-     */
-
-    public static final String WEIL_CHAIN_SHIP_CODE_PA = "WeilChainShipCodePA";
 }
-

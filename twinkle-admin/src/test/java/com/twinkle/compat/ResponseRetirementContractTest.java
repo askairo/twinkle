@@ -8,9 +8,7 @@ import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.file.FileUploadUtils;
 import com.twinkle.web.controller.common.CommonController;
-import com.twinkle.web.domain.assembler.CacheInfoAssembler;
 import com.twinkle.web.domain.assembler.LocalUploadAssembler;
-import com.twinkle.web.domain.vo.CacheInfoVO;
 import com.twinkle.web.domain.vo.LocalUploadResponse;
 import com.twinkle.web.domain.vo.LocalUploadsResponse;
 import com.twinkle.framework.web.exception.GlobalExceptionHandler;
@@ -18,7 +16,6 @@ import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.media.Schema;
 import java.io.IOException;
 import java.util.List;
-import java.util.Properties;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockMultipartFile;
@@ -85,30 +82,14 @@ class ResponseRetirementContractTest {
     }
   }
 
-  /** Redis strings remain strings, including call counts and an unknown count's null value. */
-  @Test void cacheMetricsKeepTheirFixedShapeAndStringValues() {
-    var info = new Properties(); info.setProperty("fixture_metric", "001");
-    var commands = new Properties(); commands.setProperty("cmdstat_fixture", "calls=007,usec=1");
-    var tree = json.valueToTree(CacheInfoAssembler.view(info, commands, 4L));
-    assertEquals(3, tree.size());
-    assertEquals("001", tree.get("info").get("fixture_metric").asString());
-    assertEquals(4, tree.get("dbSize").asInt());
-    assertEquals("fixture", tree.get("commandStats").get(0).get("name").asString());
-    assertEquals("007", tree.get("commandStats").get(0).get("value").asString());
-    commands.setProperty("cmdstat_fixture", "unknown-format");
-    assertTrue(json.valueToTree(CacheInfoAssembler.view(info, commands, null)).get("commandStats").get(0).get("value").isNull());
-  }
 
-  /** Named success payloads expose their actual fields, including dynamic metrics only at its proper leaf. */
-  @Test void uploadAndCacheSchemasAreExplicit() {
+  /** Named success payloads expose their actual fields. */
+  @Test void uploadSchemasAreExplicit() {
     Schema<?> single = ModelConverters.getInstance().readAll(LocalUploadResponse.class).get("LocalUploadResponse");
     for (String field : List.of("url", "fileName", "newFileName", "originalFilename"))
       assertEquals("string", single.getProperties().get(field).getType());
     Schema<?> multiple = ModelConverters.getInstance().readAll(LocalUploadsResponse.class).get("LocalUploadsResponse");
     assertEquals("string", multiple.getProperties().get("urls").getType());
-    Schema<?> cache = ModelConverters.getInstance().readAll(CacheInfoVO.class).get("CacheInfoVO");
-    assertEquals("array", cache.getProperties().get("commandStats").getType());
-    assertEquals("string", ((Schema<?>) cache.getProperties().get("info").getAdditionalProperties()).getType());
   }
 
   /** Only exposes protected helper seams to this pure unit fixture. */

@@ -3,14 +3,12 @@ package com.twinkle.compat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import com.twinkle.common.constant.CacheConstants;
 import com.twinkle.common.constant.HttpStatus;
 import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.entity.SysDept;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.core.domain.model.RegisterBody;
-import com.twinkle.common.core.redis.RedisCache;
 import com.twinkle.framework.web.service.SysRegisterService;
 import com.twinkle.quartz.controller.SysJobController;
 import com.twinkle.quartz.controller.SysJobLogController;
@@ -157,17 +155,6 @@ class RemainingControllerContractTest {
     verify(service).cleanOperLog();
   }
 
-  /** Force logout keeps its exact single-key behavior; the mock never contacts Redis. */
-  @Test void onlineLogoutKeepsItsCacheKeyAndEmptyResponse() {
-    var cache = mock(RedisCache.class);
-    var controller = new SysUserOnlineController();
-    ReflectionTestUtils.setField(controller, "redisCache", cache);
-    var result = controller.forceLogout("fixture-session");
-    assertEquals(200, result.getCode());
-    assertFalse(json.valueToTree(result).has("data"));
-    verify(cache).deleteObject(CacheConstants.LOGIN_TOKEN_KEY + "fixture-session");
-    verifyNoMoreInteractions(cache);
-  }
 
   /** Existing post uniqueness failures never call its write method. */
   @Test void duplicatePostStillStopsBeforeInsert() {
@@ -212,8 +199,8 @@ class RemainingControllerContractTest {
   @Test void migratedControllerSignaturesAreTyped() {
     for (var type : List.of(SysConfigController.class, SysDeptController.class, SysDictDataController.class,
         SysDictTypeController.class, SysPostController.class, SysRegisterController.class,
-        SysCodeController.class, ServerController.class, SysLogininforController.class, SysOperlogController.class,
-        SysUserOnlineController.class, SysJobController.class, SysJobLogController.class,
+        SysCodeController.class, SysLogininforController.class, SysOperlogController.class,
+        SysJobController.class, SysJobLogController.class,
         ActivitiHistoryController.class, ProcessDefinitionController.class)) {
       int jsonMethods = 0;
       for (var method : type.getDeclaredMethods()) {
