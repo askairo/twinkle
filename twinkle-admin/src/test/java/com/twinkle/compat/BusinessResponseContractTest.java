@@ -4,9 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.twinkle.common.exception.ServiceException;
-import com.twinkle.demo.appservice.ApplicationAppService;
-import com.twinkle.demo.controller.ApplicationController;
-import com.twinkle.demo.domain.dto.ApplicationDTO;
 import com.twinkle.bizexample.appservice.*;
 import com.twinkle.bizexample.controller.BizExampleController;
 import com.twinkle.bizexample.domain.dto.BizExampleDTO;
@@ -30,7 +27,7 @@ class BusinessResponseContractTest {
 
   /** Overlapping actions must remain separate from the top-level distinct document total. */
   @Test void todoResponseKeepsVersion2WireAndActualTotal() {
-    var group = new PersonalTodoGroupVO("application", "通用申请", List.of(
+    var group = new PersonalTodoGroupVO("bizExample", "业务功能示例", List.of(
         new PersonalTodoGroupVO.Action("approve", "待我审批", 1),
         new PersonalTodoGroupVO.Action("resubmit", "退回待修改", 1)));
     var tree = json.valueToTree(PersonalTodoAssembler.response(new PersonalTodoSummaryVO(List.of(group), 1)));
@@ -67,26 +64,14 @@ class BusinessResponseContractTest {
     verify(exports).export(any());
   }
 
-  /** Creation returns the same Java ID type; commands remain payload-free. */
-  @Test void applicationCreationAndVoidCommandsPreserveShapes() {
-    var applications = mock(ApplicationAppService.class);
-    var controller = new ApplicationController(applications);
-    var dto = new ApplicationDTO();
-    when(applications.create(dto)).thenReturn(52L);
-    assertEquals(52L, controller.create(dto).getData());
-    assertEquals("创建成功", controller.create(dto).getMsg());
-    var update = json.valueToTree(controller.update(52L, dto));
-    assertEquals(2, update.size());
-    assertFalse(update.has("data"));
-    verify(applications).update(52L, dto);
-  }
-
   /** Existing service rejections propagate instead of becoming successful empty responses. */
   @Test void businessFailureIsNotSwallowed() {
-    var applications = mock(ApplicationAppService.class);
-    var controller = new ApplicationController(applications);
+    var examples = mock(BizExampleAppService.class);
+    var controller = new BizExampleController(examples, mock(BizExampleCommandAppService.class),
+        mock(BizExampleCreationAppService.class), mock(BizExampleApprovalAppService.class),
+        mock(BizExampleExportAppService.class));
     var failure = new ServiceException("fixture-denied", 403);
-    doThrow(failure).when(applications).delete(52L);
+    doThrow(failure).when(examples).delete(52L);
     assertSame(failure, assertThrows(ServiceException.class, () -> controller.delete(52L)));
   }
 

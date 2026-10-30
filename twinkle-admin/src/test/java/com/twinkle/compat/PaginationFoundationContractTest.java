@@ -16,7 +16,6 @@ import com.twinkle.quartz.controller.SysJobLogController;
 import com.twinkle.activiti.controller.WorkflowController;
 import com.twinkle.common.controller.CommonAttachmentController;
 import com.twinkle.common.controller.ReportTaskController;
-import com.twinkle.demo.controller.ApplicationController;
 import com.twinkle.bizexample.controller.BizExampleController;
 import io.swagger.v3.core.converter.AnnotatedType;
 import io.swagger.v3.core.converter.ModelConverters;
@@ -85,7 +84,7 @@ class PaginationFoundationContractTest {
         SysDictDataController.class, SysDictTypeController.class, SysPostController.class,
         SysLogininforController.class, SysOperlogController.class,
         SysJobController.class, SysJobLogController.class, WorkflowController.class,
-        CommonAttachmentController.class, ReportTaskController.class, ApplicationController.class, BizExampleController.class)) {
+        CommonAttachmentController.class, ReportTaskController.class, BizExampleController.class)) {
       for (var method : type.getDeclaredMethods()) if (method.getReturnType() == PageResult.class) {
         checked++;
         var envelope = assertInstanceOf(ParameterizedType.class, method.getGenericReturnType(), method.toString());

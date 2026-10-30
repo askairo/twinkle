@@ -4,10 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.twinkle.common.annotation.EnableOperateLog;
 import com.twinkle.common.enums.BusinessType;
-import com.twinkle.demo.appservice.ApplicationAppService;
-import com.twinkle.demo.controller.ApplicationController;
-import com.twinkle.demo.domain.ApplicationStatus;
-import com.twinkle.demo.service.ApplicationService;
 import com.twinkle.framework.aspectj.OperateLogAspect;
 import com.twinkle.memo.appservice.MemoAppService;
 import com.twinkle.memo.domain.Memo;
@@ -40,17 +36,12 @@ class SampleWiringContractTest {
     assertEquals(Object.class, around.getReturnType());
   }
 
-  /** Memo / Application / BizExample write paths mount EnableOperateLog on create/update/delete(/submit). */
+  /** Memo / BizExample write paths mount EnableOperateLog on create/update/delete(/submit). */
   @Test
   void sampleWritePathsMountEnableOperateLog() throws Exception {
     assertMounted(MemoService.class, "create", BusinessType.INSERT, Memo.class);
     assertMounted(MemoAppService.class, "update", BusinessType.UPDATE, Long.class, MemoDTO.class);
     assertMounted(MemoAppService.class, "remove", BusinessType.DELETE, Long.class);
-
-    assertMounted(ApplicationService.class, "create", BusinessType.INSERT, com.twinkle.demo.domain.Application.class);
-    assertMounted(ApplicationAppService.class, "update", BusinessType.UPDATE, Long.class, com.twinkle.demo.domain.dto.ApplicationDTO.class);
-    assertMounted(ApplicationAppService.class, "delete", BusinessType.DELETE, Long.class);
-    assertMounted(ApplicationAppService.class, "submit", BusinessType.UPDATE, Long.class);
 
     assertMounted(BizExampleService.class, "create", BusinessType.INSERT, BizExample.class);
     assertMounted(BizExampleAppService.class, "update", BusinessType.UPDATE, Long.class, BizExampleDTO.class);
@@ -58,17 +49,12 @@ class SampleWiringContractTest {
     assertMounted(BizExampleAppService.class, "delete", BusinessType.DELETE, Long.class);
   }
 
-  /** SysCode rule key remains on supplier create; BizTabFetcher status enums + Application /tabs exist. */
+  /** SysCode rule key remains on supplier create; BizTabFetcher status enums exist. */
   @Test
   void sysCodeAndBizTabSurfacesPresent() throws Exception {
     assertEquals("draft", BizExampleApprovalStatus.DRAFT.getCode());
-    assertEquals("draft", ApplicationStatus.DRAFT.getCode());
-    assertTrue(ApplicationStatus.codes().contains("invalid"));
+    assertEquals("in_review", BizExampleApprovalStatus.IN_REVIEW.getCode());
 
-    Method tabs = ApplicationController.class.getDeclaredMethod("tabs", java.util.List.class, String.class);
-    assertNotNull(tabs);
-    Method appCounts = ApplicationAppService.class.getDeclaredMethod("counts", java.util.List.class, String.class);
-    assertNotNull(appCounts);
     Method supplierCounts = BizExampleAppService.class.getDeclaredMethod("counts", BizExampleQueryDTO.class);
     assertNotNull(supplierCounts);
 
@@ -77,9 +63,6 @@ class SampleWiringContractTest {
         Files.readString(repo.resolve("twinkle-biz/src/main/java/com/twinkle/bizexample/appservice/BizExampleAppService.java"));
     assertTrue(supplierSrc.contains("BizTabFetcher.fetchTabsWithStatusEnumQuery"));
     assertTrue(supplierSrc.contains("codes.generate(\"bizExample\")"));
-    String applicationSrc =
-        Files.readString(repo.resolve("twinkle-biz/src/main/java/com/twinkle/demo/appservice/ApplicationAppService.java"));
-    assertTrue(applicationSrc.contains("BizTabFetcher.fetchTabsWithStatusEnumQuery"));
   }
 
   private static Path resolveRepoRoot() {

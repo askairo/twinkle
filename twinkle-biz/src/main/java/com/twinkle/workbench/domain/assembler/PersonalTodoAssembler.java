@@ -30,6 +30,6 @@ public final class PersonalTodoAssembler {
   public static PersonalTodoGroupVO group(String business,Map<String,Long> counts){
     var actions=new ArrayList<PersonalTodoGroupVO.Action>();
     for(String key:List.of("approve","resubmit")){long count=counts.getOrDefault(key,0L);if(count>0)actions.add(new PersonalTodoGroupVO.Action(key,"approve".equals(key)?"待我审批":"退回待修改",count));}
-    return actions.isEmpty()?null:new PersonalTodoGroupVO(business,"bizExample".equals(business)?"业务功能示例":"通用申请",List.copyOf(actions));
+    if(!"bizExample".equals(business)||actions.isEmpty())return null;return new PersonalTodoGroupVO(business,"业务功能示例",List.copyOf(actions));
   }
 }

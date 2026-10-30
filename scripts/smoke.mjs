@@ -36,17 +36,7 @@ async function login(username, password) {
 }
 const rows = result => result.rows || result.data || []
 const db = await database(config)
-async function node(id) {
-  const [result] = await db.connection.execute('SELECT current_node_key FROM biz_workflow WHERE biz_model=? AND biz_id=?', ['biz_application', id])
-  return result[0]?.current_node_key || ''
-}
-async function application(skipReview) {
-  const body = { title: `Twinkle workflow verification ${stamp}`, content: 'Verified by the real HTTP smoke test.', reviewer: config.TWINKLE_ADMIN_USERNAME, approver: config.TWINKLE_ADMIN_USERNAME, skipReview }
-  return (await call('/demo/applications', { method: 'POST', body })).data
-}
-async function approval(id, state, target) {
-  return call('/activiti/workflow/approval', { method: 'POST', body: { bizModel: 'biz_application', bizId: id, state, remark: 'Twinkle verification', ...(target ? { toTaskDefinitionKey: target } : {}) } })
-}
+// demo /demo/applications helpers removed (P-scaffold-dead-fe-applications); biz_application table retained.
 
 try {
   await call('/system/user/list', { as: null, expect: 401 })
@@ -148,44 +138,10 @@ try {
   await call(`/oss/download?fileId=${encodeURIComponent(fileId)}`, { as: userToken, expect: 'denied' })
   mark('private MinIO upload, byte-identical download, presigned URL and access isolation')
 
-  const id = await application(false)
-  await call(`/demo/applications/${id}/submit`, { method: 'POST' })
-  assert.ok((await node(id)).includes('task_review'))
-  const initialProgress = rows(await call(`/activiti/workflow/approval/progress?bizModel=biz_application&bizId=${id}`))
-  assert.ok(initialProgress.some(step => step.taskDefKey === 'task_review' && step.flowStatus === '3'))
-  await call(`/demo/applications/${id}/submit`, { method: 'POST', expect: 'denied' })
-  await call('/activiti/workflow/approval', { method: 'POST', as: userToken, expect: 'denied', body: { bizModel: 'biz_application', bizId: id, state: 1 } })
-  await call('/activiti/workflow/approval', { method: 'POST', expect: 'denied', body: { bizModel: 'biz_application', bizId: id, state: 0, toTaskDefinitionKey: 'task_approval' } })
-  assert.ok((await node(id)).includes('task_review'))
-  await approval(id, 0)
-  assert.equal((await call(`/demo/applications/${id}`)).data.status, 'returned')
-  await call(`/demo/applications/${id}/submit`, { method: 'POST' })
-  await approval(id, 1)
-  assert.ok((await node(id)).includes('task_approval'))
-  const targets = (await call(`/activiti/workflow/approval/rollback-targets?bizModel=biz_application&bizId=${id}`)).data
-  assert.ok(targets.includes('task_review') && targets.includes('task_applicant_node'))
-  await approval(id, 0, 'task_review')
-  assert.ok((await node(id)).includes('task_review'))
-  await approval(id, 1)
-  await approval(id, 0, 'task_applicant_node')
-  assert.equal((await call(`/demo/applications/${id}`)).data.status, 'returned')
-  await call(`/demo/applications/${id}/submit`, { method: 'POST' })
-  await approval(id, 1); await approval(id, 1)
-  assert.equal((await call(`/demo/applications/${id}`)).data.status, 'approved')
-  await call(`/activiti/workflow/approval/record?bizModel=biz_application&bizId=${id}`)
-  mark('real Activiti submit, previous/historical rejection, resubmission, completion and illegal-action denial')
+  mark('SKIP demo applications Activiti smoke: /demo/applications removed; biz_application table retained (B/V deferred)')
+  mark('SKIP expression-skip applications smoke: surface removed')
 
-  const skipped = await application(true)
-  await call(`/demo/applications/${skipped}/submit`, { method: 'POST' })
-  assert.ok((await node(skipped)).includes('task_approval'))
-  const skippedProgress = rows(await call(`/activiti/workflow/approval/progress?bizModel=biz_application&bizId=${skipped}`))
-  assert.ok(skippedProgress.some(step => step.taskDefKey === 'task_review' && step.flowStatus === '9'))
-  assert.equal((await call(`/activiti/workflow/approval/rollback-targets?bizModel=biz_application&bizId=${skipped}`)).data.includes('task_review'), false)
-  await approval(skipped, 1)
-  assert.equal((await call(`/demo/applications/${skipped}`)).data.status, 'approved')
-  mark('expression skip excludes unexecuted nodes from rollback targets')
-
-  const result = { database: config.TWINKLE_MYSQL_DATABASE, mysqlVersion: db.version, verifiedAt: new Date().toISOString(), checks, workflows: [id, skipped] }
+  const result = { database: config.TWINKLE_MYSQL_DATABASE, mysqlVersion: db.version, verifiedAt: new Date().toISOString(), checks, workflows: [] }
   await writeFile(path.join(root, '.twinkle/smoke-result.json'), JSON.stringify(result, null, 2))
   console.log(`Verified ${checks.length} real HTTP/database scenarios. Credentials and tokens were not printed.`)
 } finally {

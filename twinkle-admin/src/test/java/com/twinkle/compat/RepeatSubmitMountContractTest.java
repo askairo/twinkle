@@ -8,7 +8,6 @@ import com.twinkle.activiti.controller.WorkflowController;
 import com.twinkle.common.annotation.RepeatSubmit;
 import com.twinkle.common.constant.CacheConstants;
 import com.twinkle.common.core.redis.RedisCache;
-import com.twinkle.demo.controller.ApplicationController;
 import com.twinkle.framework.interceptor.impl.SameUrlDataInterceptor;
 import com.twinkle.memo.controller.MemoController;
 import com.twinkle.bizexample.controller.BizExampleController;
@@ -29,11 +28,6 @@ class RepeatSubmitMountContractTest {
   /** Sample create/submit/approval write methods must carry the existing annotation. */
   @Test
   void sampleWriteEndpointsMountRepeatSubmit() throws Exception {
-    assertAnnotated(ApplicationController.class, "create", com.twinkle.demo.domain.dto.ApplicationDTO.class);
-    assertAnnotated(ApplicationController.class, "submit", Long.class);
-    assertAnnotated(ApplicationController.class, "update", Long.class, com.twinkle.demo.domain.dto.ApplicationDTO.class);
-    assertAnnotated(ApplicationController.class, "delete", Long.class);
-
     assertAnnotated(MemoController.class, "create", com.twinkle.memo.domain.dto.MemoDTO.class);
     assertAnnotated(MemoController.class, "update", Long.class, com.twinkle.memo.domain.dto.MemoDTO.class);
     assertAnnotated(MemoController.class, "remove", Long.class);

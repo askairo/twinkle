@@ -9,7 +9,6 @@ import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.core.domain.model.WorkbenchBusinessSummary;
 import com.twinkle.common.exception.ServiceException;
-import com.twinkle.demo.appservice.ApplicationAppService;
 import com.twinkle.bizexample.appservice.BizExampleAppService;
 import com.twinkle.workbench.appservice.PersonalWorkbenchAppService;
 import java.util.*;
@@ -21,11 +20,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 class PersonalWorkbenchContractTest {
   private final WorkItemFactAppService facts=mock(WorkItemFactAppService.class);
   private final BizExampleAppService bizExamples=mock(BizExampleAppService.class);
-  private final ApplicationAppService applications=mock(ApplicationAppService.class);
   private final Map<String,List<WorkItemFactVO>> rows=new HashMap<>();
   private PersonalWorkbenchAppService app;
   /** Install a current caller and real bounded-window semantics. */
-  @BeforeEach void setup(){login(52,Set.of("bizExample:list","bizExample:query"));app=new PersonalWorkbenchAppService(facts,bizExamples,applications,2);when(facts.window(anyString(),anyLong(),anyInt())).thenAnswer(c->{var all=rows.getOrDefault(c.getArgument(0),List.of());int from=(int)Math.min((long)c.getArgument(1),all.size());return all.subList(from,Math.min(all.size(),from+(int)c.getArgument(2)));});when(bizExamples.workbenchRows(anyList(),isNull())).thenAnswer(c->summaries(c.getArgument(0)));when(applications.workbenchRows(anyList(),isNull())).thenAnswer(c->summaries(c.getArgument(0)));}
+  @BeforeEach void setup(){login(52,Set.of("bizExample:list","bizExample:query"));app=new PersonalWorkbenchAppService(facts,bizExamples,2);when(facts.window(anyString(),anyLong(),anyInt())).thenAnswer(c->{var all=rows.getOrDefault(c.getArgument(0),List.of());int from=(int)Math.min((long)c.getArgument(1),all.size());return all.subList(from,Math.min(all.size(),from+(int)c.getArgument(2)));});when(bizExamples.workbenchRows(anyList(),isNull())).thenAnswer(c->summaries(c.getArgument(0)));}
   /** @param id fixture actor @param permissions existing permissions */
   private void login(long id,Set<String> permissions){var actor=new LoginUser();actor.setUserId(id);actor.setPermissions(permissions);var user=new SysUser();user.setUserName("fixture");actor.setUser(user);SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(actor,null,List.of()));}
   /** @param ids authorized IDs @return minimal fixture summaries */
@@ -43,17 +41,15 @@ class PersonalWorkbenchContractTest {
   /** Business visibility is applied before numbers contribute. */
   @Test void hiddenDocumentsDoNotCount(){rows.put("biz_example",List.of(fact("biz_example",1,"approve")));when(bizExamples.workbenchRows(anyList(),isNull())).thenReturn(List.of());var result=app.summary(Map.of());assertTrue(result.groups().isEmpty());assertEquals(0,result.total());}
   /** Different active actions on one document are counted per action, never summed into a unique total. */
-  @Test void documentCanAppearInBothActions(){rows.put("biz_application",List.of(fact("biz_application",42,"approve"),fact("biz_application",42,"resubmit")));var result=app.summary(Map.of());assertEquals(1,result.total());assertEquals(List.of(1L,1L),result.groups().getFirst().actions().stream().map(a->a.count()).toList());}
+  @Test void documentCanAppearInBothActions(){rows.put("biz_example",List.of(fact("biz_example",42,"approve"),fact("biz_example",42,"resubmit")));var result=app.summary(Map.of());assertEquals(1,result.total());assertEquals(List.of(1L,1L),result.groups().getFirst().actions().stream().map(a->a.count()).toList());}
   /** Deduplication survives a document split across fact windows without an all-ID collection. */
-  @Test void totalDeduplicatesAcrossWindowBoundary(){rows.put("biz_application",List.of(fact("biz_application",41,"approve"),fact("biz_application",42,"approve"),fact("biz_application",42,"resubmit")));var result=app.summary(Map.of());assertEquals(2,result.total());assertEquals(List.of(2L,1L),result.groups().getFirst().actions().stream().map(a->a.count()).toList());}
+  @Test void totalDeduplicatesAcrossWindowBoundary(){rows.put("biz_example",List.of(fact("biz_example",41,"approve"),fact("biz_example",42,"approve"),fact("biz_example",42,"resubmit")));var result=app.summary(Map.of());assertEquals(2,result.total());assertEquals(List.of(2L,1L),result.groups().getFirst().actions().stream().map(a->a.count()).toList());}
   /** Broken ordering fails explicitly instead of inflating a total. */
-  @Test void unsortedSourceFailsClosed(){rows.put("biz_application",List.of(fact("biz_application",42,"approve"),fact("biz_application",41,"approve")));assertThrows(IllegalStateException.class,()->app.summary(Map.of()));assertNull(PageHelper.getLocalPage());}
+  @Test void unsortedSourceFailsClosed(){rows.put("biz_example",List.of(fact("biz_example",42,"approve"),fact("biz_example",41,"approve")));assertThrows(IllegalStateException.class,()->app.summary(Map.of()));assertNull(PageHelper.getLocalPage());}
   /** Old clients retain an array, with a same-response distinct total added. */
-  @Test void controllerKeepsGroupsAndAddsTotal(){rows.put("biz_application",List.of(fact("biz_application",42,"approve"),fact("biz_application",42,"resubmit")));var response=new com.twinkle.workbench.controller.PersonalWorkbenchController(app).todos(Map.of());assertInstanceOf(List.class,response.getData());assertEquals(1L,response.getTodoTotal());assertTrue(app.capabilities().documentTotal());}
-  /** Same numeric ID across models is not conflated. */
-  @Test void businessIdentitiesStaySeparate(){rows.put("biz_example",List.of(fact("biz_example",42,"approve")));rows.put("biz_application",List.of(fact("biz_application",42,"resubmit")));var result=app.summary(Map.of());assertEquals(2,result.groups().size());assertEquals(2,result.total());}
+  @Test void controllerKeepsGroupsAndAddsTotal(){rows.put("biz_example",List.of(fact("biz_example",42,"approve"),fact("biz_example",42,"resubmit")));var response=new com.twinkle.workbench.controller.PersonalWorkbenchController(app).todos(Map.of());assertInstanceOf(List.class,response.getData());assertEquals(1L,response.getTodoTotal());assertTrue(app.capabilities().documentTotal());}
   /** One failing source cannot masquerade as successful zero/partial data. */
-  @Test void providerFailureIsNotEmpty(){rows.put("biz_application",List.of(fact("biz_application",1,"approve")));when(applications.workbenchRows(anyList(),isNull())).thenThrow(new IllegalStateException("fixture"));assertThrows(IllegalStateException.class,()->app.summary(Map.of()));assertNull(PageHelper.getLocalPage());}
+  @Test void providerFailureIsNotEmpty(){rows.put("biz_example",List.of(fact("biz_example",1,"approve")));when(bizExamples.workbenchRows(anyList(),isNull())).thenThrow(new IllegalStateException("fixture"));assertThrows(IllegalStateException.class,()->app.summary(Map.of()));assertNull(PageHelper.getLocalPage());}
   /** Root must not send another subject or includeOther. */
   @Test void noExternalIdentityEvenForRoot(){login(1,Set.of("*:*:*"));for(String key:List.of("userId","personParam","includeOther","view","keyword"))assertEquals(400,assertThrows(ServiceException.class,()->app.summary(Map.of(key,"1"))).getCode());verifyNoInteractions(facts);}
   /** Every failure clears inherited paging. */
