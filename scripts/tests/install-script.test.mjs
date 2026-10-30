@@ -5,12 +5,25 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 
 const root = path.resolve(import.meta.dirname, '../..')
+const installDir = path.join(root, 'twinkle-admin/src/main/resources/db/install')
+const migrationDir = path.join(root, 'twinkle-admin/src/main/resources/db/migration')
 const delivery = await fs.readFile(path.join(root, 'database/install.sql'))
-const resource = await fs.readFile(path.join(root, 'twinkle-admin/src/main/resources/db/install/B20__twinkle_install.sql'))
+const resource = await fs.readFile(path.join(installDir, 'B20__twinkle_install.sql'))
 const sql = delivery.toString('utf8')
+/** Tip content freeze for delivered B20 / database/install.sql (sha256 of tip bytes). */
+const B20_SHA256 = 'dfa227974fcbfee2a4759c7d0cddd75cc32dc302a009040dc237d348da77e4e6'
+
+function versionNumbers(names, pattern) {
+  return names.map(name => Number(name.match(pattern)?.[1])).filter(Number.isFinite)
+}
 
 test('the SQL delivered to users and the automatic complete installation are identical', () => {
   assert.deepEqual(delivery, resource)
+})
+
+test('delivered B20 and install.sql stay frozen at the tip content hash', () => {
+  assert.equal(createHash('sha256').update(resource).digest('hex'), B20_SHA256, 'applied B20 must keep its tip content')
+  assert.equal(createHash('sha256').update(delivery).digest('hex'), B20_SHA256, 'database/install.sql must match frozen B20 content')
 })
 
 test('complete installation creates final structure directly without generation or patch replay', () => {
@@ -30,12 +43,13 @@ test('complete installation creates final structure directly without generation 
   assert.match(sql, /`approver_by` VARCHAR\(2048\)/)
 })
 
-test('the complete snapshot covering V20 final state uses version 20 without rewriting B13/B14', async () => {
-  const installDir = path.join(root, 'twinkle-admin/src/main/resources/db/install')
-  const snapshots = (await fs.readdir(installDir)).map(name => Number(name.match(/^B(\d+)__.*\.sql$/)?.[1])).filter(Number.isFinite)
-  const migrations = (await fs.readdir(path.join(root, 'twinkle-admin/src/main/resources/db/migration'))).map(name => Number(name.match(/^V(\d+)__.*\.sql$/)?.[1])).filter(Number.isFinite)
-  assert.equal(Math.max(...snapshots), 20)
-  assert.ok(migrations.includes(20), 'the delivery snapshot must correspond to the highest migration version')
+test('the complete snapshot equals the highest migration without rewriting B13/B14', async () => {
+  // Tip currently ships B20 ≡ V20; gate scans directories rather than hardcoding includes(20).
+  const snapshots = versionNumbers(await fs.readdir(installDir), /^B(\d+)__.*\.sql$/)
+  const migrations = versionNumbers(await fs.readdir(migrationDir), /^V(\d+)__.*\.sql$/)
+  assert.ok(snapshots.length > 0, 'at least one complete install snapshot is required')
+  assert.ok(migrations.length > 0, 'at least one migration is required')
+  assert.equal(Math.max(...snapshots), Math.max(...migrations), 'the delivery snapshot must equal the highest migration version')
   const previous13 = (await fs.readFile(path.join(installDir, 'B13__twinkle_install.sql'), 'utf8')).replaceAll('\r\n', '\n')
   assert.equal(createHash('sha256').update(previous13).digest('hex'), '4a3a7887479a05748f6956f5a76c1c4196788132b7c79170620265e34b1f553c', 'applied B13 must keep its original content')
   assert.doesNotMatch(previous13, /CREATE TABLE\s+`?biz_memo`?/i)
@@ -80,5 +94,11 @@ test('the default application and initializer select the complete installation w
   assert.match(config, /baseline-on-migrate: false/)
   assert.match(config, /clean-disabled: true/)
   const cli = await fs.readFile(path.join(root, 'scripts/twinkle.mjs'), 'utf8')
-  assert.match(cli, /fs\.access\(path\.join\(root, 'twinkle-admin\/src\/main\/resources\/db\/install\/B20__twinkle_install\.sql'\)\)/)
+  // Contract: discover latest B<N> and require max(B)===max(V); do not hardcode only B20.
+  assert.match(cli, /requireAlignedInstallSnapshot/)
+  assert.match(cli, /B\(\\d\+\)__/)
+  assert.match(cli, /V\(\\d\+\)__/)
+  assert.match(cli, /maxSnapshot/)
+  assert.match(cli, /maxMigration/)
+  assert.doesNotMatch(cli, /db\/install\/B20__twinkle_install\.sql/)
 })

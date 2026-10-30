@@ -67,10 +67,32 @@ async function environment() {
   return settings(root, typeof flags.get('database') === 'string' ? { TWINKLE_MYSQL_DATABASE: flags.get('database') } : {})
 }
 
+/** Discover latest B<N> and require it equals the highest V; fail closed when missing or lagged. */
+async function requireAlignedInstallSnapshot() {
+  const installDir = path.join(root, 'twinkle-admin/src/main/resources/db/install')
+  const migrationDir = path.join(root, 'twinkle-admin/src/main/resources/db/migration')
+  const snapshots = (await fs.readdir(installDir))
+    .map(name => ({ name, version: Number(name.match(/^B(\d+)__.*\.sql$/)?.[1]) }))
+    .filter(entry => Number.isFinite(entry.version))
+  const migrations = (await fs.readdir(migrationDir))
+    .map(name => Number(name.match(/^V(\d+)__.*\.sql$/)?.[1]))
+    .filter(Number.isFinite)
+  if (!snapshots.length) throw new Error('No complete install snapshot B<N>__*.sql found under db/install.')
+  if (!migrations.length) throw new Error('No migration V<N>__*.sql found under db/migration.')
+  const maxSnapshot = Math.max(...snapshots.map(entry => entry.version))
+  const maxMigration = Math.max(...migrations)
+  if (maxSnapshot !== maxMigration) {
+    throw new Error(`Complete install snapshot B${maxSnapshot} must equal highest migration V${maxMigration}; open a matching B<N> and sync CLI/tests (including content hashes) before init.`)
+  }
+  const latest = snapshots.find(entry => entry.version === maxSnapshot)
+  await fs.access(path.join(installDir, latest.name))
+  return latest
+}
+
 /** Initialize only after dependency checks, then verify real database and engine readiness. */
 async function initialize() {
   const env = requireToolchain(await environment(), { build: !flags.has('skip-build') })
-  await fs.access(path.join(root, 'twinkle-admin/src/main/resources/db/install/B20__twinkle_install.sql'))
+  await requireAlignedInstallSnapshot()
   if (flags.has('local-deps')) await localDependencies(root, env)
   await redisPing(env)
   if (!['minio', 'ali'].includes(env.TWINKLE_STORAGE_PROVIDER)) throw new Error('Supported storage providers are minio and ali.')
