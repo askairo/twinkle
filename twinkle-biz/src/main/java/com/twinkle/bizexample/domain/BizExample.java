@@ -21,7 +21,7 @@ public class BizExample extends BaseEntity {
   @Schema(description = "供应商简称") private String shortName;
   @Schema(description = "统一社会信用代码，可空，未删除记录有值唯一") private String creditCode;
   @Schema(description = "地址") private String address;
-  @LogField(name = "审批状态") @Schema(description = "draft/in_review/returned/approved") private String approvalStatus;
+  @LogField(name = "审批状态", dictType = "twinkle_biz_example_status") @Schema(description = "draft/in_review/returned/approved") private String approvalStatus;
   @Schema(description = "服务器认证的申请人") private Long applicantId;
   @Schema(description = "申请人姓名快照") private String applicantName;
   @Schema(description = "并发资料版本") private Long revision;

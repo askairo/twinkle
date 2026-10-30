@@ -16,7 +16,7 @@ public class Application extends BaseEntity {
   @TableId(type = IdType.AUTO) private Long id;
   @LogField(name = "标题") private String title;
   @LogField(name = "说明") private String content;
-  @LogField(name = "状态") private String status;
+  @LogField(name = "状态", dictType = "twinkle_application_status") private String status;
   private Long applicantId;
   private String reviewer;
   private String approver;
