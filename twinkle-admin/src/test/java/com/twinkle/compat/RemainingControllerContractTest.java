@@ -23,7 +23,6 @@ import com.twinkle.web.controller.monitor.*;
 import com.twinkle.web.controller.system.*;
 import com.twinkle.activiti.controller.ActivitiHistoryController;
 import com.twinkle.activiti.controller.ProcessDefinitionController;
-import com.twinkle.common.controller.ExchangeRateController;
 import java.lang.reflect.ParameterizedType;
 import java.util.List;
 import java.util.Set;
@@ -215,7 +214,7 @@ class RemainingControllerContractTest {
         SysDictTypeController.class, SysPostController.class, SysRegisterController.class,
         SysCodeController.class, ServerController.class, SysLogininforController.class, SysOperlogController.class,
         SysUserOnlineController.class, SysJobController.class, SysJobLogController.class,
-        ActivitiHistoryController.class, ProcessDefinitionController.class, ExchangeRateController.class)) {
+        ActivitiHistoryController.class, ProcessDefinitionController.class)) {
       int jsonMethods = 0;
       for (var method : type.getDeclaredMethods()) {
         if (method.getReturnType() == ApiResult.class) {

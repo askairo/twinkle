@@ -470,23 +470,6 @@ CREATE TABLE `biz_common_attachment` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `biz_exchange_rate` (
-  `id` BIGINT NOT NULL AUTO_INCREMENT,
-  `currency` VARCHAR(255) NULL,
-  `exchange_rate` DECIMAL(20,6) NULL,
-  `remark` VARCHAR(255) NULL,
-  `create_id` BIGINT NULL,
-  `create_by` VARCHAR(64) DEFAULT '',
-  `create_name` VARCHAR(64) DEFAULT '',
-  `create_time` DATETIME NULL,
-  `update_id` BIGINT NULL,
-  `update_by` VARCHAR(64) DEFAULT '',
-  `update_name` VARCHAR(64) DEFAULT '',
-  `update_time` DATETIME NULL,
-  `is_del` INT NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `biz_report_task` (
   `report_num` VARCHAR(255) NULL,
   `report_name` VARCHAR(255) NULL,
@@ -496,32 +479,6 @@ CREATE TABLE `biz_report_task` (
   `file_name` VARCHAR(255) NULL,
   `file_type` VARCHAR(255) NULL,
   `tc` BIGINT NULL,
-  `create_id` BIGINT NULL,
-  `create_by` VARCHAR(64) DEFAULT '',
-  `create_name` VARCHAR(64) DEFAULT '',
-  `create_time` DATETIME NULL,
-  `update_id` BIGINT NULL,
-  `update_by` VARCHAR(64) DEFAULT '',
-  `update_name` VARCHAR(64) DEFAULT '',
-  `update_time` DATETIME NULL,
-  `remark` VARCHAR(500) NULL,
-  `is_del` INT NOT NULL DEFAULT 0,
-  `id` BIGINT NOT NULL AUTO_INCREMENT,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `biz_syn_record` (
-  `biz_id` BIGINT NULL,
-  `biz_model` VARCHAR(255) NULL,
-  `serialized_biz_object` VARCHAR(255) NULL,
-  `target_system` VARCHAR(255) NULL,
-  `api_path` VARCHAR(255) NULL,
-  `operate_type` INT NULL,
-  `status` INT NULL,
-  `data` VARCHAR(255) NULL,
-  `result` TEXT NULL,
-  `msg` VARCHAR(255) NULL,
-  `syn_times` BIGINT NULL,
   `create_id` BIGINT NULL,
   `create_by` VARCHAR(64) DEFAULT '',
   `create_name` VARCHAR(64) DEFAULT '',
