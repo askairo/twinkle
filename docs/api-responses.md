@@ -39,7 +39,7 @@ ApiResult<Void> failure = ApiResult.error(403, "无权读取该记录");
 
 纯展示映射归对应`domain/assembler`。特殊响应不是任意键扩展口，不增加`put`或JsonAnyGetter。DTO/VO序列化也必须继续隐藏密码与历史密码。
 
-生成器详情使用GenTableInfoVO（data内info / rows / tables）；模板预览的Map<String,String>确实代表动态模板文件名到源文本。缓存监控使用CacheInfoVO，只有Redis INFO指标字典保留动态字符串键。二者不等于恢复任意对象响应Map，也不改变生成写盘、缓存扫描/删除或权限策略。
+生成器详情使用GenTableInfoVO（data内info / rows / tables）；模板预览的Map<String,String>确实代表动态模板文件名到源文本。二者不等于恢复任意对象响应Map，也不改变生成写盘或权限策略。（RuoYi 缓存监控 CacheInfoVO 已随 P-scaffold-dead-monitor-ruoyi 删除。）
 
 历史配置键查询及编码生成接口原先将字符串放在msg，本次显式保留；不要因工厂重载删除而悄悄迁入data。
 
