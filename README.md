@@ -17,7 +17,7 @@ Java 25 / Spring Boot 4 通用后端脚手架，配套独立 Vue 3 / TypeScript 
 - 人员、公司/部门、岗位、角色、菜单、字典、配置、方法权限与字段脱敏。
 - 完整安装：面向使用者提供[单份最终结构与种子](database/install.sql)，新空库由Flyway一次安装，总计71表（含管理表；对齐V20终态：业务功能示例/配置中心/Memo/todo_remind等）；已有受管库保留历史，不覆盖数据或修改已应用checksum。
 - 通用申请：草稿、提交、单人/并行会审/或审、表达式整组跳过、上一/指定历史节点驳回、重提、完成与作废。多人任一驳回退回整轮，重新进入全员重审；有界范围及任务身份/并发规则见[多人审批](docs/multi-approval.md)。
-- 业务功能示例：主从资料/资质、两级角色字典审批、退回修改重提、分页/同范围计数/授权/创建幂等，配套独立列表/详情编辑/审批弹框。配置与已验证边界见[供应商样板](docs/bizexample-onboarding.md)。
+- 业务功能示例：主从资料/资质、两级角色字典审批、退回修改重提、分页/同范围计数/授权/创建幂等，配套独立列表/详情编辑/审批弹框。配置与已验证边界见[业务功能示例样板](docs/bizexample-onboarding.md)。
 - 私有 MinIO：授权上传下载、短期签名链接、对象归属及显式业务关系检查，不开放匿名桶；容器部署时签发对外端点见 `TWINKLE_MINIO_PUBLIC_ENDPOINT`（详[初始化](docs/initialization.md)）。
 - 业务功能示例异步导出与本人导出中心：按已应用筛选导出全部可见主记录，任务状态/失败闭环、MinIO私有文件与60秒授权下载链接；不受当前页限制，最多10万条，详[导出中心](docs/export-center.md)。
 - [个人行动工作台与全局提醒](docs/workbench.md)：只显示本人正数待审批/待修改，按业务进入同范围列表；ERP式personParam服务端核验，root不代理。共享当前行动摘要，不再为首页扫描发起/已办历史；精确计数与活动ID交集仍有成本，不承诺大规模性能。
@@ -41,6 +41,8 @@ Java 25 / Spring Boot 4 通用后端脚手架，配套独立 Vue 3 / TypeScript 
 ## 快速开始
 
 准备可信 JDK25、Maven3.9.x、Node22.12+（推荐Node24 LTS），以及独立 MySQL9.7、Redis、MinIO。工具不安装系统软件、不修改全局环境、不注册服务。
+
+**正式一键入口**是本仓 `scripts/bootstrap.{sh,ps1}` / `node scripts/twinkle.mjs`（`configure` → `doctor` → `up` → `check`）。仓库根 `compose.yml` 只编排 MySQL/Redis/MinIO 依赖，不含应用容器。 Mac 上维护者本机另有非 Git 目录 `twinkle-orbstack/up.mjs` 全栈编排（硬编码本机路径），**不是** clone main 即可用的官方交付物；不要把它写成跨机器脚手架入口。详[从零启动](docs/new-machine.md)。
 
 ```powershell
 .\scripts\bootstrap.ps1 configure --java-home "D:\tools\jdk-25"
