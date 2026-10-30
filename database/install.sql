@@ -779,25 +779,6 @@ CREATE TABLE `sys_user_platform_store` (
   `user_id` BIGINT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `sys_user_supplier` (
-  `user_id` BIGINT NULL,
-  `user_name` BIGINT NULL,
-  `supplier_code` VARCHAR(255) NULL,
-  `supplier_name` VARCHAR(255) NULL,
-  `supplier_nature` VARCHAR(255) NULL,
-  `create_id` BIGINT NULL,
-  `create_by` VARCHAR(64) DEFAULT '',
-  `create_name` VARCHAR(64) DEFAULT '',
-  `create_time` DATETIME NULL,
-  `update_id` BIGINT NULL,
-  `update_by` VARCHAR(64) DEFAULT '',
-  `update_name` VARCHAR(64) DEFAULT '',
-  `update_time` DATETIME NULL,
-  `remark` VARCHAR(500) NULL,
-  `is_del` INT NOT NULL DEFAULT 0,
-  `id` BIGINT NOT NULL AUTO_INCREMENT,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `sys_user_extend_property` (
   `type` VARCHAR(255) NULL,

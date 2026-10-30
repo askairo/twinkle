@@ -8,9 +8,12 @@ const root = path.resolve(import.meta.dirname, '../..')
 const installDir = path.join(root, 'twinkle-admin/src/main/resources/db/install')
 const migrationDir = path.join(root, 'twinkle-admin/src/main/resources/db/migration')
 const delivery = await fs.readFile(path.join(root, 'database/install.sql'))
-const resource = await fs.readFile(path.join(installDir, 'B20__twinkle_install.sql'))
+const resource = await fs.readFile(path.join(installDir, 'B21__twinkle_install.sql'))
+const previous20 = await fs.readFile(path.join(installDir, 'B20__twinkle_install.sql'))
 const sql = delivery.toString('utf8')
-/** Tip content freeze for delivered B20 / database/install.sql (sha256 of tip bytes). */
+/** Tip content freeze for delivered B21 / database/install.sql (sha256 of tip bytes). */
+const B21_SHA256 = '62bcf639a502734656a94100d3fa143adbde7f7b5d09583d0a22ff384b778e4c'
+/** Frozen prior complete snapshot B20 (no longer ≡ install.sql). */
 const B20_SHA256 = 'dfa227974fcbfee2a4759c7d0cddd75cc32dc302a009040dc237d348da77e4e6'
 
 function versionNumbers(names, pattern) {
@@ -21,19 +24,21 @@ test('the SQL delivered to users and the automatic complete installation are ide
   assert.deepEqual(delivery, resource)
 })
 
-test('delivered B20 and install.sql stay frozen at the tip content hash', () => {
-  assert.equal(createHash('sha256').update(resource).digest('hex'), B20_SHA256, 'applied B20 must keep its tip content')
-  assert.equal(createHash('sha256').update(delivery).digest('hex'), B20_SHA256, 'database/install.sql must match frozen B20 content')
+test('delivered B21 and install.sql stay frozen at the tip content hash', () => {
+  assert.equal(createHash('sha256').update(resource).digest('hex'), B21_SHA256, 'applied B21 must keep its tip content')
+  assert.equal(createHash('sha256').update(delivery).digest('hex'), B21_SHA256, 'database/install.sql must match frozen B21 content')
+  assert.equal(createHash('sha256').update(previous20).digest('hex'), B20_SHA256, 'applied B20 must keep its original content')
 })
 
 test('complete installation creates final structure directly without generation or patch replay', () => {
   const tables = [...sql.matchAll(/^CREATE TABLE `([^`]+)`/gm)].map(match => match[1])
-  assert.equal(tables.length, 70)
-  assert.equal(new Set(tables.map(name => name.toLowerCase())).size, 70)
+  assert.equal(tables.length, 69)
+  assert.equal(new Set(tables.map(name => name.toLowerCase())).size, 69)
   assert.ok(tables.includes('biz_memo'))
   assert.ok(tables.includes('biz_example'))
   assert.ok(tables.includes('todo_remind_rule'))
   assert.ok(!tables.includes('biz_supplier'))
+  assert.ok(!tables.includes('sys_user_supplier'))
   assert.ok(!tables.some(name => name.startsWith('gen_')))
   assert.doesNotMatch(sql, /^\s*(?:ALTER\s+TABLE|DROP\s+|DELETE\s+|UPDATE\s+|PREPARE\s+|CREATE\s+DATABASE|USE\s+)/gmi)
   assert.doesNotMatch(sql, /gen_table|tool:gen:|V\d+__|flyway_schema_history|com\.fasterxml\.jackson/)
@@ -44,7 +49,7 @@ test('complete installation creates final structure directly without generation 
 })
 
 test('the complete snapshot equals the highest migration without rewriting B13/B14', async () => {
-  // Tip currently ships B20 ≡ V20; gate scans directories rather than hardcoding includes(20).
+  // Tip currently ships B21 ≡ V21; gate scans directories rather than hardcoding includes(N).
   const snapshots = versionNumbers(await fs.readdir(installDir), /^B(\d+)__.*\.sql$/)
   const migrations = versionNumbers(await fs.readdir(migrationDir), /^V(\d+)__.*\.sql$/)
   assert.ok(snapshots.length > 0, 'at least one complete install snapshot is required')
@@ -63,7 +68,7 @@ test('the complete snapshot equals the highest migration without rewriting B13/B
 test('inline foreign keys reference tables already created or the same table', () => {
   const created = new Set()
   const definitions = [...sql.matchAll(/^CREATE TABLE `([^`]+)` \(([\s\S]*?)\) ENGINE[^;]+;/gm)]
-  assert.equal(definitions.length, 70)
+  assert.equal(definitions.length, 69)
   for (const [, name, body] of definitions) {
     created.add(name.toLowerCase())
     for (const [, reference] of body.matchAll(/\breferences\s+`?(\w+)`?/gi)) assert.ok(created.has(reference.toLowerCase()), name + ' references ' + reference)
@@ -101,4 +106,5 @@ test('the default application and initializer select the complete installation w
   assert.match(cli, /maxSnapshot/)
   assert.match(cli, /maxMigration/)
   assert.doesNotMatch(cli, /db\/install\/B20__twinkle_install\.sql/)
+  assert.doesNotMatch(cli, /db\/install\/B21__twinkle_install\.sql/)
 })

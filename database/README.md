@@ -9,10 +9,10 @@
 按[从零启动](../docs/new-machine.md)配置独立空库与秘密，然后使用正式 `up/init` 入口。空库由Flyway一次执行完整安装资源：
 
 ```text
-twinkle-admin/src/main/resources/db/install/B20__twinkle_install.sql
+twinkle-admin/src/main/resources/db/install/B21__twinkle_install.sql
 ```
 
-它与 `database/install.sql` 内容一致，包含备忘（Memo）结构及菜单，有测试防止两份文件漂移。首次安装建立70张应用/引擎表，Flyway自行建立1张管理表，总计71张；重复启动不会重复安装。`20` 是当前结构版本标识，不是要求使用者执行前19份脚本。内容对齐 V20 终态（业务功能示例/配置中心/Memo/todo_remind 等），不是在旧 B14 尾部追加补丁。**禁止**文档或实践再往 `install.sql` / 旧 B 尾部打功能补丁；结构演进应新开与最高 V 对齐的完整 `B<N>` 并与本文件同字节。
+它与 `database/install.sql` 内容一致，包含备忘（Memo）结构及菜单，有测试防止两份文件漂移。首次安装建立69张应用/引擎表，Flyway自行建立1张管理表，总计70张；重复启动不会重复安装。`21` 是当前结构版本标识，不是要求使用者执行前20份脚本。内容对齐 V21 终态（相对 V20 省略死表 `sys_user_supplier`；业务功能示例/配置中心/Memo/todo_remind 等保留），不是在旧 B 尾部追加补丁。**禁止**文档或实践再往 `install.sql` / 旧 B 尾部打功能补丁；结构演进应新开与最高 V 对齐的完整 `B<N>` 并与本文件同字节。
 
 管理员账号/随机密码由本机配置提供并由应用初始化；SQL不固化人员、密码或密码hash。管理员已存在时不重置。通用申请和业务功能示例流程由显式启用的应用初始化部署；角色审批账号须管理员自行配置，不虚构默认审批人。
 
@@ -26,12 +26,12 @@ mysql --host=<目标主机> --port=<目标端口> --user=<安装账号> --passwo
 
 Windows PowerShell不支持上面的输入重定向语法时，可在MySQL客户端中对已核对的空库执行 `source database/install.sql`。不要使用 `--force` 忽略错误；MySQL DDL不能整体事务回滚，出现错误应停下检查，不继续覆盖或自动清库。
 
-人工导入后，尚未成为Flyway管理的库。先使用Flyway**官方baseline操作**登记结构版本20，再进入正常应用启动；不要手工插入历史行，也不要全局启用 `baseline-on-migrate`：
+人工导入后，尚未成为Flyway管理的库。先使用Flyway**官方baseline操作**登记结构版本21，再进入正常应用启动；不要手工插入历史行，也不要全局启用 `baseline-on-migrate`：
 
 ```sh
 # FLYWAY_URL、FLYWAY_USER、FLYWAY_PASSWORD由受限本地环境注入，不写进命令或Git。
 # FLYWAY_LOCATIONS指向本仓库的db/install和db/migration目录。
-flyway -baselineVersion=20 -baselineDescription="Twinkle complete installation" baseline
+flyway -baselineVersion=21 -baselineDescription="Twinkle complete installation" baseline
 flyway validate
 ```
 
@@ -41,11 +41,11 @@ flyway validate
 
 `db/migration` 保留已应用迁移的原文件与checksum，供维护原有开发库。新库由完整安装资源起步，已有受管库不会执行完整安装去覆盖数据。不要把开发历史当成首次安装教程，也不要同时手工导入完整脚本并重放开发补丁。
 
-将来升级结构时，最终安装脚本继续表达当时的完整状态，并用与所含最高迁移版本对应的新 `B<版本>` 资源承接。已执行的旧完整快照也须冻结原内容；当前Flyway的baseline校验不会自动拦截快照改写，不能替代文件hash回归。演进时新开与当时最高 V 对齐的 `B<N>` 后，须同步更新 CLI 最新快照发现逻辑与 install-script 测试（含新快照内容 hash 冻结；旧 B 保留既有固定 hash）。不能覆盖或重命名；B13/B14及V1—V20原文件冻结。新空库只执行B20；旧B14库通过V15—V20升级，旧B13或V1—V13库通过V14—V20升级，已完成V20的库不重放快照。不能把新结构写回旧B，再让迁移重复建表，也不能用 `IF NOT EXISTS` 或repair掩盖问题。没有默认reset、repair、自动baseline或共享库清理操作。
+将来升级结构时，最终安装脚本继续表达当时的完整状态，并用与所含最高迁移版本对应的新 `B<版本>` 资源承接。已执行的旧完整快照也须冻结原内容；当前Flyway的baseline校验不会自动拦截快照改写，不能替代文件hash回归。演进时新开与当时最高 V 对齐的 `B<N>` 后，须同步更新 CLI 最新快照发现逻辑与 install-script 测试（含新快照内容 hash 冻结；旧 B 保留既有固定 hash）。不能覆盖或重命名；冻结快照含 `B13__twinkle_install.sql` / `B14__twinkle_install.sql` / `B20__twinkle_install.sql` 及 V1—V20 原文件。新空库只执行B21；旧B20库通过V21升级，旧B14库通过V15—V21升级，旧B13或V1—V13库通过V14—V21升级，已完成V21的库不重放快照。不能把新结构写回旧B，再让迁移重复建表，也不能用 `IF NOT EXISTS` 或repair掩盖问题。没有默认reset、repair、自动baseline或共享库清理操作。
 
 ## 验证与许可
 
-安装回归位于admin的显式 `InstallSnapshotIT`，不启动Spring，只有核对实际datadir的独占临时MySQL 9.7实例才能运行。7项真实MySQL/Flyway用例覆盖错误B13重放复现、baseline校验不拦截快照改写的实际行为、新空库仅B20、旧B14/V13升级、已完成V20不覆盖、结构/种子等价、人工导入官方baseline20及重复执行。普通单测和常规compatibility-it不会连接这个专用实例；默认完整安装与手工导入使用同一份SQL。
+安装回归位于admin的显式 `InstallSnapshotIT`，不启动Spring，只有核对实际datadir的独占临时MySQL 9.7实例才能运行。7项真实MySQL/Flyway用例覆盖错误B13重放复现、baseline校验不拦截快照改写的实际行为、新空库仅B21、旧B14/V13升级、已完成V21不覆盖、结构/种子等价、人工导入官方baseline21及重复执行。普通单测和常规compatibility-it不会连接这个专用实例；默认完整安装与手工导入使用同一份SQL。
 
 显式运行前，先自行准备本任务新建的独占MySQL9.7数据目录与空闲回环端口，不连接共享开发实例。仅给验证子进程注入以下环境变量，密码不写进命令/Git：
 
