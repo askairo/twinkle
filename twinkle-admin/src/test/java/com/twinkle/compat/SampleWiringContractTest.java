@@ -66,7 +66,7 @@ class SampleWiringContractTest {
         Files.readString(
             repo.resolve(
                 "twinkle-biz/src/main/java/com/twinkle/bizexample/appservice/BizExampleAppService.java"));
-    assertTrue(supplierSrc.contains("BizTabFetcher.fetchTabsWithStatusEnumQuery"));
+    assertTrue(supplierSrc.contains("BizTabFetcher.fetchTabsWithStatusEnum"));
     assertTrue(supplierSrc.contains("codes.generate(\"bizExample\")"));
   }
 

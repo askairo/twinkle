@@ -97,11 +97,24 @@ public class BizExampleAppService {
     tabQuery.setTodo(query.getTodo());
     tabQuery.setPersonParam(query.getPersonParam());
     BizExampleFilter base = filter(tabQuery);
-    List<TabVO> tabs =
-        BizTabFetcher.fetchTabsWithStatusEnumQuery(
-            base, bizExamples::visible, BizExampleApprovalStatus.class);
+    List<TabVO<String>> tabs =
+        BizTabFetcher.fetchTabsWithStatusEnum(
+            BizExampleFilter.class,
+            q -> {
+              q.setKeyword(base.getKeyword());
+              q.setCreatedFrom(base.getCreatedFrom());
+              q.setCreatedTo(base.getCreatedTo());
+              q.setIds(base.getIds());
+              q.setUserId(base.getUserId());
+              q.setUsername(base.getUsername());
+              q.setManager(base.isManager());
+              q.setSharedReader(base.isSharedReader());
+              q.setParticipatedIds(base.getParticipatedIds());
+              return bizExamples.visible(q);
+            },
+            BizExampleApprovalStatus.class);
     List<BizExampleCountVO> out = new ArrayList<>();
-    for (TabVO tab : tabs) {
+    for (TabVO<String> tab : tabs) {
       BizExampleCountVO vo = new BizExampleCountVO();
       vo.setStatus(String.valueOf(tab.getKey()));
       vo.setCount(tab.getCount());

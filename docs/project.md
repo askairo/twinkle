@@ -69,7 +69,6 @@ BPMN `processes/twinkle-application.bpmn20.xml` 与单人 key 保持；多人另
 
 - ContextAwareAsyncExecutor：即时/聚合任务的SecurityContext、RequestContext、TTL传播；DelayedAsyncExecutor：延迟日志调度，应用退出由ShutdownManager正常关闭。旧兼容壳已移除。
 - OSSService.openObjectStream：统一对象流所有权，调用方关闭；MinIO共享客户端保持可用，阿里每次读取创建的客户端随流关闭释放，不在读取前提前关闭。
-- BatchExecutor.parallelMapInBatches：分片并发。
 - EasyExcelUtil / EasyExcelAppService / ImportAppService / ReportTaskAppService：导入导出与结果跟踪（仅 EasyExcel；已移除旧 POI ExcelUtil/@Excel）。
 - CodeReferenceAppService.generate：跨模块公开的业务编码入口；底层ISysCodeService不供跨模块直调。
 - CommonAttachmentQueryAppService：bizModel + bizId 关联附件。

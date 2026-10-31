@@ -2,7 +2,6 @@ package com.twinkle.system.async;
 
 import com.twinkle.common.annotation.EnableOperateLog;
 import com.twinkle.common.constant.Constants;
-import com.twinkle.common.utils.LogUtils;
 import com.twinkle.common.utils.ServletUtils;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.ip.AddressUtils;
@@ -47,11 +46,11 @@ public class AsyncFactory {
       public void run() {
         String address = AddressUtils.getRealAddressByIP(ip);
         StringBuilder s = new StringBuilder();
-        s.append(LogUtils.getBlock(ip));
+        s.append("[" + (ip == null ? "" : ip.toString()) + "]");
         s.append(address);
-        s.append(LogUtils.getBlock(username));
-        s.append(LogUtils.getBlock(status));
-        s.append(LogUtils.getBlock(message));
+        s.append("[" + (username == null ? "" : username.toString()) + "]");
+        s.append("[" + (status == null ? "" : status.toString()) + "]");
+        s.append("[" + (message == null ? "" : message.toString()) + "]");
         // 打印信息到日志
         sys_user_logger.info(s.toString(), args);
         // 获取客户端操作系统
