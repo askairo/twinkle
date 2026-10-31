@@ -2,9 +2,9 @@
 
 ## 使用
 
-供应商列表的“导出”提交**已应用**的关键词/状态/时间筛选，忽略当前页与尚未查询的输入。需要现有`example:list`和`example:query`，不自动扩大角色权限。默认每批1000条，最大10万条；超过限制明确失败要求缩小筛选，不截断后报告成功。
+业务功能示例（Example）列表的“导出”提交**已应用**的关键词/状态/时间筛选，忽略当前页与尚未查询的输入。需要现有`example:list`和`example:query`，不自动扩大角色权限。默认每批1000条，最大10万条；超过限制明确失败要求缩小筛选，不截断后报告成功。
 
-返回异步任务ID（字符串）后，可在“导出中心”查看本人任务、生成下载链接。后台读取执行时可见记录，不是时间点数据库快照。导出内容为供应商主表11列，不含联系人子表、资质原件、审批历史或内部身份字段。
+返回异步任务ID（字符串）后，可在“导出中心”查看本人任务、生成下载链接。后台读取执行时可见记录，不是时间点数据库快照。导出内容为 Example 主表11列，不含联系人子表、资质原件、审批历史或内部身份字段。
 
 ## 接口
 
@@ -18,13 +18,13 @@
 
 ## 实现
 
-`ExampleController -> ExampleQueryAppService.export -> ReportTaskAppService`复用原报表工具。供应商数据继续经`ExampleQueryAppService.list`、Service/Mapper使用原可见范围，Assembler处理查询快照/Excel白名单和分页元数据。ID、信用代码写文本，用户文本不写为公式。
+`ExampleController -> ExampleQueryAppService.export -> ReportTaskAppService`复用原报表工具。Example 数据继续经`ExampleQueryAppService.list`、Service/Mapper使用原可见范围，Assembler处理查询快照/Excel白名单和分页元数据。ID、信用代码写文本，用户文本不写为公式。
 
 报表工具状态：WAITING → RUNNING → SUCCESS/FAIL。提交拒绝、空文件ID或异常均进入失败闭环；外层事务存在时只在提交后调度。查询/转换异常不返回伪造成功，用户失败提示不包含SQL/凭据或底层异常。每用户每实例最多3个活动任务；这不是多实例严格分布式配额。
 
 默认路径采用现有`EasyExcelAppService`分页写临时文件，完成后经系统公开`FileTransferAppService`通用上传到配置的私有存储，并清理临时文件。MinIO SDK可自行分片；不调用阿里OSS专属分片客户端。空数据也有真实列头，文件元数据保存XLSX MIME与原始创建人。
 
-复用`biz_report_task`，流水号为EXP+UUID，不依赖缺失的业务编码规则，不新增/修改已应用迁移。文件授权扩展点`BusinessFileReadPolicy.requireAccess`可先行否决受保护文件，普通个人/供应商文件规则保持。
+复用`biz_report_task`，流水号为EXP+UUID，不依赖缺失的业务编码规则，不新增/修改已应用迁移。文件授权扩展点`BusinessFileReadPolicy.requireAccess`可先行否决受保护文件，普通个人/业务关联文件规则保持。
 
 `twinkle.report.page-size`可调整内部批次（1—5000，默认1000）。导出中心使用共享表格/分页/主题与工作标签：只在活动标签且有未完成任务时轮询，离开/卸载取消请求，签名只保存在组件内存并到期移除。
 

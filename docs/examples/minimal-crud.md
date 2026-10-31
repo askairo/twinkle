@@ -62,7 +62,7 @@ src/features/workspace/model.ts 静态菜单、标题和权限
 
 ## 真实样例如何裁剪
 
-从供应商样例只取分层与权限/映射/共享 UI 的用法。**普通 CRUD 不复制**联系人主从、资质附件、编号规则、审批读策略/业务钩子、报表、创建幂等、工作台提醒等特有流程。确需审批时再读当前公开审批入口和 `AbstractWorkflowService`；不能复制引擎/历史表或硬编码人员。
+从业务功能示例（example）只取分层与权限/映射/共享 UI 的用法。**普通 CRUD 不复制**联系人主从、资质附件、编号规则、审批读策略/业务钩子、报表、创建幂等、工作台提醒等特有流程。确需审批时再读当前公开审批入口和 `AbstractWorkflowService`；不能复制引擎/历史表或硬编码人员。**带审批的样板见 example 四 AppService（写/Query/Workflow/Todo），勿从本 CRUD 单 AppService 形状扩出碎片 Policy/Gate/Attachment 层或专用审批 API。**
 
 ## 迁移与安装脚本
 

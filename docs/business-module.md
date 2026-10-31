@@ -1,10 +1,10 @@
 # 快速接入一个业务模块
 
-目标：在已启动的Twinkle上接入一个有权限、有明确契约、能在现有工作空间使用的新业务，不另造一套管理后台。本指南是 **AI/开发者直接实现的接入路径**；业务生成器、Velocity 模板和配置 UI 已退出运行工程。轻量形状见 [最小 CRUD 参考](examples/minimal-crud.md)，真实分层样例以供应商为准，按需裁剪而非整包复制。先完成[新电脑启动](new-machine.md)。
+目标：在已启动的Twinkle上接入一个有权限、有明确契约、能在现有工作空间使用的新业务，不另造一套管理后台。本指南是 **AI/开发者直接实现的接入路径**；业务生成器、Velocity 模板和配置 UI 已退出运行工程。轻量形状见 [最小 CRUD 参考](examples/minimal-crud.md)，真实分层样例以业务功能示例（`example`）为准，按需裁剪而非整包复制。先完成[新电脑启动](new-machine.md)。
 
 ## 1. 先确定最小交付
 
-先列出：模块名/表与字段、生命周期、谁能看/改哪些记录、接口与分页/筛选、是否需要审批/附件/导出。普通CRUD先跑通，再按业务需要接共享能力；不要从复杂供应商示例整包复制审批、附件和创建幂等。
+先列出：模块名/表与字段、生命周期、谁能看/改哪些记录、接口与分页/筛选、是否需要审批/附件/导出。普通CRUD先跑通，再按业务需要接共享能力；不要从带审批的 example 样板整包复制审批、附件和创建幂等。
 
 DTO字段是否可传由具体业务契约决定，`isDel`等不在本指南中被统一禁传/忽略/拒绝；同时保持现有身份、权限和归属校验。状态、长ID、时间与快照字段也按模块明确，不因复制示例悄然改变类型或精度。
 
@@ -28,7 +28,7 @@ resources/mapper/<业务名>/     对应XML（可选：普通单表若 BaseMappe
 
 调用顺序固定`Controller → AppService → Service → Mapper`：Service不接请求DTO；跨模块调用对方公开AppService，不能跨模块直接取Mapper/Service。Entity/DTO/VO转换集中Assembler，不能到处BeanUtils复制；Assembler不做授权、查询或状态推进。
 
-参考`ExampleController`、`ExampleAppService`及`domain/assembler`了解真实分层，但不要把全部存量系统控制器都当成已完成规范化的样板。新增/修改显式方法写最小Javadoc，对外字段写Schema，写事务放在合适的应用边界。
+参考`ExampleController`与四个公开 AppService（写 `ExampleAppService`、Query(+export) `ExampleQueryAppService`、Workflow `ExampleWorkflowAppService`、Todo `ExampleTodoAppService`）及`domain/assembler`了解真实分层；**禁止**再拆碎片 `*Policy`/`*Gate`/空壳 Attachment AppService，也**禁止**业务专用审批/作废 API（走通用 `/activiti/workflow`）。不要把全部存量系统控制器都当成已完成规范化的样板。新增/修改显式方法写最小Javadoc，对外字段写Schema，写事务放在合适的应用边界。
 
 ## 3. 数据库和种子
 
@@ -70,12 +70,13 @@ AppService转换分页Entity列表到VO时沿用`PageUtils.toPage`保留PageHelp
 ## 5. 权限与共享能力按需接入
 
 - 读/写动作先定义如`example:list/query/add/edit/remove`的权限，再配菜单/角色；**权限仅前端操作按钮**（后端方法级`@PreAuthorize`已移除；登录态仍由`SecurityFilterChain`/`authenticated()`保证）。AppService 对跨入口可调用的写操作仍可做归属/程序化校验；不能只靠前端隐藏按钮当作唯一安全边界。
-- 审批：继承`AbstractWorkflowService`的业务钩子，推进/驳回/作废走统一入口；遵守`workflow_role`、`TASK_APPLY_NODE`与申请人身份，不复制另一套审批记录。样板`bizExample_*`角色在 tip 空白种子为`admin`；缺/重/停用仍明确提示，不静默伪造审批人。
+- 审批：继承`AbstractWorkflowService`的业务钩子，推进/驳回/作废走统一入口（通用 `/activiti/workflow`），**禁止**再提供业务专用审批/作废接口；遵守`workflow_role`、`TASK_APPLY_NODE`与申请人身份，不复制另一套审批记录。样板 `workflow_role` label 为 `example_review_role` / `example_approve_role`（tip 空白种子为`admin`）；缺/重/停用仍明确提示，不静默伪造审批人。
 - 写接口应挂`@RepeatSubmit`（创建/提交/审批等）；防重沿用现有拦截壳，不全仓扫 POST。
 - 样例应演示`@EnableOperateLog`、SysCode `generateCode`（有编号字段时）、`BizTabFetcher` 状态 Tab；只接线既有壳。
 - 业务功能示例应演示字段权限双路径：`@JsonFieldPermission`（API 序列化）与 `@FieldPermission` + `@EnableFieldPermission`（Excel 导出）；不重做角色 DataScope；店铺等特殊业务数据权限不做产品。
 - 文件：经公开文件AppService，私有桶、上传归属和业务关联授权；使用`OSSService.openObjectStream`并由调用方关闭，不能回退匿名链接。
 - 导出：复用`ReportTaskAppService`及私有文件能力，指定列、同范围筛选/权限、本人下载和有界批次；不是当前页导出，也不放宽管理员代查本人任务规则。
+- **KEEP（勿当 bug）**：表/列 `biz_example*`、Java 字段如 `bizExampleName`（`@TableField` 映射）、BPMN key `twinkleBizExampleOnboarding`、节点 `task_biz_example_*` 保留历史前缀；包名/HTTP/`example:*` 权限用 example。
 - 待办：只有确有正向办理动作时接现有待办扩展，保持本人范围和行动/单据两种去重口径；不要每个列表各轮询一套提醒。
 
 优先阅读[共享能力索引](project.md)、[文件/导出](export-center.md)、[审批](multi-approval.md)、[工作台](workbench.md)，不把“可复用”误解成忽略各自安全边界。
@@ -105,6 +106,6 @@ AppService转换分页Entity列表到VO时沿用`PageUtils.toPage`保留PageHelp
 
 ## 8. 不再维护业务生成模板
 
-新增业务直接遵循本指南、`AGENTS.md`、最小 CRUD 形状及已验收真实模块，不恢复 `.vm`、生成 API、配置 UI 或模板兼容壳。审批、附件、导出均按明确需求接入，不因参考供应商就自动增加。
+新增业务直接遵循本指南、`AGENTS.md`、最小 CRUD 形状及已验收真实模块，不恢复 `.vm`、生成 API、配置 UI 或模板兼容壳。审批、附件、导出均按明确需求接入，不因参考 example 样板就自动增加。
 
 `create`仅用于派生整个后端工程，不是业务生成器；它仍须先audit，不复制私有配置、缓存、旧模板或Git。新派生工程须独立验证，不能继承本体的验收结论。

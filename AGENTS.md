@@ -18,7 +18,8 @@ Twinkle 是 Java 25 / Spring Boot 4.0.7 的通用后端脚手架，不是行业 
 ## AI 接入与样例
 
 - 业务代码由 AI/开发者依据本规范与 `docs/business-module.md` 实现；不恢复 Generator、Velocity/.vm、生成 API 或配置 UI，也不维护另一套模板规范。
-- 真实样例按需阅读：业务功能示例的 Controller/AppService/Assembler/Entity Service 与前端共享列表/抽屉；最小 CRUD 形状见 `docs/examples/minimal-crud.md`。样例不是整包复制许可，普通 CRUD 不引入审批、附件、导出、幂等或额外 Maven 模块。
+- 真实样例按需阅读：业务功能示例的 Controller/Assembler/Entity Service 与前端共享列表/抽屉；最小 CRUD 形状见 `docs/examples/minimal-crud.md`。样例不是整包复制许可，普通 CRUD 不引入审批、附件、导出、幂等或额外 Maven 模块。
+- **带审批样板目标形状（example）**：公开 AppService 仅约 4 个——写（`ExampleAppService`）、Query(+export)（`ExampleQueryAppService`）、Workflow/审批前后（`ExampleWorkflowAppService`）、Todo（`ExampleTodoAppService`）。禁止再拆碎片 `*Policy` / `*Gate` / 空壳 `*AttachmentAppService`；审批推进/驳回/作废只走通用 `/activiti/workflow`，禁止业务专用审批/作废 API。表/列 `biz_example*` 与流程 key `twinkleBizExampleOnboarding`（节点 `task_biz_example_*`）保留历史前缀；包/HTTP/权限用 `example`。
 - 开始实现前明确字段、写入契约、可见范围和权限；只有明确需要时接共享能力。不得凭样例虚构已部署流程、审批账号、角色授权或业务状态。
 - 新接口必须具名 DTO/VO、完整响应泛型，分页转换保留 PageHelper total；AppService 对跨入口可调用的业务操作仍校验权限/归属。前端静态注册且复用共享 request、列表/分页/抽屉与工作区脏忙保护。
 - 新模块不得依赖模板替换后的“编译通过”自证业务正确；按改动验证真实调用路径、拒绝路径和事务边界。只改文档/退役入口不要求另造业务接入项目。
@@ -42,7 +43,7 @@ Twinkle 是 Java 25 / Spring Boot 4.0.7 的通用后端脚手架，不是行业 
 - 异步：即时/聚合使用ContextAwareAsyncExecutor，延迟日志使用DelayedAsyncExecutor。不得跨线程泄漏用户上下文，不保留弃用兼容类或在新代码中引入旧入口。
 - Excel模型必须显式列白名单（ExcelProperty + ExcelIgnoreUnannotated），不可把JSON隐藏字段当Excel保护。报表复用ReportTaskAppService；启动时将残留WAITING/RUNNING收成FAIL且不自动重试；MinIO导出用通用分页临时文件上传，不调用阿里专属分片。跨模块文件传输经FileTransferAppService，报表任务与文件入口都检查归属，签名按需短期生成，不记录或持久化。容器内 MinIO put/get 用 `TWINKLE_MINIO_ENDPOINT`；签发下载链接用 `TWINKLE_MINIO_PUBLIC_ENDPOINT`（空则回退 endpoint），禁止对已签名 URL 改写 host；自定义 region 设 `TWINKLE_MINIO_REGION`。
 - 对象流使用OSSService.openObjectStream，由调用方关闭；提供者不得在读取结束前关闭客户端。弃用入口必须迁移调用/测试/文档后删除，不能只去掉注解。
-- 审批业务继承 AbstractWorkflowService，只实现业务钩子；推进、驳回、作废走通用审批入口。
+- 审批业务继承 AbstractWorkflowService，只实现业务钩子；推进、驳回、作废走通用审批入口（`/activiti/workflow`），禁止业务模块再暴露专用审批/作废 HTTP。
 - 写接口（创建/提交/审批推进等幂等性差的 POST/PUT/DELETE）应挂 `@RepeatSubmit`；沿用现有短窗同用户同接口壳，不另造防重框架，也不给查询接口误标。
 - 样例（Memo / 业务功能示例 / 流程示例）应演示既有壳接线：写路径挂 `@EnableOperateLog`、有编号字段时走 SysCode `generateCode`、列表状态 Tab 走 `BizTabFetcher`；只接线不重做框架。
 - 业务功能示例应演示字段权限双路径：接口返参用 `@JsonFieldPermission`（序列化），Excel 导出用 `@FieldPermission` + `@EnableFieldPermission`（注解切面）；只接线不重做框架，不重做角色 DataScope、不做店铺特殊 DataScope 产品。

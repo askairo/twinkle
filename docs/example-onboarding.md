@@ -1,6 +1,8 @@
 # 业务功能示例样板（开发分支）
 
-独立业务模块：供应商资料、多联系人、可选资质、两级审批及真实列表/详情/编辑/审批弹框。不是通用申请换名；没有银行账户、账期、评级、已审变更、启停或作废。
+独立业务模块：业务功能示例主从资料、多联系人、可选资质、两级审批及真实列表/详情/编辑/审批弹框。不是通用申请换名；没有银行账户、账期、评级、已审变更、启停或作废。
+
+**KEEP**：表/列 `biz_example*`、字段如 `bizExampleName`、流程 key `twinkleBizExampleOnboarding`、节点 `task_biz_example_*` 保留历史前缀；包 `com.twinkle.example`、HTTP `/examples`、权限 `example:*`。公开 AppService 仅写 / Query(+export) / Workflow / Todo 四件；审批推进/驳回/作废走通用 `/activiti/workflow/approval*`，无业务专用审批端点。
 
 ## 初始化与权限
 
@@ -24,14 +26,14 @@
 - HTTP主键字符串保证JavaScript长ID精度；更新传revision，旧编辑器不能覆盖新版本。列表保留数据库total，状态计数与查询使用同过滤/同数据范围。
 - 前端每份新建表单生成createRequestKey，同一内容/提交意图重试返回已提交ID；数据库唯一键处理并发，冲突回滚后才读取赢家。复用键而改变输入会拒绝，删除后也不复活旧请求。旧客户端省略键保持传统创建语义，不保证创建重试幂等。
 - 资质最多10份，PDF/JPEG/PNG，上传接口限制单份20MiB；界面预检小于20MiB，服务端绑定检查上传归属、MIME及文件头。它不是杀毒或完整PDF安全认证，文件只经认证下载，不嵌入原始HTML或做公共桶预览。
-- 保留原个人文件归属规则；其他人必须经存在的供应商关系、业务可见性和download权限授权。读取某文件不等于可以借用它绑定新资料。
+- 保留原个人文件归属规则；其他人必须经存在的业务关联、业务可见性和download权限授权。读取某文件不等于可以借用它绑定新资料。
 - 旧`/common/attachment`入口排除/拒绝受保护模型的查询、导出、读取、修改、删除，不能绕过审批中只读规则；公共Service内部业务调用仍可管理关联。
 
 ## API
 
 基路径`/examples`：GET分页、GET`/tabs`、GET`/{id}`、POST创建、PUT`/{id}`、DELETE`/{id}`、POST`/{id}/submit`、GET`/duplicate-name`、POST`/export`。审批/作废走通用`/activiti/workflow/approval*`，不另开业务专用端点。创建/更新可带query参数`submit=true`进行原子保存提交；失败回滚主从/关系/引擎，界面保留输入。
 
-新增DTO只接收可编辑字段、联系人、qualificationFileIds、revision、createRequestKey，不接受身份、业务状态或引擎变量。通用审批HTTP也默认清空任意客户端variables；已注册业务读策略只对供应商生效，其他流程仍用参与者规则、默认退回上一历史节点。
+新增DTO只接收可编辑字段、联系人、qualificationFileIds、revision、createRequestKey，不接受身份、业务状态或引擎变量。通用审批HTTP也默认清空任意客户端variables；已注册业务读策略只对业务功能示例流程生效，其他流程仍用参与者规则、默认退回上一历史节点。
 
 ## 已验证范围与边界
 
