@@ -1,9 +1,8 @@
 package com.twinkle.activiti.domain.dto;
 
-import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
-
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -84,4 +83,3 @@ public class ActHiAttachmentQueryDTO {
   @Schema(description = "排序的方向(asc-顺序 desc-倒序 默认asc)")
   public String isAsc;
 }
-

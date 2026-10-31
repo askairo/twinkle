@@ -1,25 +1,22 @@
 package com.twinkle.common.core.domain.entity;
 
-import com.alibaba.excel.annotation.format.DateTimeFormat;
-import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
-import com.twinkle.common.utils.easyexcel.converter.ReadConverterExpConverter;
-import com.twinkle.common.annotation.ReadConverterExp;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.format.DateTimeFormat;
 import com.alibaba.excel.annotation.write.style.ColumnWidth;
+import com.twinkle.common.annotation.ReadConverterExp;
 import com.twinkle.common.core.domain.BaseEntity;
 import com.twinkle.common.core.domain.dto.SysPostDTO;
 import com.twinkle.common.utils.StringUtils;
+import com.twinkle.common.utils.easyexcel.converter.ReadConverterExpConverter;
 import com.twinkle.common.xss.Xss;
-
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
-
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.Date;
+import java.util.List;
+import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -44,8 +41,8 @@ public class SysUser extends BaseEntity {
   @ExcelProperty("部门编号")
   private Long deptId;
 
-  @Getter
-  private String warehouseCode;
+  @Getter private String warehouseCode;
+
   @Schema(description = "是否勾选,false未勾选，true勾选")
   @Getter
   private boolean tickFlag = false;
@@ -73,12 +70,12 @@ public class SysUser extends BaseEntity {
   private String sex;
 
   /** 用户头像 */
-  @Getter
-  private String avatar;
+  @Getter private String avatar;
 
   /** 密码 */
   @Getter
-  @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
+  @com.fasterxml.jackson.annotation.JsonProperty(
+      access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
   private String password;
 
   /** 帐号状态（0正常 1停用） */
@@ -88,8 +85,7 @@ public class SysUser extends BaseEntity {
   private String status;
 
   /** 删除标志（0代表存在 2代表删除） */
-  @Getter
-  private String delFlag;
+  @Getter private String delFlag;
 
   /** 最后登录IP */
   @Getter
@@ -109,12 +105,12 @@ public class SysUser extends BaseEntity {
   private String supplierCode;
 
   /** 密码修改时间 */
-  @Getter
-  private Date pwdTime;
+  @Getter private Date pwdTime;
 
   /** 历史密码 */
   @Getter
-  @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
+  @com.fasterxml.jackson.annotation.JsonProperty(
+      access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
   private String historyPwd;
 
   /** 部门名称（Excel） */
@@ -127,29 +123,22 @@ public class SysUser extends BaseEntity {
   private String deptLeader;
 
   /** 部门对象 */
-  @Getter
-  private SysDept dept;
+  @Getter private SysDept dept;
 
   /** 角色对象 */
-  @Getter
-  private List<SysRole> roles;
+  @Getter private List<SysRole> roles;
 
   /** 岗位组 */
-  @Getter
-  private List<SysPostDTO> posts;
+  @Getter private List<SysPostDTO> posts;
 
   /** 角色组 */
-  @Getter
-  @Setter
-  private Long[] roleIds;
+  @Getter @Setter private Long[] roleIds;
 
   /** 岗位组 */
-  @Getter
-  private Long[] postIds;
+  @Getter private Long[] postIds;
 
   /** 角色ID */
-  @Getter
-  private Long roleId;
+  @Getter private Long roleId;
 
   /** 直属领导id */
   @Getter
@@ -159,6 +148,7 @@ public class SysUser extends BaseEntity {
   @Getter
   @Schema(description = "直属领导名称")
   private String leaderName;
+
   @Getter
   @Schema(description = "直属领导账号")
   private String leaderUserName;
@@ -177,7 +167,7 @@ public class SysUser extends BaseEntity {
     this.userId = userId;
   }
 
-    public void setUserId(Long userId) {
+  public void setUserId(Long userId) {
     this.userId = userId;
   }
 
@@ -189,7 +179,7 @@ public class SysUser extends BaseEntity {
     return userId != null && 1L == userId;
   }
 
-    public void setDeptId(Long deptId) {
+  public void setDeptId(Long deptId) {
     this.deptId = deptId;
   }
 
@@ -233,51 +223,51 @@ public class SysUser extends BaseEntity {
     this.phonenumber = phonenumber;
   }
 
-    public void setSex(String sex) {
+  public void setSex(String sex) {
     this.sex = sex;
   }
 
-    public void setAvatar(String avatar) {
+  public void setAvatar(String avatar) {
     this.avatar = avatar;
   }
 
-    public void setPassword(String password) {
+  public void setPassword(String password) {
     this.password = password;
   }
 
-    public void setStatus(String status) {
+  public void setStatus(String status) {
     this.status = status;
   }
 
-    public void setDelFlag(String delFlag) {
+  public void setDelFlag(String delFlag) {
     this.delFlag = delFlag;
   }
 
-    public void setLoginIp(String loginIp) {
+  public void setLoginIp(String loginIp) {
     this.loginIp = loginIp;
   }
 
-    public void setLoginDate(Date loginDate) {
+  public void setLoginDate(Date loginDate) {
     this.loginDate = loginDate;
   }
 
-    public void setDept(SysDept dept) {
+  public void setDept(SysDept dept) {
     this.dept = dept;
   }
 
-    public void setRoles(List<SysRole> roles) {
+  public void setRoles(List<SysRole> roles) {
     this.roles = roles;
   }
 
-    public void setRoleIds(Long[] roleIds) {
+  public void setRoleIds(Long[] roleIds) {
     this.roleIds = roleIds;
   }
 
-    public void setPostIds(Long[] postIds) {
+  public void setPostIds(Long[] postIds) {
     this.postIds = postIds;
   }
 
-    public void setRoleId(Long roleId) {
+  public void setRoleId(Long roleId) {
     this.roleId = roleId;
   }
 
@@ -325,7 +315,7 @@ public class SysUser extends BaseEntity {
     this.leaderId = leaderId;
   }
 
-    public void setLeaderName(String leaderName) {
+  public void setLeaderName(String leaderName) {
     this.leaderName = leaderName;
   }
 
@@ -333,27 +323,25 @@ public class SysUser extends BaseEntity {
     this.leaderUserName = leaderUserName;
   }
 
-    public void setPosts(List<SysPostDTO> posts) {
+  public void setPosts(List<SysPostDTO> posts) {
     this.posts = posts;
   }
 
-    public void setPlatformStoreIds(List<String> platformStoreIds) {
+  public void setPlatformStoreIds(List<String> platformStoreIds) {
     this.platformStoreIds = platformStoreIds;
   }
 
-    public void setPwdTime(Date pwdTime) {
+  public void setPwdTime(Date pwdTime) {
     this.pwdTime = pwdTime;
   }
 
-    public void setHistoryPwd(String historyPwd) {
+  public void setHistoryPwd(String historyPwd) {
     this.historyPwd = historyPwd;
   }
 
-    public void setColumnPermissions(Set<String> columnPermissions) {
+  public void setColumnPermissions(Set<String> columnPermissions) {
     this.columnPermissions = columnPermissions;
   }
-
-
 
   public String getDeptName() {
     return deptName;
@@ -375,7 +363,4 @@ public class SysUser extends BaseEntity {
   public boolean isPartner() {
     return StringUtils.isNotEmpty(supplierCode);
   }
-
-
 }
-

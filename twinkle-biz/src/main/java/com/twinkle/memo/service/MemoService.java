@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class MemoService extends ServiceImpl<MemoMapper, Memo> {
   /**
    * 按归属与筛选查询，最新优先。
+   *
    * @param ownerId 非管理员时的归属过滤；管理员传 null 表示不过滤归属
    * @param criteria Assembler 产出的条件载体
    * @return 实体列表（可能带 PageHelper 元数据）
@@ -46,7 +47,10 @@ public class MemoService extends ServiceImpl<MemoMapper, Memo> {
    * @param entity 已填审计与归属的新实体
    * @return 是否插入成功
    */
-  @EnableOperateLog(operateType = BusinessType.INSERT, serviceClass = MemoService.class, bizModel = "备忘")
+  @EnableOperateLog(
+      operateType = BusinessType.INSERT,
+      serviceClass = MemoService.class,
+      bizModel = "备忘")
   @Transactional(rollbackFor = Exception.class)
   public boolean create(Memo entity) {
     return save(entity);
@@ -63,6 +67,7 @@ public class MemoService extends ServiceImpl<MemoMapper, Memo> {
 
   /**
    * 逻辑删除。
+   *
    * @param id 主键
    * @return 是否删除成功
    */

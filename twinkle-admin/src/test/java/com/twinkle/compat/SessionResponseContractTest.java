@@ -27,11 +27,15 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Pure JSON/controller-seam checks: no application context, external services or real credentials. */
+/**
+ * Pure JSON/controller-seam checks: no application context, external services or real credentials.
+ */
 class SessionResponseContractTest {
   private final JsonMapper json = JsonMapper.builder().build();
 
-  /** @return minimal synthetic user; secrets verify that wrapping cannot re-expose passwords */
+  /**
+   * @return minimal synthetic user; secrets verify that wrapping cannot re-expose passwords
+   */
   private SysUser user() {
     var user = new SysUser();
     user.setUserId(52L);
@@ -42,10 +46,14 @@ class SessionResponseContractTest {
   }
 
   /** Thread-local authentication must not outlive each fixture. */
-  @AfterEach void clear() { SecurityContextHolder.clearContext(); }
+  @AfterEach
+  void clear() {
+    SecurityContextHolder.clearContext();
+  }
 
   /** Old snake-case password flag and credential omission rules are exact wire requirements. */
-  @Test void loginPreservesExistingTopLevelKeys() throws Exception {
+  @Test
+  void loginPreservesExistingTopLevelKeys() throws Exception {
     var payload = new LoginPayloadVO("synthetic-token", true);
     var tree = json.valueToTree(SessionResponseAssembler.login(payload, "操作成功"));
     assertEquals(4, tree.size());
@@ -55,28 +63,33 @@ class SessionResponseContractTest {
     assertFalse(tree.has("pwdExpire"));
     assertFalse(tree.has("data"));
     assertFalse(payload.toString().contains("synthetic-token"));
-    assertFalse(SessionResponseAssembler.login(payload, "操作成功").toString().contains("synthetic-token"));
+    assertFalse(
+        SessionResponseAssembler.login(payload, "操作成功").toString().contains("synthetic-token"));
   }
 
   /** Password failure never invents credential fields; success preserves its original message. */
-  @Test void passwordChangeHasNoCredentialBearingErrorBody() {
+  @Test
+  void passwordChangeHasNoCredentialBearingErrorBody() {
     var failure = json.valueToTree(SessionResponseAssembler.loginFailure("旧密码错误"));
     assertEquals(2, failure.size());
     assertEquals(500, failure.get("code").asInt());
     assertFalse(failure.has(Constants.TOKEN));
     assertFalse(failure.has(Constants.PWD_EXPIRE));
-    var success = SessionResponseAssembler.login(new LoginPayloadVO("synthetic-token", false), "修改密码成功");
+    var success =
+        SessionResponseAssembler.login(new LoginPayloadVO("synthetic-token", false), "修改密码成功");
     assertEquals("修改密码成功", success.getMsg());
   }
 
   /** Disabled captcha omits challenge and failure is still the original two-field shape. */
-  @Test void captchaPreservesDisabledEnabledAndFailureShapes() {
+  @Test
+  void captchaPreservesDisabledEnabledAndFailureShapes() {
     var disabled = json.valueToTree(SessionResponseAssembler.captcha(false, null, null));
     assertEquals(3, disabled.size());
     assertFalse(disabled.get("captchaEnabled").asBoolean());
     assertFalse(disabled.has("img"));
     assertFalse(disabled.has("uuid"));
-    var enabled = json.valueToTree(SessionResponseAssembler.captcha(true, "fixture-id", "fixture-image"));
+    var enabled =
+        json.valueToTree(SessionResponseAssembler.captcha(true, "fixture-id", "fixture-image"));
     assertEquals(5, enabled.size());
     assertEquals("fixture-id", enabled.get("uuid").asString());
     assertEquals("fixture-image", enabled.get("img").asString());
@@ -90,7 +103,8 @@ class SessionResponseContractTest {
   }
 
   /** Disabled captcha must not acquire image generation or Redis side effects. */
-  @Test void disabledCaptchaControllerReturnsBeforeImageGeneration() throws Exception {
+  @Test
+  void disabledCaptchaControllerReturnsBeforeImageGeneration() throws Exception {
     var config = mock(ISysConfigService.class);
     var producer = mock(Producer.class);
     var controller = new CaptchaController();
@@ -101,9 +115,13 @@ class SessionResponseContractTest {
     verifyNoInteractions(producer);
   }
 
-  /** Existing null fields remain null; optional workbench declaration remains absent when disabled. */
-  @Test void infoPreservesFieldsAndDoesNotExposePasswords() throws Exception {
-    var response = SessionResponseAssembler.info(user(), Set.of("role"), Set.of("post"), Set.of("read"), null);
+  /**
+   * Existing null fields remain null; optional workbench declaration remains absent when disabled.
+   */
+  @Test
+  void infoPreservesFieldsAndDoesNotExposePasswords() throws Exception {
+    var response =
+        SessionResponseAssembler.info(user(), Set.of("role"), Set.of("post"), Set.of("read"), null);
     var tree = json.valueToTree(response);
     assertTrue(tree.has("platformStores"));
     assertTrue(tree.get("platformStores").isNull());
@@ -123,28 +141,34 @@ class SessionResponseContractTest {
   }
 
   /** Profiles retain data while avatar uses its original top-level path. */
-  @Test void profileAndAvatarKeepOriginalFieldPositions() {
-    var profile = json.valueToTree(SessionResponseAssembler.profile(user(), "role-group", "post-group"));
+  @Test
+  void profileAndAvatarKeepOriginalFieldPositions() {
+    var profile =
+        json.valueToTree(SessionResponseAssembler.profile(user(), "role-group", "post-group"));
     assertEquals("fixture-response", profile.get("data").get("userName").asString());
     assertEquals("role-group", profile.get("roleGroup").asString());
     assertEquals("post-group", profile.get("postGroup").asString());
     assertFalse(profile.has("user"));
-    var avatar = json.valueToTree(SessionResponseAssembler.avatar("/oss/getObject?fileId=fixture-file"));
+    var avatar =
+        json.valueToTree(SessionResponseAssembler.avatar("/oss/getObject?fileId=fixture-file"));
     assertEquals(3, avatar.size());
     assertFalse(avatar.has("data"));
     assertEquals("/oss/getObject?fileId=fixture-file", avatar.get("imgUrl").asString());
-    assertEquals(2, json.valueToTree(SessionResponseAssembler.avatarFailure("fixture-failure")).size());
+    assertEquals(
+        2, json.valueToTree(SessionResponseAssembler.avatarFailure("fixture-failure")).size());
   }
 
   /** AppService issues business payload only; Controller owns the response envelope. */
-  @Test void loginApplicationAndControllerKeepTheAuthenticationBoundary() {
+  @Test
+  void loginApplicationAndControllerKeepTheAuthenticationBoundary() {
     var service = mock(SysLoginService.class);
     var app = new SysLoginAppService();
     ReflectionTestUtils.setField(app, "loginService", service);
     var body = new LoginBody();
     body.setUsername("fixture-response");
     body.setPassword("synthetic-password");
-    when(service.login("fixture-response", "synthetic-password", null, null)).thenReturn("synthetic-token");
+    when(service.login("fixture-response", "synthetic-password", null, null))
+        .thenReturn("synthetic-token");
     when(service.isPwdExpire("fixture-response")).thenReturn(true);
     var controller = new SysLoginController();
     ReflectionTestUtils.setField(controller, "loginAppService", app);
@@ -156,10 +180,12 @@ class SessionResponseContractTest {
   }
 
   /** The enabled/disabled getInfo path is checked without contacting its dependency beans. */
-  @Test void optionalWorkbenchControllerStillWorksWithoutBusinessBean() {
+  @Test
+  void optionalWorkbenchControllerStillWorksWithoutBusinessBean() {
     var user = user();
     var login = new LoginUser(52L, 7L, user, Set.of("read"), List.of());
-    SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(login, null, List.of()));
+    SecurityContextHolder.getContext()
+        .setAuthentication(new UsernamePasswordAuthenticationToken(login, null, List.of()));
     var permissions = mock(com.twinkle.framework.web.service.SysPermissionService.class);
     when(permissions.getRolePermission(user)).thenReturn(Set.of("role"));
     when(permissions.getMenuPermission(user)).thenReturn(Set.of("read"));
@@ -171,20 +197,26 @@ class SessionResponseContractTest {
     assertEquals(Set.of(), response.getPosts());
   }
 
-  /** Swagger must resolve inherited envelope plus explicit endpoint fields, not an arbitrary map. */
-  @Test void schemasDescribeEndpointFieldsAndConcreteUserPayload() {
+  /**
+   * Swagger must resolve inherited envelope plus explicit endpoint fields, not an arbitrary map.
+   */
+  @Test
+  void schemasDescribeEndpointFieldsAndConcreteUserPayload() {
     var login = ModelConverters.getInstance().readAll(LoginResponse.class).get("LoginResponse");
     assertNotNull(login);
     assertNotNull(login.getProperties().get("code"));
     assertNotNull(login.getProperties().get(Constants.TOKEN));
     assertNotNull(login.getProperties().get(Constants.PWD_EXPIRE));
-    var info = ModelConverters.getInstance().readAll(SessionInfoResponse.class).get("SessionInfoResponse");
+    var info =
+        ModelConverters.getInstance().readAll(SessionInfoResponse.class).get("SessionInfoResponse");
     assertNotNull(info.getProperties().get("user"));
     assertNotNull(info.getProperties().get("personalWorkbench"));
-    var profile = ModelConverters.getInstance().readAll(ProfileResponse.class).get("ProfileResponse");
+    var profile =
+        ModelConverters.getInstance().readAll(ProfileResponse.class).get("ProfileResponse");
     assertNotNull(profile.getProperties().get("data"));
     assertNotNull(profile.getProperties().get("roleGroup"));
-    var captcha = ModelConverters.getInstance().readAll(CaptchaResponse.class).get("CaptchaResponse");
+    var captcha =
+        ModelConverters.getInstance().readAll(CaptchaResponse.class).get("CaptchaResponse");
     assertNotNull(captcha.getProperties().get("captchaEnabled"));
     assertNotNull(captcha.getProperties().get("uuid"));
   }

@@ -1,9 +1,8 @@
 package com.twinkle.common.domain.DTO;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-
-import java.util.List;
 import jakarta.validation.constraints.NotEmpty;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,4 +26,3 @@ public class IdsDTO {
   @Schema(description = "ids")
   private List<Long> ids;
 }
-

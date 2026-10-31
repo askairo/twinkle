@@ -28,23 +28,33 @@ class ContextPropagationTest {
     TransmittableThreadLocal<String> trace = new TransmittableThreadLocal<>();
     try {
       raw.submit(() -> null).get(5, TimeUnit.SECONDS);
-      ExecutorService wrapped = TtlExecutors.getTtlExecutorService(
-          new DelegatingSecurityContextExecutorService(new DelegatingRequestContextExecutorService(raw)));
-      SecurityContextHolder.getContext().setAuthentication(
-          new UsernamePasswordAuthenticationToken("twinkle-user", null, List.of()));
+      ExecutorService wrapped =
+          TtlExecutors.getTtlExecutorService(
+              new DelegatingSecurityContextExecutorService(
+                  new DelegatingRequestContextExecutorService(raw)));
+      SecurityContextHolder.getContext()
+          .setAuthentication(
+              new UsernamePasswordAuthenticationToken("twinkle-user", null, List.of()));
       ServletRequestAttributes request = new ServletRequestAttributes(new MockHttpServletRequest());
       RequestContextHolder.setRequestAttributes(request);
       trace.set("twinkle-trace");
-      wrapped.submit(() -> {
-        assertEquals("twinkle-user", SecurityContextHolder.getContext().getAuthentication().getName());
-        assertSame(request, RequestContextHolder.getRequestAttributes());
-        assertEquals("twinkle-trace", trace.get());
-      }).get(5, TimeUnit.SECONDS);
-      raw.submit(() -> {
-        assertNull(SecurityContextHolder.getContext().getAuthentication());
-        assertNull(RequestContextHolder.getRequestAttributes());
-        assertNull(trace.get());
-      }).get(5, TimeUnit.SECONDS);
+      wrapped
+          .submit(
+              () -> {
+                assertEquals(
+                    "twinkle-user",
+                    SecurityContextHolder.getContext().getAuthentication().getName());
+                assertSame(request, RequestContextHolder.getRequestAttributes());
+                assertEquals("twinkle-trace", trace.get());
+              })
+          .get(5, TimeUnit.SECONDS);
+      raw.submit(
+              () -> {
+                assertNull(SecurityContextHolder.getContext().getAuthentication());
+                assertNull(RequestContextHolder.getRequestAttributes());
+                assertNull(trace.get());
+              })
+          .get(5, TimeUnit.SECONDS);
     } finally {
       trace.remove();
       RequestContextHolder.resetRequestAttributes();

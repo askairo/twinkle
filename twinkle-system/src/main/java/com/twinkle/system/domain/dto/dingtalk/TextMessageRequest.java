@@ -35,4 +35,3 @@ public class TextMessageRequest extends MessageBaseRequest {
     return req;
   }
 }
-

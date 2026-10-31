@@ -83,7 +83,8 @@ public class AggregationUtil {
           try {
             Class<?> fieldType = field.getType();
             Object aggregatedValue = aggregWithMetric(voList, field.getName());
-            //            field.set(resultVo, aggregatedValue); TODO  这里当calcMetric计算的值为0的时候，Integer类型会转为Double类型，导致报错，有点奇怪，待跟进
+            //            field.set(resultVo, aggregatedValue); TODO
+            // 这里当calcMetric计算的值为0的时候，Integer类型会转为Double类型，导致报错，有点奇怪，待跟进
             if (fieldType.equals(Integer.class) && aggregatedValue instanceof Number) {
               field.set(resultVo, ((Number) aggregatedValue).intValue());
             } else if (fieldType.equals(Double.class) && aggregatedValue instanceof Number) {
@@ -256,4 +257,3 @@ public class AggregationUtil {
     }
   }
 }
-

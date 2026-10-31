@@ -6,16 +6,14 @@ import com.twinkle.common.core.ListQueryService;
 import com.twinkle.common.domain.VO.TabVO;
 import com.twinkle.common.enums.StatusEnum;
 import com.twinkle.common.enums.TabEnum;
-import com.twinkle.common.utils.concurrent.ContextAwareAsyncExecutor;
 import com.twinkle.common.utils.AutoFillUtil;
+import com.twinkle.common.utils.bean.BeanUtils;
+import com.twinkle.common.utils.concurrent.ContextAwareAsyncExecutor;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
-
-import com.twinkle.common.utils.bean.BeanUtils;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * 描述: TabFetcher类
@@ -60,7 +58,8 @@ public class BizTabFetcher {
   }
 
   @SneakyThrows
-  public static <T, V, K, S extends Enum<S> & StatusEnum<K>> List<TabVO<K>> fetchTabsWithStatusEnumNew(
+  public static <T, V, K, S extends Enum<S> & StatusEnum<K>>
+      List<TabVO<K>> fetchTabsWithStatusEnumNew(
           Class<T> clazz, ListQueryService<T, V> fetcher, Class<S> statusEnumClass) {
     List<TabVO<K>> list = new ArrayList<>();
     for (S status : statusEnumClass.getEnumConstants()) {
@@ -77,13 +76,14 @@ public class BizTabFetcher {
   /**
    * 支持传入自定义查询条件的分页查询方法
    *
-    * @param baseQuery 基础查询条件（会在此基础上添加状态相关条件）
+   * @param baseQuery 基础查询条件（会在此基础上添加状态相关条件）
    * @param fetcher 查询服务
    * @param statusEnumClass 状态枚举类
    * @return TabVO 列表
    */
   @SneakyThrows
-  public static <T, V, K, S extends Enum<S> & StatusEnum<K>> List<TabVO> fetchTabsWithStatusEnumQuery(
+  public static <T, V, K, S extends Enum<S> & StatusEnum<K>>
+      List<TabVO> fetchTabsWithStatusEnumQuery(
           T baseQuery, ListQueryService<T, V> fetcher, Class<S> statusEnumClass) {
     List<TabVO> list = new ArrayList<>();
     for (S status : statusEnumClass.getEnumConstants()) {
@@ -211,4 +211,3 @@ public class BizTabFetcher {
     return TabVO.<K>builder().key(key).title(title).count(Math.toIntExact(total)).build();
   }
 }
-

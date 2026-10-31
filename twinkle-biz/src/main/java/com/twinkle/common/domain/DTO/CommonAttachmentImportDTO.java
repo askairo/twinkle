@@ -1,13 +1,13 @@
 package com.twinkle.common.domain.DTO;
 
-import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 /**
  * 描述: 业务通用附件 ImportDTO
  *
@@ -37,8 +37,7 @@ public class CommonAttachmentImportDTO {
   @Schema(description = "业务模块跟实体表名一样", required = true)
   private String bizModel;
 
-  /** 业务类型product_pic:商品图片
-attachment:附件 */
+  /** 业务类型product_pic:商品图片 attachment:附件 */
   @ExcelProperty("业务类型product_pic:商品图片 attachment:附件")
   @Schema(description = "业务类型product_pic:商品图片 attachment:附件")
   private String bizType;
@@ -62,6 +61,4 @@ attachment:附件 */
   @ExcelProperty("备注")
   @Schema(description = "备注")
   private String remark;
-
 }
-

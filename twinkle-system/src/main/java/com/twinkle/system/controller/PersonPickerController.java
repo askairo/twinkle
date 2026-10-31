@@ -15,9 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * 业务选人 HTTP 边界。登录即可调用；不要求 system:user:list，不能替代用户管理。
- */
+/** 业务选人 HTTP 边界。登录即可调用；不要求 system:user:list，不能替代用户管理。 */
 @Tag(name = "业务选人")
 @RestController
 @RequestMapping("/system/person-picker")
@@ -47,11 +45,15 @@ public class PersonPickerController extends BaseController {
    */
   @GetMapping("/resolve")
   @Operation(summary = "回显已选账号")
-  public ApiResult<List<PersonCandidateVO>> resolve(@RequestParam(required = false) String userNames) {
+  public ApiResult<List<PersonCandidateVO>> resolve(
+      @RequestParam(required = false) String userNames) {
     List<String> names =
         userNames == null || userNames.isBlank()
             ? List.of()
-            : Arrays.stream(userNames.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+            : Arrays.stream(userNames.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList();
     return ApiResult.success(persons.resolve(names));
   }
 }

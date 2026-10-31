@@ -29,6 +29,7 @@ public class OSSController {
 
   /**
    * 上传文件。
+   *
    * @param file 文件内容
    * @return 文件标识
    */
@@ -40,6 +41,7 @@ public class OSSController {
 
   /**
    * 下载本人文件，管理员可访问所有模板文件。
+   *
    * @param fileId 文件标识
    * @return 附件流，不内联执行用户内容
    */
@@ -48,14 +50,21 @@ public class OSSController {
   public ResponseEntity<InputStreamResource> download(@RequestParam String fileId) {
     FileUploadRecord record = storage.requireAccess(fileId);
     String filename = record.getFileName() == null ? fileId : record.getFileName();
-    return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
-        .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(filename, StandardCharsets.UTF_8).build().toString())
+    return ResponseEntity.ok()
+        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+        .header(
+            HttpHeaders.CONTENT_DISPOSITION,
+            ContentDisposition.attachment()
+                .filename(filename, StandardCharsets.UTF_8)
+                .build()
+                .toString())
         .header("X-Content-Type-Options", "nosniff")
         .body(new InputStreamResource(storage.open(fileId)));
   }
 
   /**
    * 为已授权文件创建短期访问链接。
+   *
    * @param fileId 文件标识
    * @return 签名链接；不得记录到请求日志
    */

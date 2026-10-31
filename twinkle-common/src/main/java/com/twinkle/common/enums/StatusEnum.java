@@ -29,4 +29,3 @@ public interface StatusEnum<T> {
     return Arrays.stream(enumClass.getEnumConstants()).anyMatch(e -> e.getCode().contains(code));
   }
 }
-

@@ -4,9 +4,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.twinkle.system.domain.EmailSendRecord;
 import com.twinkle.system.domain.dto.EmailSendRecordQueryDTO;
 import com.twinkle.system.domain.vo.EmailSendRecordVO;
-import org.apache.ibatis.annotations.Param;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 描述: 邮件发送记录Mapper接口

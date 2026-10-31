@@ -24,4 +24,3 @@ public enum BizTagEnum {
     this.desc = desc;
   }
 }
-

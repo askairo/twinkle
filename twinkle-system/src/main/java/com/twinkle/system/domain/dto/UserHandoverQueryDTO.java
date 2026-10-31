@@ -48,4 +48,3 @@ public class UserHandoverQueryDTO {
   @Schema(description = "排序的方向(asc-顺序 desc-倒序 默认asc)")
   public String isAsc;
 }
-

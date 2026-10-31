@@ -1,20 +1,16 @@
 package com.twinkle.activiti.domain.vo;
 
-import java.time.LocalDateTime;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
-
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
-
 /**
  * 流程审批记录 VO
- * 
+ *
  * @author twinkle
  * @date 2026-10-26
  */
@@ -79,7 +75,4 @@ public class WorkflowApprovalRecordVO {
   @Schema(description = "草稿时间(非草稿页面的申请时间)")
   @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
   private LocalDateTime createTime;
-
-
 }
-

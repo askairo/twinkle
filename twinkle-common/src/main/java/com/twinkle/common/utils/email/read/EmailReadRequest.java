@@ -23,4 +23,3 @@ public class EmailReadRequest {
   /** 查询天数 */
   Integer days;
 }
-

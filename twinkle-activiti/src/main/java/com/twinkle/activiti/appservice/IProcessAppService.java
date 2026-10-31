@@ -21,6 +21,4 @@ public interface IProcessAppService {
   public void invalid(ApprovalInfo2DTO approvalInfo2DTO);
 
   public void handover(HandoverInfoDTO handoverInfoDTO);
-
 }
-

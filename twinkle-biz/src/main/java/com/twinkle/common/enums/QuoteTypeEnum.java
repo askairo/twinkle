@@ -62,4 +62,3 @@ public enum QuoteTypeEnum implements StatusEnum<String> {
     return type == null ? null : type.info;
   }
 }
-

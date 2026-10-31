@@ -16,18 +16,17 @@ public class EmailSendResult {
   private final String message;
   private final String messageId;
 
-  private EmailSendResult(boolean success, String message,String messageId) {
+  private EmailSendResult(boolean success, String message, String messageId) {
     this.success = success;
     this.message = message;
     this.messageId = messageId;
   }
 
   public static EmailSendResult success(String messageId) {
-    return new EmailSendResult(true, "邮件发送成功",messageId);
+    return new EmailSendResult(true, "邮件发送成功", messageId);
   }
 
   public static EmailSendResult failure(String reason) {
-    return new EmailSendResult(false, reason,null);
+    return new EmailSendResult(false, reason, null);
   }
 }
-

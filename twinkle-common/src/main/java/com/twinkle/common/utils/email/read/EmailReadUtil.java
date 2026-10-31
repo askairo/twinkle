@@ -1,20 +1,21 @@
 package com.twinkle.common.utils.email.read;
 
 import cn.hutool.core.util.StrUtil;
-import java.util.*;
-
 import jakarta.mail.*;
 import jakarta.mail.internet.MimeMultipart;
 import jakarta.mail.search.ComparisonTerm;
 import jakarta.mail.search.ReceivedDateTerm;
 import jakarta.mail.search.SearchTerm;
+import java.util.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
-@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "twinkle.mail.enabled", havingValue = "true")
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+    name = "twinkle.mail.enabled",
+    havingValue = "true")
 public class EmailReadUtil {
 
   @Value("${mail.store.protocol}")
@@ -264,4 +265,3 @@ public class EmailReadUtil {
     return result.toString();
   }
 }
-

@@ -1,7 +1,6 @@
 package com.twinkle.system.domain.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -64,6 +63,4 @@ public class EmailSendRecordDetailVO {
   /** 错误信息 */
   @Schema(description = "错误信息")
   private String errorMsg;
-
 }
-

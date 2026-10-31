@@ -12,12 +12,20 @@ import org.springframework.stereotype.Component;
 public class BizExampleFileReadPolicy implements BusinessFileReadPolicy {
   private final BizExampleAttachmentAppService attachments;
   private final BizExampleAppService bizExamples;
-  /** @param fileId 文件标识 @return 供应商关系是否授予当前用户读取 */
-  @Override public boolean canRead(String fileId) {
-    if(!SecurityUtils.hasPermi("bizExample:download"))return false;
-    for(var relation:attachments.references(fileId)) {
-      try{bizExamples.requireReadable(relation.getBizId());return true;}
-      catch(ServiceException denied){ /* Another linked business must be independently authorized. */ }
+
+  /**
+   * @param fileId 文件标识 @return 供应商关系是否授予当前用户读取
+   */
+  @Override
+  public boolean canRead(String fileId) {
+    if (!SecurityUtils.hasPermi("bizExample:download")) return false;
+    for (var relation : attachments.references(fileId)) {
+      try {
+        bizExamples.requireReadable(relation.getBizId());
+        return true;
+      } catch (ServiceException denied) {
+        /* Another linked business must be independently authorized. */
+      }
     }
     return false;
   }

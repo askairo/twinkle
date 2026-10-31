@@ -16,4 +16,3 @@ public class AsyncThreadPoolHolder {
     return executor.getThreadPoolExecutor();
   }
 }
-

@@ -52,4 +52,3 @@ public class ReportTask extends BaseEntity {
   /** 耗时 */
   private Long tc;
 }
-

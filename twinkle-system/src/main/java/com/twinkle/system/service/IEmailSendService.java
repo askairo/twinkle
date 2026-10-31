@@ -10,10 +10,10 @@ import com.twinkle.common.utils.email.send.EmailUtil;
 import com.twinkle.common.utils.file.TempFileHelper;
 import com.twinkle.system.domain.EmailSendRecord;
 import com.twinkle.system.domain.dto.EmailSendDTO;
+import jakarta.validation.constraints.NotNull;
 import java.io.File;
 import java.util.Collections;
 import java.util.List;
-import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,7 +27,9 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
-@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "twinkle.mail.enabled", havingValue = "true")
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+    name = "twinkle.mail.enabled",
+    havingValue = "true")
 public class IEmailSendService {
 
   @Autowired private EmailUtil emailUtil;
@@ -81,4 +83,3 @@ public class IEmailSendService {
     return emailSendRecord;
   }
 }
-

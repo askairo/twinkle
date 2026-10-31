@@ -51,6 +51,7 @@ public interface ICommonTagService extends IService<CommonTag> {
    * 根据业务ID获取标签
    *
    * <p>用于业务数据中某个字段的标签获取（例如订单明细中sku的标签，但是又不是基础数据，是属于当前订单明细的，主要关注bizId）
+   *
    * <p>key 为bizId + bizKey
    *
    * @param bizIds 业务ID
@@ -64,6 +65,7 @@ public interface ICommonTagService extends IService<CommonTag> {
    * 根据业务ID和标签获取标签
    *
    * <p>用于业务数据中某个字段的标签获取（例如订单明细中sku的标签，但是又不是基础数据，是属于当前订单明细的，主要关注bizId）
+   *
    * <p>key 为bizId + bizKey
    *
    * @param bizIds 业务ID
@@ -72,8 +74,8 @@ public interface ICommonTagService extends IService<CommonTag> {
    * @param tag 标签
    * @return tagMap
    */
-  Map<String, List<CommonTag>> getMapByBizAndTag(List<Long> bizIds, String bizModel, String bizColumn, String tag);
+  Map<String, List<CommonTag>> getMapByBizAndTag(
+      List<Long> bizIds, String bizModel, String bizColumn, String tag);
 
   int deleteByParam(List<Long> bizIds, String bizModel, String tag);
 }
-

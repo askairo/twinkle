@@ -12,12 +12,15 @@ import lombok.Setter;
 @Schema(title = "验证码响应")
 public class CaptchaResponse extends ApiResult<Void> {
   private static final long serialVersionUID = 1L;
+
   @JsonInclude(JsonInclude.Include.NON_NULL)
   @Schema(description = "是否启用验证码；失败时不返回")
   private Boolean captchaEnabled;
+
   @JsonInclude(JsonInclude.Include.NON_NULL)
   @Schema(description = "验证码标识；未启用时不返回")
   private String uuid;
+
   @JsonInclude(JsonInclude.Include.NON_NULL)
   @Schema(description = "验证码图片Base64；未启用时不返回")
   private String img;

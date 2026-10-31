@@ -1,7 +1,7 @@
 package com.twinkle.common.domain.DTO;
 
-import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -26,4 +26,3 @@ public class SkuImportDTO {
   @ExcelProperty(value = "商品SKU*")
   private String sku;
 }
-

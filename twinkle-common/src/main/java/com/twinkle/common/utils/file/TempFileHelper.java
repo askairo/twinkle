@@ -1,11 +1,10 @@
 package com.twinkle.common.utils.file;
 
 import cn.hutool.core.io.FileUtil;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.File;
 import java.util.UUID;
 import java.util.function.Consumer;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 描述: 临时文件帮助类
@@ -49,4 +48,3 @@ public class TempFileHelper {
     }
   }
 }
-

@@ -4,12 +4,12 @@ import com.twinkle.common.annotation.EnableOperateLog;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.SecurityUtils;
-import com.twinkle.memo.service.MemoService;
 import com.twinkle.memo.domain.Memo;
 import com.twinkle.memo.domain.assembler.MemoAssembler;
 import com.twinkle.memo.domain.dto.MemoDTO;
 import com.twinkle.memo.domain.dto.MemoQueryDTO;
 import com.twinkle.memo.domain.vo.MemoVO;
+import com.twinkle.memo.service.MemoService;
 import java.util.Date;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +24,7 @@ public class MemoAppService {
 
   /**
    * 分页列表；管理员可见全部，其他人仅本人归属。
+   *
    * @param query 筛选
    * @return VO 列表（保留 PageHelper total）
    */
@@ -70,7 +71,10 @@ public class MemoAppService {
    * @param id 主键
    * @param dto 表单
    */
-  @EnableOperateLog(operateType = BusinessType.UPDATE, serviceClass = MemoService.class, bizModel = "备忘")
+  @EnableOperateLog(
+      operateType = BusinessType.UPDATE,
+      serviceClass = MemoService.class,
+      bizModel = "备忘")
   @Transactional(rollbackFor = Exception.class)
   public void update(Long id, MemoDTO dto) {
     requirePermi("memo:edit");
@@ -88,7 +92,10 @@ public class MemoAppService {
   /**
    * @param id 主键
    */
-  @EnableOperateLog(operateType = BusinessType.DELETE, serviceClass = MemoService.class, bizModel = "备忘")
+  @EnableOperateLog(
+      operateType = BusinessType.DELETE,
+      serviceClass = MemoService.class,
+      bizModel = "备忘")
   @Transactional(rollbackFor = Exception.class)
   public void remove(Long id) {
     requirePermi("memo:remove");

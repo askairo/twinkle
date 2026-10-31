@@ -1,15 +1,15 @@
 package com.twinkle.system.domain.vo;
 
-import com.twinkle.common.annotation.DictKey;
-import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.twinkle.common.annotation.DictKey;
 import com.twinkle.common.utils.easyexcel.converter.DictConverter;
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 /**
  * 描述: 邮件发送记录 ExportVO
  *
@@ -79,6 +79,4 @@ public class EmailSendRecordExportVO {
   @ExcelProperty("错误信息")
   @Schema(description = "错误信息")
   private String errorMsg;
-
 }
-

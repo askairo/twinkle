@@ -52,4 +52,3 @@ public class UserHandoverDTO {
     return userHandover;
   }
 }
-

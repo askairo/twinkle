@@ -14,8 +14,10 @@ import lombok.Setter;
 @Schema(title = "用户角色授权响应")
 public class UserRoleResponse extends ApiResult<Void> {
   private static final long serialVersionUID = 1L;
+
   @Schema(description = "授权目标用户")
   private SysUser user;
+
   @Schema(description = "沿用既有可选范围的角色集合")
   private List<SysRole> roles;
 }

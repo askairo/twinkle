@@ -8,8 +8,13 @@ import java.util.List;
 public final class WorkItemFactAssembler {
   /** No instances. */
   private WorkItemFactAssembler() {}
-  /** @param rows grouped active facts @return public minimal facts */
+
+  /**
+   * @param rows grouped active facts @return public minimal facts
+   */
   public static List<WorkItemFactVO> views(List<WorkItemFact> rows) {
-    return rows.stream().map(row -> new WorkItemFactVO(row.getBizModel(),row.getBizId(),row.getTaskKind())).toList();
+    return rows.stream()
+        .map(row -> new WorkItemFactVO(row.getBizModel(), row.getBizId(), row.getTaskKind()))
+        .toList();
   }
 }

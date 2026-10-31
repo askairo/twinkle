@@ -8,8 +8,8 @@ import java.lang.annotation.Target;
 /**
  * EasyExcel 读写转换表达式，例如 {@code 0=正常,1=停用}。
  *
- * <p>配合 {@link com.twinkle.common.utils.easyexcel.converter.ReadConverterExpConverter} /
- * {@link com.twinkle.common.utils.easyexcel.converter.IntegerReadConverterExpConverter} 使用。
+ * <p>配合 {@link com.twinkle.common.utils.easyexcel.converter.ReadConverterExpConverter} / {@link
+ * com.twinkle.common.utils.easyexcel.converter.IntegerReadConverterExpConverter} 使用。
  */
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)

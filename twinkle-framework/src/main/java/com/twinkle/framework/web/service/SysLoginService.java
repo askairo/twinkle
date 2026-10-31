@@ -19,15 +19,15 @@ import com.twinkle.common.utils.DateUtils;
 import com.twinkle.common.utils.MessageUtils;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.common.utils.StringUtils;
-import com.twinkle.common.utils.ip.IpUtils;
 import com.twinkle.common.utils.concurrent.DelayedAsyncExecutor;
-import com.twinkle.system.async.AsyncFactory;
+import com.twinkle.common.utils.ip.IpUtils;
 import com.twinkle.framework.security.context.AuthenticationContextHolder;
+import com.twinkle.system.async.AsyncFactory;
 import com.twinkle.system.service.ISysConfigService;
 import com.twinkle.system.service.ISysUserService;
+import jakarta.annotation.Resource;
 import java.util.Date;
 import java.util.List;
-import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -223,4 +223,3 @@ public class SysLoginService {
     return list.stream().anyMatch(item -> SecurityUtils.matchesPassword(newPassword, item));
   }
 }
-

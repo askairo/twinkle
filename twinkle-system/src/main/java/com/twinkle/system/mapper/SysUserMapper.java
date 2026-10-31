@@ -194,5 +194,3 @@ public interface SysUserMapper {
    */
   public List<SysUser> selectUsersByUserNamesForPicker(@Param("userNames") List<String> userNames);
 }
-
-

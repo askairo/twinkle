@@ -11,7 +11,6 @@ public class AsyncResultWrapper<T> {
   private final String source;
   private final Throwable ex;
 
-
   public static <T> AsyncResultWrapper<T> success(T data, String source) {
     return new AsyncResultWrapper<T>(true, data, source, null);
   }
@@ -20,5 +19,3 @@ public class AsyncResultWrapper<T> {
     return new AsyncResultWrapper<T>(false, null, source, ex);
   }
 }
-
-

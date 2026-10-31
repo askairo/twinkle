@@ -18,8 +18,7 @@ import org.springframework.security.concurrent.DelegatingSecurityContextExecutor
 /**
  * 上下文透传异步执行器。
  *
- * <p>用途：统一承接即时异步执行能力，包括单任务提交、批量任务执行、批量并行聚合；并自动透传
- * SecurityContext、RequestAttributes、TTL 变量。
+ * <p>用途：统一承接即时异步执行能力，包括单任务提交、批量任务执行、批量并行聚合；并自动透传 SecurityContext、RequestAttributes、TTL 变量。
  *
  * <p>与其他异步工具区别：
  *
@@ -45,8 +44,7 @@ public class ContextAwareAsyncExecutor {
   /**
    * 获取统一的上下文透传线程池。
    *
-   * <p>该执行器会自动透传 RequestContext、SecurityContext 与 TTL 变量，适合作为
-   * CompletableFuture 的自定义 executor。
+   * <p>该执行器会自动透传 RequestContext、SecurityContext 与 TTL 变量，适合作为 CompletableFuture 的自定义 executor。
    *
    * @return 上下文透传执行器
    */
@@ -198,4 +196,3 @@ public class ContextAwareAsyncExecutor {
     };
   }
 }
-

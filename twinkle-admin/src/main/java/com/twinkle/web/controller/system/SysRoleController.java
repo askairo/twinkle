@@ -1,18 +1,33 @@
 package com.twinkle.web.controller.system;
 
-
-
-import java.io.IOException;
+import com.twinkle.common.annotation.Log;
+import com.twinkle.common.core.controller.BaseController;
+import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.domain.entity.SysDept;
+import com.twinkle.common.core.domain.entity.SysRole;
+import com.twinkle.common.core.domain.entity.SysUser;
+import com.twinkle.common.core.domain.model.LoginUser;
+import com.twinkle.common.core.page.PageResult;
+import com.twinkle.common.enums.BusinessType;
+import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
-import java.util.List;
+import com.twinkle.framework.web.service.SysPermissionService;
+import com.twinkle.framework.web.service.TokenService;
+import com.twinkle.system.domain.SysUserRole;
+import com.twinkle.system.domain.dto.SysRoleColumnDTO;
+import com.twinkle.system.service.ISysDeptService;
+import com.twinkle.system.service.ISysRoleColumnService;
+import com.twinkle.system.service.ISysRoleService;
+import com.twinkle.system.service.ISysUserService;
+import com.twinkle.web.domain.assembler.SystemResponseAssembler;
+import com.twinkle.web.domain.vo.RoleDeptResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-
-import com.twinkle.common.core.domain.ApiResult;
-import com.twinkle.system.domain.dto.SysRoleColumnDTO;
-import com.twinkle.system.service.ISysRoleColumnService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;import org.springframework.beans.factory.annotation.Autowired;
+import java.io.IOException;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,272 +38,238 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.twinkle.common.annotation.Log;
-import com.twinkle.common.core.controller.BaseController;
-import com.twinkle.web.domain.assembler.SystemResponseAssembler;
-import com.twinkle.web.domain.vo.RoleDeptResponse;
-import com.twinkle.common.core.domain.entity.SysDept;
-import com.twinkle.common.core.domain.entity.SysRole;
-import com.twinkle.common.core.domain.entity.SysUser;
-import com.twinkle.common.core.domain.model.LoginUser;
-import com.twinkle.common.core.page.PageResult;
-import com.twinkle.common.enums.BusinessType;
-import com.twinkle.common.utils.StringUtils;
-import com.twinkle.framework.web.service.SysPermissionService;
-import com.twinkle.framework.web.service.TokenService;
-import com.twinkle.system.domain.SysUserRole;
-import com.twinkle.system.service.ISysDeptService;
-import com.twinkle.system.service.ISysRoleService;
-import com.twinkle.system.service.ISysUserService;
 
 /**
  * 角色信息
- * 
+ *
  * @author twinkle
  */
-@Tag(name ="角色")
+@Tag(name = "角色")
 @RestController
 @RequestMapping("/system/role")
-public class SysRoleController extends BaseController
-{
-    @Autowired
-    private ISysRoleService roleService;
+public class SysRoleController extends BaseController {
+  @Autowired private ISysRoleService roleService;
 
-    @Autowired
-    private TokenService tokenService;
+  @Autowired private TokenService tokenService;
 
-    @Autowired
-    private SysPermissionService permissionService;
+  @Autowired private SysPermissionService permissionService;
 
-    @Autowired
-    private ISysUserService userService;
+  @Autowired private ISysUserService userService;
 
-    @Autowired
-    private ISysDeptService deptService;
-    @Autowired private ISysRoleColumnService roleColumnService;
+  @Autowired private ISysDeptService deptService;
+  @Autowired private ISysRoleColumnService roleColumnService;
 
-    @PreAuthorize("@ss.hasPermi('system:role:list')")
-    /** @param role 查询条件 @return 角色行数组与原分页元数据 */
-    @GetMapping("/list")
-    public PageResult<List<SysRole>> list(SysRole role)
-    {
-        startPage();
-        List<SysRole> list = roleService.selectRoleList(role);
-        return getDataTable(list);
+  @PreAuthorize("@ss.hasPermi('system:role:list')")
+  /**
+   * @param role 查询条件 @return 角色行数组与原分页元数据
+   */
+  @GetMapping("/list")
+  public PageResult<List<SysRole>> list(SysRole role) {
+    startPage();
+    List<SysRole> list = roleService.selectRoleList(role);
+    return getDataTable(list);
+  }
+
+  @Log(title = "角色管理", businessType = BusinessType.EXPORT)
+  @PreAuthorize("@ss.hasPermi('system:role:export')")
+  @PostMapping("/export")
+  public void export(HttpServletResponse response, SysRole role) throws IOException {
+    List<SysRole> list = roleService.selectRoleList(role);
+    EasyExcelUtil.export(response, "角色数据", list, SysRole.class);
+  }
+
+  /**
+   * 根据角色编号获取详细信息。
+   *
+   * @param roleId 角色ID @return 可见角色详情
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:query')")
+  @GetMapping(value = "/{roleId}")
+  public ApiResult<SysRole> getInfo(@PathVariable Long roleId) {
+    roleService.checkRoleDataScope(roleId);
+    return ApiResult.success(roleService.selectRoleById(roleId));
+  }
+
+  /**
+   * 新增角色。
+   *
+   * @param role 待新增角色 @return 操作结果
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:add')")
+  @Log(title = "角色管理", businessType = BusinessType.INSERT)
+  @PostMapping
+  public ApiResult<Void> add(@Validated @RequestBody SysRole role) {
+    if (!roleService.checkRoleNameUnique(role)) {
+      return ApiResult.error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
+    } else if (!roleService.checkRoleKeyUnique(role)) {
+      return ApiResult.error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
     }
+    role.setCreateBy(getUsername());
+    return ApiResult.fromRows(roleService.insertRole(role));
+  }
 
-    @Log(title = "角色管理", businessType = BusinessType.EXPORT)
-    @PreAuthorize("@ss.hasPermi('system:role:export')")
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, SysRole role) throws IOException
-    {
-        List<SysRole> list = roleService.selectRoleList(role);
-        EasyExcelUtil.export(response, "角色数据", list, SysRole.class);
+  /**
+   * 修改保存角色。
+   *
+   * @param role 待更新角色 @return 更新结果
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:edit')")
+  @Log(title = "角色管理", businessType = BusinessType.UPDATE)
+  @PutMapping
+  public ApiResult<Void> edit(@Validated @RequestBody SysRole role) {
+    roleService.checkRoleAllowed(role);
+    roleService.checkRoleDataScope(role.getRoleId());
+    if (!roleService.checkRoleNameUnique(role)) {
+      return ApiResult.error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
+    } else if (!roleService.checkRoleKeyUnique(role)) {
+      return ApiResult.error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
     }
+    role.setUpdateBy(getUsername());
 
-    /**
-     * 根据角色编号获取详细信息。
-     * @param roleId 角色ID @return 可见角色详情
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:query')")
-    @GetMapping(value = "/{roleId}")
-    public ApiResult<SysRole> getInfo(@PathVariable Long roleId)
-    {
-        roleService.checkRoleDataScope(roleId);
-        return ApiResult.success(roleService.selectRoleById(roleId));
+    if (roleService.updateRole(role) > 0) {
+      // 更新缓存用户权限
+      LoginUser loginUser = getLoginUser();
+      if (StringUtils.isNotNull(loginUser.getUser()) && !loginUser.getUser().isAdmin()) {
+        loginUser.setPermissions(permissionService.getMenuPermission(loginUser.getUser()));
+        loginUser.setUser(userService.selectUserByUserName(loginUser.getUser().getUserName()));
+        tokenService.setLoginUser(loginUser);
+      }
+      return ApiResult.success();
     }
+    return ApiResult.error("修改角色'" + role.getRoleName() + "'失败，请联系管理员");
+  }
 
-    /**
-     * 新增角色。
-     * @param role 待新增角色 @return 操作结果
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:add')")
-    @Log(title = "角色管理", businessType = BusinessType.INSERT)
-    @PostMapping
-    public ApiResult<Void> add(@Validated @RequestBody SysRole role)
-    {
-        if (!roleService.checkRoleNameUnique(role))
-        {
-            return ApiResult.error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
-        }
-        else if (!roleService.checkRoleKeyUnique(role))
-        {
-            return ApiResult.error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
-        }
-        role.setCreateBy(getUsername());
-        return ApiResult.fromRows(roleService.insertRole(role));
+  /**
+   * 修改保存数据权限。
+   *
+   * @param role 角色与数据范围 @return 更新结果
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:edit')")
+  @Log(title = "角色管理", businessType = BusinessType.UPDATE)
+  @PutMapping("/dataScope")
+  public ApiResult<Void> dataScope(@RequestBody SysRole role) {
+    roleService.checkRoleAllowed(role);
+    roleService.checkRoleDataScope(role.getRoleId());
+    return ApiResult.fromRows(roleService.authDataScope(role));
+  }
 
-    }
+  /**
+   * 状态修改。
+   *
+   * @param role 目标角色和状态 @return 更新结果
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:edit')")
+  @Log(title = "角色管理", businessType = BusinessType.UPDATE)
+  @PutMapping("/changeStatus")
+  public ApiResult<Void> changeStatus(@RequestBody SysRole role) {
+    roleService.checkRoleAllowed(role);
+    roleService.checkRoleDataScope(role.getRoleId());
+    role.setUpdateBy(getUsername());
+    return ApiResult.fromRows(roleService.updateRoleStatus(role));
+  }
 
-    /**
-     * 修改保存角色。
-     * @param role 待更新角色 @return 更新结果
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:edit')")
-    @Log(title = "角色管理", businessType = BusinessType.UPDATE)
-    @PutMapping
-    public ApiResult<Void> edit(@Validated @RequestBody SysRole role)
-    {
-        roleService.checkRoleAllowed(role);
-        roleService.checkRoleDataScope(role.getRoleId());
-        if (!roleService.checkRoleNameUnique(role))
-        {
-            return ApiResult.error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
-        }
-        else if (!roleService.checkRoleKeyUnique(role))
-        {
-            return ApiResult.error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
-        }
-        role.setUpdateBy(getUsername());
-        
-        if (roleService.updateRole(role) > 0)
-        {
-            // 更新缓存用户权限
-            LoginUser loginUser = getLoginUser();
-            if (StringUtils.isNotNull(loginUser.getUser()) && !loginUser.getUser().isAdmin())
-            {
-                loginUser.setPermissions(permissionService.getMenuPermission(loginUser.getUser()));
-                loginUser.setUser(userService.selectUserByUserName(loginUser.getUser().getUserName()));
-                tokenService.setLoginUser(loginUser);
-            }
-            return ApiResult.success();
-        }
-        return ApiResult.error("修改角色'" + role.getRoleName() + "'失败，请联系管理员");
-    }
+  /**
+   * 删除角色。
+   *
+   * @param roleIds 角色ID集合 @return 删除结果
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:remove')")
+  @Log(title = "角色管理", businessType = BusinessType.DELETE)
+  @DeleteMapping("/{roleIds}")
+  public ApiResult<Void> remove(@PathVariable Long[] roleIds) {
+    return ApiResult.fromRows(roleService.deleteRoleByIds(roleIds));
+  }
 
-    /**
-     * 修改保存数据权限。
-     * @param role 角色与数据范围 @return 更新结果
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:edit')")
-    @Log(title = "角色管理", businessType = BusinessType.UPDATE)
-    @PutMapping("/dataScope")
-    public ApiResult<Void> dataScope(@RequestBody SysRole role)
-    {
-        roleService.checkRoleAllowed(role);
-        roleService.checkRoleDataScope(role.getRoleId());
-        return ApiResult.fromRows(roleService.authDataScope(role));
-    }
+  /**
+   * 获取角色选择框列表。
+   *
+   * @return 现有可选角色
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:query')")
+  @GetMapping("/optionselect")
+  public ApiResult<List<SysRole>> optionselect() {
+    return ApiResult.success(roleService.selectRoleAll());
+  }
 
-    /**
-     * 状态修改。
-     * @param role 目标角色和状态 @return 更新结果
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:edit')")
-    @Log(title = "角色管理", businessType = BusinessType.UPDATE)
-    @PutMapping("/changeStatus")
-    public ApiResult<Void> changeStatus(@RequestBody SysRole role)
-    {
-        roleService.checkRoleAllowed(role);
-        roleService.checkRoleDataScope(role.getRoleId());
-        role.setUpdateBy(getUsername());
-        return ApiResult.fromRows(roleService.updateRoleStatus(role));
-    }
+  /**
+   * 查询已分配用户角色列表。
+   *
+   * @param user 查询条件 @return 用户行数组与原分页元数据
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:list')")
+  @GetMapping("/authUser/allocatedList")
+  public PageResult<List<SysUser>> allocatedList(SysUser user) {
+    startPage();
+    List<SysUser> list = userService.selectAllocatedList(user);
+    return getDataTable(list);
+  }
 
-    /**
-     * 删除角色。
-     * @param roleIds 角色ID集合 @return 删除结果
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:remove')")
-    @Log(title = "角色管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{roleIds}")
-    public ApiResult<Void> remove(@PathVariable Long[] roleIds)
-    {
-        return ApiResult.fromRows(roleService.deleteRoleByIds(roleIds));
-    }
+  /**
+   * 查询未分配用户角色列表。
+   *
+   * @param user 查询条件 @return 用户行数组与原分页元数据
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:list')")
+  @GetMapping("/authUser/unallocatedList")
+  public PageResult<List<SysUser>> unallocatedList(SysUser user) {
+    startPage();
+    List<SysUser> list = userService.selectUnallocatedList(user);
+    return getDataTable(list);
+  }
 
-    /**
-     * 获取角色选择框列表。
-     * @return 现有可选角色
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:query')")
-    @GetMapping("/optionselect")
-    public ApiResult<List<SysRole>> optionselect()
-    {
-        return ApiResult.success(roleService.selectRoleAll());
-    }
+  /**
+   * 取消授权用户。
+   *
+   * @param userRole 用户角色关联 @return 取消结果
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:edit')")
+  @Log(title = "角色管理", businessType = BusinessType.GRANT)
+  @PutMapping("/authUser/cancel")
+  public ApiResult<Void> cancelAuthUser(@RequestBody SysUserRole userRole) {
+    return ApiResult.fromRows(roleService.deleteAuthUser(userRole));
+  }
 
-    /**
-     * 查询已分配用户角色列表。
-     * @param user 查询条件 @return 用户行数组与原分页元数据
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:list')")
-    @GetMapping("/authUser/allocatedList")
-    public PageResult<List<SysUser>> allocatedList(SysUser user)
-    {
-        startPage();
-        List<SysUser> list = userService.selectAllocatedList(user);
-        return getDataTable(list);
-    }
+  /**
+   * 批量取消授权用户。
+   *
+   * @param roleId 角色ID @param userIds 用户ID集合 @return 取消结果
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:edit')")
+  @Log(title = "角色管理", businessType = BusinessType.GRANT)
+  @PutMapping("/authUser/cancelAll")
+  public ApiResult<Void> cancelAuthUserAll(Long roleId, Long[] userIds) {
+    return ApiResult.fromRows(roleService.deleteAuthUsers(roleId, userIds));
+  }
 
-    /**
-     * 查询未分配用户角色列表。
-     * @param user 查询条件 @return 用户行数组与原分页元数据
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:list')")
-    @GetMapping("/authUser/unallocatedList")
-    public PageResult<List<SysUser>> unallocatedList(SysUser user)
-    {
-        startPage();
-        List<SysUser> list = userService.selectUnallocatedList(user);
-        return getDataTable(list);
-    }
+  /**
+   * 批量选择用户授权。
+   *
+   * @param roleId 角色ID @param userIds 用户ID集合 @return 授权结果
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:edit')")
+  @Log(title = "角色管理", businessType = BusinessType.GRANT)
+  @PutMapping("/authUser/selectAll")
+  public ApiResult<Void> selectAuthUserAll(Long roleId, Long[] userIds) {
+    roleService.checkRoleDataScope(roleId);
+    return ApiResult.fromRows(roleService.insertAuthUsers(roleId, userIds));
+  }
 
-    /**
-     * 取消授权用户。
-     * @param userRole 用户角色关联 @return 取消结果
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:edit')")
-    @Log(title = "角色管理", businessType = BusinessType.GRANT)
-    @PutMapping("/authUser/cancel")
-    public ApiResult<Void> cancelAuthUser(@RequestBody SysUserRole userRole)
-    {
-        return ApiResult.fromRows(roleService.deleteAuthUser(userRole));
-    }
-
-    /**
-     * 批量取消授权用户。
-     * @param roleId 角色ID @param userIds 用户ID集合 @return 取消结果
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:edit')")
-    @Log(title = "角色管理", businessType = BusinessType.GRANT)
-    @PutMapping("/authUser/cancelAll")
-    public ApiResult<Void> cancelAuthUserAll(Long roleId, Long[] userIds)
-    {
-        return ApiResult.fromRows(roleService.deleteAuthUsers(roleId, userIds));
-    }
-
-    /**
-     * 批量选择用户授权。
-     * @param roleId 角色ID @param userIds 用户ID集合 @return 授权结果
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:edit')")
-    @Log(title = "角色管理", businessType = BusinessType.GRANT)
-    @PutMapping("/authUser/selectAll")
-    public ApiResult<Void> selectAuthUserAll(Long roleId, Long[] userIds)
-    {
-        roleService.checkRoleDataScope(roleId);
-        return ApiResult.fromRows(roleService.insertAuthUsers(roleId, userIds));
-    }
-
-    /**
-     * 获取对应角色部门树列表。
-     * @param roleId 角色ID @return 现有已选部门与部门树
-     */
-    @PreAuthorize("@ss.hasPermi('system:role:query')")
-    @GetMapping(value = "/deptTree/{roleId}")
-    public RoleDeptResponse deptTree(@PathVariable("roleId") Long roleId)
-    {
-        return SystemResponseAssembler.roleDepartments(deptService.selectDeptListByRoleId(roleId),
-            deptService.selectDeptTreeList(new SysDept()));
-    }
-
+  /**
+   * 获取对应角色部门树列表。
+   *
+   * @param roleId 角色ID @return 现有已选部门与部门树
+   */
+  @PreAuthorize("@ss.hasPermi('system:role:query')")
+  @GetMapping(value = "/deptTree/{roleId}")
+  public RoleDeptResponse deptTree(@PathVariable("roleId") Long roleId) {
+    return SystemResponseAssembler.roleDepartments(
+        deptService.selectDeptListByRoleId(roleId), deptService.selectDeptTreeList(new SysDept()));
+  }
 
   @Operation(summary = "字段权限")
-    @Log(title = "角色管理", businessType = BusinessType.OTHER)
-    @PostMapping(value = "/column")
-    public ApiResult<Integer> updateRoleColumn(@Valid @RequestBody SysRoleColumnDTO roleColumn) {
-        return ApiResult.success(roleColumnService.updateRoleColumn(roleColumn));
-    }
+  @Log(title = "角色管理", businessType = BusinessType.OTHER)
+  @PostMapping(value = "/column")
+  public ApiResult<Integer> updateRoleColumn(@Valid @RequestBody SysRoleColumnDTO roleColumn) {
+    return ApiResult.success(roleColumnService.updateRoleColumn(roleColumn));
+  }
 }
-

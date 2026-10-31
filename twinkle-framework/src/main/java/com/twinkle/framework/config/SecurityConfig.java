@@ -1,16 +1,19 @@
 package com.twinkle.framework.config;
 
+import com.twinkle.common.constant.Constants;
 import com.twinkle.framework.security.filter.JwtAuthenticationTokenFilter;
 import com.twinkle.framework.security.handle.AuthenticationEntryPointImpl;
 import com.twinkle.framework.security.handle.LogoutSuccessHandlerImpl;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Bean;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.authorization.AuthorizationDecision;
-import org.springframework.security.authorization.AuthorizationManagers;
-import org.springframework.security.authorization.AuthenticatedAuthorizationManager;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authorization.AuthenticatedAuthorizationManager;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManagers;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -19,9 +22,6 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import jakarta.servlet.DispatcherType;
-import com.twinkle.common.constant.Constants;
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.web.filter.CorsFilter;
@@ -36,10 +36,13 @@ public class SecurityConfig {
   private final LogoutSuccessHandlerImpl logoutSuccessHandler;
   private final JwtAuthenticationTokenFilter authenticationTokenFilter;
   private final CorsFilter corsFilter;
-  @Value("${spring.ai.mcp.server.enabled:false}") private boolean mcpEnabled;
+
+  @Value("${spring.ai.mcp.server.enabled:false}")
+  private boolean mcpEnabled;
 
   /**
    * 配置最小公开入口，其他 API 由 JWT 和方法权限保护。
+   *
    * @param http Spring Security 配置
    * @return 过滤器链
    * @throws Exception 配置失败
@@ -47,20 +50,42 @@ public class SecurityConfig {
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http.csrf(AbstractHttpConfigurer::disable)
-        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(authorize -> authorize
-            // Only continuations of this same server-authenticated MCP request may finish an SSE response.
-            .requestMatchers(SecurityConfig::isAuthenticatedMcpContinuation).permitAll()
-            .requestMatchers("/mcp").access(AuthorizationManagers.allOf(
-                (authentication, context) -> new AuthorizationDecision(mcpEnabled),
-                AuthenticatedAuthorizationManager.authenticated()))
-            .requestMatchers("/login", "/captchaImage", "/register", "/actuator/health", "/error",
-                "/swagger-ui.html", "/swagger-ui/**", "/doc.html", "/webjars/**", "/v3/api-docs/**").permitAll()
-            .anyRequest().authenticated())
-        .exceptionHandling(config -> config.authenticationEntryPoint((request, response, failure) -> {
-          if ((request.getContextPath() + "/mcp").equals(request.getRequestURI())) response.sendError(401);
-          else unauthorizedHandler.commence(request, response, failure);
-        }))
+        .sessionManagement(
+            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(
+            authorize ->
+                authorize
+                    // Only continuations of this same server-authenticated MCP request may finish
+                    // an SSE response.
+                    .requestMatchers(SecurityConfig::isAuthenticatedMcpContinuation)
+                    .permitAll()
+                    .requestMatchers("/mcp")
+                    .access(
+                        AuthorizationManagers.allOf(
+                            (authentication, context) -> new AuthorizationDecision(mcpEnabled),
+                            AuthenticatedAuthorizationManager.authenticated()))
+                    .requestMatchers(
+                        "/login",
+                        "/captchaImage",
+                        "/register",
+                        "/actuator/health",
+                        "/error",
+                        "/swagger-ui.html",
+                        "/swagger-ui/**",
+                        "/doc.html",
+                        "/webjars/**",
+                        "/v3/api-docs/**")
+                    .permitAll()
+                    .anyRequest()
+                    .authenticated())
+        .exceptionHandling(
+            config ->
+                config.authenticationEntryPoint(
+                    (request, response, failure) -> {
+                      if ((request.getContextPath() + "/mcp").equals(request.getRequestURI()))
+                        response.sendError(401);
+                      else unauthorizedHandler.commence(request, response, failure);
+                    }))
         .logout(config -> config.logoutUrl("/logout").logoutSuccessHandler(logoutSuccessHandler));
     http.addFilterBefore(authenticationTokenFilter, UsernamePasswordAuthenticationFilter.class);
     http.addFilterBefore(corsFilter, JwtAuthenticationTokenFilter.class);
@@ -74,25 +99,31 @@ public class SecurityConfig {
    */
   public static boolean isAuthenticatedMcpContinuation(HttpServletRequest request) {
     return (request.getContextPath() + "/mcp").equals(request.getRequestURI())
-        && (request.getDispatcherType() == DispatcherType.ASYNC || request.getDispatcherType() == DispatcherType.ERROR)
+        && (request.getDispatcherType() == DispatcherType.ASYNC
+            || request.getDispatcherType() == DispatcherType.ERROR)
         && Boolean.TRUE.equals(request.getAttribute(Constants.MCP_AUTHENTICATED_REQUEST));
   }
 
   /**
    * 提供平台密码散列。
+   *
    * @return BCrypt 编码器
    */
   @Bean
-  public BCryptPasswordEncoder bCryptPasswordEncoder() { return new BCryptPasswordEncoder(); }
+  public BCryptPasswordEncoder bCryptPasswordEncoder() {
+    return new BCryptPasswordEncoder();
+  }
 
   /**
    * 获取账号认证管理器。
+   *
    * @param configuration Spring 认证配置
    * @return 认证管理器
    * @throws Exception 初始化失败
    */
   @Bean
-  public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+  public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration)
+      throws Exception {
     return configuration.getAuthenticationManager();
   }
 }

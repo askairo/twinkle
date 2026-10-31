@@ -16,7 +16,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/** P-workflow-role-dict: blank/missing role dict must fail; unique non-blank active account passes. */
+/**
+ * P-workflow-role-dict: blank/missing role dict must fail; unique non-blank active account passes.
+ */
 @ExtendWith(MockitoExtension.class)
 class WorkflowRoleAppServiceTest {
   @Mock DictionaryReferenceAppService dictionaries;
@@ -33,7 +35,8 @@ class WorkflowRoleAppServiceTest {
   @Test
   void blankDictValueFailsWithConfigHint() {
     when(dictionaries.entries("workflow_role"))
-        .thenReturn(List.of(row("bizExample_review_role", ""), row("bizExample_approve_role", "admin")));
+        .thenReturn(
+            List.of(row("bizExample_review_role", ""), row("bizExample_approve_role", "admin")));
     ServiceException ex =
         assertThrows(ServiceException.class, () -> roles.requireRoles("bizExample_review_role"));
     assertTrue(ex.getMessage().contains("bizExample_review_role"));
@@ -45,12 +48,12 @@ class WorkflowRoleAppServiceTest {
     when(dictionaries.entries("workflow_role"))
         .thenReturn(
             List.of(
-                row("bizExample_review_role", "admin"),
-                row("bizExample_approve_role", "admin")));
+                row("bizExample_review_role", "admin"), row("bizExample_approve_role", "admin")));
     SysUser admin = new SysUser();
     admin.setUserName("admin");
     when(users.requireActive("admin")).thenReturn(admin);
-    Map<String, Object> vars = roles.requireRoles("bizExample_review_role", "bizExample_approve_role");
+    Map<String, Object> vars =
+        roles.requireRoles("bizExample_review_role", "bizExample_approve_role");
     assertEquals("admin", vars.get("bizExample_review_role"));
     assertEquals("admin", vars.get("bizExample_approve_role"));
     verify(users, times(2)).requireActive("admin");

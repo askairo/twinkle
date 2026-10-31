@@ -31,4 +31,3 @@ public enum CompleteStatus {
     return null;
   }
 }
-

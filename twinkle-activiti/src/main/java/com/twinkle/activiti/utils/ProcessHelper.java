@@ -38,7 +38,11 @@ public class ProcessHelper {
   }
 
   public static List<Task> getCurrentTasksByProcessInstanceId(String processInstanceId) {
-    return ProcessHelper.getTaskService().createTaskQuery().processInstanceId(processInstanceId).active().list();
+    return ProcessHelper.getTaskService()
+        .createTaskQuery()
+        .processInstanceId(processInstanceId)
+        .active()
+        .list();
   }
 
   /**
@@ -78,7 +82,8 @@ public class ProcessHelper {
     return userTasks;
   }
 
-  public static List<UserTask> getUserTasksByProcessInstanceIdAfterTaskSn(String processInstanceId, Integer taskSn) {
+  public static List<UserTask> getUserTasksByProcessInstanceIdAfterTaskSn(
+      String processInstanceId, Integer taskSn) {
     // 获取流程引擎
     ProcessEngine engine = ProcessEngines.getDefaultProcessEngine();
     // 获取RepositoryService
@@ -96,7 +101,8 @@ public class ProcessHelper {
     // 遍历流程中的节点
     for (FlowElement flowElement : process.getFlowElements()) {
       if (flowElement instanceof UserTask userTask) {
-        int tempSn = ProcessHelper.getTaskSn(userTask.getExtensionElements(), userTask.getFormKey());
+        int tempSn =
+            ProcessHelper.getTaskSn(userTask.getExtensionElements(), userTask.getFormKey());
         if (tempSn >= taskSn) {
           userTasks.add(userTask);
         }
@@ -135,7 +141,8 @@ public class ProcessHelper {
     return "";
   }
 
-  private static String getExtensionElementsProperty(List<ExtensionElement> elements, String propertyName) {
+  private static String getExtensionElementsProperty(
+      List<ExtensionElement> elements, String propertyName) {
     ExtensionElement element = elements.get(0);
     Map<String, List<ExtensionElement>> childElements = element.getChildElements();
     for (List<ExtensionElement> f1ElementList : childElements.values()) {
@@ -168,9 +175,11 @@ public class ProcessHelper {
     return 0;
   }
 
-  public static int getTaskSn(String processDefinitionId, String taskDefinitionKey, String formKey) {
+  public static int getTaskSn(
+      String processDefinitionId, String taskDefinitionKey, String formKey) {
     String sn =
-        getExtensionElementsProperty(processDefinitionId, taskDefinitionKey, ProcessConstants.TASK_SN_PROPERTY_NAME);
+        getExtensionElementsProperty(
+            processDefinitionId, taskDefinitionKey, ProcessConstants.TASK_SN_PROPERTY_NAME);
     if (StringUtils.isBlank(sn)) sn = formKey;
     try {
       return Integer.parseInt(sn);
@@ -206,7 +215,11 @@ public class ProcessHelper {
       return null;
     }
     // 获取当前任务，注意对null的处理
-    List<Task> tasks = ProcessHelper.getTaskService().createTaskQuery().processInstanceId(processInstanceId).list();
+    List<Task> tasks =
+        ProcessHelper.getTaskService()
+            .createTaskQuery()
+            .processInstanceId(processInstanceId)
+            .list();
     Task currentTask = tasks.get(0);
     if (currentTask == null) {
       return null; // 如果没有当前任务，则认为无法找到历史任务
@@ -231,14 +244,20 @@ public class ProcessHelper {
     historyTaskList.sort(Comparator.comparing(HistoricTaskInstance::getEndTime).reversed());
     int currentSn =
         ProcessHelper.getTaskSn(
-            currentTask.getProcessDefinitionId(), currentTask.getTaskDefinitionKey(), currentTask.getFormKey());
+            currentTask.getProcessDefinitionId(),
+            currentTask.getTaskDefinitionKey(),
+            currentTask.getFormKey());
 
     return historyTaskList.stream()
         .filter(item -> item.getAssignee() != null)
         .map(
             item ->
                 new AbstractMap.SimpleEntry<>(
-                    item, getTaskSn(item.getProcessDefinitionId(), item.getTaskDefinitionKey(), item.getFormKey())))
+                    item,
+                    getTaskSn(
+                        item.getProcessDefinitionId(),
+                        item.getTaskDefinitionKey(),
+                        item.getFormKey())))
         .filter(entry -> entry.getValue() < currentSn)
         .map(entry -> entry.getKey().getTaskDefinitionKey())
         .findFirst()
@@ -251,7 +270,8 @@ public class ProcessHelper {
    * @param processInstanceId 流程实例ID
    * @return 流程变量
    */
-  public static Map<String, HistoricVariableInstance> getProcessVariables(String processInstanceId) {
+  public static Map<String, HistoricVariableInstance> getProcessVariables(
+      String processInstanceId) {
     HistoricProcessInstance historicProcessInstance =
         ProcessHelper.getHistoryService()
             .createHistoricProcessInstanceQuery()
@@ -350,9 +370,9 @@ public class ProcessHelper {
                     if ("json".equals(type)) {
                       return JSONUtil.parseArray(value).toList(String.class);
                     } else {
-                      if(value.contains(",")){
+                      if (value.contains(",")) {
                         return Arrays.asList(value.split(","));
-                      }else{
+                      } else {
                         return Collections.singletonList(value);
                       }
                     }
@@ -378,4 +398,3 @@ public class ProcessHelper {
     }
   }
 }
-

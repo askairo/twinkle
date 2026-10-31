@@ -11,6 +11,11 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class DictionaryReferenceAppService {
   private final ISysDictTypeService dictionaries;
-  /** @param type 服务端定义的字典类型 @return 当前有效字典数据 */
-  public List<SysDictData> entries(String type) { return dictionaries.selectDictDataByType(type); }
+
+  /**
+   * @param type 服务端定义的字典类型 @return 当前有效字典数据
+   */
+  public List<SysDictData> entries(String type) {
+    return dictionaries.selectDictDataByType(type);
+  }
 }

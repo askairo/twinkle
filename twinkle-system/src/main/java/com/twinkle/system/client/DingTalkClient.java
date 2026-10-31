@@ -21,9 +21,9 @@ public class DingTalkClient {
       return client.execute(request.toTaobaoRequest(), dingTalkTokenService.getToken());
     } catch (ApiException e) {
       log.info("调用钉钉接口异常：", e);
-      Logger.error("dingtalk_client", "dingtalk_client", request.toString(), Logger.throwableToString(e));
+      Logger.error(
+          "dingtalk_client", "dingtalk_client", request.toString(), Logger.throwableToString(e));
       throw new RuntimeException(e);
     }
   }
 }
-

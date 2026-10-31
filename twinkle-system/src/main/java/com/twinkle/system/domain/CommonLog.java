@@ -2,9 +2,8 @@ package com.twinkle.system.domain;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import lombok.*;
-
 import java.time.LocalDateTime;
+import lombok.*;
 
 /**
  * 描述: 通用日志实体 sys_common_log
@@ -19,7 +18,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @TableName(value = "sys_common_log")
-public class CommonLog{
+public class CommonLog {
   /** 主键ID */
   @TableId(type = IdType.AUTO)
   private Long id;
@@ -46,7 +45,4 @@ public class CommonLog{
   /** 创建时间 */
   @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
   private LocalDateTime createTime;
-
-
 }
-

@@ -34,7 +34,9 @@ class ApiResultTest {
     assertFalse(mapper.valueToTree(ApiResult.success("fixture-message", null)).has("data"));
   }
 
-  /** Zero and negative update results retain failure semantics and never expose fake Integer data. */
+  /**
+   * Zero and negative update results retain failure semantics and never expose fake Integer data.
+   */
   @Test
   void affectedRowsKeepTheLegacySuccessBoundary() {
     for (int rows : new int[] {-1, 0, 1, 3}) {

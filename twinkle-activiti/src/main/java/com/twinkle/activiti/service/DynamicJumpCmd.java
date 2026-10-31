@@ -36,7 +36,8 @@ public class DynamicJumpCmd implements Command<Void> {
     // 获取执行实例管理类
     ExecutionEntityManager executionEntityManager = commandContext.getExecutionEntityManager();
     // 获取执行实例
-    ExecutionEntity execution = (ExecutionEntity) executionEntityManager.findById(this.processInstanceId);
+    ExecutionEntity execution =
+        (ExecutionEntity) executionEntityManager.findById(this.processInstanceId);
     if (execution == null) {
       throw new ActivitiException("流程执行里找不到该流程实例ID： " + this.processInstanceId);
     }
@@ -74,14 +75,16 @@ public class DynamicJumpCmd implements Command<Void> {
       // 不能删除多实例根节点
       if (!activeExecutionEntity.isMultiInstanceRoot()) {
         executionEntityManager.deleteExecutionAndRelatedData(
-            activeExecutionEntity, fromActivityElement.getName() + "跳转到" + toActivityElement.getName());
+            activeExecutionEntity,
+            fromActivityElement.getName() + "跳转到" + toActivityElement.getName());
       }
     }
     // 再删除多实例父节点
     for (ExecutionEntity activeExecutionEntity : activeExecutionEntities) {
       if (activeExecutionEntity.isMultiInstanceRoot()) {
         executionEntityManager.deleteExecutionAndRelatedData(
-            activeExecutionEntity, fromActivityElement.getName() + "跳转到" + toActivityElement.getName());
+            activeExecutionEntity,
+            fromActivityElement.getName() + "跳转到" + toActivityElement.getName());
       }
     }
 
@@ -90,7 +93,7 @@ public class DynamicJumpCmd implements Command<Void> {
     // 设置执行实例的当前活动节点为目标节点
     newChildExecution.setCurrentFlowElement(toActivityElement);
     // 设置实际处理人
-    //setAssignee(commandContext);
+    // setAssignee(commandContext);
     // 向operations中压入继续流程的操作类
     Context.getAgenda().planContinueProcessOperation(newChildExecution);
 
@@ -112,4 +115,3 @@ public class DynamicJumpCmd implements Command<Void> {
     }
   }
 }
-

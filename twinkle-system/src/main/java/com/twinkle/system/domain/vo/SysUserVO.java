@@ -5,10 +5,16 @@ import java.util.Objects;
 import java.util.Optional;
 
 public record SysUserVO(
-    Long userId, String username, String nickName, List<UserExtendPropertyVO> userExtendPropertyVOS) {
+    Long userId,
+    String username,
+    String nickName,
+    List<UserExtendPropertyVO> userExtendPropertyVOS) {
 
   public static SysUserVO of(
-      Long userId, String userName, String nickName, List<UserExtendPropertyVO> userExtendPropertyVOS) {
+      Long userId,
+      String userName,
+      String nickName,
+      List<UserExtendPropertyVO> userExtendPropertyVOS) {
     return new SysUserVO(userId, userName, nickName, userExtendPropertyVOS);
   }
 
@@ -19,4 +25,3 @@ public record SysUserVO(
         .findFirst();
   }
 }
-

@@ -9,11 +9,21 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ReportFileReadPolicy implements BusinessFileReadPolicy {
   private final ExportCenterAppService center;
-  /** @param fileId 文件标识 */
-  @Override public void requireAccess(String fileId) {center.requireFileAccess(fileId);}
+
+  /**
+   * @param fileId 文件标识
+   */
+  @Override
+  public void requireAccess(String fileId) {
+    center.requireFileAccess(fileId);
+  }
+
   /**
    * @param fileId 文件标识
    * @return 是否具备有效本人报表关系
    */
-  @Override public boolean canRead(String fileId) {return center.requireFileAccess(fileId);}
+  @Override
+  public boolean canRead(String fileId) {
+    return center.requireFileAccess(fileId);
+  }
 }

@@ -57,7 +57,7 @@ public enum BusinessType {
   /** 查询 */
   QUERY("查询"),
 
-  /**作废*/
+  /** 作废 */
   INVALIDATE("作废"),
 
   /** 下单 */
@@ -86,4 +86,3 @@ public enum BusinessType {
     return values()[ordinal].getInfo();
   }
 }
-

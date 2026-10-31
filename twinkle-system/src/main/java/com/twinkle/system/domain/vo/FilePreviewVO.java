@@ -18,7 +18,7 @@ public record FilePreviewVO(
       String refreshToken,
       String refreshTokenExpiredTime,
       String url) {
-    return new FilePreviewVO(accessToken, accessTokenExpiredTime, refreshToken, refreshTokenExpiredTime, url);
+    return new FilePreviewVO(
+        accessToken, accessTokenExpiredTime, refreshToken, refreshTokenExpiredTime, url);
   }
 }
-

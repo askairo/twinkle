@@ -11,7 +11,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Service
-public class CommonLogServiceImpl extends ServiceImpl<CommonLogMapper, CommonLog> implements ICommonLogService {
+public class CommonLogServiceImpl extends ServiceImpl<CommonLogMapper, CommonLog>
+    implements ICommonLogService {
 
   @Override
   public List<CommonLogVO> list(CommonLogQueryDTO commonLogQueryDTO) {
@@ -24,4 +25,3 @@ public class CommonLogServiceImpl extends ServiceImpl<CommonLogMapper, CommonLog
     this.save(commonLog);
   }
 }
-

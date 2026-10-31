@@ -1,13 +1,11 @@
 package com.twinkle.activiti.domain.dto;
 
+import java.util.HashMap;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.HashMap;
-import java.util.Map;
-
 
 /**
  * 发起业务流程参数
@@ -20,31 +18,22 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 public class StartWorkflowDTO {
-    /**
-     * 流程编号key
-     */
-    private String processDefinitionKey;
+  /** 流程编号key */
+  private String processDefinitionKey;
 
-    /**
-     * 业务ID
-     */
-    private Long bizId;
+  /** 业务ID */
+  private Long bizId;
 
-    /**
-     * 业务模块
-     */
-    private String bizModel;
+  /** 业务模块 */
+  private String bizModel;
 
-    /**
-     * 流程变量
-     */
-    private Map<String, Object> variables = new HashMap<>();
+  /** 流程变量 */
+  private Map<String, Object> variables = new HashMap<>();
 
-    /** @return 业务模型与主键组成的流程关联键，申请身份由服务端当前会话确定。 */
-    public String getBusinessKey() {
-        return this.bizModel + ":" + this.bizId;
-    }
-
-
+  /**
+   * @return 业务模型与主键组成的流程关联键，申请身份由服务端当前会话确定。
+   */
+  public String getBusinessKey() {
+    return this.bizModel + ":" + this.bizId;
+  }
 }
-

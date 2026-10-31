@@ -24,7 +24,8 @@ public class AliImmService {
     Client client = createClient();
     com.aliyun.imm20200930.models.GenerateWebofficeTokenRequest generateWebofficeTokenRequest =
         new com.aliyun.imm20200930.models.GenerateWebofficeTokenRequest();
-    com.aliyun.teautil.models.RuntimeOptions runtime = new com.aliyun.teautil.models.RuntimeOptions();
+    com.aliyun.teautil.models.RuntimeOptions runtime =
+        new com.aliyun.teautil.models.RuntimeOptions();
     try {
       generateWebofficeTokenRequest.setProjectName(ossConfig.getImmProjectName());
       // OSS 地址规则为oss://${Bucket}/${Object}，
@@ -89,4 +90,3 @@ public class AliImmService {
     return Convert.toBool(StringUtils.ifBlank(watermarkEnabled, "false"));
   }
 }
-

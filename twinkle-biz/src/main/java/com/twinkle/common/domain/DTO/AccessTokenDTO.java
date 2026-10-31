@@ -4,8 +4,7 @@ import lombok.Data;
 
 @Data
 public class AccessTokenDTO {
-    private String url;
-    private String appId;
-    private String appSecret;
+  private String url;
+  private String appId;
+  private String appSecret;
 }
-

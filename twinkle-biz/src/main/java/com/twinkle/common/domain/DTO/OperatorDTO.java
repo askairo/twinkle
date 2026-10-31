@@ -18,8 +18,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class OperatorDTO implements Serializable {
 
-  @Serial
-  private static final long serialVersionUID = 1L;
+  @Serial private static final long serialVersionUID = 1L;
 
   /** 操作员用户名 */
   private String operator;
@@ -30,4 +29,3 @@ public class OperatorDTO implements Serializable {
   /** 操作员ID */
   private Long operatorId;
 }
-

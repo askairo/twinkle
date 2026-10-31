@@ -14,7 +14,10 @@ public record WorkbenchCountsVO(
    * @param myTodoList 当前用户计数
    * @param otherTodoList 保留的空集合
    */
-  public WorkbenchCountsVO { myTodoList = List.copyOf(myTodoList); otherTodoList = List.copyOf(otherTodoList); }
+  public WorkbenchCountsVO {
+    myTodoList = List.copyOf(myTodoList);
+    otherTodoList = List.copyOf(otherTodoList);
+  }
 
   @Schema(description = "业务插件返回的白名单计数")
   public record Item(

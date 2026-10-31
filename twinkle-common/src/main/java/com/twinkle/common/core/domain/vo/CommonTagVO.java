@@ -15,7 +15,6 @@ import lombok.*;
 @Schema(title = "标签 VO")
 public class CommonTagVO {
 
-
   @Schema(description = "业务key")
   private String bizKey;
 
@@ -34,4 +33,3 @@ public class CommonTagVO {
   @Schema(description = "备注")
   private String remark;
 }
-

@@ -22,8 +22,7 @@ public interface UserExtendPropertyMapper extends BaseMapper<UserExtendProperty>
 
   public boolean isDepartmentManager(Long userId, String type);
 
-  public String selectByUserAndType(
-      @Param("userId") Long userId, @Param("type") String type);
+  public String selectByUserAndType(@Param("userId") Long userId, @Param("type") String type);
 
   public int batchUpdate(List<UserExtendProperty> userExtendPropertys);
 }

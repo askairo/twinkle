@@ -1,15 +1,11 @@
 package com.twinkle.activiti.domain.dto;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.twinkle.activiti.domain.WorkflowApprovalRecord;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import io.swagger.v3.oas.annotations.media.Schema;
-
+import java.util.List;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -40,7 +36,6 @@ public class WorkflowApprovalRecordDTO {
   @Schema(description = "业务模块跟实体表名一样", required = true)
   private String bizModel;
 
-
   /** 任务节点Key */
   @NotBlank(message = "任务节点Key 必填")
   @Schema(description = "任务节点Key", required = true)
@@ -50,7 +45,6 @@ public class WorkflowApprovalRecordDTO {
   @NotBlank(message = "任务节点Key 必填")
   @Schema(description = "任务节点名称")
   private String taskName;
-
 
   /** 流程变量 {"purchasePlanItem": [{"id":1,"purchasing":105,"purchasingName":"采购测试1"}]} */
   @Schema(description = "流程变量 key视不同业务而定", example = "{\"operationsManager\": \"运营主管\"}")
@@ -79,4 +73,3 @@ public class WorkflowApprovalRecordDTO {
     return workflowApprovalRecord;
   }
 }
-

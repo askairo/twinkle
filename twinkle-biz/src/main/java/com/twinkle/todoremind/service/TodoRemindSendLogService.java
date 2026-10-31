@@ -8,7 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Entity rules for send logs. */
 @Service
-public class TodoRemindSendLogService extends ServiceImpl<TodoRemindSendLogMapper, TodoRemindSendLog> {
+public class TodoRemindSendLogService
+    extends ServiceImpl<TodoRemindSendLogMapper, TodoRemindSendLog> {
   /**
    * @param log new send result row
    * @return whether inserted

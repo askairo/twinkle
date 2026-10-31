@@ -1,22 +1,19 @@
 package com.twinkle.activiti.domain.dto;
 
-import java.time.LocalDateTime;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.twinkle.common.core.domain.DataScopeSQL;
 import io.swagger.v3.oas.annotations.media.Schema;
-
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.HashMap;
-import java.util.Map;
-
 /**
  * 流程审批记录 QueryDTO
- * 
+ *
  * @author twinkle
  * @date 2026-10-26
  */
@@ -68,7 +65,6 @@ public class WorkflowApprovalRecordQueryDTO implements DataScopeSQL {
   @Schema(description = "关联单号")
   private String relateOrderNo;
 
-
   /** 开始时间 */
   @Schema(description = "开始时间")
   @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -101,9 +97,9 @@ public class WorkflowApprovalRecordQueryDTO implements DataScopeSQL {
 
   /** 用于传递数据权限SQL */
   public Map<String, Object> params = new HashMap<>();
+
   @Override
   public void put(String key, String sql) {
     params.put(key, sql);
   }
 }
-

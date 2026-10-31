@@ -22,4 +22,3 @@ public class UserExtendPropertyVO {
   @Schema(description = "拓展属性值")
   private String value;
 }
-

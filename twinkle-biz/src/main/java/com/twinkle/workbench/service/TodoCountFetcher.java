@@ -10,19 +10,17 @@ import com.twinkle.workbench.vo.TodoVO;
  */
 public interface TodoCountFetcher {
 
-    /**
-     * 查询特定业务类型的待办事项数量。
-     *
-     * @return 结果
-     */
-    TodoVO fetchTodoCounts(Long userId);
+  /**
+   * 查询特定业务类型的待办事项数量。
+   *
+   * @return 结果
+   */
+  TodoVO fetchTodoCounts(Long userId);
 
-    /**
-     * 查询特定业务类型的待办事项数量(他人的)。
-     *
-     * @return 结果
-     */
-    TodoVO otherTodoCounts(Long userId);
-
+  /**
+   * 查询特定业务类型的待办事项数量(他人的)。
+   *
+   * @return 结果
+   */
+  TodoVO otherTodoCounts(Long userId);
 }
-

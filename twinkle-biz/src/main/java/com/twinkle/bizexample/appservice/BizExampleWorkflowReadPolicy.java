@@ -10,11 +10,25 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class BizExampleWorkflowReadPolicy implements WorkflowReadPolicy {
   private final BizExampleAppService bizExamples;
-  /** @return 本策略业务模型 */
-  @Override public String model() { return BizExampleAppService.BIZ_MODEL; }
-  /** @param businessId 主键 @return 当前用户是否拥有业务读取权限 */
-  @Override public boolean canRead(Long businessId) {
-    try { bizExamples.requireReadable(businessId); return true; }
-    catch (ServiceException denied) { return false; }
+
+  /**
+   * @return 本策略业务模型
+   */
+  @Override
+  public String model() {
+    return BizExampleAppService.BIZ_MODEL;
+  }
+
+  /**
+   * @param businessId 主键 @return 当前用户是否拥有业务读取权限
+   */
+  @Override
+  public boolean canRead(Long businessId) {
+    try {
+      bizExamples.requireReadable(businessId);
+      return true;
+    } catch (ServiceException denied) {
+      return false;
+    }
   }
 }

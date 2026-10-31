@@ -14,6 +14,7 @@ public final class MemoAssembler {
 
   /**
    * 由表单创建新实体，不写入身份或审计。
+   *
    * @param dto 已通过本地校验的表单
    * @return 仅含业务字段的实体
    */
@@ -25,6 +26,7 @@ public final class MemoAssembler {
 
   /**
    * 把可编辑字段写到已有实体；调用方负责 id/归属/审计。
+   *
    * @param entity 已加载实体
    * @param dto 已通过本地校验的表单
    */
@@ -34,6 +36,7 @@ public final class MemoAssembler {
 
   /**
    * 把查询 DTO 转成实体筛选条件。
+   *
    * @param query 列表查询
    * @return 供 Service 使用的条件载体
    */
@@ -74,6 +77,7 @@ public final class MemoAssembler {
 
   /**
    * 转换集合并保留 PageHelper total。
+   *
    * @param rows 查询结果
    * @return VO 列表（分页时保留元数据）
    */

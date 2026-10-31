@@ -39,4 +39,3 @@ public class UserDeactivateVO {
   @Schema(description = "停用时间")
   private LocalDate deactivateTime;
 }
-

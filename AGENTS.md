@@ -74,3 +74,18 @@ Twinkle 是 Java 25 / Spring Boot 4.0.7 的通用后端脚手架，不是行业 
 ## 工作区
 
 保留用户已有修改；不修改来源项目。项目管理文档放在外部 Obsidian，不混入运行文档。分支使用 feat-/fix-/task-/perf-；未明确授权不提交或推送。
+
+## 代码格式
+
+开发为主；提交前本地跑通门禁。CR 不靠手改缩进。
+
+| 用途 | 命令 |
+| --- | --- |
+| 开发 apply | `mvn -q spotless:apply`（仓库根） |
+| 门禁 check | `mvn -q spotless:check` |
+
+- 工具：**Spotless** + **google-java-format**（GOOGLE style；版本钉在根 `pom.xml`）。
+- IDE：IntelliJ / VS Code 启用 **google-java-format** 与 **format on save**；与 `spotless:apply` 对齐，避免混用其它缩进风格。
+- 可选 pre-commit：可本地挂 `spotless:check`；跳过方式随所用钩子文档，**非**仓库强制。
+- **CR mustFix**：`mvn -q spotless:check` 失败即打回。
+

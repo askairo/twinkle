@@ -19,6 +19,7 @@ public class ReportTaskCrashRecoveryRunner implements ApplicationRunner {
 
   /**
    * 在上下文就绪后扫描残留活动任务；本进程随后新建的 RUNNING 不受本钩子影响。
+   *
    * @param args 启动参数，不读取或打印其中的秘密
    */
   @Override

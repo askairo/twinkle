@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
 public class ImageIdOriginalConverter implements Converter<String> {
 
   private static final Logger log = LoggerFactory.getLogger(ImageIdOriginalConverter.class);
-  public static final String IMAGE_PROCESS ="";
+  public static final String IMAGE_PROCESS = "";
 
   @Override
   public Class<?> supportJavaTypeKey() {
@@ -48,4 +48,3 @@ public class ImageIdOriginalConverter implements Converter<String> {
     }
   }
 }
-

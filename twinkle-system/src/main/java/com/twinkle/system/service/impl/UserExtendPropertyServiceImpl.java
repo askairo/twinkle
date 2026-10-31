@@ -34,7 +34,7 @@ public class UserExtendPropertyServiceImpl
   }
 
   @Override
-  public boolean isDepartmentManager(Long userId, String type){
+  public boolean isDepartmentManager(Long userId, String type) {
     return baseMapper.isDepartmentManager(userId, type);
   }
 
@@ -51,4 +51,3 @@ public class UserExtendPropertyServiceImpl
     return 1;
   }
 }
-

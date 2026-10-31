@@ -30,7 +30,8 @@ public abstract class AbstractQuartzJob implements Job {
   @Override
   public void execute(JobExecutionContext context) throws JobExecutionException {
     SysJob sysJob = new SysJob();
-    BeanUtils.copyBeanProp(sysJob, context.getMergedJobDataMap().get(ScheduleConstants.TASK_PROPERTIES));
+    BeanUtils.copyBeanProp(
+        sysJob, context.getMergedJobDataMap().get(ScheduleConstants.TASK_PROPERTIES));
     try {
       before(context, sysJob);
       doExecute(context, sysJob);
@@ -71,8 +72,8 @@ public abstract class AbstractQuartzJob implements Job {
     long runMs = sysJobLog.getStopTime().getTime() - sysJobLog.getStartTime().getTime();
     StringBuilder msgBuilder = new StringBuilder();
     msgBuilder.append(String.format("总共耗时：%s毫秒%n", runMs));
-    if(context.getResult()!=null){
-      msgBuilder.append(String.format("返回值：%s",context.getResult()));
+    if (context.getResult() != null) {
+      msgBuilder.append(String.format("返回值：%s", context.getResult()));
     }
     sysJobLog.setJobMessage(msgBuilder.toString());
     if (e != null) {
@@ -96,4 +97,3 @@ public abstract class AbstractQuartzJob implements Job {
    */
   protected abstract void doExecute(JobExecutionContext context, SysJob sysJob) throws Exception;
 }
-

@@ -15,32 +15,18 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SysUserDeptDTO {
 
+  /** userId */
+  private Long userId;
 
-    /**
-     * userId
-     */
-    private Long userId;
+  /** 用户账号 */
+  private String userName;
 
-    /**
-     * 用户账号
-     */
-    private String userName;
+  /** 用户昵称 */
+  private String nickName;
 
-    /**
-     * 用户昵称
-     */
-    private String nickName;
+  /** 部门ID */
+  private Long deptId;
 
-
-    /**
-     * 部门ID
-     */
-    private Long deptId;
-
-
-    /**
-     * 部门名称
-     */
-    private String deptName;
+  /** 部门名称 */
+  private String deptName;
 }
-

@@ -7,11 +7,11 @@ import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.file.FileUploadUtils;
+import com.twinkle.framework.web.exception.GlobalExceptionHandler;
 import com.twinkle.web.controller.common.CommonController;
 import com.twinkle.web.domain.assembler.LocalUploadAssembler;
 import com.twinkle.web.domain.vo.LocalUploadResponse;
 import com.twinkle.web.domain.vo.LocalUploadsResponse;
-import com.twinkle.framework.web.exception.GlobalExceptionHandler;
 import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.media.Schema;
 import java.io.IOException;
@@ -21,21 +21,36 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockMultipartFile;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Retirement and the remaining special payloads; no actual uploads, Redis, SQL or code generation. */
+/**
+ * Retirement and the remaining special payloads; no actual uploads, Redis, SQL or code generation.
+ */
 class ResponseRetirementContractTest {
   private final JsonMapper json = JsonMapper.builder().build();
 
   /** Removed implementations must not survive through old source or stale isolated class files. */
-  @Test void legacyClassesAndDuplicateHelperAreAbsent() {
-    for (String name : List.of("com.twinkle.common.core.domain.AjaxResult", "com.twinkle.common.core.domain.R"))
-      assertThrows(ClassNotFoundException.class, () -> Class.forName(name, false, getClass().getClassLoader()));
-    assertThrows(NoSuchMethodException.class, () -> BaseController.class.getDeclaredMethod("toAjaxNew", int.class));
-    assertThrows(NoSuchMethodException.class, () -> BaseController.class.getDeclaredMethod("toAjaxNew", boolean.class));
-    assertThrows(NoSuchMethodException.class, () -> ApiResult.class.getDeclaredMethod("success", String.class));
+  @Test
+  void legacyClassesAndDuplicateHelperAreAbsent() {
+    for (String name :
+        List.of("com.twinkle.common.core.domain.AjaxResult", "com.twinkle.common.core.domain.R"))
+      assertThrows(
+          ClassNotFoundException.class,
+          () -> Class.forName(name, false, getClass().getClassLoader()));
+    assertThrows(
+        NoSuchMethodException.class,
+        () -> BaseController.class.getDeclaredMethod("toAjaxNew", int.class));
+    assertThrows(
+        NoSuchMethodException.class,
+        () -> BaseController.class.getDeclaredMethod("toAjaxNew", boolean.class));
+    assertThrows(
+        NoSuchMethodException.class,
+        () -> ApiResult.class.getDeclaredMethod("success", String.class));
   }
 
-  /** Integer and boolean helper paths both preserve the old success/failure boundary without data. */
-  @Test void consolidatedHelperReturnsVoidForBothResultKinds() {
+  /**
+   * Integer and boolean helper paths both preserve the old success/failure boundary without data.
+   */
+  @Test
+  void consolidatedHelperReturnsVoidForBothResultKinds() {
     var controller = new HelperFixture();
     for (int rows : new int[] {-1, 0, 1}) {
       var value = controller.rows(rows);
@@ -46,9 +61,15 @@ class ResponseRetirementContractTest {
     assertEquals(200, controller.result(true).getCode());
   }
 
-  /** Null original filenames were historically present, not omitted, in successful upload bodies. */
-  @Test void localUploadPreservesTopLevelFieldsIncludingNullOriginal() {
-    var tree = json.valueToTree(LocalUploadAssembler.single("https://example.invalid/fixture", "/fixture/upload.txt", null));
+  /**
+   * Null original filenames were historically present, not omitted, in successful upload bodies.
+   */
+  @Test
+  void localUploadPreservesTopLevelFieldsIncludingNullOriginal() {
+    var tree =
+        json.valueToTree(
+            LocalUploadAssembler.single(
+                "https://example.invalid/fixture", "/fixture/upload.txt", null));
     assertEquals(6, tree.size());
     assertEquals("https://example.invalid/fixture", tree.get("url").asString());
     assertEquals("/fixture/upload.txt", tree.get("fileName").asString());
@@ -58,8 +79,12 @@ class ResponseRetirementContractTest {
   }
 
   /** Multiple upload strings are not silently converted into arrays during response cleanup. */
-  @Test void multipleUploadsKeepCommaJoinedStrings() {
-    var tree = json.valueToTree(LocalUploadAssembler.multiple(List.of("one", "two"), List.of("a", "b"), List.of("c", "d"), List.of("e", "f")));
+  @Test
+  void multipleUploadsKeepCommaJoinedStrings() {
+    var tree =
+        json.valueToTree(
+            LocalUploadAssembler.multiple(
+                List.of("one", "two"), List.of("a", "b"), List.of("c", "d"), List.of("e", "f")));
     assertEquals(6, tree.size());
     assertEquals("one,two", tree.get("urls").asString());
     assertEquals("a,b", tree.get("fileNames").asString());
@@ -67,13 +92,21 @@ class ResponseRetirementContractTest {
     assertEquals("e,f", tree.get("originalFilenames").asString());
   }
 
-  /** Unified advice emits the same code/message when upload fails; the static upload never writes. */
-  @Test void uploadFailuresKeepTheirOldEnvelopeThroughAdvice() throws Exception {
+  /**
+   * Unified advice emits the same code/message when upload fails; the static upload never writes.
+   */
+  @Test
+  void uploadFailuresKeepTheirOldEnvelopeThroughAdvice() throws Exception {
     var file = new MockMultipartFile("file", "fixture.txt", "text/plain", new byte[] {1});
     try (var uploads = mockStatic(FileUploadUtils.class)) {
-      uploads.when(() -> FileUploadUtils.upload(anyString(), eq(file))).thenThrow(new IOException("fixture-upload-failed"));
-      var failure = assertThrows(ServiceException.class, () -> new CommonController().uploadFile(file));
-      var body = new GlobalExceptionHandler().handleServiceException(failure, new MockHttpServletRequest());
+      uploads
+          .when(() -> FileUploadUtils.upload(anyString(), eq(file)))
+          .thenThrow(new IOException("fixture-upload-failed"));
+      var failure =
+          assertThrows(ServiceException.class, () -> new CommonController().uploadFile(file));
+      var body =
+          new GlobalExceptionHandler()
+              .handleServiceException(failure, new MockHttpServletRequest());
       var tree = json.valueToTree(body);
       assertEquals(2, tree.size());
       assertEquals(500, tree.get("code").asInt());
@@ -82,21 +115,34 @@ class ResponseRetirementContractTest {
     }
   }
 
-
   /** Named success payloads expose their actual fields. */
-  @Test void uploadSchemasAreExplicit() {
-    Schema<?> single = ModelConverters.getInstance().readAll(LocalUploadResponse.class).get("LocalUploadResponse");
+  @Test
+  void uploadSchemasAreExplicit() {
+    Schema<?> single =
+        ModelConverters.getInstance().readAll(LocalUploadResponse.class).get("LocalUploadResponse");
     for (String field : List.of("url", "fileName", "newFileName", "originalFilename"))
       assertEquals("string", single.getProperties().get(field).getType());
-    Schema<?> multiple = ModelConverters.getInstance().readAll(LocalUploadsResponse.class).get("LocalUploadsResponse");
+    Schema<?> multiple =
+        ModelConverters.getInstance()
+            .readAll(LocalUploadsResponse.class)
+            .get("LocalUploadsResponse");
     assertEquals("string", multiple.getProperties().get("urls").getType());
   }
 
   /** Only exposes protected helper seams to this pure unit fixture. */
   private static class HelperFixture extends BaseController {
-    /** @param rows synthetic affected rows @return helper response */
-    ApiResult<Void> rows(int rows) { return toAjax(rows); }
-    /** @param result synthetic operation result @return helper response */
-    ApiResult<Void> result(boolean result) { return toAjax(result); }
+    /**
+     * @param rows synthetic affected rows @return helper response
+     */
+    ApiResult<Void> rows(int rows) {
+      return toAjax(rows);
+    }
+
+    /**
+     * @param result synthetic operation result @return helper response
+     */
+    ApiResult<Void> result(boolean result) {
+      return toAjax(result);
+    }
   }
 }

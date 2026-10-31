@@ -12,6 +12,11 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class WorkItemFactService {
   private final WorkItemFactMapper mapper;
-  /** @param filter trusted entity query @return bounded fact window */
-  public List<WorkItemFact> window(WorkItemFactFilter filter) { return mapper.window(filter); }
+
+  /**
+   * @param filter trusted entity query @return bounded fact window
+   */
+  public List<WorkItemFact> window(WorkItemFactFilter filter) {
+    return mapper.window(filter);
+  }
 }

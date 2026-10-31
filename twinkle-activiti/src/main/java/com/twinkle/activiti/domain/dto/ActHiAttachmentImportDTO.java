@@ -1,15 +1,14 @@
 package com.twinkle.activiti.domain.dto;
 
-import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
-import java.time.LocalDateTime;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
-
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 /**
  * 描述: 流程审批附件 ImportDTO
  *
@@ -78,6 +77,4 @@ public class ActHiAttachmentImportDTO {
   @ExcelProperty("time")
   @Schema(description = "${column.columnComment}")
   private LocalDateTime time;
-
 }
-

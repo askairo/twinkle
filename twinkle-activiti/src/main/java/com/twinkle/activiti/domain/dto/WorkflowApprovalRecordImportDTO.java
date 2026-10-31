@@ -1,17 +1,17 @@
 package com.twinkle.activiti.domain.dto;
 
-import com.alibaba.excel.annotation.write.style.ColumnWidth;
-import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.format.DateTimeFormat;
-import java.time.LocalDateTime;
+import com.alibaba.excel.annotation.write.style.ColumnWidth;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
-
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 /**
  * 描述: 流程审批记录 ImportDTO
  *
@@ -88,6 +88,4 @@ public class WorkflowApprovalRecordImportDTO {
   @ExcelProperty("备注")
   @Schema(description = "备注")
   private String remark;
-
 }
-

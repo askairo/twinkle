@@ -10,4 +10,3 @@ public interface IDingTalkMessageService {
 
   public void sendMessage(MessageBaseRequest request);
 }
-

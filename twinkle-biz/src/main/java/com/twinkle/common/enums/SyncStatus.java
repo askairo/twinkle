@@ -39,4 +39,3 @@ public enum SyncStatus {
     return Arrays.asList(WAITING_SYNC.code, SYNC_FAIL.code);
   }
 }
-

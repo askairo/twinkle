@@ -12,7 +12,8 @@ public record BizExampleVO(
     @Schema(description = "业务单据编号") String bizExampleCode,
     @Schema(description = "业务单据名称") String bizExampleName,
     @Schema(description = "简称") String shortName,
-    @JsonFieldPermission("bizExample:creditCode") @Schema(description = "统一社会信用代码（字段权限）") String creditCode,
+    @JsonFieldPermission("bizExample:creditCode") @Schema(description = "统一社会信用代码（字段权限）")
+        String creditCode,
     @JsonFieldPermission("bizExample:address") @Schema(description = "地址（字段权限）") String address,
     @Schema(description = "业务状态") String approvalStatus,
     @OwnerUser @Schema(description = "申请人ID字符串") String applicantId,

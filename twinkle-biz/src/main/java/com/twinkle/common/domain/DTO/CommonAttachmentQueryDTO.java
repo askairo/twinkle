@@ -1,7 +1,6 @@
 package com.twinkle.common.domain.DTO;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -33,8 +32,7 @@ public class CommonAttachmentQueryDTO {
   @Schema(description = "业务模块跟实体表名一样")
   private String bizModel;
 
-  /** 业务类型product_pic:商品图片
-attachment:附件 */
+  /** 业务类型product_pic:商品图片 attachment:附件 */
   @Schema(description = "业务类型product_pic:商品图片 attachment:附件")
   private String bizType;
 
@@ -66,4 +64,3 @@ attachment:附件 */
   @Schema(description = "排序的方向(asc-顺序 desc-倒序 默认asc)")
   public String isAsc;
 }
-

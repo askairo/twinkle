@@ -3,6 +3,8 @@ package com.twinkle.compat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import com.twinkle.activiti.controller.ActivitiHistoryController;
+import com.twinkle.activiti.controller.ProcessDefinitionController;
 import com.twinkle.common.constant.HttpStatus;
 import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.entity.SysDept;
@@ -14,13 +16,10 @@ import com.twinkle.quartz.controller.SysJobController;
 import com.twinkle.quartz.controller.SysJobLogController;
 import com.twinkle.quartz.domain.SysJob;
 import com.twinkle.quartz.service.ISysJobService;
-import com.twinkle.quartz.service.ISysJobLogService;
 import com.twinkle.system.domain.SysPost;
 import com.twinkle.system.service.*;
 import com.twinkle.web.controller.monitor.*;
 import com.twinkle.web.controller.system.*;
-import com.twinkle.activiti.controller.ActivitiHistoryController;
-import com.twinkle.activiti.controller.ProcessDefinitionController;
 import java.lang.reflect.ParameterizedType;
 import java.util.List;
 import java.util.Set;
@@ -32,22 +31,35 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Existing service seams only: no actual cache deletion, scheduler execution, database or host inspection. */
+/**
+ * Existing service seams only: no actual cache deletion, scheduler execution, database or host
+ * inspection.
+ */
 class RemainingControllerContractTest {
   private final JsonMapper json = JsonMapper.builder().build();
 
   /** Use synthetic authentication for the original audit stamping paths. */
-  @BeforeEach void login() {
-    var user = new SysUser(); user.setUserId(52L); user.setUserName("fixture-admin");
+  @BeforeEach
+  void login() {
+    var user = new SysUser();
+    user.setUserId(52L);
+    user.setUserName("fixture-admin");
     var actor = new LoginUser(52L, 7L, user, Set.of(), List.of());
-    SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(actor, null, List.of()));
+    SecurityContextHolder.getContext()
+        .setAuthentication(new UsernamePasswordAuthenticationToken(actor, null, List.of()));
   }
 
   /** Remove synthetic authentication after each case. */
-  @AfterEach void clear() { SecurityContextHolder.clearContext(); }
+  @AfterEach
+  void clear() {
+    SecurityContextHolder.clearContext();
+  }
 
-  /** Existing String overload endpoints deliberately keep their values in msg, including null/empty. */
-  @Test void configStringsKeepLegacyMessagePlacement() {
+  /**
+   * Existing String overload endpoints deliberately keep their values in msg, including null/empty.
+   */
+  @Test
+  void configStringsKeepLegacyMessagePlacement() {
     var service = mock(ISysConfigService.class);
     var controller = new SysConfigController();
     ReflectionTestUtils.setField(controller, "configService", service);
@@ -62,8 +74,11 @@ class RemainingControllerContractTest {
     }
   }
 
-  /** Generated codes historically use msg; this type migration cannot silently change that protocol. */
-  @Test void generatedCodeKeepsMessagePlacement() {
+  /**
+   * Generated codes historically use msg; this type migration cannot silently change that protocol.
+   */
+  @Test
+  void generatedCodeKeepsMessagePlacement() {
     var service = mock(ISysCodeService.class);
     var controller = new SysCodeController();
     ReflectionTestUtils.setField(controller, "sysCodeService", service);
@@ -75,7 +90,8 @@ class RemainingControllerContractTest {
   }
 
   /** A missing dictionary keeps the established successful empty-array response. */
-  @Test void missingDictionaryRemainsAnEmptyArray() {
+  @Test
+  void missingDictionaryRemainsAnEmptyArray() {
     var service = mock(ISysDictTypeService.class);
     var controller = new SysDictDataController();
     ReflectionTestUtils.setField(controller, "dictTypeService", service);
@@ -87,7 +103,8 @@ class RemainingControllerContractTest {
   }
 
   /** Department warnings still stop before deletion or scope/write calls. */
-  @Test void departmentDeletionWarningsDoNotWrite() {
+  @Test
+  void departmentDeletionWarningsDoNotWrite() {
     var service = mock(ISysDeptService.class);
     var controller = new SysDeptController();
     ReflectionTestUtils.setField(controller, "deptService", service);
@@ -101,7 +118,8 @@ class RemainingControllerContractTest {
   }
 
   /** A normal department lookup retains the original scope-before-read order. */
-  @Test void departmentDetailChecksScopeFirst() {
+  @Test
+  void departmentDetailChecksScopeFirst() {
     var service = mock(ISysDeptService.class);
     var controller = new SysDeptController();
     ReflectionTestUtils.setField(controller, "deptService", service);
@@ -113,7 +131,8 @@ class RemainingControllerContractTest {
   }
 
   /** Registration's disabled gate still stops before its service is invoked. */
-  @Test void disabledRegistrationCannotReachTheWriteService() {
+  @Test
+  void disabledRegistrationCannotReachTheWriteService() {
     var config = mock(ISysConfigService.class);
     var registration = mock(SysRegisterService.class);
     var controller = new SysRegisterController();
@@ -125,7 +144,8 @@ class RemainingControllerContractTest {
   }
 
   /** Registration keeps its existing empty-message success and nonempty-message failure mapping. */
-  @Test void registrationResultsDoNotInventPayloads() {
+  @Test
+  void registrationResultsDoNotInventPayloads() {
     var config = mock(ISysConfigService.class);
     var service = mock(SysRegisterService.class);
     var controller = new SysRegisterController();
@@ -142,7 +162,8 @@ class RemainingControllerContractTest {
   }
 
   /** Log deletion still distinguishes zero affected rows from positive deletion counts. */
-  @Test void monitoringDeleteRetainsAffectedRowsSemantics() {
+  @Test
+  void monitoringDeleteRetainsAffectedRowsSemantics() {
     var service = mock(ISysOperLogService.class);
     var controller = new SysOperlogController();
     ReflectionTestUtils.setField(controller, "operLogService", service);
@@ -155,26 +176,39 @@ class RemainingControllerContractTest {
     verify(service).cleanOperLog();
   }
 
-
   /** Existing post uniqueness failures never call its write method. */
-  @Test void duplicatePostStillStopsBeforeInsert() {
+  @Test
+  void duplicatePostStillStopsBeforeInsert() {
     var service = mock(ISysPostService.class);
     var controller = new SysPostController();
     ReflectionTestUtils.setField(controller, "postService", service);
-    var post = new SysPost(); post.setPostName("Fixture");
+    var post = new SysPost();
+    post.setPostName("Fixture");
     when(service.checkPostNameUnique(post)).thenReturn(false);
     assertEquals(500, controller.add(post).getCode());
     verify(service, never()).insertPost(any());
   }
 
-
-  /** Scheduler target validation remains intact; forbidden targets never reach the scheduler service. */
-  @Test void schedulerValidationStillRejectsUnsafeTargets() throws Exception {
+  /**
+   * Scheduler target validation remains intact; forbidden targets never reach the scheduler
+   * service.
+   */
+  @Test
+  void schedulerValidationStillRejectsUnsafeTargets() throws Exception {
     var service = mock(ISysJobService.class);
     var controller = new SysJobController();
     ReflectionTestUtils.setField(controller, "jobService", service);
-    for (String target : List.of("rmi:fixture", "ldap:fixture", "ldaps:fixture", "http://example.invalid/fixture", "https://example.invalid/fixture")) {
-      var job = new SysJob(); job.setJobName("Fixture"); job.setCronExpression("0 0 0 * * ?"); job.setInvokeTarget(target);
+    for (String target :
+        List.of(
+            "rmi:fixture",
+            "ldap:fixture",
+            "ldaps:fixture",
+            "http://example.invalid/fixture",
+            "https://example.invalid/fixture")) {
+      var job = new SysJob();
+      job.setJobName("Fixture");
+      job.setCronExpression("0 0 0 * * ?");
+      job.setInvokeTarget(target);
       assertEquals(500, controller.add(job).getCode());
       assertEquals(500, controller.edit(job).getCode());
     }
@@ -182,7 +216,8 @@ class RemainingControllerContractTest {
   }
 
   /** Missing scheduler executions stay failures; successful mock execution has no payload. */
-  @Test void schedulerRunKeepsBooleanResultSemantics() throws Exception {
+  @Test
+  void schedulerRunKeepsBooleanResultSemantics() throws Exception {
     var service = mock(ISysJobService.class);
     var controller = new SysJobController();
     ReflectionTestUtils.setField(controller, "jobService", service);
@@ -195,22 +230,39 @@ class RemainingControllerContractTest {
     assertFalse(json.valueToTree(success).has("data"));
   }
 
-  /** All migrated JSON signatures explicitly identify a payload type; void streams/pages stay untouched. */
-  @Test void migratedControllerSignaturesAreTyped() {
-    for (var type : List.of(SysConfigController.class, SysDeptController.class, SysDictDataController.class,
-        SysDictTypeController.class, SysPostController.class, SysRegisterController.class,
-        SysCodeController.class, SysLogininforController.class, SysOperlogController.class,
-        SysJobController.class, SysJobLogController.class,
-        ActivitiHistoryController.class, ProcessDefinitionController.class)) {
+  /**
+   * All migrated JSON signatures explicitly identify a payload type; void streams/pages stay
+   * untouched.
+   */
+  @Test
+  void migratedControllerSignaturesAreTyped() {
+    for (var type :
+        List.of(
+            SysConfigController.class,
+            SysDeptController.class,
+            SysDictDataController.class,
+            SysDictTypeController.class,
+            SysPostController.class,
+            SysRegisterController.class,
+            SysCodeController.class,
+            SysLogininforController.class,
+            SysOperlogController.class,
+            SysJobController.class,
+            SysJobLogController.class,
+            ActivitiHistoryController.class,
+            ProcessDefinitionController.class)) {
       int jsonMethods = 0;
       for (var method : type.getDeclaredMethods()) {
         if (method.getReturnType() == ApiResult.class) {
           jsonMethods++;
-          assertInstanceOf(ParameterizedType.class, method.getGenericReturnType(), method.toString());
-          var payload = ((ParameterizedType) method.getGenericReturnType()).getActualTypeArguments()[0];
+          assertInstanceOf(
+              ParameterizedType.class, method.getGenericReturnType(), method.toString());
+          var payload =
+              ((ParameterizedType) method.getGenericReturnType()).getActualTypeArguments()[0];
           assertNotEquals(Object.class, payload, method.toString());
         }
-        assertNotEquals("com.twinkle.common.core.domain.AjaxResult", method.getReturnType().getName());
+        assertNotEquals(
+            "com.twinkle.common.core.domain.AjaxResult", method.getReturnType().getName());
       }
       assertTrue(jsonMethods > 0, type.getName());
     }

@@ -9,20 +9,15 @@ import lombok.Getter;
  * @date 2026-10-26
  */
 @Getter
-public enum BizDataTypeEnum
-{
+public enum BizDataTypeEnum {
+  MY_DATA(0, "自己"),
+  OTHER_DATA(1, "他人");
 
-    MY_DATA(0, "自己"),
-    OTHER_DATA(1, "他人");
+  private final int code;
+  private final String info;
 
-
-    private final int code;
-    private final String info;
-
-    BizDataTypeEnum(int code, String info)
-    {
-        this.code = code;
-        this.info = info;
-    }
+  BizDataTypeEnum(int code, String info) {
+    this.code = code;
+    this.info = info;
+  }
 }
-

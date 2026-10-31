@@ -2,9 +2,7 @@ package com.twinkle.common.enums;
 
 import lombok.Getter;
 
-/**
- * 通用附件业务类型枚举
- */
+/** 通用附件业务类型枚举 */
 @Getter
 public enum CommonAttachmentBizType {
   ATTACHMENT("attachment", "附件");
@@ -17,5 +15,3 @@ public enum CommonAttachmentBizType {
     this.desc = desc;
   }
 }
-
-

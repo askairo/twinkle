@@ -40,7 +40,8 @@ public class PageHelperUtils {
     for (int i = 1; i <= pages; i++) {
       PageHelper.startPage(i, pageSize, false);
       try {
-        StopWatch stopWatch = new StopWatch("com.twinkle.common.utils.PageHelperUtils.paginate stopwatch " + i);
+        StopWatch stopWatch =
+            new StopWatch("com.twinkle.common.utils.PageHelperUtils.paginate stopwatch " + i);
         stopWatch.start("开始分页查询并处理数据");
         List<E> page = select.get();
         stopWatch.stop();
@@ -60,4 +61,3 @@ public class PageHelperUtils {
     return sum;
   }
 }
-

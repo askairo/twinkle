@@ -16,9 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * 业务选人编排：登录即可搜启用账号；不授 system:user:list，不走用户管理数据范围。
- */
+/** 业务选人编排：登录即可搜启用账号；不授 system:user:list，不走用户管理数据范围。 */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

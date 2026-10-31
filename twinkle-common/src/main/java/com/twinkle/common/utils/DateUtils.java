@@ -275,8 +275,7 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
   public static String getCurrentMonthFirstDay() {
     LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
     LocalDateTime firstDayOfMonth = LocalDateTime.of(now.getYear(), now.getMonth(), 1, 0, 0, 0);
-      DateTimeFormatter formatter = DateTimeFormatter.ofPattern(YYYY_MM_DD_HH_MM_SS);
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern(YYYY_MM_DD_HH_MM_SS);
     return firstDayOfMonth.format(formatter);
   }
 }
-

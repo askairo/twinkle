@@ -12,6 +12,7 @@ import lombok.Setter;
 @Schema(title = "本人待办摘要响应")
 public class PersonalTodoResponse extends ApiResult<List<PersonalTodoGroupVO>> {
   private static final long serialVersionUID = 1L;
+
   @Schema(description = "跨行动按业务模型与单据ID去重的可见单据总数", minimum = "0")
   private long todoTotal;
 }

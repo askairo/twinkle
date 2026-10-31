@@ -2,7 +2,6 @@ package com.twinkle.common.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.twinkle.common.domain.ReportTask;
-
 import java.util.List;
 
 /**

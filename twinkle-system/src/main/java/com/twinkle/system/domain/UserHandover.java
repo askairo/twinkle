@@ -1,11 +1,11 @@
 package com.twinkle.system.domain;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.twinkle.common.core.domain.BaseEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import com.twinkle.common.core.domain.BaseEntity;
 
 /**
  * 描述: 用户交接记录实体 sys_user_handover
@@ -30,7 +30,4 @@ public class UserHandover extends BaseEntity {
 
   /** 接收人ID */
   private Long handoverTo;
-
-
 }
-

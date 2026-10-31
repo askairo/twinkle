@@ -42,4 +42,3 @@ public class WorkflowServiceFactory {
     return serviceMap.getOrDefault(bizModel, defaultWorkflowService);
   }
 }
-

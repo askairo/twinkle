@@ -13,7 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class WorkflowParticipationAppService {
   private final IWorkflowService workflows;
 
-  /** @param model 服务端指定的业务模型 @return 当前或历史任务参与的业务ID */
+  /**
+   * @param model 服务端指定的业务模型 @return 当前或历史任务参与的业务ID
+   */
   @Transactional(readOnly = true)
   public List<Long> currentBusinessIds(String model) {
     return workflows.participantBusinessIds(model, SecurityUtils.getLoginUser().getUsername());

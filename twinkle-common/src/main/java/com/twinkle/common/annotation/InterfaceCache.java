@@ -26,4 +26,3 @@ public @interface InterfaceCache {
   /** 是否把方法入参加入缓存 key */
   boolean includeArgs() default true;
 }
-

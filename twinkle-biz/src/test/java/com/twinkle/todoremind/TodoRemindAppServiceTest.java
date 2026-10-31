@@ -4,20 +4,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import com.twinkle.activiti.domain.Workflow;
 import com.twinkle.activiti.service.IWorkflowService;
 import com.twinkle.system.service.ISysConfigService;
 import com.twinkle.todoremind.appservice.TodoRemindAppService;
 import com.twinkle.todoremind.domain.TodoRemindItem;
 import com.twinkle.todoremind.domain.TodoRemindRule;
 import com.twinkle.todoremind.domain.TodoRemindSendLog;
+import com.twinkle.todoremind.notifier.InAppTodoRemindNotifier;
 import com.twinkle.todoremind.notifier.LogTodoRemindNotifier;
 import com.twinkle.todoremind.notifier.NoOpTodoRemindNotifier;
+import com.twinkle.todoremind.notifier.TodoRemindNotifier;
 import com.twinkle.todoremind.notifier.TodoRemindNotifierRegistry;
 import com.twinkle.todoremind.notifier.TodoRemindNotifyCommand;
 import com.twinkle.todoremind.notifier.TodoRemindNotifyResult;
-import com.twinkle.todoremind.notifier.InAppTodoRemindNotifier;
-import com.twinkle.todoremind.notifier.TodoRemindNotifier;
 import com.twinkle.todoremind.service.TodoRemindItemService;
 import com.twinkle.todoremind.service.TodoRemindRuleService;
 import com.twinkle.todoremind.service.TodoRemindSendLogService;
@@ -48,7 +47,9 @@ class TodoRemindAppServiceTest {
     stubNotifier = mock(TodoRemindNotifier.class);
     when(stubNotifier.channel()).thenReturn("log");
     when(stubNotifier.notify(any())).thenReturn(TodoRemindNotifyResult.ok("logged"));
-    notifiers = new TodoRemindNotifierRegistry(List.of(stubNotifier, new NoOpTodoRemindNotifier(), new InAppTodoRemindNotifier()));
+    notifiers =
+        new TodoRemindNotifierRegistry(
+            List.of(stubNotifier, new NoOpTodoRemindNotifier(), new InAppTodoRemindNotifier()));
     app = new TodoRemindAppService(configs, rules, items, sendLogs, notifiers, workflows);
   }
 
@@ -143,7 +144,8 @@ class TodoRemindAppServiceTest {
   @Test
   void notifierRegistryRejectsUnknownChannel() {
     TodoRemindNotifierRegistry registry =
-        new TodoRemindNotifierRegistry(List.of(new LogTodoRemindNotifier(), new NoOpTodoRemindNotifier()));
+        new TodoRemindNotifierRegistry(
+            List.of(new LogTodoRemindNotifier(), new NoOpTodoRemindNotifier()));
     assertThrows(RuntimeException.class, () -> registry.require("dingtalk"));
     assertEquals("log", registry.require("log").channel());
     assertEquals("noop", registry.require("noop").channel());

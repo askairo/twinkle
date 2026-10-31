@@ -28,7 +28,7 @@ public class CustomHeadCellWriteHandler implements CellWriteHandler {
     if (Boolean.TRUE.equals(isHead)) {
       // 设置列宽 (仅表头设置一次即可，避免每行都设置导致耗时大)
       writeSheetHolder.getSheet().setColumnWidth(cell.getColumnIndex(), 14 * 256);
-      
+
       // 缓存表头样式
       if (headStyle == null) {
         headStyle = createHeadStyle(workbook);
@@ -96,4 +96,3 @@ public class CustomHeadCellWriteHandler implements CellWriteHandler {
     return style;
   }
 }
-

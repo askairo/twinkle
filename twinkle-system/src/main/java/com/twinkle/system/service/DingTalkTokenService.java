@@ -61,4 +61,3 @@ public class DingTalkTokenService {
     return Optional.empty();
   }
 }
-

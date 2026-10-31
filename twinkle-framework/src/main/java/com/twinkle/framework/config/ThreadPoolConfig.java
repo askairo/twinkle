@@ -15,13 +15,13 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
  *
  * <p>职责：
  *
- * <p>1) 定义业务通用异步线程池 {@code threadPoolTaskExecutor}，供工具类/业务并发任务复用； 2) 定义调度线程池
- * {@code scheduledExecutorService}，供延迟/定时类任务使用；
+ * <p>1) 定义业务通用异步线程池 {@code threadPoolTaskExecutor}，供工具类/业务并发任务复用； 2) 定义调度线程池 {@code
+ * scheduledExecutorService}，供延迟/定时类任务使用；
  *
  * <p>边界：
  *
- * <p>本类只负责“线程池实例与参数”的提供，不决定具体业务是否延迟执行。 延迟时长与调度策略由调用方决定（例如
- * {@code DelayedAsyncExecutor} 的固定延迟或直接调用 {@code schedule(delay, unit)}）。
+ * <p>本类只负责“线程池实例与参数”的提供，不决定具体业务是否延迟执行。 延迟时长与调度策略由调用方决定（例如 {@code DelayedAsyncExecutor} 的固定延迟或直接调用
+ * {@code schedule(delay, unit)}）。
  *
  * @author twinkle
  */
@@ -61,8 +61,7 @@ public class ThreadPoolConfig {
   /**
    * 常用异步任务线程池。
    *
-   * <p>用于承载业务侧“立即异步”任务（execute/submit/CompletableFuture）以及 @Async 默认执行器（由
-   * AsyncConfig 进行桥接）。
+   * <p>用于承载业务侧“立即异步”任务（execute/submit/CompletableFuture）以及 @Async 默认执行器（由 AsyncConfig 进行桥接）。
    */
   @Bean(name = "threadPoolTaskExecutor")
   public ThreadPoolTaskExecutor threadPoolTaskExecutor() {
@@ -95,8 +94,7 @@ public class ThreadPoolConfig {
   /**
    * 执行延迟/定时任务的调度线程池。
    *
-   * <p>该 Bean 提供调度能力（如 {@code schedule} / 周期任务），具体延迟时长由调用方在提交任务时传入，
-   * 执行器本身不限定固定延迟值。
+   * <p>该 Bean 提供调度能力（如 {@code schedule} / 周期任务），具体延迟时长由调用方在提交任务时传入， 执行器本身不限定固定延迟值。
    */
   @Bean(name = "scheduledExecutorService")
   protected ScheduledExecutorService scheduledExecutorService() {
@@ -112,4 +110,3 @@ public class ThreadPoolConfig {
     };
   }
 }
-

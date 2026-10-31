@@ -15,6 +15,7 @@ public class BootstrapAppService {
 
   /**
    * 在全新数据库创建固定管理员 ID，与平台超级管理员判断一致。
+   *
    * @param username 管理员账号
    * @param password 本地安全配置提供的明文密码，仅用于本次散列
    * @return 是否首次创建
@@ -28,7 +29,10 @@ public class BootstrapAppService {
       }
       return false;
     }
-    if (username == null || !username.matches("[a-zA-Z][a-zA-Z0-9_]{2,29}") || password == null || password.length() < 5) {
+    if (username == null
+        || !username.matches("[a-zA-Z][a-zA-Z0-9_]{2,29}")
+        || password == null
+        || password.length() < 5) {
       throw new IllegalArgumentException("首次管理员需要合法账号和至少 5 位密码。");
     }
     SysUser user = new SysUser(1L);

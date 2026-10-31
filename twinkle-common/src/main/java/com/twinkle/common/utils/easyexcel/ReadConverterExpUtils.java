@@ -17,11 +17,14 @@ public final class ReadConverterExpUtils {
    * @return 无精度丢失的单元格文本，空白为null；其他类型拒绝
    */
   public static String cellText(ReadCellData<?> cellData) {
-    if (cellData == null || cellData.getType() == null || cellData.getType() == CellDataTypeEnum.EMPTY) return null;
+    if (cellData == null
+        || cellData.getType() == null
+        || cellData.getType() == CellDataTypeEnum.EMPTY) return null;
     if (cellData.getType() == CellDataTypeEnum.NUMBER) {
       return cellData.getNumberValue().stripTrailingZeros().toPlainString();
     }
-    if (cellData.getType() == CellDataTypeEnum.STRING || cellData.getType() == CellDataTypeEnum.DIRECT_STRING) {
+    if (cellData.getType() == CellDataTypeEnum.STRING
+        || cellData.getType() == CellDataTypeEnum.DIRECT_STRING) {
       return cellData.getStringValue();
     }
     throw new IllegalArgumentException("编码单元格必须为文本或数值");
@@ -40,7 +43,8 @@ public final class ReadConverterExpUtils {
     String[] convertSource = converterExp.split(",");
     if (StrUtil.isNotEmpty(separator) && propertyValue.contains(separator)) {
       return Arrays.stream(propertyValue.split(Pattern.quote(separator), -1))
-          .map(value -> lookupLabel(value, convertSource)).collect(Collectors.joining(separator));
+          .map(value -> lookupLabel(value, convertSource))
+          .collect(Collectors.joining(separator));
     }
     return lookupLabel(propertyValue, convertSource);
   }
@@ -58,7 +62,8 @@ public final class ReadConverterExpUtils {
     String[] convertSource = converterExp.split(",");
     if (StrUtil.isNotEmpty(separator) && propertyValue.contains(separator)) {
       return Arrays.stream(propertyValue.split(Pattern.quote(separator), -1))
-          .map(value -> lookupCode(value, convertSource)).collect(Collectors.joining(separator));
+          .map(value -> lookupCode(value, convertSource))
+          .collect(Collectors.joining(separator));
     }
     return lookupCode(propertyValue, convertSource);
   }

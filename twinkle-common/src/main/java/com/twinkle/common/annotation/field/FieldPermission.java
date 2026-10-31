@@ -14,4 +14,3 @@ import java.lang.annotation.*;
 public @interface FieldPermission {
   String value() default ""; // 字段权限标识 key，例如 "email"
 }
-

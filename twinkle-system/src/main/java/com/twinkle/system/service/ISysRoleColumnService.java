@@ -14,6 +14,4 @@ import com.twinkle.system.domain.dto.SysRoleColumnDTO;
 public interface ISysRoleColumnService extends IService<SysRoleColumn> {
 
   public Integer updateRoleColumn(SysRoleColumnDTO sysRoleColumnDTO);
-
 }
-

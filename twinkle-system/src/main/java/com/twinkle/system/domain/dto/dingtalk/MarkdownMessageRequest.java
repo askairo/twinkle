@@ -37,4 +37,3 @@ public class MarkdownMessageRequest extends MessageBaseRequest {
     return req;
   }
 }
-

@@ -1,12 +1,10 @@
 package com.twinkle.system.service;
 
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.twinkle.system.domain.CommonLog;
 import com.twinkle.system.domain.dto.CommonLogQueryDTO;
 import com.twinkle.system.domain.vo.CommonLogVO;
+import java.util.List;
 
 /**
  * 描述: 通用日志Service接口
@@ -21,4 +19,3 @@ public interface ICommonLogService extends IService<CommonLog> {
 
   public void asyncSave(CommonLog commonLog);
 }
-

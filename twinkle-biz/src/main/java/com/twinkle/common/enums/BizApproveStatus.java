@@ -41,10 +41,10 @@ public enum BizApproveStatus implements StatusEnum<Integer> {
   }
 
   public static String getInfoByInfo(int code) {
-    if (code>1&&code<4) {
+    if (code > 1 && code < 4) {
       return PENDING_APPROVAL.getInfo();
     }
-    if (code>2) {
+    if (code > 2) {
       return APPROVED.getInfo();
     }
     return null;
@@ -65,4 +65,3 @@ public enum BizApproveStatus implements StatusEnum<Integer> {
     }
   }
 }
-

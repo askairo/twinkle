@@ -15,4 +15,3 @@ public class QuartzJobExecution extends AbstractQuartzJob {
     context.setResult(result);
   }
 }
-

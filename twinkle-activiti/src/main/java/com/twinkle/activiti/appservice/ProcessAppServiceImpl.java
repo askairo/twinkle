@@ -5,7 +5,6 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.twinkle.activiti.constants.ProcessConstants;
-import com.twinkle.common.enums.WorkflowStatus;
 import com.twinkle.activiti.domain.Workflow;
 import com.twinkle.activiti.domain.dto.ApprovalInfo2DTO;
 import com.twinkle.activiti.domain.dto.ApprovalInfoDTO;
@@ -16,6 +15,7 @@ import com.twinkle.activiti.service.IWorkflowService;
 import com.twinkle.activiti.utils.ProcessHelper;
 import com.twinkle.activiti.utils.RollbackTargets;
 import com.twinkle.common.core.domain.entity.SysUser;
+import com.twinkle.common.enums.WorkflowStatus;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.system.service.ISysDictTypeService;
@@ -47,12 +47,17 @@ public class ProcessAppServiceImpl implements IProcessAppService {
   @Override
   public String submit(StartWorkflowDTO startWorkflowDTO) {
     // 检查是否已发起过流程
-    boolean existed = workflowService.checkExistedWorkflow(startWorkflowDTO.getBizModel(), startWorkflowDTO.getBizId());
+    boolean existed =
+        workflowService.checkExistedWorkflow(
+            startWorkflowDTO.getBizModel(), startWorkflowDTO.getBizId());
     Assert.isFalse(existed, "发起流程失败，该单据已存在流程，不能重复发起流程。");
     // 设置申请人
-    String applicant = (String) startWorkflowDTO.getVariables().get(ProcessConstants.APPLICANT_ASSIGNEE_VARIABLE);
+    String applicant =
+        (String) startWorkflowDTO.getVariables().get(ProcessConstants.APPLICANT_ASSIGNEE_VARIABLE);
     if (applicant == null || applicant.isEmpty()) {
-      startWorkflowDTO.getVariables().put(ProcessConstants.APPLICANT_ASSIGNEE_VARIABLE, SecurityUtils.getUsername());
+      startWorkflowDTO
+          .getVariables()
+          .put(ProcessConstants.APPLICANT_ASSIGNEE_VARIABLE, SecurityUtils.getUsername());
     }
     // 发起流程
     String processInstanceId =
@@ -68,7 +73,8 @@ public class ProcessAppServiceImpl implements IProcessAppService {
   @Override
   public void approval(ApprovalInfo2DTO approvalInfo2DTO) {
     // 查询流程信息
-    Workflow workflow = workflowService.getOne(approvalInfo2DTO.getBizModel(), approvalInfo2DTO.getBizId());
+    Workflow workflow =
+        workflowService.getOne(approvalInfo2DTO.getBizModel(), approvalInfo2DTO.getBizId());
     Assert.notNull(workflow, "找不到流程信息，请确认是否发起流程。");
     ApprovalInfoDTO approvalInfoDTO = approvalInfo2DTO.toApprovalInfoDTO();
     approvalInfoDTO.setProcessInstanceId(workflow.getProcInstId());
@@ -81,7 +87,8 @@ public class ProcessAppServiceImpl implements IProcessAppService {
   @Override
   public void rollback(ApprovalInfo2DTO approvalInfo2DTO) {
     // 查询流程信息
-    Workflow workflow = workflowService.getOne(approvalInfo2DTO.getBizModel(), approvalInfo2DTO.getBizId());
+    Workflow workflow =
+        workflowService.getOne(approvalInfo2DTO.getBizModel(), approvalInfo2DTO.getBizId());
     Assert.notNull(workflow, "找不到流程信息，请确认是否发起流程。");
     List<Task> tasks =
         ProcessHelper.getTaskService()
@@ -102,9 +109,12 @@ public class ProcessAppServiceImpl implements IProcessAppService {
   @Override
   public void invalid(ApprovalInfo2DTO approvalInfo2DTO) {
     // 数据校验
-    Workflow workflow = workflowService.getOne(approvalInfo2DTO.getBizModel(), approvalInfo2DTO.getBizId());
+    Workflow workflow =
+        workflowService.getOne(approvalInfo2DTO.getBizModel(), approvalInfo2DTO.getBizId());
     Assert.notNull(workflow, "找不到流程信息，请确认是否发起流程。");
-    Assert.isTrue(!ObjectUtil.equal(workflow.getWorkflowStatus(), WorkflowStatus.INVALID.getCode()), "流程已是作废，请勿重复提交");
+    Assert.isTrue(
+        !ObjectUtil.equal(workflow.getWorkflowStatus(), WorkflowStatus.INVALID.getCode()),
+        "流程已是作废，请勿重复提交");
 
     if (!ObjectUtil.equal(workflow.getWorkflowStatus(), WorkflowStatus.APPROVED.getCode())) {
       Assert.isTrue(workflow.getApplicantId().equals(SecurityUtils.getUserId()), "您不是当前的申请人，无权限作废");
@@ -138,14 +148,20 @@ public class ProcessAppServiceImpl implements IProcessAppService {
     if (CollectionUtil.isNotEmpty(processInstances)) {
       for (ProcessInstance processInstance : processInstances) {
         updateVariableAssigneeAfterTaskSn(
-            processInstance.getProcessInstanceId(), handoverInfoDTO.handoverFrom(), handoverInfoDTO.handoverTo());
+            processInstance.getProcessInstanceId(),
+            handoverInfoDTO.handoverFrom(),
+            handoverInfoDTO.handoverTo());
       }
     }
   }
 
-  private void updateVariableAssigneeAfterTaskSn(String processInstanceId, String oldValue, String newValue) {
+  private void updateVariableAssigneeAfterTaskSn(
+      String processInstanceId, String oldValue, String newValue) {
     List<Execution> executions =
-        ProcessHelper.getRuntimeService().createExecutionQuery().processInstanceId(processInstanceId).list();
+        ProcessHelper.getRuntimeService()
+            .createExecutionQuery()
+            .processInstanceId(processInstanceId)
+            .list();
     executions.forEach(
         execution -> {
           Map<String, VariableInstance> variableInstances =
@@ -159,11 +175,21 @@ public class ProcessAppServiceImpl implements IProcessAppService {
                     values.stream()
                         .map(value -> oldValue.equals(value) ? newValue : value)
                         .collect(Collectors.toList());
-                log.info("更新流程变量：执行ID：{},名称：{},值：{}", execution.getId(), variableInstance.getName(), newValues);
-                ProcessHelper.getRuntimeService().setVariable(execution.getId(), variableInstance.getName(), newValues);
+                log.info(
+                    "更新流程变量：执行ID：{},名称：{},值：{}",
+                    execution.getId(),
+                    variableInstance.getName(),
+                    newValues);
+                ProcessHelper.getRuntimeService()
+                    .setVariable(execution.getId(), variableInstance.getName(), newValues);
               } else {
-                log.info("更新流程变量：执行ID：{},名称：{},值：{}", execution.getId(), variableInstance.getName(), newValue);
-                ProcessHelper.getRuntimeService().setVariable(execution.getId(), variableInstance.getName(), newValue);
+                log.info(
+                    "更新流程变量：执行ID：{},名称：{},值：{}",
+                    execution.getId(),
+                    variableInstance.getName(),
+                    newValue);
+                ProcessHelper.getRuntimeService()
+                    .setVariable(execution.getId(), variableInstance.getName(), newValue);
               }
             }
           }
@@ -172,15 +198,19 @@ public class ProcessAppServiceImpl implements IProcessAppService {
 
   /**
    * 启动流程并启用 BPMN 表达式跳过。
+   *
    * @param processDefinitionKey 已部署流程标识
    * @param businessKey 业务关联标识
    * @param variables 经过业务校验的流程变量
    * @return 流程实例标识
    */
-  private String doSubmit(String processDefinitionKey, String businessKey, Map<String, Object> variables) {
+  private String doSubmit(
+      String processDefinitionKey, String businessKey, Map<String, Object> variables) {
     // 内部流程变量
-    Map<String, Object> variables_ = com.twinkle.activiti.domain.assembler.WorkflowVariableAssembler.merge(
-        dictTypeService.selectDictDataByType(ProcessConstants.DICT_TYPE_WORKFLOW_ROLE), variables);
+    Map<String, Object> variables_ =
+        com.twinkle.activiti.domain.assembler.WorkflowVariableAssembler.merge(
+            dictTypeService.selectDictDataByType(ProcessConstants.DICT_TYPE_WORKFLOW_ROLE),
+            variables);
     // 1:得到ProcessEngine对象
     ProcessEngine engine = ProcessEngines.getDefaultProcessEngine();
     // 2:获取RuntimeService服务
@@ -193,7 +223,8 @@ public class ProcessAppServiceImpl implements IProcessAppService {
         runtimeService.startProcessInstanceByKey(processDefinitionKey, businessKey, variables_);
 
     /*流程提交后如果是申请人发起节点（task_applicant_node）就继续往下走*/
-    Task task = ProcessHelper.getCurrentTaskByProcessInstanceId(processInstance.getProcessInstanceId());
+    Task task =
+        ProcessHelper.getCurrentTaskByProcessInstanceId(processInstance.getProcessInstanceId());
     if (task != null && ProcessConstants.TASK_APPLY_NODE.equals(task.getTaskDefinitionKey())) {
       engine.getTaskService().complete(task.getId());
     }
@@ -209,8 +240,10 @@ public class ProcessAppServiceImpl implements IProcessAppService {
             .list();
     Assert.notEmpty(tasks, "您不是当前的审批人，无权限审批。");
     /* 提交审批时更新最新流程变量--start */
-    Map<String, Object> variables_ = com.twinkle.activiti.domain.assembler.WorkflowVariableAssembler.merge(
-        dictTypeService.selectDictDataByType(ProcessConstants.DICT_TYPE_WORKFLOW_ROLE), approvalInfoDTO.getVariables());
+    Map<String, Object> variables_ =
+        com.twinkle.activiti.domain.assembler.WorkflowVariableAssembler.merge(
+            dictTypeService.selectDictDataByType(ProcessConstants.DICT_TYPE_WORKFLOW_ROLE),
+            approvalInfoDTO.getVariables());
     /* 提交审批时更新最新流程变量--end */
     Task task = tasks.get(0);
     multiApproval.decide(task, true);
@@ -221,27 +254,32 @@ public class ProcessAppServiceImpl implements IProcessAppService {
 
   /**
    * 驳回最近历史节点或指定的已办理前置节点。
+   *
    * @param approvalInfoDTO 当前审批人及目标节点
    */
   public void doRollback(ApprovalInfoDTO approvalInfoDTO) {
     // 查找当前任务
     Task currentTask =
-        ProcessHelper.findCurrentTask(approvalInfoDTO.getProcessInstanceId(), approvalInfoDTO.getAssignee());
+        ProcessHelper.findCurrentTask(
+            approvalInfoDTO.getProcessInstanceId(), approvalInfoDTO.getAssignee());
 
     Assert.notNull(currentTask, "当前没有可办理的任务，请刷新流程后重试。");
-    List<String> allowedTargets = RollbackTargets.find(approvalInfoDTO.getProcessInstanceId(), currentTask);
+    List<String> allowedTargets =
+        RollbackTargets.find(approvalInfoDTO.getProcessInstanceId(), currentTask);
     Assert.notEmpty(allowedTargets, "当前任务没有可驳回的历史节点，请确认流程记录。");
     String toTaskDefinitionKey = approvalInfoDTO.getToTaskDefinitionKey();
     if (StringUtils.isBlank(toTaskDefinitionKey)) {
       toTaskDefinitionKey = allowedTargets.get(0);
     }
-    Assert.isTrue(allowedTargets.contains(toTaskDefinitionKey),
-        "目标不是当前流程已办理的前置节点，请刷新历史节点后重新选择。");
+    Assert.isTrue(allowedTargets.contains(toTaskDefinitionKey), "目标不是当前流程已办理的前置节点，请刷新历史节点后重新选择。");
     multiApproval.decide(currentTask, false);
     addComment(approvalInfoDTO, currentTask.getId());
     log.info("流程跳转： 当前节点:{},目标节点:{}", currentTask.getTaskDefinitionKey(), toTaskDefinitionKey);
     // 调用流程跳转方法
-    this.jump(approvalInfoDTO.getProcessInstanceId(), currentTask.getTaskDefinitionKey(), toTaskDefinitionKey);
+    this.jump(
+        approvalInfoDTO.getProcessInstanceId(),
+        currentTask.getTaskDefinitionKey(),
+        toTaskDefinitionKey);
   }
 
   private void addComment(ApprovalInfoDTO approvalInfoDTO, String taskId) {
@@ -270,11 +308,14 @@ public class ProcessAppServiceImpl implements IProcessAppService {
     }
     /*审批意见state保存一条备注记录，用于历史审批记录使用。*/
     if (approvalInfoDTO.getState() != null) {
-      taskService.addComment(taskId, processInstanceId, "state", approvalInfoDTO.getState().toString());
+      taskService.addComment(
+          taskId, processInstanceId, "state", approvalInfoDTO.getState().toString());
     }
     // 若变量为空则不处理，并且仅记录长度不超过 4000 的内容
-    if (StrUtil.isNotBlank(approvalInfoDTO.getBkVariables()) && approvalInfoDTO.getBkVariables().length() <= 4000) {
-      taskService.addComment(taskId, processInstanceId, "variables", approvalInfoDTO.getBkVariables());
+    if (StrUtil.isNotBlank(approvalInfoDTO.getBkVariables())
+        && approvalInfoDTO.getBkVariables().length() <= 4000) {
+      taskService.addComment(
+          taskId, processInstanceId, "variables", approvalInfoDTO.getBkVariables());
     }
   }
 
@@ -286,7 +327,8 @@ public class ProcessAppServiceImpl implements IProcessAppService {
    */
   private void addWorkflowInfo(String processInstanceId, StartWorkflowDTO startWorkflowDTO) {
     Workflow workflow =
-        Optional.ofNullable(workflowService.getOne(startWorkflowDTO.getBizModel(), startWorkflowDTO.getBizId()))
+        Optional.ofNullable(
+                workflowService.getOne(startWorkflowDTO.getBizModel(), startWorkflowDTO.getBizId()))
             .orElse(new Workflow());
     // 查询当前代办
     List<Task> currentTasks = ProcessHelper.getCurrentTasksByProcessInstanceId(processInstanceId);
@@ -341,9 +383,15 @@ public class ProcessAppServiceImpl implements IProcessAppService {
    * @param workflow 流程数据
    */
   private void setApproverData(List<Task> currentTasks, Workflow workflow) {
-    List<SysUser> users = currentTasks.stream().map(Task::getAssignee).distinct().map(participantUsers::requireActive).toList();
+    List<SysUser> users =
+        currentTasks.stream()
+            .map(Task::getAssignee)
+            .distinct()
+            .map(participantUsers::requireActive)
+            .toList();
     if (!currentTasks.isEmpty()) multiApproval.snapshot(currentTasks.get(0).getProcessInstanceId());
-    com.twinkle.activiti.domain.assembler.WorkflowApproverAssembler.apply(workflow, currentTasks, users);
+    com.twinkle.activiti.domain.assembler.WorkflowApproverAssembler.apply(
+        workflow, currentTasks, users);
   }
 
   /**
@@ -359,9 +407,9 @@ public class ProcessAppServiceImpl implements IProcessAppService {
     // 判断是否同一个节点
     Assert.notEquals(fromActivityId, toActivityId, "不能跳到相同节点");
     // 实例化自定义跳转Command类
-    DynamicJumpCmd dynamicJumpCmd = new DynamicJumpCmd(processInstanceId, fromActivityId, toActivityId);
+    DynamicJumpCmd dynamicJumpCmd =
+        new DynamicJumpCmd(processInstanceId, fromActivityId, toActivityId);
     // 通过ManagementService管理服务执行自定义跳转Command类
     managementService.executeCommand(dynamicJumpCmd);
   }
 }
-

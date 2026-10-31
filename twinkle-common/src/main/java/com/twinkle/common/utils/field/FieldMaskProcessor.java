@@ -32,8 +32,7 @@ public class FieldMaskProcessor {
    * @param maskValue 掩码值
    */
   public static void maskFields(Object obj, Set<String> allowedFields, Object maskValue) {
-    maskFields(
-        obj, allowedFields, maskValue, null, null, null, null, null, null, false);
+    maskFields(obj, allowedFields, maskValue, null, null, null, null, null, null, false);
   }
 
   /**
@@ -61,7 +60,7 @@ public class FieldMaskProcessor {
       Set<String> subordinateUserNames,
       Set<String> subordinateNickNames,
       boolean includeLeader) {
-    if(allowedFields.size() == 1 &&  allowedFields.contains("*")){
+    if (allowedFields.size() == 1 && allowedFields.contains("*")) {
       return;
     }
     process(
@@ -144,7 +143,7 @@ public class FieldMaskProcessor {
 
   private static boolean isJdkField(Field field) {
     return field.getDeclaringClass().getName().startsWith("java.")
-           || field.getDeclaringClass().getName().startsWith("sun.");
+        || field.getDeclaringClass().getName().startsWith("sun.");
   }
 
   private static List<Field> getAllFields(Class<?> type) {
@@ -170,4 +169,3 @@ public class FieldMaskProcessor {
     return ann == null;
   }
 }
-

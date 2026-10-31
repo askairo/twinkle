@@ -65,4 +65,3 @@ public class SaveOrUpdateBatchUtil {
     return entities.size();
   }
 }
-

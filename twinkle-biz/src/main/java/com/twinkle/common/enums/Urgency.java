@@ -11,4 +11,3 @@ public enum Urgency {
   NORMAL,
   URGENT
 }
-

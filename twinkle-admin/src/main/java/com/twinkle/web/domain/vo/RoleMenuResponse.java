@@ -13,8 +13,10 @@ import lombok.Setter;
 @Schema(title = "角色菜单树响应")
 public class RoleMenuResponse extends ApiResult<Void> {
   private static final long serialVersionUID = 1L;
+
   @Schema(description = "已选菜单ID")
   private List<Long> checkedKeys;
+
   @Schema(description = "现有可选菜单树")
   private List<TreeSelect> menus;
 }

@@ -17,16 +17,15 @@ import org.springframework.context.annotation.EnableAspectJAutoProxy;
 @EnableAspectJAutoProxy(exposeProxy = true)
 // 指定要扫描的Mapper类的包的路径
 @MapperScan("com.twinkle.**.mapper")
-public class ApplicationConfig
-{
-    /**
-     * Applies the existing timezone policy to the Jackson 3 mapper.
-     * @return JSON mapper builder customizer
-     */
-    @Bean
-    public JsonMapperBuilderCustomizer jacksonObjectMapperCustomization()
-    {
-        return jacksonObjectMapperBuilder -> jacksonObjectMapperBuilder.defaultTimeZone(TimeZone.getDefault());
-    }
+public class ApplicationConfig {
+  /**
+   * Applies the existing timezone policy to the Jackson 3 mapper.
+   *
+   * @return JSON mapper builder customizer
+   */
+  @Bean
+  public JsonMapperBuilderCustomizer jacksonObjectMapperCustomization() {
+    return jacksonObjectMapperBuilder ->
+        jacksonObjectMapperBuilder.defaultTimeZone(TimeZone.getDefault());
+  }
 }
-

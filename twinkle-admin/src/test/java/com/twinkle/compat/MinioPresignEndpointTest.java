@@ -13,8 +13,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Presigned MinIO URLs must embed the public endpoint at sign time (AliOSS endpointPublic
- * equivalent). SDK clients are mocked so tests never hit a live MinIO; never rewrite a signed
- * URL host afterward.
+ * equivalent). SDK clients are mocked so tests never hit a live MinIO; never rewrite a signed URL
+ * host afterward.
  */
 class MinioPresignEndpointTest {
 
@@ -100,9 +100,7 @@ class MinioPresignEndpointTest {
     assertNull(config.resolveRegion(false));
   }
 
-  /**
-   * Configured non-default region appears in credential scope; public≠internal stays offline.
-   */
+  /** Configured non-default region appears in credential scope; public≠internal stays offline. */
   @Test
   void configuredRegionAppearsInPresignScopeWithoutPublicHttp() throws Exception {
     java.util.concurrent.atomic.AtomicInteger httpCalls =
@@ -135,16 +133,12 @@ class MinioPresignEndpointTest {
     java.net.URI uri = java.net.URI.create(url);
     assertEquals("127.0.0.1", uri.getHost());
     assertEquals(19000, uri.getPort());
-    assertTrue(
-        url.contains("eu-west-1"),
-        "credential scope must embed configured region");
+    assertTrue(url.contains("eu-west-1"), "credential scope must embed configured region");
     assertFalse(url.contains("us-east-1"));
     assertEquals(0, httpCalls.get(), "configured region must keep offline sign");
   }
 
-  /**
-   * No region config + public≠internal: offline fallback us-east-1, zero HTTP to public.
-   */
+  /** No region config + public≠internal: offline fallback us-east-1, zero HTTP to public. */
   @Test
   void presignDoesNotContactPublicEndpointWhenRegionFixed() throws Exception {
     java.util.concurrent.atomic.AtomicInteger httpCalls =

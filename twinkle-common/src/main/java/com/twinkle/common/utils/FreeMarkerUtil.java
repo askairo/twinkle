@@ -32,21 +32,24 @@ public class FreeMarkerUtil {
    * @throws IOException 如果无法读取模板文件
    * @throws TemplateException 如果发生模板解析错误
    */
-  public static String processTemplate(String content, Object data) throws IOException, TemplateException {
+  public static String processTemplate(String content, Object data)
+      throws IOException, TemplateException {
     Template template = new Template("inline-template", new StringReader(content), CONFIGURATION);
     StringWriter stringWriter = new StringWriter();
     template.process(data, stringWriter);
     return stringWriter.toString();
   }
 
-  public static void generatePDF(final String htmlContent, final OutputStream outputStream) throws IOException {
+  public static void generatePDF(final String htmlContent, final OutputStream outputStream)
+      throws IOException {
 
     try (PdfWriter pdfWriter = new PdfWriter(outputStream);
         PdfDocument pdfDocument = new PdfDocument(pdfWriter); ) {
       // 设置为A4大小
       pdfDocument.setDefaultPageSize(PageSize.A4);
       // 添加水印
-      // pdfDocument.addEventHandler(PdfDocumentEvent.END_PAGE, new WaterMarkEventHandler(waterMark));
+      // pdfDocument.addEventHandler(PdfDocumentEvent.END_PAGE, new
+      // WaterMarkEventHandler(waterMark));
       // 添加中文字体支持
       ConverterProperties properties = new ConverterProperties();
       FontProvider fontProvider = new FontProvider();
@@ -70,4 +73,3 @@ public class FreeMarkerUtil {
     }
   }
 }
-

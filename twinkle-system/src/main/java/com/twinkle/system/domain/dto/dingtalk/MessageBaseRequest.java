@@ -22,4 +22,3 @@ public abstract class MessageBaseRequest {
   public abstract OapiMessageCorpconversationAsyncsendV2Request toOpenApiRequest(
       AliDingTalkConfig aliDingTalkConfig);
 }
-

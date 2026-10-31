@@ -17,22 +17,41 @@ public final class McpPrincipalAssembler {
    * @return 与缓存对象解耦、无凭据的授权快照
    */
   public static LoginUser snapshot(LoginUser source) {
-    var target = new LoginUser(); target.setUserId(source.getUserId()); target.setDeptId(source.getDeptId());
-    target.setPermissions(source.getPermissions() == null ? Set.of() : Set.copyOf(source.getPermissions()));
-    var user = new SysUser(); user.setUserId(source.getUserId()); user.setDeptId(source.getDeptId());
+    var target = new LoginUser();
+    target.setUserId(source.getUserId());
+    target.setDeptId(source.getDeptId());
+    target.setPermissions(
+        source.getPermissions() == null ? Set.of() : Set.copyOf(source.getPermissions()));
+    var user = new SysUser();
+    user.setUserId(source.getUserId());
+    user.setDeptId(source.getDeptId());
     var original = source.getUser();
     if (original != null) {
-      user.setUserName(original.getUserName()); user.setNickName(original.getNickName());
-      user.setStatus(original.getStatus()); user.setDelFlag(original.getDelFlag());
+      user.setUserName(original.getUserName());
+      user.setNickName(original.getNickName());
+      user.setStatus(original.getStatus());
+      user.setDelFlag(original.getDelFlag());
       user.setSupplierCode(original.getSupplierCode());
-      user.setPlatformStoreIds(original.getPlatformStoreIds() == null ? List.of() : List.copyOf(original.getPlatformStoreIds()));
-      user.setRoles(original.getRoles() == null ? List.of() : original.getRoles().stream().map(McpPrincipalAssembler::role).toList());
+      user.setPlatformStoreIds(
+          original.getPlatformStoreIds() == null
+              ? List.of()
+              : List.copyOf(original.getPlatformStoreIds()));
+      user.setRoles(
+          original.getRoles() == null
+              ? List.of()
+              : original.getRoles().stream().map(McpPrincipalAssembler::role).toList());
       if (original.getDept() != null) {
-        var dept = new SysDept(); dept.setDeptId(original.getDept().getDeptId()); dept.setDeptName(original.getDept().getDeptName());
+        var dept = new SysDept();
+        dept.setDeptId(original.getDept().getDeptId());
+        dept.setDeptName(original.getDept().getDeptName());
         user.setDept(dept);
       }
-    } else { user.setRoles(List.of()); user.setPlatformStoreIds(List.of()); }
-    target.setUser(user); return target;
+    } else {
+      user.setRoles(List.of());
+      user.setPlatformStoreIds(List.of());
+    }
+    target.setUser(user);
+    return target;
   }
 
   /**
@@ -40,8 +59,14 @@ public final class McpPrincipalAssembler {
    * @return 与缓存角色解耦的授权角色
    */
   private static SysRole role(SysRole source) {
-    var role = new SysRole(); role.setRoleId(source.getRoleId()); role.setRoleKey(source.getRoleKey());
-    role.setRoleName(source.getRoleName()); role.setDataScope(source.getDataScope()); role.setStatus(source.getStatus());
-    role.setPermissions(source.getPermissions() == null ? Set.of() : Set.copyOf(source.getPermissions())); return role;
+    var role = new SysRole();
+    role.setRoleId(source.getRoleId());
+    role.setRoleKey(source.getRoleKey());
+    role.setRoleName(source.getRoleName());
+    role.setDataScope(source.getDataScope());
+    role.setStatus(source.getStatus());
+    role.setPermissions(
+        source.getPermissions() == null ? Set.of() : Set.copyOf(source.getPermissions()));
+    return role;
   }
 }

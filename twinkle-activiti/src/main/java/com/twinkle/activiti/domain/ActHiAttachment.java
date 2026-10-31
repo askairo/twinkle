@@ -58,4 +58,3 @@ public class ActHiAttachment extends BaseEntity {
   @TableField("time_")
   private LocalDateTime time;
 }
-

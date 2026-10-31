@@ -29,4 +29,3 @@ public class UserRequest implements DingTalkRequest<OapiV2UserListResponse> {
     return request;
   }
 }
-

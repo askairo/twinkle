@@ -10,7 +10,8 @@ public class ProcessConstants {
   // 任务节点的序号属性名
   public static final String TASK_SN_PROPERTY_NAME = "sn";
   // 是否开启跳过表达式参数key
-  public static final String _ACTIVITI_SKIP_EXPRESSION_ENABLED = "_ACTIVITI_SKIP_EXPRESSION_ENABLED";
+  public static final String _ACTIVITI_SKIP_EXPRESSION_ENABLED =
+      "_ACTIVITI_SKIP_EXPRESSION_ENABLED";
   // 作废节点
   public static final String TASK_INVALID_NODE = "task_invalid_node";
   // 作废节点名称
@@ -22,4 +23,3 @@ public class ProcessConstants {
   public static final String SKIP_EXPRESSION_REGEX =
       "^\\$\\{([a-zA-Z_][a-zA-Z0-9_]*)\\s*==\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\}$";
 }
-

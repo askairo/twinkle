@@ -74,7 +74,8 @@ class BizExampleFieldPermissionTest {
       assertTrue(denied.contains("***"));
       assertFalse(denied.contains("91310000MA1K3EXAMPLE"));
       assertFalse(denied.contains("Shanghai Fixture Rd"));
-      security.when(SecurityUtils::getColumnPermissions)
+      security
+          .when(SecurityUtils::getColumnPermissions)
           .thenReturn(Set.of("bizExample:creditCode", "bizExample:address"));
       String allowed = mapper.writeValueAsString(sample("99"));
       assertTrue(allowed.contains("91310000MA1K3EXAMPLE"));
@@ -135,16 +136,28 @@ class BizExampleFieldPermissionTest {
   void voAndExportCarryDualPathAnnotations() throws Exception {
     assertEquals(
         "bizExample:creditCode",
-        BizExampleVO.class.getDeclaredField("creditCode").getAnnotation(JsonFieldPermission.class).value());
+        BizExampleVO.class
+            .getDeclaredField("creditCode")
+            .getAnnotation(JsonFieldPermission.class)
+            .value());
     assertEquals(
         "bizExample:address",
-        BizExampleVO.class.getDeclaredField("address").getAnnotation(JsonFieldPermission.class).value());
+        BizExampleVO.class
+            .getDeclaredField("address")
+            .getAnnotation(JsonFieldPermission.class)
+            .value());
     assertEquals(
         "bizExample:creditCode",
-        BizExampleVO.class.getRecordComponents()[4].getAnnotation(JsonFieldPermission.class).value());
+        BizExampleVO.class
+            .getRecordComponents()[4]
+            .getAnnotation(JsonFieldPermission.class)
+            .value());
     assertEquals(
         "bizExample:address",
-        BizExampleVO.class.getRecordComponents()[5].getAnnotation(JsonFieldPermission.class).value());
+        BizExampleVO.class
+            .getRecordComponents()[5]
+            .getAnnotation(JsonFieldPermission.class)
+            .value());
     assertEquals(
         FieldPermissionJsonSerializer.class,
         JsonFieldPermission.class
@@ -152,12 +165,17 @@ class BizExampleFieldPermissionTest {
             .using());
     assertEquals(
         "bizExample:creditCode",
-        BizExampleExportRow.class.getDeclaredField("creditCode").getAnnotation(FieldPermission.class).value());
+        BizExampleExportRow.class
+            .getDeclaredField("creditCode")
+            .getAnnotation(FieldPermission.class)
+            .value());
     assertEquals(
         "bizExample:address",
-        BizExampleExportRow.class.getDeclaredField("address").getAnnotation(FieldPermission.class).value());
-    Method gate =
-        BizExampleFieldPermissionGate.class.getMethod("maskExportRows", List.class);
+        BizExampleExportRow.class
+            .getDeclaredField("address")
+            .getAnnotation(FieldPermission.class)
+            .value());
+    Method gate = BizExampleFieldPermissionGate.class.getMethod("maskExportRows", List.class);
     assertNotNull(gate.getAnnotation(EnableFieldPermission.class));
   }
 
@@ -206,5 +224,4 @@ class BizExampleFieldPermissionTest {
       assertTrue(allowed.contains("ADDR-SECRET"));
     }
   }
-
 }

@@ -18,4 +18,3 @@ public @interface DateField {
 
   String format() default "yyyy-MM-dd";
 }
-

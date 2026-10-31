@@ -16,6 +16,7 @@ public enum BizTypeEnum {
 
   /**
    * 定义业务与流程的对应关系。
+   *
    * @param sn 展示顺序
    * @param key 语义标识
    * @param name 业务名称
@@ -24,7 +25,11 @@ public enum BizTypeEnum {
    * @param model 业务模型
    */
   BizTypeEnum(int sn, String key, String name, String flowKey, String flowName, String model) {
-    this.sn = sn; this.key = key; this.name = name;
-    this.flowKey = flowKey; this.flowName = flowName; this.model = model;
+    this.sn = sn;
+    this.key = key;
+    this.name = name;
+    this.flowKey = flowKey;
+    this.flowName = flowName;
+    this.model = model;
   }
 }

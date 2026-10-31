@@ -74,4 +74,3 @@ public class BeanDiffUtil {
     return diff(oldBean, newBean, clazz, Collections.singleton("id"));
   }
 }
-

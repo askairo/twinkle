@@ -166,7 +166,8 @@ public class TokenService {
    * @param loginUser 登录信息
    */
   public void setUserAgent(LoginUser loginUser) {
-    UserAgent userAgent = UserAgent.parseUserAgentString(ServletUtils.getRequest().getHeader("User-Agent"));
+    UserAgent userAgent =
+        UserAgent.parseUserAgentString(ServletUtils.getRequest().getHeader("User-Agent"));
     String ip = IpUtils.getIpAddr();
     loginUser.setIpaddr(ip);
     loginUser.setLoginLocation(AddressUtils.getRealAddressByIP(ip));
@@ -181,7 +182,8 @@ public class TokenService {
    * @return 令牌
    */
   private String createToken(Map<String, Object> claims) {
-    String token = Jwts.builder().setClaims(claims).signWith(SignatureAlgorithm.HS512, secret).compact();
+    String token =
+        Jwts.builder().setClaims(claims).signWith(SignatureAlgorithm.HS512, secret).compact();
     return token;
   }
 
@@ -224,4 +226,3 @@ public class TokenService {
     return CacheConstants.LOGIN_TOKEN_KEY + uuid;
   }
 }
-

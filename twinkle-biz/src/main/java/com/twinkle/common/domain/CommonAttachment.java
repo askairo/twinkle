@@ -2,12 +2,11 @@ package com.twinkle.common.domain;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import java.util.Date;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.Date;
 
 /**
  * 描述: 业务通用附件实体 biz_common_attachment
@@ -33,8 +32,7 @@ public class CommonAttachment {
   /** 业务模块跟实体表名一样 */
   private String bizModel;
 
-  /** 业务类型product_pic:商品图片
-attachment:附件 */
+  /** 业务类型product_pic:商品图片 attachment:附件 */
   private String bizType;
 
   /** 文件ID */
@@ -53,6 +51,4 @@ attachment:附件 */
   /** 更新时间 */
   @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
   private Date updateTime;
-
 }
-

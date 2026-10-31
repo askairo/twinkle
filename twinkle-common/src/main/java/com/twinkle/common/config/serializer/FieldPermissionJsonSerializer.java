@@ -1,9 +1,5 @@
 package com.twinkle.common.config.serializer;
 
-import tools.jackson.core.JsonGenerator;
-import tools.jackson.databind.BeanProperty;
-import tools.jackson.databind.ValueSerializer;
-import tools.jackson.databind.SerializationContext;
 import com.twinkle.common.annotation.field.JsonFieldPermission;
 import com.twinkle.common.annotation.field.OwnerUser;
 import com.twinkle.common.constant.CacheConstants;
@@ -19,6 +15,10 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.BeanProperty;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
 /**
  * 描述: 字段权限序列化器
@@ -44,6 +44,7 @@ public class FieldPermissionJsonSerializer extends ValueSerializer<Object> {
 
   /**
    * Applies column permission and owner visibility before writing a field.
+   *
    * @param value original field value
    * @param gen Jackson 3 output generator
    * @param serializers active serialization context
@@ -62,6 +63,7 @@ public class FieldPermissionJsonSerializer extends ValueSerializer<Object> {
 
   /**
    * Resolves the field permission key without changing the shared serializer.
+   *
    * @param prov active serialization context
    * @param property annotated property, or null at the root
    * @return property-local serializer
@@ -104,8 +106,15 @@ public class FieldPermissionJsonSerializer extends ValueSerializer<Object> {
       try {
         field.setAccessible(true);
         Object ownerValue = field.get(currentObject);
-        if (matchOwner(ownerValue, currentUserId, currentUserName, currentNickName, includeLeader,
-            subordinateUserIds, subordinateUserNames, subordinateNickNames)) {
+        if (matchOwner(
+            ownerValue,
+            currentUserId,
+            currentUserName,
+            currentNickName,
+            includeLeader,
+            subordinateUserIds,
+            subordinateUserNames,
+            subordinateNickNames)) {
           return true;
         }
       } catch (IllegalAccessException e) {
@@ -231,4 +240,3 @@ public class FieldPermissionJsonSerializer extends ValueSerializer<Object> {
     return fields;
   }
 }
-

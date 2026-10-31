@@ -12,10 +12,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Schema(title = "业务流程")
 public class WorkflowCommentVO {
-    @Schema(description = "业务ID关联业务主键")
-    private Long bizId;
+  @Schema(description = "业务ID关联业务主键")
+  private Long bizId;
 
-    @Schema(description = "评论")
-    private String comment;
+  @Schema(description = "评论")
+  private String comment;
 }
-

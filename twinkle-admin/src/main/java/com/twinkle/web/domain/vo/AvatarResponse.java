@@ -12,6 +12,7 @@ import lombok.Setter;
 @Schema(title = "头像上传响应")
 public class AvatarResponse extends ApiResult<Void> {
   private static final long serialVersionUID = 1L;
+
   @JsonInclude(JsonInclude.Include.NON_NULL)
   @Schema(description = "头像文件的受控读取路径；失败时不返回")
   private String imgUrl;

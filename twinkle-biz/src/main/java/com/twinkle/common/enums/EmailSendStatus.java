@@ -16,4 +16,3 @@ public enum EmailSendStatus {
     this.desc = desc;
   }
 }
-

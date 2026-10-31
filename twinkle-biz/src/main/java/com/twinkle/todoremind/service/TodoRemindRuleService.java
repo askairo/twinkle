@@ -23,7 +23,9 @@ public class TodoRemindRuleService extends ServiceImpl<TodoRemindRuleMapper, Tod
         .one();
   }
 
-  /** @return all non-deleted rules */
+  /**
+   * @return all non-deleted rules
+   */
   @Transactional(readOnly = true)
   public List<TodoRemindRule> listAll() {
     return lambdaQuery().list();

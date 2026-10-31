@@ -16,12 +16,13 @@ import org.springframework.stereotype.Service;
  * @date 2026-10-26
  */
 @Service
-public class WorkflowApprovalRecordServiceImpl extends ServiceImpl<WorkflowApprovalRecordMapper, WorkflowApprovalRecord>
+public class WorkflowApprovalRecordServiceImpl
+    extends ServiceImpl<WorkflowApprovalRecordMapper, WorkflowApprovalRecord>
     implements IWorkflowApprovalRecordService {
 
   @Override
-  public List<WorkflowApprovalRecordVO> list(WorkflowApprovalRecordQueryDTO workflowApprovalRecordQueryDTO) {
+  public List<WorkflowApprovalRecordVO> list(
+      WorkflowApprovalRecordQueryDTO workflowApprovalRecordQueryDTO) {
     return baseMapper.selectWorkflowApprovalRecordVOList(workflowApprovalRecordQueryDTO);
   }
 }
-

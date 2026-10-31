@@ -17,23 +17,36 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Exercises actual migrated Twinkle annotation/serializer classes, not a substitute fixture serializer. */
+/**
+ * Exercises actual migrated Twinkle annotation/serializer classes, not a substitute fixture
+ * serializer.
+ */
 class Jackson3PermissionTest {
   static class Contact {
-    @Sensitive(desensitizedType = DesensitizedType.PHONE) public String phone = "13800138000";
-    @Sensitive(desensitizedType = DesensitizedType.EMAIL) public String email = "sample@example.invalid";
+    @Sensitive(desensitizedType = DesensitizedType.PHONE)
+    public String phone = "13800138000";
+
+    @Sensitive(desensitizedType = DesensitizedType.EMAIL)
+    public String email = "sample@example.invalid";
   }
 
   static class ProtectedAmount {
     @OwnerUser public Long owner = 3L;
-    @JsonFieldPermission("spike:amount") public String amount = "fixture-amount";
+
+    @JsonFieldPermission("spike:amount")
+    public String amount = "fixture-amount";
   }
 
-  /** Missing authentication must mask and contextual serializers must not share another field's strategy. */
+  /**
+   * Missing authentication must mask and contextual serializers must not share another field's
+   * strategy.
+   */
   @Test
   void masksWithoutAuthenticationAndPreservesEachFieldStrategy() {
     try (MockedStatic<SecurityUtils> security = mockStatic(SecurityUtils.class)) {
-      security.when(SecurityUtils::getLoginUser).thenThrow(new IllegalStateException("fixture unauthenticated"));
+      security
+          .when(SecurityUtils::getLoginUser)
+          .thenThrow(new IllegalStateException("fixture unauthenticated"));
       JsonMapper mapper = JsonMapper.builder().build();
       String json = mapper.writeValueAsString(new Contact());
       assertTrue(json.contains("138****8000"));
@@ -44,14 +57,21 @@ class Jackson3PermissionTest {
     }
   }
 
-  /** Denied fields stay masked; explicit permission, ownership and admin are evaluated on every write. */
+  /**
+   * Denied fields stay masked; explicit permission, ownership and admin are evaluated on every
+   * write.
+   */
   @Test
   void preservesFieldPermissionOwnerAndAdministratorBoundaries() {
     SysUser user = new SysUser();
-    user.setUserId(2L); user.setUserName("spike-user"); user.setNickName("spike-user");
-    LoginUser login = new LoginUser(); login.setUserId(2L); login.setUser(user);
+    user.setUserId(2L);
+    user.setUserName("spike-user");
+    user.setNickName("spike-user");
+    LoginUser login = new LoginUser();
+    login.setUserId(2L);
+    login.setUser(user);
     try (MockedStatic<SecurityUtils> security = mockStatic(SecurityUtils.class);
-         MockedStatic<ConfigUtils> config = mockStatic(ConfigUtils.class)) {
+        MockedStatic<ConfigUtils> config = mockStatic(ConfigUtils.class)) {
       security.when(SecurityUtils::getLoginUser).thenReturn(login);
       security.when(SecurityUtils::isAdmin).thenReturn(false);
       security.when(SecurityUtils::getColumnPermissions).thenReturn(Set.of());

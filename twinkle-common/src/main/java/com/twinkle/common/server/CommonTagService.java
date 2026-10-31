@@ -2,7 +2,6 @@ package com.twinkle.common.server;
 
 import com.twinkle.common.core.domain.dto.CommonTagDTO;
 import com.twinkle.common.core.domain.entity.CommonTag;
-
 import java.util.List;
 import java.util.Map;
 
@@ -21,6 +20,7 @@ public interface CommonTagService {
    * 根据业务ID获取标签
    *
    * <p>用于业务数据中某个字段的标签获取（例如订单明细中sku的标签，但是又不是基础数据，是属于当前订单明细的，主要关注bizId）
+   *
    * <p>key 为bizId + bizKey
    *
    * @param bizIds 业务ID
@@ -30,4 +30,3 @@ public interface CommonTagService {
    */
   Map<String, List<CommonTag>> getMapByBiz(List<Long> bizIds, String bizModel, String bizColumn);
 }
-

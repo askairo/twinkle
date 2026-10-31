@@ -1,6 +1,5 @@
 package com.twinkle.web.controller.appService;
 
-import tools.jackson.databind.json.JsonMapper;
 import com.twinkle.common.core.domain.entity.SysMenu;
 import com.twinkle.common.utils.DateUtils;
 import com.twinkle.system.service.ISysMenuService;
@@ -14,6 +13,7 @@ import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 public class SysMenuAppService {
@@ -21,6 +21,7 @@ public class SysMenuAppService {
 
   /**
    * Exports a menu tree with the Jackson 3 JSON implementation.
+   *
    * @param resp download response
    * @param menuId optional subtree root
    * @throws IOException response stream failure
@@ -43,13 +44,19 @@ public class SysMenuAppService {
     String fileName = "菜单" + DateUtils.dateTimeNow() + ".json";
     String percentEncodedFileName =
         URLEncoder.encode(fileName, StandardCharsets.UTF_8.toString()).replaceAll("\\+", "%20");
-    resp.setHeader("Content-Disposition", "attachment; filename=\"" + percentEncodedFileName + "\"");
+    resp.setHeader(
+        "Content-Disposition", "attachment; filename=\"" + percentEncodedFileName + "\"");
     resp.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     resp.setHeader("Pragma", "no-cache");
     resp.setDateHeader("Expires", 0);
 
     String contentDispositionValue =
-        "inline;filename=" + percentEncodedFileName + ";" + "filename*=" + "utf-8''" + percentEncodedFileName;
+        "inline;filename="
+            + percentEncodedFileName
+            + ";"
+            + "filename*="
+            + "utf-8''"
+            + percentEncodedFileName;
 
     resp.addHeader("Access-Control-Expose-Headers", "Content-Disposition,download-filename");
     resp.setHeader("Content-disposition", contentDispositionValue.toString());
@@ -78,6 +85,7 @@ public class SysMenuAppService {
 
   /**
    * Imports a menu JSON subtree.
+   *
    * @param file uploaded JSON document
    * @param menuId optional parent menu
    * @return operation result
@@ -122,4 +130,3 @@ public class SysMenuAppService {
     }
   }
 }
-

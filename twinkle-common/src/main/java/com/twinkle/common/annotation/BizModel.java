@@ -15,4 +15,3 @@ import java.lang.annotation.*;
 public @interface BizModel {
   String value();
 }
-

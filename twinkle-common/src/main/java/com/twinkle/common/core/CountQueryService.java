@@ -11,4 +11,3 @@ public interface CountQueryService<R, T> {
    */
   T count(R r);
 }
-

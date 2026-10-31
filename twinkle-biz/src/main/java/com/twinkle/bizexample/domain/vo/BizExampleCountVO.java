@@ -6,6 +6,9 @@ import lombok.Data;
 /** 同过滤、同权限的状态计数。 */
 @Data
 public class BizExampleCountVO {
-  @Schema(description = "业务状态") private String status;
-  @Schema(description = "该状态记录数量") private long count;
+  @Schema(description = "业务状态")
+  private String status;
+
+  @Schema(description = "该状态记录数量")
+  private long count;
 }

@@ -21,9 +21,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
-/**
- * 接口层缓存切面
- */
+/** 接口层缓存切面 */
 @Slf4j
 @Aspect
 @Component
@@ -33,7 +31,8 @@ public class InterfaceCacheAspect {
   @Autowired private RedisCache redisCache;
 
   @Around("@annotation(interfaceCache)")
-  public Object around(ProceedingJoinPoint joinPoint, InterfaceCache interfaceCache) throws Throwable {
+  public Object around(ProceedingJoinPoint joinPoint, InterfaceCache interfaceCache)
+      throws Throwable {
     String cacheKey = buildCacheKey(joinPoint, interfaceCache);
     Object cachedResult = getCachedResult(cacheKey);
     if (cachedResult != null) {
@@ -132,4 +131,3 @@ public class InterfaceCacheAspect {
     }
   }
 }
-

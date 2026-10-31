@@ -4,12 +4,12 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.converters.Converter;
 import com.alibaba.excel.enums.CellDataTypeEnum;
 import com.alibaba.excel.metadata.GlobalConfiguration;
-import com.alibaba.excel.metadata.data.WriteCellData;
 import com.alibaba.excel.metadata.data.ReadCellData;
-import com.twinkle.common.utils.easyexcel.ReadConverterExpUtils;
+import com.alibaba.excel.metadata.data.WriteCellData;
 import com.alibaba.excel.metadata.property.ExcelContentProperty;
 import com.twinkle.common.annotation.DictKey;
 import com.twinkle.common.utils.DictUtils;
+import com.twinkle.common.utils.easyexcel.ReadConverterExpUtils;
 import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.Optional;
@@ -78,16 +78,25 @@ public class DictConverter implements Converter<String> {
    * @return 字典编码；未知字符串保留交由业务校验，重复标签拒绝猜测
    */
   @Override
-  public String convertToJavaData(ReadCellData<?> cellData, ExcelContentProperty contentProperty,
+  public String convertToJavaData(
+      ReadCellData<?> cellData,
+      ExcelContentProperty contentProperty,
       GlobalConfiguration globalConfiguration) {
     String value = ReadConverterExpUtils.cellText(cellData);
-    if (value == null || value.isEmpty() || contentProperty == null || contentProperty.getField() == null) return value;
+    if (value == null
+        || value.isEmpty()
+        || contentProperty == null
+        || contentProperty.getField() == null) return value;
     DictKey key = contentProperty.getField().getAnnotation(DictKey.class);
     if (key == null || key.type().isBlank()) return value;
     Map<String, String> labels = DictUtils.getLabelMap(key.type());
-    var codes = labels.entrySet().stream().filter(entry -> value.equals(entry.getValue())).map(Map.Entry::getKey).limit(2).toList();
+    var codes =
+        labels.entrySet().stream()
+            .filter(entry -> value.equals(entry.getValue()))
+            .map(Map.Entry::getKey)
+            .limit(2)
+            .toList();
     if (codes.size() > 1) throw new IllegalArgumentException("字典标签不唯一，请使用唯一标签或修正字典配置");
     return codes.isEmpty() ? value : codes.getFirst();
   }
 }
-

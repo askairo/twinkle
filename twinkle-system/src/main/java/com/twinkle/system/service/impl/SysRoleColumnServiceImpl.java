@@ -37,4 +37,3 @@ public class SysRoleColumnServiceImpl extends ServiceImpl<SysRoleColumnMapper, S
     return 1;
   }
 }
-

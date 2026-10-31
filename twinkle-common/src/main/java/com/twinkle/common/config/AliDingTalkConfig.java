@@ -12,4 +12,3 @@ public class AliDingTalkConfig {
   private String appKey;
   private String appSecret;
 }
-

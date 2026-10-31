@@ -16,7 +16,6 @@ import com.twinkle.common.enums.DesensitizedType;
 import com.twinkle.system.service.ISysUserService;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.RuntimeService;
 import org.junit.jupiter.api.AfterEach;
@@ -27,18 +26,17 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
-import org.springframework.test.context.ContextConfiguration;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.json.JsonMapper;
@@ -59,12 +57,18 @@ class Boot4CompatibilityIT {
   @Autowired ISysUserService users;
   @Autowired RedisCache redis;
   @Autowired org.springframework.cache.CacheManager caches;
-  @Value("${TWINKLE_MYSQL_DATABASE}") String schema;
-  @Value("${twinkle.bootstrap.username}") String administrator;
+
+  @Value("${TWINKLE_MYSQL_DATABASE}")
+  String schema;
+
+  @Value("${twinkle.bootstrap.username}")
+  String administrator;
 
   /** Do not allow a manually invoked test to touch the user's normal schema. */
   private void requireIsolation() {
-    assertTrue(schema.startsWith("twinkle_boot4_verify_"), "Integration test requires its dedicated schema");
+    assertTrue(
+        schema.startsWith("twinkle_boot4_verify_"),
+        "Integration test requires its dedicated schema");
   }
 
   /** Clear thread-local authentication and only this fixture's cache entry. */
@@ -76,12 +80,16 @@ class Boot4CompatibilityIT {
       var engineCache = caches.getCache("processExtensionsById");
       if (engineCache != null) engineCache.evict("spike-null-fixture");
       caches.getCache("deploymentResourcesById::reader:spike-text-fixture").evict("shared-fixture");
-      caches.getCache("deploymentResourcesById::reader:spike-model-fixture").evict("shared-fixture");
+      caches
+          .getCache("deploymentResourcesById::reader:spike-model-fixture")
+          .evict("shared-fixture");
       caches.getCache("spike-denied-type-fixture").evict("fixture");
     }
   }
 
-  /** Only the engine's Optional.empty cache may accept null; business caches must still reject it. */
+  /**
+   * Only the engine's Optional.empty cache may accept null; business caches must still reject it.
+   */
   @Test
   void engineNullableCacheDoesNotRelaxBusinessCachePolicy() {
     requireIsolation();
@@ -101,12 +109,15 @@ class Boot4CompatibilityIT {
     requireIsolation();
     var textCache = caches.getCache("deploymentResourcesById::reader:spike-text-fixture");
     var modelCache = caches.getCache("deploymentResourcesById::reader:spike-model-fixture");
-    var model = new org.activiti.spring.process.model.ProcessExtensionModel(); model.setId("fixture-model");
+    var model = new org.activiti.spring.process.model.ProcessExtensionModel();
+    model.setId("fixture-model");
     textCache.put("shared-fixture", List.of("synthetic XML"));
     modelCache.put("shared-fixture", List.of(model));
     assertEquals("synthetic XML", ((List<?>) textCache.get("shared-fixture").get()).getFirst());
-    var decoded = assertInstanceOf(org.activiti.spring.process.model.ProcessExtensionModel.class,
-        ((List<?>) modelCache.get("shared-fixture").get()).getFirst());
+    var decoded =
+        assertInstanceOf(
+            org.activiti.spring.process.model.ProcessExtensionModel.class,
+            ((List<?>) modelCache.get("shared-fixture").get()).getFirst());
     assertEquals("fixture-model", decoded.getId());
   }
 
@@ -116,42 +127,64 @@ class Boot4CompatibilityIT {
     requireIsolation();
     var cache = caches.getCache("spike-denied-type-fixture");
     cache.put("fixture", new java.io.File("synthetic-nonexistent-file"));
-    assertThrows(org.springframework.data.redis.serializer.SerializationException.class,
+    assertThrows(
+        org.springframework.data.redis.serializer.SerializationException.class,
         () -> cache.get("fixture"));
   }
 
-  /** Historic JSON metadata compat SQL (test fixture; live V7 migration removed in history slim) must change only legacy JSON class metadata, never payloads or other types. */
+  /**
+   * Historic JSON metadata compat SQL (test fixture; live V7 migration removed in history slim)
+   * must change only legacy JSON class metadata, never payloads or other types.
+   */
   @Test
   void historicJsonMetadataMigrationIsScopedAndRepeatable() throws Exception {
     requireIsolation();
-    // Connection-local temporary tables shadow only this fixture's names, never real engine history.
-    try (var connection = jdbc.getDataSource().getConnection(); var statements = connection.createStatement()) {
+    // Connection-local temporary tables shadow only this fixture's names, never real engine
+    // history.
+    try (var connection = jdbc.getDataSource().getConnection();
+        var statements = connection.createStatement()) {
       try {
         for (String table : List.of("ACT_HI_VARINST", "ACT_HI_DETAIL")) {
-          statements.execute("CREATE TEMPORARY TABLE " + table
-              + " (ID_ INT PRIMARY KEY, VAR_TYPE_ VARCHAR(100), TEXT2_ VARCHAR(4000), TEXT_ LONGTEXT, BYTEARRAY_ID_ VARCHAR(64))");
-          try (var insert = connection.prepareStatement("INSERT INTO " + table + " VALUES (?,?,?,?,?)")) {
+          statements.execute(
+              "CREATE TEMPORARY TABLE "
+                  + table
+                  + " (ID_ INT PRIMARY KEY, VAR_TYPE_ VARCHAR(100), TEXT2_ VARCHAR(4000), TEXT_ LONGTEXT, BYTEARRAY_ID_ VARCHAR(64))");
+          try (var insert =
+              connection.prepareStatement("INSERT INTO " + table + " VALUES (?,?,?,?,?)")) {
             String[][] rows = {
-                {"json", "com.fasterxml.jackson.databind.node.ObjectNode", "{\"message\":\"com.fasterxml.jackson.literal\"}"},
-                {"longJson", "com.fasterxml.jackson.databind.node.ArrayNode", "[1,2]"},
-                {"json", "tools.jackson.databind.node.ObjectNode", "{\"already\":true}"},
-                {"string", "com.fasterxml.jackson.notMetadata", "com.fasterxml.jackson.literal"},
-                {"json", "example.CustomType", "{\"unchanged\":true}"},
-                {"json", null, "null"}
+              {
+                "json",
+                "com.fasterxml.jackson.databind.node.ObjectNode",
+                "{\"message\":\"com.fasterxml.jackson.literal\"}"
+              },
+              {"longJson", "com.fasterxml.jackson.databind.node.ArrayNode", "[1,2]"},
+              {"json", "tools.jackson.databind.node.ObjectNode", "{\"already\":true}"},
+              {"string", "com.fasterxml.jackson.notMetadata", "com.fasterxml.jackson.literal"},
+              {"json", "example.CustomType", "{\"unchanged\":true}"},
+              {"json", null, "null"}
             };
             for (int index = 0; index < rows.length; index++) {
-              insert.setInt(1, index + 1); insert.setString(2, rows[index][0]);
-              insert.setString(3, rows[index][1]); insert.setString(4, rows[index][2]);
-              insert.setString(5, "fixture-blob-reference"); insert.executeUpdate();
+              insert.setInt(1, index + 1);
+              insert.setString(2, rows[index][0]);
+              insert.setString(3, rows[index][1]);
+              insert.setString(4, rows[index][2]);
+              insert.setString(5, "fixture-blob-reference");
+              insert.executeUpdate();
             }
           }
         }
-        var fixtureJdbc = new org.springframework.jdbc.core.JdbcTemplate(
-            new org.springframework.jdbc.datasource.SingleConnectionDataSource(connection, true));
-        var migration = new org.springframework.core.io.ClassPathResource(
-            "fixtures/historic-json-metadata-compat.sql");
-        var original = fixtureJdbc.queryForList("SELECT ID_,TEXT_,BYTEARRAY_ID_ FROM ACT_HI_VARINST ORDER BY ID_");
-        org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(connection, migration);
+        var fixtureJdbc =
+            new org.springframework.jdbc.core.JdbcTemplate(
+                new org.springframework.jdbc.datasource.SingleConnectionDataSource(
+                    connection, true));
+        var migration =
+            new org.springframework.core.io.ClassPathResource(
+                "fixtures/historic-json-metadata-compat.sql");
+        var original =
+            fixtureJdbc.queryForList(
+                "SELECT ID_,TEXT_,BYTEARRAY_ID_ FROM ACT_HI_VARINST ORDER BY ID_");
+        org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(
+            connection, migration);
         for (String table : List.of("ACT_HI_VARINST", "ACT_HI_DETAIL")) {
           var values = fixtureJdbc.queryForList("SELECT TEXT2_ FROM " + table + " ORDER BY ID_");
           assertEquals("tools.jackson.databind.node.ObjectNode", values.get(0).get("TEXT2_"));
@@ -160,9 +193,14 @@ class Boot4CompatibilityIT {
           assertEquals("com.fasterxml.jackson.notMetadata", values.get(3).get("TEXT2_"));
           assertEquals("example.CustomType", values.get(4).get("TEXT2_"));
           assertNull(values.get(5).get("TEXT2_"));
-          assertEquals(original, fixtureJdbc.queryForList("SELECT ID_,TEXT_,BYTEARRAY_ID_ FROM " + table + " ORDER BY ID_"));
-          org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(connection, migration);
-          assertEquals(values, fixtureJdbc.queryForList("SELECT TEXT2_ FROM " + table + " ORDER BY ID_"));
+          assertEquals(
+              original,
+              fixtureJdbc.queryForList(
+                  "SELECT ID_,TEXT_,BYTEARRAY_ID_ FROM " + table + " ORDER BY ID_"));
+          org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(
+              connection, migration);
+          assertEquals(
+              values, fixtureJdbc.queryForList("SELECT TEXT2_ FROM " + table + " ORDER BY ID_"));
         }
       } finally {
         statements.execute("DROP TEMPORARY TABLE IF EXISTS ACT_HI_DETAIL");
@@ -171,24 +209,39 @@ class Boot4CompatibilityIT {
     }
   }
 
-  /** Keep the engine's real historic-query compatibility gate independent; never replace its SQL. */
+  /**
+   * Keep the engine's real historic-query compatibility gate independent; never replace its SQL.
+   */
   @Test
   void historicProcessQuerySupportsActualDatabaseDialect() {
     requireIsolation();
     assertDoesNotThrow(() -> history.createHistoricProcessInstanceQuery().count());
   }
 
-  /** Real MVC/security/Jackson3 chain must deny unauthenticated/unprivileged callers and mask other-owner values. */
+  /**
+   * Real MVC/security/Jackson3 chain must deny unauthenticated/unprivileged callers and mask
+   * other-owner values.
+   */
   @Test
   void actualMvcUsesJackson3AndPreservesNegativePermissionBoundaries() throws Exception {
     requireIsolation();
     redis.setCacheObject(CacheConstants.SYS_CONFIG_KEY + CacheConstants.MASK, "***");
     var anonymous = mvc.perform(get("/__spike__/json")).andReturn().getResponse();
-    assertTrue(anonymous.getStatus() == 401 || json.readTree(anonymous.getContentAsString()).path("code").asInt() == 401);
-    var denied = mvc.perform(get("/__spike__/json").with(authentication(auth(false)))).andReturn().getResponse();
-    assertTrue(denied.getStatus() == 403 || json.readTree(denied.getContentAsString()).path("code").asInt() == 403);
+    assertTrue(
+        anonymous.getStatus() == 401
+            || json.readTree(anonymous.getContentAsString()).path("code").asInt() == 401);
+    var denied =
+        mvc.perform(get("/__spike__/json").with(authentication(auth(false))))
+            .andReturn()
+            .getResponse();
+    assertTrue(
+        denied.getStatus() == 403
+            || json.readTree(denied.getContentAsString()).path("code").asInt() == 403);
     assertFalse(denied.getContentAsString().contains("fixture-amount"));
-    var allowed = mvc.perform(get("/__spike__/json").with(authentication(auth(true)))).andReturn().getResponse();
+    var allowed =
+        mvc.perform(get("/__spike__/json").with(authentication(auth(true))))
+            .andReturn()
+            .getResponse();
     assertEquals(200, allowed.getStatus());
     var body = json.readTree(allowed.getContentAsString());
     assertEquals("138****8000", body.path("phone").asString());
@@ -199,17 +252,27 @@ class Boot4CompatibilityIT {
 
   /** Create a synthetic non-admin principal, never another real user's session. */
   private UsernamePasswordAuthenticationToken auth(boolean canRead) {
-    SysUser user = new SysUser(); user.setUserId(2L); user.setUserName("spike-user");
-    user.setNickName("spike-user"); user.setColumnPermissions(Set.of());
-    var authorities = canRead ? List.of(new SimpleGrantedAuthority("spike:read")) : List.<SimpleGrantedAuthority>of();
+    SysUser user = new SysUser();
+    user.setUserId(2L);
+    user.setUserName("spike-user");
+    user.setNickName("spike-user");
+    user.setColumnPermissions(Set.of());
+    var authorities =
+        canRead
+            ? List.of(new SimpleGrantedAuthority("spike:read"))
+            : List.<SimpleGrantedAuthority>of();
     LoginUser login = new LoginUser(2L, 1L, user, Set.of(), authorities);
     return new UsernamePasswordAuthenticationToken(login, null, authorities);
   }
 
   /** Refuse unsafe targets before refresh, Flyway or any application runner can write. */
-  public static class IsolationGuard implements ApplicationContextInitializer<ConfigurableApplicationContext> {
-    /** @param context unrefreshed test context whose environment must target only the spike */
-    @Override public void initialize(ConfigurableApplicationContext context) {
+  public static class IsolationGuard
+      implements ApplicationContextInitializer<ConfigurableApplicationContext> {
+    /**
+     * @param context unrefreshed test context whose environment must target only the spike
+     */
+    @Override
+    public void initialize(ConfigurableApplicationContext context) {
       var env = context.getEnvironment();
       String db = env.getProperty("TWINKLE_MYSQL_DATABASE", "");
       String mysqlPort = env.getProperty("TWINKLE_MYSQL_PORT", "");
@@ -217,9 +280,12 @@ class Boot4CompatibilityIT {
       String storage = env.getProperty("TWINKLE_MINIO_ENDPOINT", "");
       if (!Set.of("127.0.0.1", "localhost").contains(env.getProperty("TWINKLE_MYSQL_HOST", ""))
           || !Set.of("127.0.0.1", "localhost").contains(env.getProperty("TWINKLE_REDIS_HOST", ""))
-          || !db.startsWith("twinkle_boot4_verify_") || !"13384".equals(mysqlPort) || !"17379".equals(redisPort)
+          || !db.startsWith("twinkle_boot4_verify_")
+          || !"13384".equals(mysqlPort)
+          || !"17379".equals(redisPort)
           || !"http://127.0.0.1:19100".equals(storage)) {
-        throw new IllegalStateException("Refusing non-isolated targets before application initialization");
+        throw new IllegalStateException(
+            "Refusing non-isolated targets before application initialization");
       }
     }
   }
@@ -232,16 +298,26 @@ class Boot4CompatibilityIT {
   @TestComponent
   @RestController
   static class ProbeController {
-    /** @return synthetic response exercising real migrated serializers */
+    /**
+     * @return synthetic response exercising real migrated serializers
+     */
     @GetMapping("/__spike__/json")
     @PreAuthorize("hasAuthority('spike:read')")
-    public Fixture fixture() { return new Fixture(); }
+    public Fixture fixture() {
+      return new Fixture();
+    }
   }
 
   static class Fixture {
     @OwnerUser public Long owner = 3L;
-    @Sensitive(desensitizedType = DesensitizedType.PHONE) public String phone = "13800138000";
-    @JsonFieldPermission("spike:amount") public String amount = "fixture-amount";
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) public String password = "synthetic-not-a-password";
+
+    @Sensitive(desensitizedType = DesensitizedType.PHONE)
+    public String phone = "13800138000";
+
+    @JsonFieldPermission("spike:amount")
+    public String amount = "fixture-amount";
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    public String password = "synthetic-not-a-password";
   }
 }

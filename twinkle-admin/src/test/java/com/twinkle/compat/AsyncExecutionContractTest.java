@@ -34,8 +34,11 @@ class AsyncExecutionContractTest {
   @BeforeAll
   static void configurePools() {
     pool = new ThreadPoolTaskExecutor();
-    pool.setCorePoolSize(1); pool.setMaxPoolSize(1); pool.setThreadNamePrefix("contract-immediate-");
-    pool.initialize(); pool.getThreadPoolExecutor().prestartAllCoreThreads();
+    pool.setCorePoolSize(1);
+    pool.setMaxPoolSize(1);
+    pool.setThreadNamePrefix("contract-immediate-");
+    pool.initialize();
+    pool.getThreadPoolExecutor().prestartAllCoreThreads();
     scheduled = spy(new ScheduledThreadPoolExecutor(1));
     scheduled.prestartAllCoreThreads();
     var factory = new DefaultListableBeanFactory();
@@ -47,8 +50,10 @@ class AsyncExecutionContractTest {
   /** Release caller context after each fixture. */
   @AfterEach
   void clearCaller() {
-    SecurityContextHolder.clearContext(); RequestContextHolder.resetRequestAttributes();
-    PermissionContextHolder.clearContext(); TENANT.remove();
+    SecurityContextHolder.clearContext();
+    RequestContextHolder.resetRequestAttributes();
+    PermissionContextHolder.clearContext();
+    TENANT.remove();
   }
 
   /** The migrated lifecycle manager must close the same delayed pool. */
@@ -61,10 +66,13 @@ class AsyncExecutionContractTest {
 
   /** Seed independent security, request and TTL values for one submitting caller. */
   private void seedCaller() {
-    SecurityContextHolder.getContext().setAuthentication(
-        new UsernamePasswordAuthenticationToken("fixture-actor", "unused", List.of()));
-    RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
-    PermissionContextHolder.setContext("fixture:read"); TENANT.set("fixture-tenant");
+    SecurityContextHolder.getContext()
+        .setAuthentication(
+            new UsernamePasswordAuthenticationToken("fixture-actor", "unused", List.of()));
+    RequestContextHolder.setRequestAttributes(
+        new ServletRequestAttributes(new MockHttpServletRequest()));
+    PermissionContextHolder.setContext("fixture:read");
+    TENANT.set("fixture-tenant");
   }
 
   /** Verify all advertised immediate contexts inside a worker. */
@@ -77,11 +85,15 @@ class AsyncExecutionContractTest {
 
   /** A raw follow-up on the same worker must not see the previous request's state. */
   private void assertWorkerClean() throws Exception {
-    pool.getThreadPoolExecutor().submit(() -> {
-      assertNull(SecurityContextHolder.getContext().getAuthentication());
-      assertNull(RequestContextHolder.getRequestAttributes());
-      assertNull(PermissionContextHolder.getContext()); assertNull(TENANT.get());
-    }).get(5, TimeUnit.SECONDS);
+    pool.getThreadPoolExecutor()
+        .submit(
+            () -> {
+              assertNull(SecurityContextHolder.getContext().getAuthentication());
+              assertNull(RequestContextHolder.getRequestAttributes());
+              assertNull(PermissionContextHolder.getContext());
+              assertNull(TENANT.get());
+            })
+        .get(5, TimeUnit.SECONDS);
   }
 
   /** Direct CompletableFuture/submit consumers retain contexts without the removed alias. */
@@ -97,73 +109,143 @@ class AsyncExecutionContractTest {
   @Test
   void callableAndRunnableUsePreferredExecutor() throws Exception {
     seedCaller();
-    assertEquals("result", ContextAwareAsyncExecutor.execute((Callable<String>) () -> { assertContext(); return "result"; }));
+    assertEquals(
+        "result",
+        ContextAwareAsyncExecutor.execute(
+            (Callable<String>)
+                () -> {
+                  assertContext();
+                  return "result";
+                }));
     var result = new CompletableFuture<Void>();
-    ContextAwareAsyncExecutor.execute(() -> {
-      try { assertContext(); result.complete(null); } catch (Throwable error) { result.completeExceptionally(error); }
-    });
-    result.get(5, TimeUnit.SECONDS); assertWorkerClean();
+    ContextAwareAsyncExecutor.execute(
+        () -> {
+          try {
+            assertContext();
+            result.complete(null);
+          } catch (Throwable error) {
+            result.completeExceptionally(error);
+          }
+        });
+    result.get(5, TimeUnit.SECONDS);
+    assertWorkerClean();
   }
 
   /** Partial aggregation retains successful source order and does not leak caller context. */
   @Test
   void aggregatePreservesSuccessOrder() throws Exception {
     seedCaller();
-    var values = ContextAwareAsyncExecutor.execute(List.of(
-        AsyncTaskWrapper.of(() -> { assertContext(); return "first"; }, "first"),
-        AsyncTaskWrapper.<String>of(() -> { throw new IllegalStateException("synthetic failure"); }, "failed"),
-        AsyncTaskWrapper.of(() -> "last", "last")));
-    assertEquals(List.of("first", "last"), values); assertWorkerClean();
+    var values =
+        ContextAwareAsyncExecutor.execute(
+            List.of(
+                AsyncTaskWrapper.of(
+                    () -> {
+                      assertContext();
+                      return "first";
+                    },
+                    "first"),
+                AsyncTaskWrapper.<String>of(
+                    () -> {
+                      throw new IllegalStateException("synthetic failure");
+                    },
+                    "failed"),
+                AsyncTaskWrapper.of(() -> "last", "last")));
+    assertEquals(List.of("first", "last"), values);
+    assertWorkerClean();
   }
 
   /** Entirely failed or null aggregate results must still reject rather than report success. */
   @Test
   void aggregateRejectsAllFailedOrNullResults() {
-    var failure = assertThrows(RuntimeException.class, () -> ContextAwareAsyncExecutor.execute(List.of(
-        AsyncTaskWrapper.<String>of(() -> { throw new IllegalStateException("synthetic failure"); }, "failed"))));
+    var failure =
+        assertThrows(
+            RuntimeException.class,
+            () ->
+                ContextAwareAsyncExecutor.execute(
+                    List.of(
+                        AsyncTaskWrapper.<String>of(
+                            () -> {
+                              throw new IllegalStateException("synthetic failure");
+                            },
+                            "failed"))));
     assertTrue(failure.getMessage().contains("failed"));
-    assertThrows(RuntimeException.class, () -> ContextAwareAsyncExecutor.execute(List.of(
-        AsyncTaskWrapper.<String>of(() -> null, "empty"))));
+    assertThrows(
+        RuntimeException.class,
+        () ->
+            ContextAwareAsyncExecutor.execute(
+                List.of(AsyncTaskWrapper.<String>of(() -> null, "empty"))));
   }
 
   /** A fire-and-forget exception is contained and leaves the worker reusable. */
   @Test
   void runnableFailureDoesNotKillOrContaminateWorker() throws Exception {
     seedCaller();
-    ContextAwareAsyncExecutor.execute((Runnable) () -> { throw new IllegalStateException("synthetic asynchronous failure"); });
+    ContextAwareAsyncExecutor.execute(
+        (Runnable)
+            () -> {
+              throw new IllegalStateException("synthetic asynchronous failure");
+            });
     assertWorkerClean();
-    assertEquals("next", ContextAwareAsyncExecutor.getExecutor().submit(() -> "next").get(5, TimeUnit.SECONDS));
+    assertEquals(
+        "next",
+        ContextAwareAsyncExecutor.getExecutor().submit(() -> "next").get(5, TimeUnit.SECONDS));
   }
 
   /** A timeout is bounded waiting, not a claim that already submitted work was cancelled. */
   @Test
   void timeoutDoesNotPretendSubmittedWorkWasCancelled() throws Exception {
-    var release = new CountDownLatch(1); var finished = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    var finished = new CountDownLatch(1);
     try {
-      ContextAwareAsyncExecutor.awaitAllWithin(List.of(() -> {
-        try { release.await(); finished.countDown(); } catch (InterruptedException error) { Thread.currentThread().interrupt(); }
-      }), 5, TimeUnit.MILLISECONDS);
+      ContextAwareAsyncExecutor.awaitAllWithin(
+          List.of(
+              () -> {
+                try {
+                  release.await();
+                  finished.countDown();
+                } catch (InterruptedException error) {
+                  Thread.currentThread().interrupt();
+                }
+              }),
+          5,
+          TimeUnit.MILLISECONDS);
       assertEquals(1L, finished.getCount());
-    } finally { release.countDown(); }
-    assertTrue(finished.await(5, TimeUnit.SECONDS)); assertWorkerClean();
+    } finally {
+      release.countDown();
+    }
+    assertTrue(finished.await(5, TimeUnit.SECONDS));
+    assertWorkerClean();
   }
 
   /** Delayed login/log tasks keep their fixed delay and clear security on the reused worker. */
   @Test
   void delayedExecutorPreservesSecurityDelayAndCleanup() throws Exception {
-    seedCaller(); var completed = new CompletableFuture<String>();
-    DelayedAsyncExecutor.me().execute(new TimerTask() {
-      /** Record only the synthetic actor so failures cannot hide inside a scheduled task. */
-      @Override public void run() {
-        completed.complete(SecurityContextHolder.getContext().getAuthentication().getName());
-      }
-    });
+    seedCaller();
+    var completed = new CompletableFuture<String>();
+    DelayedAsyncExecutor.me()
+        .execute(
+            new TimerTask() {
+              /**
+               * Record only the synthetic actor so failures cannot hide inside a scheduled task.
+               */
+              @Override
+              public void run() {
+                completed.complete(
+                    SecurityContextHolder.getContext().getAuthentication().getName());
+              }
+            });
     assertEquals("fixture-actor", completed.get(5, TimeUnit.SECONDS));
     verify(scheduled).schedule(any(Runnable.class), eq(10L), eq(TimeUnit.MILLISECONDS));
-    assertNull(scheduled.submit(() -> SecurityContextHolder.getContext().getAuthentication()).get(5, TimeUnit.SECONDS));
+    assertNull(
+        scheduled
+            .submit(() -> SecurityContextHolder.getContext().getAuthentication())
+            .get(5, TimeUnit.SECONDS));
   }
 
-  /** Preferred immediate access reuses the application pool rather than creating an alias-owned pool. */
+  /**
+   * Preferred immediate access reuses the application pool rather than creating an alias-owned
+   * pool.
+   */
   @Test
   void preferredExecutorIsStableAndSharesApplicationPool() {
     assertSame(ContextAwareAsyncExecutor.getExecutor(), ContextAwareAsyncExecutor.getExecutor());

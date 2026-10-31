@@ -1,7 +1,7 @@
 package com.twinkle.common.async;
 
-import jakarta.annotation.PreDestroy;
 import com.twinkle.common.utils.concurrent.DelayedAsyncExecutor;
+import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -31,4 +31,3 @@ public class ShutdownManager {
     }
   }
 }
-

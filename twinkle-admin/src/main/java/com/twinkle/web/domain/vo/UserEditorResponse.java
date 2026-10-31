@@ -16,13 +16,17 @@ import lombok.Setter;
 @Schema(title = "用户编辑响应")
 public class UserEditorResponse extends ApiResult<SysUser> {
   private static final long serialVersionUID = 1L;
+
   @Schema(description = "可选角色，沿用现有管理员角色过滤规则")
   private List<SysRole> roles;
+
   @Schema(description = "可选岗位")
   private List<SysPost> posts;
+
   @JsonInclude(JsonInclude.Include.NON_NULL)
   @Schema(description = "已选岗位ID；新增模式省略")
   private List<Long> postIds;
+
   @JsonInclude(JsonInclude.Include.NON_NULL)
   @Schema(description = "已选角色ID；新增模式省略")
   private List<Long> roleIds;

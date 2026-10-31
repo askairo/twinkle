@@ -76,4 +76,3 @@ public enum WorkflowStatus implements StatusEnum<Integer> {
         WorkflowStatus.IN_APPROVAL.code);
   }
 }
-

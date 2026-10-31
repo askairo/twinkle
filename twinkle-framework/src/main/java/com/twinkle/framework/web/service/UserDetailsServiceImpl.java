@@ -7,6 +7,11 @@ import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.MessageUtils;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.system.service.ISysUserService;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,94 +21,83 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-
 /**
  * 用户验证处理
  *
  * @author twinkle
  */
 @Service
-public class UserDetailsServiceImpl implements UserDetailsService
-{
-    private static final Logger log = LoggerFactory.getLogger(UserDetailsServiceImpl.class);
+public class UserDetailsServiceImpl implements UserDetailsService {
+  private static final Logger log = LoggerFactory.getLogger(UserDetailsServiceImpl.class);
 
-    @Autowired
-    private ISysUserService userService;
-    
-    @Autowired
-    private SysPasswordService passwordService;
+  @Autowired private ISysUserService userService;
 
-    @Autowired
-    private SysPermissionService permissionService;
+  @Autowired private SysPasswordService passwordService;
 
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException
-    {
-        SysUser user = userService.selectUserByUserName(username);
-        if (StringUtils.isNull(user))
-        {
-            log.info("登录用户：{} 不存在.", username);
-            throw new ServiceException(MessageUtils.message("user.not.exists"));
-        }
-        else if (UserStatus.DELETED.getCode().equals(user.getDelFlag()))
-        {
-            log.info("登录用户：{} 已被删除.", username);
-            throw new ServiceException(MessageUtils.message("user.password.delete"));
-        }
-        else if (UserStatus.DISABLE.getCode().equals(user.getStatus()))
-        {
-            log.info("登录用户：{} 已被停用.", username);
-            throw new ServiceException(MessageUtils.message("user.blocked"));
-        }
+  @Autowired private SysPermissionService permissionService;
 
-        // 密码验证
-        passwordService.validate(user);
-
-        if(user.isAdmin()){
-            user.setColumnPermissions(Collections.singleton("*"));
-        }
-        return createLoginUser(user);
+  @Override
+  public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+    SysUser user = userService.selectUserByUserName(username);
+    if (StringUtils.isNull(user)) {
+      log.info("登录用户：{} 不存在.", username);
+      throw new ServiceException(MessageUtils.message("user.not.exists"));
+    } else if (UserStatus.DELETED.getCode().equals(user.getDelFlag())) {
+      log.info("登录用户：{} 已被删除.", username);
+      throw new ServiceException(MessageUtils.message("user.password.delete"));
+    } else if (UserStatus.DISABLE.getCode().equals(user.getStatus())) {
+      log.info("登录用户：{} 已被停用.", username);
+      throw new ServiceException(MessageUtils.message("user.blocked"));
     }
 
-    public UserDetails createLoginUser(SysUser user)
-    {
-        // 增加activiti相关权限 这里默认全加上
-        Set<String> postCode = new HashSet<>();
-        postCode.add("ROLE_ACTIVITI_USER");
-        // 加上配置的角色
-        postCode.addAll(user.getRoles().stream().map(s -> s.getRoleName()).collect(Collectors.toList()));
-        List<SimpleGrantedAuthority> collect = postCode.stream().map(s -> new SimpleGrantedAuthority(s)).collect(Collectors.toList());
-        LoginUser loginUser =
-                new LoginUser(user.getUserId(), user.getDeptId(), user, permissionService.getMenuPermission(user), collect);
-        fillDirectSubordinates(loginUser);
-        return loginUser;
-    }
+    // 密码验证
+    passwordService.validate(user);
 
-    private void fillDirectSubordinates(LoginUser loginUser) {
-        if (loginUser == null || loginUser.getUserId() == null || loginUser.getUserId() <= 0) {
-            return;
-        }
-        List<SysUser> subordinates = userService.selectDirectSubordinates(loginUser.getUserId());
-        loginUser.setSubordinateUserIds(
-                subordinates.stream()
-                        .map(SysUser::getUserId)
-                        .filter(StringUtils::isNotNull)
-                        .collect(Collectors.toSet()));
-        loginUser.setSubordinateUserNames(
-                subordinates.stream()
-                        .map(SysUser::getUserName)
-                        .filter(StringUtils::isNotBlank)
-                        .collect(Collectors.toSet()));
-        loginUser.setSubordinateNickNames(
-                subordinates.stream()
-                        .map(SysUser::getNickName)
-                        .filter(StringUtils::isNotBlank)
-                        .collect(Collectors.toSet()));
+    if (user.isAdmin()) {
+      user.setColumnPermissions(Collections.singleton("*"));
     }
+    return createLoginUser(user);
+  }
+
+  public UserDetails createLoginUser(SysUser user) {
+    // 增加activiti相关权限 这里默认全加上
+    Set<String> postCode = new HashSet<>();
+    postCode.add("ROLE_ACTIVITI_USER");
+    // 加上配置的角色
+    postCode.addAll(
+        user.getRoles().stream().map(s -> s.getRoleName()).collect(Collectors.toList()));
+    List<SimpleGrantedAuthority> collect =
+        postCode.stream().map(s -> new SimpleGrantedAuthority(s)).collect(Collectors.toList());
+    LoginUser loginUser =
+        new LoginUser(
+            user.getUserId(),
+            user.getDeptId(),
+            user,
+            permissionService.getMenuPermission(user),
+            collect);
+    fillDirectSubordinates(loginUser);
+    return loginUser;
+  }
+
+  private void fillDirectSubordinates(LoginUser loginUser) {
+    if (loginUser == null || loginUser.getUserId() == null || loginUser.getUserId() <= 0) {
+      return;
+    }
+    List<SysUser> subordinates = userService.selectDirectSubordinates(loginUser.getUserId());
+    loginUser.setSubordinateUserIds(
+        subordinates.stream()
+            .map(SysUser::getUserId)
+            .filter(StringUtils::isNotNull)
+            .collect(Collectors.toSet()));
+    loginUser.setSubordinateUserNames(
+        subordinates.stream()
+            .map(SysUser::getUserName)
+            .filter(StringUtils::isNotBlank)
+            .collect(Collectors.toSet()));
+    loginUser.setSubordinateNickNames(
+        subordinates.stream()
+            .map(SysUser::getNickName)
+            .filter(StringUtils::isNotBlank)
+            .collect(Collectors.toSet()));
+  }
 }
-

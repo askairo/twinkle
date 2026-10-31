@@ -39,4 +39,3 @@ public class OperationLogController extends BaseController {
     return ApiResult.success(BizOperationLogAssembler.toVOs(logs));
   }
 }
-

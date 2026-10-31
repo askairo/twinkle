@@ -113,13 +113,15 @@ public class FileUtils {
 
   /**
    * 从当前存储提供者读取文件，不依赖阿里专属 SDK。
+   *
    * @param fileId 对象标识
    * @return 文件字节，读取后关闭输入流
    */
   @SneakyThrows
   public static byte[] getFromOss(String fileId) {
     AliOSSConfig ossConfig = SpringUtils.getBean(AliOSSConfig.class);
-    try (InputStream input = SpringUtils.getBean(OSSService.class).openObjectStream(ossConfig.getBucketName(), fileId)) {
+    try (InputStream input =
+        SpringUtils.getBean(OSSService.class).openObjectStream(ossConfig.getBucketName(), fileId)) {
       return IOUtils.toByteArray(input);
     }
   }
@@ -134,12 +136,14 @@ public class FileUtils {
   @SneakyThrows
   public static byte[] getPicFromOss(String fileId, String process) {
     AliOSSConfig ossConfig = SpringUtils.getBean(AliOSSConfig.class);
-    com.aliyun.oss.model.GetObjectRequest getObjectRequest = new com.aliyun.oss.model.GetObjectRequest(ossConfig.getBucketName(), fileId);
+    com.aliyun.oss.model.GetObjectRequest getObjectRequest =
+        new com.aliyun.oss.model.GetObjectRequest(ossConfig.getBucketName(), fileId);
     getObjectRequest.setProcess(process);
-    InputStream inputStream = SpringUtils.getBean(OSSService.class)
-        .getOSSClient()
-        .getObject(getObjectRequest)
-        .getObjectContent();
+    InputStream inputStream =
+        SpringUtils.getBean(OSSService.class)
+            .getOSSClient()
+            .getObject(getObjectRequest)
+            .getObjectContent();
     return IOUtils.toByteArray(inputStream);
   }
 
@@ -205,7 +209,8 @@ public class FileUtils {
     }
 
     // 检查允许下载的文件规则
-    if (ArrayUtils.contains(MimeTypeUtils.DEFAULT_ALLOWED_EXTENSION, FileTypeUtils.getFileType(resource))) {
+    if (ArrayUtils.contains(
+        MimeTypeUtils.DEFAULT_ALLOWED_EXTENSION, FileTypeUtils.getFileType(resource))) {
       return true;
     }
 
@@ -265,12 +270,18 @@ public class FileUtils {
     response.setHeader("download-filename", percentEncodedFileName);
   }
 
-  public static void setPicResponseHeader(HttpServletResponse response, String realFileName, String mediaTypeValue)
+  public static void setPicResponseHeader(
+      HttpServletResponse response, String realFileName, String mediaTypeValue)
       throws UnsupportedEncodingException {
     String percentEncodedFileName = percentEncode(realFileName);
 
     String contentDispositionValue =
-        "inline;filename=" + percentEncodedFileName + ";" + "filename*=" + "utf-8''" + percentEncodedFileName;
+        "inline;filename="
+            + percentEncodedFileName
+            + ";"
+            + "filename*="
+            + "utf-8''"
+            + percentEncodedFileName;
 
     response.addHeader("Access-Control-Expose-Headers", "Content-Disposition,download-filename");
     response.setHeader("Content-disposition", contentDispositionValue);
@@ -304,7 +315,10 @@ public class FileUtils {
         && ((photoByte[4] == 55) || (photoByte[4] == 57))
         && (photoByte[5] == 97)) {
       strFileExtendName = "gif";
-    } else if ((photoByte[6] == 74) && (photoByte[7] == 70) && (photoByte[8] == 73) && (photoByte[9] == 70)) {
+    } else if ((photoByte[6] == 74)
+        && (photoByte[7] == 70)
+        && (photoByte[8] == 73)
+        && (photoByte[9] == 70)) {
       strFileExtendName = "jpg";
     } else if ((photoByte[0] == 66) && (photoByte[1] == 77)) {
       strFileExtendName = "bmp";
@@ -362,19 +376,18 @@ public class FileUtils {
   @SneakyThrows(Exception.class)
   public static byte[] getBytesByUrl(String url) {
     URLConnection urlConnection = new URL(url).openConnection();
-      try (InputStream inputStream = urlConnection.getInputStream()) {
-          ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-          int nRead;
-          byte[] data = new byte[1024];
-          int totalLen = 0;
-          while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
-              totalLen += nRead;
-              buffer.write(data, 0, nRead);
-          }
-          return buffer.toByteArray();
-      } catch (Exception e) {
-          throw new RuntimeException(e);
+    try (InputStream inputStream = urlConnection.getInputStream()) {
+      ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+      int nRead;
+      byte[] data = new byte[1024];
+      int totalLen = 0;
+      while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
+        totalLen += nRead;
+        buffer.write(data, 0, nRead);
       }
+      return buffer.toByteArray();
+    } catch (Exception e) {
+      throw new RuntimeException(e);
+    }
   }
 }
-

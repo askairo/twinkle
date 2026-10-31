@@ -26,4 +26,3 @@ public class SysRoleColumn {
   /** 字段选线key */
   private String permissionColumn;
 }
-

@@ -21,4 +21,3 @@ public interface CommonTagMapper extends BaseMapper<CommonTag> {
       @Param("bizModel") String bizModel,
       @Param("tag") String tag);
 }
-

@@ -25,22 +25,17 @@ public class CommonLogVO {
   @Schema(description = "主键ID")
   private Long id;
 
-
   @Schema(description = "查询用于模糊查询")
   private String search;
-
 
   @Schema(description = "业务模块")
   private String bizModel;
 
-
   @Schema(description = "级别")
   private String level;
 
-
   @Schema(description = "内容")
   private String content;
-
 
   @Schema(description = "异常")
   private String exception;
@@ -53,4 +48,3 @@ public class CommonLogVO {
   @Schema(description = "更新时间")
   private LocalDateTime updateTime;
 }
-

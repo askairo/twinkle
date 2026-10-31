@@ -18,11 +18,11 @@ public enum ProcessProgressStatus {
     this.info = info;
   }
 
-  public static ProcessProgressStatus computeStatus(int computeTaskSn, int currentTaskSn, boolean isHasRecord) {
+  public static ProcessProgressStatus computeStatus(
+      int computeTaskSn, int currentTaskSn, boolean isHasRecord) {
     if (isHasRecord) return ProcessProgressStatus.APPROVED;
     if (computeTaskSn == currentTaskSn) return ProcessProgressStatus.IN_APPROVAL;
     if (computeTaskSn > currentTaskSn) return ProcessProgressStatus.PENDING_APPROVAL;
     return ProcessProgressStatus.JUMP;
   }
 }
-

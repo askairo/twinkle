@@ -21,7 +21,8 @@ public class TodoStatsMcpTools {
    * @param caller 每次请求的可信主体桥接器
    */
   public TodoStatsMcpTools(WorkbenchCountAppService appService, McpCaller caller) {
-    this.appService = appService; this.caller = caller;
+    this.appService = appService;
+    this.caller = caller;
   }
 
   /**
@@ -30,10 +31,18 @@ public class TodoStatsMcpTools {
    * @param includeOther 省略或false；true明确拒绝
    * @return 本人的只读计数
    */
-  @McpTool(name = "get_todo_counts", description = "Read current authenticated user's todo counts only. userId must match the caller. includeOther=true and delegated queries are denied. Does not send messages.")
-  public WorkbenchCountsVO getTodoCounts(McpSyncRequestContext context,
-      @McpToolParam(description = "Current authenticated user's ID (required)", required = true) Long userId,
-      @McpToolParam(description = "Must be false or omitted; cross-user statistics are not supported", required = false) Boolean includeOther) {
+  @McpTool(
+      name = "get_todo_counts",
+      description =
+          "Read current authenticated user's todo counts only. userId must match the caller. includeOther=true and delegated queries are denied. Does not send messages.")
+  public WorkbenchCountsVO getTodoCounts(
+      McpSyncRequestContext context,
+      @McpToolParam(description = "Current authenticated user's ID (required)", required = true)
+          Long userId,
+      @McpToolParam(
+              description = "Must be false or omitted; cross-user statistics are not supported",
+              required = false)
+          Boolean includeOther) {
     return caller.invoke(context, null, () -> appService.getMyCounts(userId, includeOther));
   }
 }

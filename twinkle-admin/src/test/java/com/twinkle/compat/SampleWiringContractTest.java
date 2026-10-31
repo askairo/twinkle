@@ -2,6 +2,12 @@ package com.twinkle.compat;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.twinkle.bizexample.appservice.BizExampleAppService;
+import com.twinkle.bizexample.domain.BizExample;
+import com.twinkle.bizexample.domain.BizExampleApprovalStatus;
+import com.twinkle.bizexample.domain.dto.BizExampleDTO;
+import com.twinkle.bizexample.domain.dto.BizExampleQueryDTO;
+import com.twinkle.bizexample.service.BizExampleService;
 import com.twinkle.common.annotation.EnableOperateLog;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.framework.aspectj.OperateLogAspect;
@@ -9,30 +15,25 @@ import com.twinkle.memo.appservice.MemoAppService;
 import com.twinkle.memo.domain.Memo;
 import com.twinkle.memo.domain.dto.MemoDTO;
 import com.twinkle.memo.service.MemoService;
-import com.twinkle.bizexample.appservice.BizExampleAppService;
-import com.twinkle.bizexample.domain.BizExample;
-import com.twinkle.bizexample.domain.BizExampleApprovalStatus;
-import com.twinkle.bizexample.domain.dto.BizExampleDTO;
-import com.twinkle.bizexample.domain.dto.BizExampleQueryDTO;
-import com.twinkle.bizexample.service.BizExampleService;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
 /**
- * Contract: sample modules mount OperateLog / SysCode / BizTabFetcher shells without rewriting them.
+ * Contract: sample modules mount OperateLog / SysCode / BizTabFetcher shells without rewriting
+ * them.
  */
 class SampleWiringContractTest {
 
-  /** Shell gap: aspect must return proceed() result so annotated business methods keep real returns. */
+  /**
+   * Shell gap: aspect must return proceed() result so annotated business methods keep real returns.
+   */
   @Test
   void operateLogAspectReturnsProceedResult() throws Exception {
     Method around =
         OperateLogAspect.class.getDeclaredMethod(
-            "around",
-            org.aspectj.lang.ProceedingJoinPoint.class,
-            EnableOperateLog.class);
+            "around", org.aspectj.lang.ProceedingJoinPoint.class, EnableOperateLog.class);
     assertEquals(Object.class, around.getReturnType());
   }
 
@@ -44,7 +45,8 @@ class SampleWiringContractTest {
     assertMounted(MemoAppService.class, "remove", BusinessType.DELETE, Long.class);
 
     assertMounted(BizExampleService.class, "create", BusinessType.INSERT, BizExample.class);
-    assertMounted(BizExampleAppService.class, "update", BusinessType.UPDATE, Long.class, BizExampleDTO.class);
+    assertMounted(
+        BizExampleAppService.class, "update", BusinessType.UPDATE, Long.class, BizExampleDTO.class);
     assertMounted(BizExampleAppService.class, "submit", BusinessType.UPDATE, Long.class);
     assertMounted(BizExampleAppService.class, "delete", BusinessType.DELETE, Long.class);
   }
@@ -55,12 +57,15 @@ class SampleWiringContractTest {
     assertEquals("draft", BizExampleApprovalStatus.DRAFT.getCode());
     assertEquals("in_review", BizExampleApprovalStatus.IN_REVIEW.getCode());
 
-    Method supplierCounts = BizExampleAppService.class.getDeclaredMethod("counts", BizExampleQueryDTO.class);
+    Method supplierCounts =
+        BizExampleAppService.class.getDeclaredMethod("counts", BizExampleQueryDTO.class);
     assertNotNull(supplierCounts);
 
     Path repo = resolveRepoRoot();
     String supplierSrc =
-        Files.readString(repo.resolve("twinkle-biz/src/main/java/com/twinkle/bizexample/appservice/BizExampleAppService.java"));
+        Files.readString(
+            repo.resolve(
+                "twinkle-biz/src/main/java/com/twinkle/bizexample/appservice/BizExampleAppService.java"));
     assertTrue(supplierSrc.contains("BizTabFetcher.fetchTabsWithStatusEnumQuery"));
     assertTrue(supplierSrc.contains("codes.generate(\"bizExample\")"));
   }
@@ -81,8 +86,8 @@ class SampleWiringContractTest {
     return cwd;
   }
 
-  private static void assertMounted(Class<?> type, String name, BusinessType expected, Class<?>... args)
-      throws Exception {
+  private static void assertMounted(
+      Class<?> type, String name, BusinessType expected, Class<?>... args) throws Exception {
     Method method = type.getDeclaredMethod(name, args);
     EnableOperateLog ann = method.getAnnotation(EnableOperateLog.class);
     assertNotNull(ann, type.getSimpleName() + "#" + name + " missing @EnableOperateLog");

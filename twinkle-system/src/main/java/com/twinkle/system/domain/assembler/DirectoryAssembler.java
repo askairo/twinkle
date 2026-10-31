@@ -15,26 +15,37 @@ public final class DirectoryAssembler {
    * @param values 已授权用户实体
    * @return 用户目录白名单集合
    */
-  public static List<UserItem> users(List<SysUser> values) { return values.stream().map(DirectoryAssembler::user).toList(); }
+  public static List<UserItem> users(List<SysUser> values) {
+    return values.stream().map(DirectoryAssembler::user).toList();
+  }
 
   /**
    * @param values 已授权部门实体
    * @return 部门目录集合
    */
-  public static List<DepartmentItem> departments(List<SysDept> values) { return values.stream().map(DirectoryAssembler::department).toList(); }
+  public static List<DepartmentItem> departments(List<SysDept> values) {
+    return values.stream().map(DirectoryAssembler::department).toList();
+  }
 
   /**
    * @param values 已授权角色实体
    * @return 角色目录白名单集合
    */
-  public static List<RoleItem> roles(List<SysRole> values) { return values.stream().map(DirectoryAssembler::role).toList(); }
+  public static List<RoleItem> roles(List<SysRole> values) {
+    return values.stream().map(DirectoryAssembler::role).toList();
+  }
 
   /**
    * @param user 已授权实体
    * @return 无敏感字段的用户目录项
    */
   public static UserItem user(SysUser user) {
-    return new UserItem(user.getUserId(), user.getUserName(), user.getNickName(), user.getDeptId(), user.getStatus());
+    return new UserItem(
+        user.getUserId(),
+        user.getUserName(),
+        user.getNickName(),
+        user.getDeptId(),
+        user.getStatus());
   }
 
   /**
@@ -42,7 +53,12 @@ public final class DirectoryAssembler {
    * @return 部门目录项
    */
   public static DepartmentItem department(SysDept dept) {
-    return new DepartmentItem(dept.getDeptId(), dept.getParentId(), dept.getDeptName(), dept.getLeader(), dept.getStatus());
+    return new DepartmentItem(
+        dept.getDeptId(),
+        dept.getParentId(),
+        dept.getDeptName(),
+        dept.getLeader(),
+        dept.getStatus());
   }
 
   /**

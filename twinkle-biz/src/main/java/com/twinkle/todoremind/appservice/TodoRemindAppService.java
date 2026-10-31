@@ -29,12 +29,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * TodoRemind orchestration: sync / selectPending / recordSendResult / send batch.
- * Complementary to WorkItemFact; does not change /workbench/todos contract.
- * When {@code todo.remind.enabled} is false (default), mutating entry points short-circuit with zero side effects.
+ * TodoRemind orchestration: sync / selectPending / recordSendResult / send batch. Complementary to
+ * WorkItemFact; does not change /workbench/todos contract. When {@code todo.remind.enabled} is
+ * false (default), mutating entry points short-circuit with zero side effects.
  *
  * <p>Failure policy: notifier ordinary failures return {@code fail()} and are recorded; unexpected
- * RuntimeException per item is caught, recorded as failed send_log, and the batch continues. No silent swallow.
+ * RuntimeException per item is caught, recorded as failed send_log, and the batch continues. No
+ * silent swallow.
  */
 @Service
 @RequiredArgsConstructor
@@ -66,8 +67,9 @@ public class TodoRemindAppService {
   }
 
   /**
-   * Sync reminder items for one business document after workflow transition.
-   * No-op when disabled. Closes open items when process ended or missing.
+   * Sync reminder items for one business document after workflow transition. No-op when disabled.
+   * Closes open items when process ended or missing.
+   *
    * @param bizModel registered model
    * @param bizId business id
    * @return number of upserted pending rows, or 0 when disabled
@@ -137,7 +139,9 @@ public class TodoRemindAppService {
       }
     }
     for (TodoRemindItem open : items.listOpen(bizModel, bizId)) {
-      if (!keep.contains(naturalKey(open.getBizModel(), open.getBizId(), open.getTaskKind(), open.getAssignee()))) {
+      if (!keep.contains(
+          naturalKey(
+              open.getBizModel(), open.getBizId(), open.getTaskKind(), open.getAssignee()))) {
         open.setStatus("closed");
         open.setUpdateBy("todo-remind");
         open.setUpdateTime(now);
@@ -148,8 +152,9 @@ public class TodoRemindAppService {
   }
 
   /**
-   * Re-sync distinct open reminder documents (and no-op when disabled).
-   * Primary population path remains workflow hooks via {@link #syncAfterWorkflow}.
+   * Re-sync distinct open reminder documents (and no-op when disabled). Primary population path
+   * remains workflow hooks via {@link #syncAfterWorkflow}.
+   *
    * @return total upserted count
    */
   @Transactional(rollbackFor = Exception.class)
@@ -183,9 +188,11 @@ public class TodoRemindAppService {
   }
 
   /**
-   * Persist one send outcome and advance item schedule.
-   * Allowed even if the switch flips mid-flight so results are not lost.
-   * @param itemId item @param success notifier outcome @param channel channel used @param message detail
+   * Persist one send outcome and advance item schedule. Allowed even if the switch flips mid-flight
+   * so results are not lost.
+   *
+   * @param itemId item @param success notifier outcome @param channel channel used @param message
+   *     detail
    */
   @Transactional(rollbackFor = Exception.class)
   public void recordSendResult(Long itemId, boolean success, String channel, String message) {
@@ -198,7 +205,9 @@ public class TodoRemindAppService {
     }
     TodoRemindRule rule = rules.getById(item.getRuleId());
     int interval =
-        rule != null && rule.getIntervalMinutes() != null ? Math.max(1, rule.getIntervalMinutes()) : 60;
+        rule != null && rule.getIntervalMinutes() != null
+            ? Math.max(1, rule.getIntervalMinutes())
+            : 60;
     Date now = new Date();
     Calendar cal = Calendar.getInstance();
     cal.setTime(now);
@@ -207,7 +216,8 @@ public class TodoRemindAppService {
     int sendCount = (item.getSendCount() == null ? 0 : item.getSendCount()) + 1;
     // Success keeps recurring pending on interval; failure marks failed but still schedules retry.
     String nextStatus = success ? "pending" : "failed";
-    items.updateAfterSend(itemId, nextStatus, success ? null : trim(message, 1000), now, next, sendCount);
+    items.updateAfterSend(
+        itemId, nextStatus, success ? null : trim(message, 1000), now, next, sendCount);
     TodoRemindSendLog logRow = new TodoRemindSendLog();
     logRow.setItemId(itemId);
     logRow.setChannel(channel == null ? "unknown" : channel);
@@ -221,6 +231,7 @@ public class TodoRemindAppService {
 
   /**
    * Scheduler entry: select pending → stub notifier → record. Zero work when disabled.
+   *
    * @return number of send attempts
    */
   @Transactional(rollbackFor = Exception.class)

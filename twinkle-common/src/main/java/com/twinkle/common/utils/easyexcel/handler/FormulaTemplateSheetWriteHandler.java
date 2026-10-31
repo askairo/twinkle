@@ -23,9 +23,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.util.CellReference;
 
-/**
- * Template handler that writes configured formulas into data rows after headers are created.
- */
+/** Template handler that writes configured formulas into data rows after headers are created. */
 public class FormulaTemplateSheetWriteHandler implements RowWriteHandler {
 
   private static final Pattern FIELD_TOKEN = Pattern.compile("\\b[A-Za-z_][A-Za-z0-9_]*\\b");
@@ -94,12 +92,18 @@ public class FormulaTemplateSheetWriteHandler implements RowWriteHandler {
       }
       cell.setCellFormula(
           toRowFormula(
-              formula.expression(), formula.fieldColumns(), formula.referenceFields(), rowIndex + 1));
+              formula.expression(),
+              formula.fieldColumns(),
+              formula.referenceFields(),
+              rowIndex + 1));
     }
   }
 
   private static String toRowFormula(
-      String expression, Map<String, Integer> fieldColumns, Set<String> referenceFields, int rowNumber) {
+      String expression,
+      Map<String, Integer> fieldColumns,
+      Set<String> referenceFields,
+      int rowNumber) {
     Matcher matcher = FIELD_TOKEN.matcher(expression);
     StringBuffer formula = new StringBuffer();
     while (matcher.find()) {
@@ -199,7 +203,8 @@ public class FormulaTemplateSheetWriteHandler implements RowWriteHandler {
     return fieldColumns;
   }
 
-  private static Set<String> resolveReferenceFields(String expression, Map<String, Integer> fieldColumns) {
+  private static Set<String> resolveReferenceFields(
+      String expression, Map<String, Integer> fieldColumns) {
     Set<String> referenceFields = new LinkedHashSet<>();
     Matcher matcher = FIELD_TOKEN.matcher(expression);
     while (matcher.find()) {
@@ -234,4 +239,3 @@ public class FormulaTemplateSheetWriteHandler implements RowWriteHandler {
 
   private record SheetFormulaMeta(int headerRows, List<FormulaMeta> formulas) {}
 }
-

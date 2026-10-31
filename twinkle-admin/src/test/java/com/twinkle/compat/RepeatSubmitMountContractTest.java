@@ -5,12 +5,12 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import com.twinkle.activiti.controller.WorkflowController;
+import com.twinkle.bizexample.controller.BizExampleController;
 import com.twinkle.common.annotation.RepeatSubmit;
 import com.twinkle.common.constant.CacheConstants;
 import com.twinkle.common.core.redis.RedisCache;
 import com.twinkle.framework.interceptor.impl.SameUrlDataInterceptor;
 import com.twinkle.memo.controller.MemoController;
-import com.twinkle.bizexample.controller.BizExampleController;
 import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -29,19 +29,45 @@ class RepeatSubmitMountContractTest {
   @Test
   void sampleWriteEndpointsMountRepeatSubmit() throws Exception {
     assertAnnotated(MemoController.class, "create", com.twinkle.memo.domain.dto.MemoDTO.class);
-    assertAnnotated(MemoController.class, "update", Long.class, com.twinkle.memo.domain.dto.MemoDTO.class);
+    assertAnnotated(
+        MemoController.class, "update", Long.class, com.twinkle.memo.domain.dto.MemoDTO.class);
     assertAnnotated(MemoController.class, "remove", Long.class);
 
-    assertAnnotated(BizExampleController.class, "create", com.twinkle.bizexample.domain.dto.BizExampleDTO.class, boolean.class);
-    assertAnnotated(BizExampleController.class, "update", Long.class, com.twinkle.bizexample.domain.dto.BizExampleDTO.class, boolean.class);
+    assertAnnotated(
+        BizExampleController.class,
+        "create",
+        com.twinkle.bizexample.domain.dto.BizExampleDTO.class,
+        boolean.class);
+    assertAnnotated(
+        BizExampleController.class,
+        "update",
+        Long.class,
+        com.twinkle.bizexample.domain.dto.BizExampleDTO.class,
+        boolean.class);
     assertAnnotated(BizExampleController.class, "submit", Long.class);
-    assertAnnotated(BizExampleController.class, "approve", Long.class, com.twinkle.bizexample.domain.dto.BizExampleApprovalDTO.class);
+    assertAnnotated(
+        BizExampleController.class,
+        "approve",
+        Long.class,
+        com.twinkle.bizexample.domain.dto.BizExampleApprovalDTO.class);
     assertAnnotated(BizExampleController.class, "delete", Long.class);
 
-    assertAnnotated(WorkflowController.class, "approval", com.twinkle.activiti.domain.dto.ApprovalInfo2DTO.class);
-    assertAnnotated(WorkflowController.class, "batchApproval", com.twinkle.activiti.domain.dto.BatchApprovalDTO.class);
-    assertAnnotated(WorkflowController.class, "invalid", com.twinkle.activiti.domain.dto.ApprovalInfo2DTO.class);
-    assertAnnotated(WorkflowController.class, "supplement", com.twinkle.activiti.domain.dto.WorkflowApprovalRecordDTO.class);
+    assertAnnotated(
+        WorkflowController.class,
+        "approval",
+        com.twinkle.activiti.domain.dto.ApprovalInfo2DTO.class);
+    assertAnnotated(
+        WorkflowController.class,
+        "batchApproval",
+        com.twinkle.activiti.domain.dto.BatchApprovalDTO.class);
+    assertAnnotated(
+        WorkflowController.class,
+        "invalid",
+        com.twinkle.activiti.domain.dto.ApprovalInfo2DTO.class);
+    assertAnnotated(
+        WorkflowController.class,
+        "supplement",
+        com.twinkle.activiti.domain.dto.WorkflowApprovalRecordDTO.class);
   }
 
   /**
@@ -52,10 +78,13 @@ class RepeatSubmitMountContractTest {
   void sameUrlDataInterceptorBlocksImmediateDuplicateAndAllowsChangedBody() throws Exception {
     var redis = mock(RedisCache.class);
     Map<String, Object> store = new LinkedHashMap<>();
-    doAnswer(inv -> {
-      store.put(inv.getArgument(0), inv.getArgument(1));
-      return null;
-    }).when(redis).setCacheObject(anyString(), any(), anyInt(), any(TimeUnit.class));
+    doAnswer(
+            inv -> {
+              store.put(inv.getArgument(0), inv.getArgument(1));
+              return null;
+            })
+        .when(redis)
+        .setCacheObject(anyString(), any(), anyInt(), any(TimeUnit.class));
     when(redis.getCacheObject(anyString())).thenAnswer(inv -> store.get(inv.getArgument(0)));
 
     var interceptor = new SameUrlDataInterceptor();
@@ -65,7 +94,8 @@ class RepeatSubmitMountContractTest {
     var annotation = Fixture.class.getMethod("write").getAnnotation(RepeatSubmit.class);
     var first = requestWithBody("{\"title\":\"memo-a\"}");
     assertFalse(interceptor.isRepeatSubmit(first, annotation));
-    assertTrue(store.keySet().stream().anyMatch(k -> k.startsWith(CacheConstants.REPEAT_SUBMIT_KEY)));
+    assertTrue(
+        store.keySet().stream().anyMatch(k -> k.startsWith(CacheConstants.REPEAT_SUBMIT_KEY)));
 
     var duplicate = requestWithBody("{\"title\":\"memo-a\"}");
     assertTrue(interceptor.isRepeatSubmit(duplicate, annotation));
@@ -74,14 +104,20 @@ class RepeatSubmitMountContractTest {
     assertFalse(interceptor.isRepeatSubmit(changed, annotation));
   }
 
-  /** @param type controller class @param name method name @param parameterTypes method signature */
-  private static void assertAnnotated(Class<?> type, String name, Class<?>... parameterTypes) throws Exception {
+  /**
+   * @param type controller class @param name method name @param parameterTypes method signature
+   */
+  private static void assertAnnotated(Class<?> type, String name, Class<?>... parameterTypes)
+      throws Exception {
     Method method = type.getMethod(name, parameterTypes);
-    assertNotNull(method.getAnnotation(RepeatSubmit.class),
+    assertNotNull(
+        method.getAnnotation(RepeatSubmit.class),
         () -> type.getSimpleName() + "#" + name + " missing @RepeatSubmit");
   }
 
-  /** @param body JSON body shared by duplicate probes @return mock request with Authorization header */
+  /**
+   * @param body JSON body shared by duplicate probes @return mock request with Authorization header
+   */
   private static MockHttpServletRequest requestWithBody(String body) {
     var request = new MockHttpServletRequest("POST", "/biz/memos");
     request.addHeader("Authorization", "fixture-token");

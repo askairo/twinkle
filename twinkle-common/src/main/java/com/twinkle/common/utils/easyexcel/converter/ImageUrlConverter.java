@@ -93,4 +93,3 @@ public class ImageUrlConverter implements Converter<String> {
     return "png";
   }
 }
-

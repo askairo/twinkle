@@ -2,11 +2,9 @@ package com.twinkle.activiti.service;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
-import com.twinkle.activiti.constants.ProcessConstants;
 import com.twinkle.activiti.domain.vo.ActRuTaskVO;
 import com.twinkle.activiti.mapper.ActRuTaskMapper;
 import com.twinkle.activiti.utils.ProcessHelper;
-import com.twinkle.common.core.domain.entity.SysDictData;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.system.service.ISysUserService;
 import java.util.HashMap;
@@ -14,8 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
-import org.activiti.api.process.model.ProcessInstance;
-import org.activiti.api.process.model.builders.ProcessPayloadBuilder;
 import org.activiti.api.process.runtime.ProcessRuntime;
 import org.activiti.api.task.model.Task;
 import org.activiti.api.task.model.builders.TaskPayloadBuilder;
@@ -64,13 +60,13 @@ public abstract class AbstractProcessHandler {
   public String start(
       String flowKey, String flowName, String businessKey, Map<String, Object> variables)
       throws RuntimeException {
-//    return processRuntime.start(
-//        ProcessPayloadBuilder.start()
-//            .withProcessDefinitionKey(flowKey)
-//            .withName(flowName)
-//            .withBusinessKey(businessKey)
-//            .withVariables(variables)
-//            .build());
+    //    return processRuntime.start(
+    //        ProcessPayloadBuilder.start()
+    //            .withProcessDefinitionKey(flowKey)
+    //            .withName(flowName)
+    //            .withBusinessKey(businessKey)
+    //            .withVariables(variables)
+    //            .build());
 
     // 1:得到ProcessEngine对象
     ProcessEngine engine = ProcessEngines.getDefaultProcessEngine();
@@ -78,7 +74,7 @@ public abstract class AbstractProcessHandler {
     RuntimeService runtimeService = engine.getRuntimeService();
     // 3:根据KEY启动流程实例
     org.activiti.engine.runtime.ProcessInstance processInstance =
-            runtimeService.startProcessInstanceByKey(flowKey, businessKey, variables);
+        runtimeService.startProcessInstanceByKey(flowKey, businessKey, variables);
     return processInstance.getId();
   }
 
@@ -136,8 +132,9 @@ public abstract class AbstractProcessHandler {
     }
     if (hasVariables) {
       // 带参数完成任务
-//      taskRuntime.complete(
-//          TaskPayloadBuilder.complete().withTaskId(task.getId()).withVariables(variables).build());
+      //      taskRuntime.complete(
+      //
+      // TaskPayloadBuilder.complete().withTaskId(task.getId()).withVariables(variables).build());
       ProcessHelper.getTaskService().complete(task.getId(), variables, Boolean.FALSE);
 
     } else {
@@ -328,7 +325,7 @@ public abstract class AbstractProcessHandler {
 
     // 获取待办及代办人
     List<ActRuTaskVO> actRuTaskVOList = selectActRuTask(procInstId);
-    if(CollectionUtil.isEmpty(actRuTaskVOList)){
+    if (CollectionUtil.isEmpty(actRuTaskVOList)) {
       return;
     }
 
@@ -345,4 +342,3 @@ public abstract class AbstractProcessHandler {
             });
   }
 }
-

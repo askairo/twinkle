@@ -37,19 +37,26 @@ class SystemResponseContractTest {
   private final SysUserController controller = new SysUserController();
 
   /** Configure the original service boundaries and a synthetic non-admin actor. */
-  @BeforeEach void setup() {
+  @BeforeEach
+  void setup() {
     ReflectionTestUtils.setField(controller, "userService", users);
     ReflectionTestUtils.setField(controller, "roleService", roles);
     ReflectionTestUtils.setField(controller, "postService", posts);
     ReflectionTestUtils.setField(controller, "deptService", depts);
     var actor = new LoginUser(52L, 7L, user(52L), Set.of("fixture:read"), List.of());
-    SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(actor, null, List.of()));
+    SecurityContextHolder.getContext()
+        .setAuthentication(new UsernamePasswordAuthenticationToken(actor, null, List.of()));
   }
 
   /** Clear synthetic authentication after each test. */
-  @AfterEach void clear() { SecurityContextHolder.clearContext(); }
+  @AfterEach
+  void clear() {
+    SecurityContextHolder.clearContext();
+  }
 
-  /** @param id synthetic user ID @return synthetic user with secret fields for omission assertions */
+  /**
+   * @param id synthetic user ID @return synthetic user with secret fields for omission assertions
+   */
   private SysUser user(long id) {
     var user = new SysUser();
     user.setUserId(id);
@@ -59,7 +66,9 @@ class SystemResponseContractTest {
     return user;
   }
 
-  /** @param id synthetic role ID @return fixture role with existing admin-role semantics */
+  /**
+   * @param id synthetic role ID @return fixture role with existing admin-role semantics
+   */
   private SysRole role(long id) {
     var role = new SysRole();
     role.setRoleId(id);
@@ -68,7 +77,8 @@ class SystemResponseContractTest {
   }
 
   /** New-user mode must omit optional metadata, not fill data or IDs with fabricated values. */
-  @Test void userCreateOptionsKeepTopLevelFieldsAndAdminRoleFilter() {
+  @Test
+  void userCreateOptionsKeepTopLevelFieldsAndAdminRoleFilter() {
     when(roles.selectRoleAll()).thenReturn(List.of(role(1L), role(2L)));
     when(posts.selectPostAll()).thenReturn(List.of());
     var response = controller.getInfo(null);
@@ -86,7 +96,8 @@ class SystemResponseContractTest {
   }
 
   /** Existing-user mode retains user data, selected IDs and the server's filtered role options. */
-  @Test void userEditKeepsSelectedIdsAndCredentialOmission() throws Exception {
+  @Test
+  void userEditKeepsSelectedIdsAndCredentialOmission() throws Exception {
     var target = user(42L);
     target.setRoles(List.of(role(2L)));
     when(roles.selectRoleAll()).thenReturn(List.of(role(1L), role(2L)));
@@ -112,7 +123,8 @@ class SystemResponseContractTest {
   }
 
   /** The existing root-target exception is unchanged and still leaves empty selected-ID arrays. */
-  @Test void rootTargetRetainsOriginalRoleOptions() {
+  @Test
+  void rootTargetRetainsOriginalRoleOptions() {
     var target = user(1L);
     target.setRoles(List.of());
     when(roles.selectRoleAll()).thenReturn(List.of(role(1L), role(2L)));
@@ -126,7 +138,8 @@ class SystemResponseContractTest {
   }
 
   /** A data-scope rejection must occur before any options or user details are read. */
-  @Test void scopeFailureStillStopsBeforeOptionReads() {
+  @Test
+  void scopeFailureStillStopsBeforeOptionReads() {
     var failure = new ServiceException("fixture-denied", 403);
     doThrow(failure).when(users).checkUserDataScope(42L);
     assertSame(failure, assertThrows(ServiceException.class, () -> controller.getInfo(42L)));
@@ -135,7 +148,8 @@ class SystemResponseContractTest {
   }
 
   /** Role-authorization lookup keeps user/roles at top level, including its old filtering rule. */
-  @Test void userRoleLookupKeepsItsOriginalEnvelope() {
+  @Test
+  void userRoleLookupKeepsItsOriginalEnvelope() {
     when(users.selectUserById(42L)).thenReturn(user(42L));
     when(roles.selectRolesByUserId(42L)).thenReturn(List.of(role(1L), role(2L)));
     var tree = json.valueToTree(controller.authRole(42L));
@@ -147,8 +161,11 @@ class SystemResponseContractTest {
     assertTrue(nullUser.get("user").isNull());
   }
 
-  /** Editing user details still strips password inputs before calling the existing write service. */
-  @Test void userUpdateKeepsChecksAndPasswordStripping() {
+  /**
+   * Editing user details still strips password inputs before calling the existing write service.
+   */
+  @Test
+  void userUpdateKeepsChecksAndPasswordStripping() {
     var target = user(42L);
     target.setDeptId(7L);
     target.setRoleIds(new Long[] {2L});
@@ -169,7 +186,8 @@ class SystemResponseContractTest {
   }
 
   /** No-update remains failure, never a successful empty response. */
-  @Test void zeroAffectedRowsAndSelfDeleteRemainFailures() {
+  @Test
+  void zeroAffectedRowsAndSelfDeleteRemainFailures() {
     var target = user(42L);
     when(users.checkUserNameUnique(target)).thenReturn(true);
     when(users.updateUser(target)).thenReturn(0);
@@ -179,7 +197,8 @@ class SystemResponseContractTest {
   }
 
   /** Checked-menu metadata does not become data or gain a different caller's source. */
-  @Test void menuTreeUsesCurrentCallerAndKeepsTopLevelCheckedKeys() {
+  @Test
+  void menuTreeUsesCurrentCallerAndKeepsTopLevelCheckedKeys() {
     var service = mock(ISysMenuService.class);
     var menus = new SysMenuController();
     ReflectionTestUtils.setField(menus, "menuService", service);
@@ -195,7 +214,8 @@ class SystemResponseContractTest {
   }
 
   /** Department selection retains the original service calls and empty-array wire fields. */
-  @Test void roleDepartmentTreeKeepsTopLevelArrays() {
+  @Test
+  void roleDepartmentTreeKeepsTopLevelArrays() {
     var service = mock(ISysDeptService.class);
     var roleController = new SysRoleController();
     ReflectionTestUtils.setField(roleController, "deptService", service);
@@ -209,7 +229,8 @@ class SystemResponseContractTest {
   }
 
   /** Both original menu-deletion warnings must stay warnings and never attempt deletion. */
-  @Test void menuDeletionWarningsKeepCodesAndAvoidMutation() {
+  @Test
+  void menuDeletionWarningsKeepCodesAndAvoidMutation() {
     var service = mock(ISysMenuService.class);
     var menus = new SysMenuController();
     ReflectionTestUtils.setField(menus, "menuService", service);
@@ -225,23 +246,32 @@ class SystemResponseContractTest {
   }
 
   /** Swagger resolves inherited data and concrete arrays instead of an arbitrary-key map. */
-  @Test void schemaIncludesEverySpecialTopLevelField() {
-    for (var type : List.of(UserEditorResponse.class, UserRoleResponse.class, RoleMenuResponse.class, RoleDeptResponse.class)) {
+  @Test
+  void schemaIncludesEverySpecialTopLevelField() {
+    for (var type :
+        List.of(
+            UserEditorResponse.class,
+            UserRoleResponse.class,
+            RoleMenuResponse.class,
+            RoleDeptResponse.class)) {
       Schema<?> schema = ModelConverters.getInstance().readAll(type).get(type.getSimpleName());
       assertNotNull(schema.getProperties().get("code"));
       assertNotNull(schema.getProperties().get("msg"));
       assertNull(schema.getAdditionalProperties());
     }
-    Schema<?> editor = ModelConverters.getInstance().readAll(UserEditorResponse.class).get("UserEditorResponse");
+    Schema<?> editor =
+        ModelConverters.getInstance().readAll(UserEditorResponse.class).get("UserEditorResponse");
     assertTrue(editor.getProperties().get("data").get$ref().endsWith("SysUser"));
     for (String field : List.of("roles", "posts", "postIds", "roleIds")) {
       assertEquals("array", editor.getProperties().get(field).getType());
       assertNotNull(editor.getProperties().get(field).getItems());
     }
-    Schema<?> menus = ModelConverters.getInstance().readAll(RoleMenuResponse.class).get("RoleMenuResponse");
+    Schema<?> menus =
+        ModelConverters.getInstance().readAll(RoleMenuResponse.class).get("RoleMenuResponse");
     assertEquals("array", menus.getProperties().get("checkedKeys").getType());
     assertEquals("array", menus.getProperties().get("menus").getType());
-    Schema<?> departments = ModelConverters.getInstance().readAll(RoleDeptResponse.class).get("RoleDeptResponse");
+    Schema<?> departments =
+        ModelConverters.getInstance().readAll(RoleDeptResponse.class).get("RoleDeptResponse");
     assertEquals("array", departments.getProperties().get("depts").getType());
   }
 }

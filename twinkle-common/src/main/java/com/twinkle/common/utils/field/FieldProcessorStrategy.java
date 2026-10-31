@@ -21,4 +21,3 @@ public interface FieldProcessorStrategy {
    */
   void process(Field field, Object target, Set<Object> visited);
 }
-

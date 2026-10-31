@@ -9,31 +9,47 @@ import org.junit.jupiter.api.Test;
 
 /** 退役能力在全新编译classpath上必须真正缺失，不启动Spring或数据库。 */
 class CodeGenerationRetirementTest {
-    /** 生成API、元数据、Velocity及只供旧模板使用的可空流程查询不留运行壳。 */
-    @Test void retiredClassesAreNotLoadable() {
-        for (String name : List.of("com.twinkle.generator.controller.GenController",
-                "com.twinkle.generator.domain.GenTable", "com.twinkle.common.constant.GenConstants",
-                "org.apache.velocity.app.Velocity", "com.twinkle.activiti.appservice.WorkflowLookupAppService")) {
-            assertThrows(ClassNotFoundException.class, () -> Class.forName(name, false, getClass().getClassLoader()), name);
-        }
+  /** 生成API、元数据、Velocity及只供旧模板使用的可空流程查询不留运行壳。 */
+  @Test
+  void retiredClassesAreNotLoadable() {
+    for (String name :
+        List.of(
+            "com.twinkle.generator.controller.GenController",
+            "com.twinkle.generator.domain.GenTable",
+            "com.twinkle.common.constant.GenConstants",
+            "org.apache.velocity.app.Velocity",
+            "com.twinkle.activiti.appservice.WorkflowLookupAppService")) {
+      assertThrows(
+          ClassNotFoundException.class,
+          () -> Class.forName(name, false, getClass().getClassLoader()),
+          name);
     }
+  }
 
-    /** 模板和生成配置不再随admin资源打包，Swagger不再注册空分组。 */
-    @Test void retiredResourcesAndDocumentationGroupAreAbsent() {
-        for (String name : List.of("generator.yml", "vm/java/domain/domain.java.vm", "vm/java/controller/controller.java.vm",
-                "vm/vue/v3/index.vue.vm", "mapper/generator/GenTableMapper.xml")) {
-            assertNull(getClass().getClassLoader().getResource(name), name);
-        }
-        assertThrows(NoSuchMethodException.class, () -> SwaggerConfig.class.getDeclaredMethod("generatorGroup"));
+  /** 模板和生成配置不再随admin资源打包，Swagger不再注册空分组。 */
+  @Test
+  void retiredResourcesAndDocumentationGroupAreAbsent() {
+    for (String name :
+        List.of(
+            "generator.yml",
+            "vm/java/domain/domain.java.vm",
+            "vm/java/controller/controller.java.vm",
+            "vm/vue/v3/index.vue.vm",
+            "mapper/generator/GenTableMapper.xml")) {
+      assertNull(getClass().getClassLoader().getResource(name), name);
     }
+    assertThrows(
+        NoSuchMethodException.class, () -> SwaggerConfig.class.getDeclaredMethod("generatorGroup"));
+  }
 
-    /** 删除能力不应让清空/审批等现存操作日志的数字类型发生位移。 */
-    @Test void auditOperationNumbersDoNotShift() {
-        assertEquals(8, BusinessType.RESERVED_8.ordinal());
-        assertEquals(9, BusinessType.CLEAN.ordinal());
-        assertEquals(11, BusinessType.APPROVE.ordinal());
-        assertEquals("历史操作", BusinessType.getInfoByOrdinal(8));
-        assertEquals("清空数据", BusinessType.getInfoByOrdinal(9));
-        assertThrows(IllegalArgumentException.class, () -> BusinessType.valueOf("GENCODE"));
-    }
+  /** 删除能力不应让清空/审批等现存操作日志的数字类型发生位移。 */
+  @Test
+  void auditOperationNumbersDoNotShift() {
+    assertEquals(8, BusinessType.RESERVED_8.ordinal());
+    assertEquals(9, BusinessType.CLEAN.ordinal());
+    assertEquals(11, BusinessType.APPROVE.ordinal());
+    assertEquals("历史操作", BusinessType.getInfoByOrdinal(8));
+    assertEquals("清空数据", BusinessType.getInfoByOrdinal(9));
+    assertThrows(IllegalArgumentException.class, () -> BusinessType.valueOf("GENCODE"));
+  }
 }

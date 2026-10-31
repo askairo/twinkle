@@ -56,7 +56,11 @@ public class MemoController extends BaseController {
   @PostMapping
   @Operation(summary = "新建备忘")
   @PreAuthorize("@ss.hasPermi('memo:add')")
-  @Log(title = "备忘", businessType = BusinessType.INSERT, isSaveRequestData = false, isSaveResponseData = false)
+  @Log(
+      title = "备忘",
+      businessType = BusinessType.INSERT,
+      isSaveRequestData = false,
+      isSaveResponseData = false)
   @RepeatSubmit
   public ApiResult<String> create(@Valid @RequestBody MemoDTO dto) {
     return ApiResult.success("保存成功", memos.create(dto));
@@ -70,7 +74,11 @@ public class MemoController extends BaseController {
   @PutMapping("/{id}")
   @Operation(summary = "更新备忘")
   @PreAuthorize("@ss.hasPermi('memo:edit')")
-  @Log(title = "备忘", businessType = BusinessType.UPDATE, isSaveRequestData = false, isSaveResponseData = false)
+  @Log(
+      title = "备忘",
+      businessType = BusinessType.UPDATE,
+      isSaveRequestData = false,
+      isSaveResponseData = false)
   @RepeatSubmit
   public ApiResult<Void> update(@PathVariable Long id, @Valid @RequestBody MemoDTO dto) {
     memos.update(id, dto);
@@ -84,7 +92,11 @@ public class MemoController extends BaseController {
   @DeleteMapping("/{id}")
   @Operation(summary = "删除备忘")
   @PreAuthorize("@ss.hasPermi('memo:remove')")
-  @Log(title = "备忘", businessType = BusinessType.DELETE, isSaveRequestData = false, isSaveResponseData = false)
+  @Log(
+      title = "备忘",
+      businessType = BusinessType.DELETE,
+      isSaveRequestData = false,
+      isSaveResponseData = false)
   @RepeatSubmit
   public ApiResult<Void> remove(@PathVariable Long id) {
     memos.remove(id);

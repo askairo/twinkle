@@ -86,13 +86,12 @@ public class EasyExcelUtil {
     }
   }
 
-
   /**
    * 构造 ExcelWriter（SAX 模式，已注册统一 WriteHandler）
    *
    * @param outputStream 目标输出流
-   * @param sheetName    Sheet 名称（仅用于标识）
-   * @param clazz        实体类 Class
+   * @param sheetName Sheet 名称（仅用于标识）
+   * @param clazz 实体类 Class
    */
   public static <T> ExcelWriter buildExcelWriter(
       OutputStream outputStream, String sheetName, Class<T> clazz) {
@@ -109,7 +108,6 @@ public class EasyExcelUtil {
   public static WriteSheet buildWriteSheet(String sheetName) {
     return EasyExcel.writerSheet(sheetName).build();
   }
-
 
   /**
    * 导出空模板（仅表头）。
@@ -147,7 +145,10 @@ public class EasyExcelUtil {
   public static <T> List<T> importExcel(MultipartFile file, String sheetName, Class<T> clazz)
       throws IOException {
     try (InputStream input = file.getInputStream()) {
-      return EasyExcel.read(input, clazz, null).autoCloseStream(false).sheet(sheetName).doReadSync();
+      return EasyExcel.read(input, clazz, null)
+          .autoCloseStream(false)
+          .sheet(sheetName)
+          .doReadSync();
     }
   }
 
@@ -198,6 +199,4 @@ public class EasyExcelUtil {
     }
     return outputStream.toByteArray();
   }
-
 }
-

@@ -83,4 +83,3 @@ public class FieldPermissionAspect {
     return StringUtils.equalsIgnoreCase(StringUtils.trim(configValue), "true");
   }
 }
-

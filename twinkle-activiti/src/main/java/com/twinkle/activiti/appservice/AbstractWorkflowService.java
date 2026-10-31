@@ -17,8 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>通过@BizModel，来执行各自特殊的业务逻辑。
  *
- * <p>批量通过/驳回不在此循环：走紧邻的 {@link WorkflowBatchApprovalAppService}，
- * 逐条独立事务后再进入 {@link #approval(ApprovalInfo2DTO)}，业务只调通用 HTTP/API。
+ * <p>批量通过/驳回不在此循环：走紧邻的 {@link WorkflowBatchApprovalAppService}， 逐条独立事务后再进入 {@link
+ * #approval(ApprovalInfo2DTO)}，业务只调通用 HTTP/API。
  *
  * <p>创建日期: 2026-10-26
  *
@@ -36,7 +36,9 @@ public abstract class AbstractWorkflowService implements WorkflowService {
   public void approval(ApprovalInfo2DTO dto) {
     AutoFillUtil.autoFill(dto, BusinessType.APPROVE);
     if (dto.getState() == YesNoState.YES.getCode()) {
-      boolean completesNode = multiApproval.willAdvance(workflowAccess.requireTask(dto.getBizModel(), dto.getBizId(), dto.getTaskId()));
+      boolean completesNode =
+          multiApproval.willAdvance(
+              workflowAccess.requireTask(dto.getBizModel(), dto.getBizId(), dto.getTaskId()));
       if (completesNode) doBizBeforeApproval(dto);
       processAppService.approval(dto);
       if (completesNode) doBizAfterApproval(dto);
@@ -58,16 +60,16 @@ public abstract class AbstractWorkflowService implements WorkflowService {
   @Override
   @Transactional(rollbackFor = Exception.class)
   public void supplement(WorkflowApprovalRecordDTO dto) {
-    long recordId =workflowAppService.supplement(dto);
+    long recordId = workflowAppService.supplement(dto);
 
     // 打"补"标签
     commonTagService.save(
-            CommonTagDTO.builder()
-                        .bizId(recordId)
-                        .bizModel(WorkflowApprovalRecord.BIZ_MODEL)
-                        .tag(BizTagEnum.SUPPLEMENT.getCode())
-                        .remark("补充审批")
-                        .build());
+        CommonTagDTO.builder()
+            .bizId(recordId)
+            .bizModel(WorkflowApprovalRecord.BIZ_MODEL)
+            .tag(BizTagEnum.SUPPLEMENT.getCode())
+            .remark("补充审批")
+            .build());
 
     doBizSupplement(dto);
   }
@@ -90,4 +92,3 @@ public abstract class AbstractWorkflowService implements WorkflowService {
   /** 引擎驳回完成后调用；提醒 sync 等依赖新 active task 的逻辑放这里。 */
   protected void doBizAfterRollback(ApprovalInfo2DTO dto) {}
 }
-

@@ -1,10 +1,9 @@
 package com.twinkle.common.domain.DTO;
 
 import com.twinkle.common.domain.CommonAttachment;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,8 +26,8 @@ public class CommonAttachmentDTO {
   private Long id;
 
   /** 主键ID */
-//  @Schema(description = "主键ID")
-//  private Long id;
+  //  @Schema(description = "主键ID")
+  //  private Long id;
 
   /** 业务ID关联业务主键 */
   @NotNull(message = "业务ID关联业务主键 必填")
@@ -36,14 +35,13 @@ public class CommonAttachmentDTO {
   private Long bizId;
 
   /** 业务模块跟实体表名一样 */
-//  @NotBlank(message = "业务模块跟实体表名一样 必填")
-//  @Schema(description = "业务模块跟实体表名一样", required = true)
-//  private String bizModel;
+  //  @NotBlank(message = "业务模块跟实体表名一样 必填")
+  //  @Schema(description = "业务模块跟实体表名一样", required = true)
+  //  private String bizModel;
 
-  /** 业务类型product_pic:商品图片
-attachment:附件 */
-//  @Schema(description = "业务类型product_pic:商品图片 attachment:附件")
-//  private String bizType;
+  /** 业务类型product_pic:商品图片 attachment:附件 */
+  //  @Schema(description = "业务类型product_pic:商品图片 attachment:附件")
+  //  private String bizType;
 
   /** 文件ID */
   @NotBlank(message = "文件ID 必填")
@@ -56,8 +54,8 @@ attachment:附件 */
   private String fileName;
 
   /** 文件类型 */
-//  @Schema(description = "文件类型")
-//  private String fileType;
+  //  @Schema(description = "文件类型")
+  //  private String fileType;
 
   /** 备注 */
   @Schema(description = "备注")
@@ -72,4 +70,3 @@ attachment:附件 */
     return com.twinkle.common.domain.assembler.CommonAttachmentHttpAssembler.entity(this);
   }
 }
-

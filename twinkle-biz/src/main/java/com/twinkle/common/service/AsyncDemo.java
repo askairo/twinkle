@@ -21,4 +21,3 @@ public class AsyncDemo {
     return CompletableFuture.completedFuture("任务完成，线程名：" + Thread.currentThread().getName());
   }
 }
-

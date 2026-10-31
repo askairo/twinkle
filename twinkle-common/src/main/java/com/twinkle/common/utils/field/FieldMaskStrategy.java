@@ -1,8 +1,8 @@
 package com.twinkle.common.utils.field;
 
+import com.twinkle.common.annotation.field.FieldPermission;
 import com.twinkle.common.annotation.field.OwnerUser;
 import com.twinkle.common.utils.StringUtils;
-import com.twinkle.common.annotation.field.FieldPermission;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Set;
@@ -192,4 +192,3 @@ public class FieldMaskStrategy implements FieldProcessorStrategy {
     return fields;
   }
 }
-

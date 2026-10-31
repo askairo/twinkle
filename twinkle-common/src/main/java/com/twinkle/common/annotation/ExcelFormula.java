@@ -15,19 +15,12 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ExcelFormula {
 
-  /**
-   * Formula expression. Do not include the leading '='.
-   */
+  /** Formula expression. Do not include the leading '='. */
   String value();
 
-  /**
-   * First data row in Excel row number. Default auto-detects the row after the header.
-   */
+  /** First data row in Excel row number. Default auto-detects the row after the header. */
   int firstDataRow() default -1;
 
-  /**
-   * Number of template data rows to fill.
-   */
+  /** Number of template data rows to fill. */
   int maxRows() default 1000;
 }
-

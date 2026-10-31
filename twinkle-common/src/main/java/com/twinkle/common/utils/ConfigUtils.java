@@ -31,4 +31,3 @@ public class ConfigUtils {
     return CacheConstants.SYS_CONFIG_KEY + configKey;
   }
 }
-

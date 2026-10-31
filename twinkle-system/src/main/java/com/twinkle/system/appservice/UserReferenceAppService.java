@@ -14,6 +14,7 @@ public class UserReferenceAppService {
 
   /**
    * 验证流程参与人是有效账号。
+   *
    * @param username 参与人账号
    * @return 有效用户实体
    */

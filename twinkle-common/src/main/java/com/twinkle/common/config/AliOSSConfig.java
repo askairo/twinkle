@@ -16,4 +16,3 @@ public class AliOSSConfig {
   private String immProjectName;
   private String immEndpoint;
 }
-

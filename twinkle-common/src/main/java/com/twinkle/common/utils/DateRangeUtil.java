@@ -269,7 +269,7 @@ public class DateRangeUtil {
    * @param dateStr yyyy-MM-dd 格式日期
    * @return 年和周信息
    */
-  private static Map<String, Integer>  getYoyWeek(String dateStr) {
+  private static Map<String, Integer> getYoyWeek(String dateStr) {
     Map<String, Integer> map = getWeekAndYear(dateStr);
     if (ObjectUtil.isNotEmpty(map)) {
       map.put(YEAR, map.get(YEAR) - 1);
@@ -327,4 +327,3 @@ public class DateRangeUtil {
     }
   }
 }
-

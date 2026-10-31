@@ -12,13 +12,20 @@ import org.springframework.stereotype.Component;
 public class TodoRemindNotifierRegistry {
   private final Map<String, TodoRemindNotifier> byChannel;
 
-  /** @param notifiers all Spring-registered channels */
+  /**
+   * @param notifiers all Spring-registered channels
+   */
   public TodoRemindNotifierRegistry(List<TodoRemindNotifier> notifiers) {
     this.byChannel =
         notifiers.stream()
-            .collect(Collectors.toMap(TodoRemindNotifier::channel, Function.identity(), (a, b) -> {
-              throw new IllegalStateException("Duplicate TodoRemindNotifier channel: " + a.channel());
-            }));
+            .collect(
+                Collectors.toMap(
+                    TodoRemindNotifier::channel,
+                    Function.identity(),
+                    (a, b) -> {
+                      throw new IllegalStateException(
+                          "Duplicate TodoRemindNotifier channel: " + a.channel());
+                    }));
   }
 
   /**

@@ -3,27 +3,21 @@ package com.twinkle.common.constants;
 public class BizProcessConstants {
   /** skipExpression正则表达式 */
   private static final String SKIP_EXPRESSION_REGEX =
-          "^\\$\\{([a-zA-Z_][a-zA-Z0-9_]*)\\s*==\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\}$";
+      "^\\$\\{([a-zA-Z_][a-zA-Z0-9_]*)\\s*==\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\}$";
 
   // =================================审批角色相关 对应字典workflow_role的标签=================================
 
-  /**
-   * 采购主管
-   */
+  /** 采购主管 */
   public static final String PURCHASING_SUPERVISOR = "purchasingSupervisor";
 
-  /**
-   * 采购经理
-   */
+  /** 采购经理 */
   public static final String PURCHASING_MANAGER = "purchasingManager";
 
-  //=================================审批角色相关=================================
+  // =================================审批角色相关=================================
 
-
-
-  //=================================供应商申请=================================
+  // =================================供应商申请=================================
   public static final String PROCESS_DEFINITION_KEY_SUPPLIER_APPLY = "srm_supplier_apply_process";
-  public static final String  SUPPLIER_APPLY_MODEL = "srm_supplier_apply";
+  public static final String SUPPLIER_APPLY_MODEL = "srm_supplier_apply";
 
   // ================================供应商报价开始======================================
 
@@ -39,7 +33,7 @@ public class BizProcessConstants {
   /** 供应商报价单号生成key */
   public static final String SUPPLIER_QUOTE_CODE = "SUPPLIER-QUOTE-CODE";
 
-  public static final String  SUPPLIER_QUOTE_MODEL = "srm_supplier_quote_apply";
+  public static final String SUPPLIER_QUOTE_MODEL = "srm_supplier_quote_apply";
 
   // ================================采购计划开始======================================
 
@@ -70,9 +64,7 @@ public class BizProcessConstants {
   /** 采购开发会签变量名 */
   public static final String PURCHASING_LIST = "purchasingList";
 
-  /**
-   * 采购经理/主管或审变量名
-   */
+  /** 采购经理/主管或审变量名 */
   public static final String PURCHASING_PARALLEL_LIST = "purchasingParallelList";
 
   /** 采购合同的审批流程key */
@@ -110,13 +102,13 @@ public class BizProcessConstants {
 
   public static final String DEFECTS_OUTBOUND = "DEFECTS_OUTBOUND";
 
-  //overflowReport
+  // overflowReport
   public static final String OVERFLOW_FLOW_REPORT = "OVERFLOW_FLOW_REPORT";
 
   /** 推荐开发流程key */
   public static final String RECOMMEND_FLOW_KEY = "recommendFlowKey";
 
-  //供应商申请
+  // 供应商申请
   public static final String SUPPLIER_APPLY_FLOW_KEY = "supplierApplyFlowKey";
 
   public static final String SAMPLE_CONFIRM_FLOW_KEY = "sampleConfirmFlowKey";
@@ -127,29 +119,32 @@ public class BizProcessConstants {
 
   // ================================供应商扣款申请流程相关变量 开始======================================
 
-  /** 品质审批 流程节点key*/
+  /** 品质审批 流程节点key */
   public static final String QUALITY_ASSURANCE_VERIFY = "qualityAssuranceVerify";
-  /** 采购主管审批 流程节点key*/
+
+  /** 采购主管审批 流程节点key */
   public static final String PURCHASING_SUPERVISOR_VERIFY = "purchasingSupervisorVerify";
-  /** 财务审批 流程节点key*/
+
+  /** 财务审批 流程节点key */
   public static final String FINANCE_VERIFY = "financeVerify";
 
-  /** 质检专员列表 流程变量*/
+  /** 质检专员列表 流程变量 */
   public static final String QUALITY_INSPECTOR_LIST = "qualityInspectorList";
-  /** 财务专员列表 流程变量*/
+
+  /** 财务专员列表 流程变量 */
   public static final String FINANCE_OFFICER_LIST = "financeOfficerList";
-  /** 扣款金额 流程变量*/
+
+  /** 扣款金额 流程变量 */
   public static final String FEE = "fee";
-  /** 币种 流程变量*/
+
+  /** 币种 流程变量 */
   public static final String CURRENCY = "currency";
 
-  /** 供应商编码 流程变量*/
+  /** 供应商编码 流程变量 */
   public static final String SUPPLIER_CODE = "supplierCode";
 
-  /** 供应商名称 流程变量*/
+  /** 供应商名称 流程变量 */
   public static final String SUPPLIER_NAME = "supplierName";
-
 
   // ================================供应商扣款申请流程相关变量 结束======================================
 }
-

@@ -13,8 +13,10 @@ import lombok.Setter;
 @Schema(title = "角色部门树响应")
 public class RoleDeptResponse extends ApiResult<Void> {
   private static final long serialVersionUID = 1L;
+
   @Schema(description = "已选部门ID")
   private List<Long> checkedKeys;
+
   @Schema(description = "现有可选部门树")
   private List<TreeSelect> depts;
 }

@@ -8,4 +8,3 @@ import java.util.List;
  * @param <T> Sheet 行数据类型
  */
 public record SheetData<T>(String sheetName, Class<T> headClass, List<T> dataList) {}
-

@@ -17,7 +17,9 @@ public final class SystemResponseAssembler {
   /** 不允许实例化。 */
   private SystemResponseAssembler() {}
 
-  /** @param roles 已过滤可选角色 @param posts 可选岗位 @return 新增用户模式响应 */
+  /**
+   * @param roles 已过滤可选角色 @param posts 可选岗位 @return 新增用户模式响应
+   */
   public static UserEditorResponse userOptions(List<SysRole> roles, List<SysPost> posts) {
     var response = success(new UserEditorResponse());
     response.setRoles(roles);
@@ -25,15 +27,20 @@ public final class SystemResponseAssembler {
     return response;
   }
 
-  /** @param response 已含选项的响应 @param user 编辑目标用户 @param postIds 已选岗位
-   * @param roleIds 已选角色 */
-  public static void userDetails(UserEditorResponse response, SysUser user, List<Long> postIds, List<Long> roleIds) {
+  /**
+   * @param response 已含选项的响应 @param user 编辑目标用户 @param postIds 已选岗位
+   * @param roleIds 已选角色
+   */
+  public static void userDetails(
+      UserEditorResponse response, SysUser user, List<Long> postIds, List<Long> roleIds) {
     response.setData(user);
     response.setPostIds(postIds);
     response.setRoleIds(roleIds);
   }
 
-  /** @param user 目标用户 @param roles 已按现有规则过滤的角色 @return 顶层user/roles响应 */
+  /**
+   * @param user 目标用户 @param roles 已按现有规则过滤的角色 @return 顶层user/roles响应
+   */
   public static UserRoleResponse userRoles(SysUser user, List<SysRole> roles) {
     var response = success(new UserRoleResponse());
     response.setUser(user);
@@ -41,7 +48,9 @@ public final class SystemResponseAssembler {
     return response;
   }
 
-  /** @param checked 已选菜单ID @param menus 可选菜单树 @return 顶层checkedKeys/menus响应 */
+  /**
+   * @param checked 已选菜单ID @param menus 可选菜单树 @return 顶层checkedKeys/menus响应
+   */
   public static RoleMenuResponse roleMenus(List<Long> checked, List<TreeSelect> menus) {
     var response = success(new RoleMenuResponse());
     response.setCheckedKeys(checked);
@@ -49,7 +58,9 @@ public final class SystemResponseAssembler {
     return response;
   }
 
-  /** @param checked 已选部门ID @param depts 可选部门树 @return 顶层checkedKeys/depts响应 */
+  /**
+   * @param checked 已选部门ID @param depts 可选部门树 @return 顶层checkedKeys/depts响应
+   */
   public static RoleDeptResponse roleDepartments(List<Long> checked, List<TreeSelect> depts) {
     var response = success(new RoleDeptResponse());
     response.setCheckedKeys(checked);
@@ -57,7 +68,9 @@ public final class SystemResponseAssembler {
     return response;
   }
 
-  /** @param response 具体端点响应 @param <R> 具体响应类型 @return 默认成功响应 */
+  /**
+   * @param response 具体端点响应 @param <R> 具体响应类型 @return 默认成功响应
+   */
   private static <R extends ApiResult<?>> R success(R response) {
     response.setCode(HttpStatus.SUCCESS);
     response.setMsg("操作成功");

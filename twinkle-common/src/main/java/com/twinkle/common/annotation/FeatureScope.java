@@ -12,9 +12,6 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 public @interface FeatureScope {
-    /**
-     * 权限字符
-     */
-    public String permission() default "";
+  /** 权限字符 */
+  public String permission() default "";
 }
-

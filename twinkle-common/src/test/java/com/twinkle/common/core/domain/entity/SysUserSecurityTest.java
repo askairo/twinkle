@@ -1,10 +1,11 @@
 package com.twinkle.common.core.domain.entity;
 
 import static org.junit.jupiter.api.Assertions.*;
-import tools.jackson.databind.json.JsonMapper;
+
 import com.twinkle.common.constant.UserConstants;
 import com.twinkle.common.utils.SecurityUtils;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 /** 密码不应出现在接口、日志或固定短长度限制中。 */
 class SysUserSecurityTest {
@@ -12,17 +13,24 @@ class SysUserSecurityTest {
   @Test
   void acceptsPasswordInputWithoutSerializingCredentials() throws Exception {
     JsonMapper mapper = JsonMapper.builder().build();
-    SysUser user = mapper.readValue("{\"userName\":\"sample\",\"password\":\"synthetic-test-value\",\"historyPwd\":\"synthetic-history\"}", SysUser.class);
+    SysUser user =
+        mapper.readValue(
+            "{\"userName\":\"sample\",\"password\":\"synthetic-test-value\",\"historyPwd\":\"synthetic-history\"}",
+            SysUser.class);
     assertEquals("synthetic-test-value", user.getPassword());
     String json = mapper.writeValueAsString(user);
-    assertFalse(json.contains("password")); assertFalse(json.contains("historyPwd"));
+    assertFalse(json.contains("password"));
+    assertFalse(json.contains("historyPwd"));
     assertFalse(user.toString().contains("synthetic-test-value"));
   }
 
   /** 创建接口允许的账号长度必须同样可以进入登录校验。 */
   @Test
   void usernameCreationAndLoginLimitsAgree() throws Exception {
-    var size = SysUser.class.getMethod("getUserName").getAnnotation(jakarta.validation.constraints.Size.class);
+    var size =
+        SysUser.class
+            .getMethod("getUserName")
+            .getAnnotation(jakarta.validation.constraints.Size.class);
     assertNotNull(size);
     assertEquals(size.max(), UserConstants.USERNAME_MAX_LENGTH);
     assertTrue("supplier_fixture_account".length() <= UserConstants.USERNAME_MAX_LENGTH);

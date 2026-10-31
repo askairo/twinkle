@@ -1,12 +1,9 @@
 package com.twinkle.activiti.domain.dto;
 
-import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.twinkle.activiti.domain.ActHiAttachment;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import io.swagger.v3.oas.annotations.media.Schema;
-
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -83,4 +80,3 @@ public class ActHiAttachmentDTO {
     return actHiAttachment;
   }
 }
-

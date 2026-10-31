@@ -85,4 +85,3 @@ public class EmailSendRecord extends BaseEntity {
         .collect(Collectors.toList());
   }
 }
-

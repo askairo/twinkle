@@ -1,10 +1,10 @@
 package com.twinkle.system.service;
 
-import java.util.List;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.twinkle.system.domain.UserHandover;
 import com.twinkle.system.domain.dto.UserHandoverQueryDTO;
 import com.twinkle.system.domain.vo.UserHandoverVO;
+import java.util.List;
 
 /**
  * 描述: 用户交接记录Service接口
@@ -17,4 +17,3 @@ public interface IUserHandoverService extends IService<UserHandover> {
 
   public List<UserHandoverVO> list(UserHandoverQueryDTO userHandoverQueryDTO);
 }
-

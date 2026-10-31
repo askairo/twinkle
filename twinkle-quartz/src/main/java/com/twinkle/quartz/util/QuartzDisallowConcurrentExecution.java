@@ -17,4 +17,3 @@ public class QuartzDisallowConcurrentExecution extends AbstractQuartzJob {
     context.setResult(result);
   }
 }
-

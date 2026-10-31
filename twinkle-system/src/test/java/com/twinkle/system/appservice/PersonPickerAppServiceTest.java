@@ -68,7 +68,8 @@ class PersonPickerAppServiceTest {
   void searchRejectsOversizedKeyword() {
     try (MockedStatic<SecurityUtils> security = mockStatic(SecurityUtils.class)) {
       security.when(SecurityUtils::requireLoginUser).thenReturn(login());
-      ServiceException ex = assertThrows(ServiceException.class, () -> app.search(query("x".repeat(65), 10)));
+      ServiceException ex =
+          assertThrows(ServiceException.class, () -> app.search(query("x".repeat(65), 10)));
       assertTrue(ex.getMessage().contains("64"));
       verifyNoInteractions(users);
     }
@@ -90,7 +91,8 @@ class PersonPickerAppServiceTest {
   void resolveDropsDisabledAccounts() {
     SysUser active = user(1L, "alice", "Alice", "0");
     SysUser disabled = user(2L, "bob", "Bob", "1");
-    when(users.findByUserNamesForPicker(List.of("alice", "bob"))).thenReturn(List.of(active, disabled));
+    when(users.findByUserNamesForPicker(List.of("alice", "bob")))
+        .thenReturn(List.of(active, disabled));
     try (MockedStatic<SecurityUtils> security = mockStatic(SecurityUtils.class)) {
       security.when(SecurityUtils::requireLoginUser).thenReturn(login());
       List<PersonCandidateVO> rows = app.resolve(List.of("alice", "bob"));
@@ -101,7 +103,8 @@ class PersonPickerAppServiceTest {
 
   @Test
   void resolveDoesNotGrantUserManagementPermissionCheck() {
-    when(users.findByUserNamesForPicker(List.of("alice"))).thenReturn(List.of(user(1L, "alice", "A", "0")));
+    when(users.findByUserNamesForPicker(List.of("alice")))
+        .thenReturn(List.of(user(1L, "alice", "A", "0")));
     try (MockedStatic<SecurityUtils> security = mockStatic(SecurityUtils.class)) {
       security.when(SecurityUtils::requireLoginUser).thenReturn(login());
       // hasPermi never consulted — business picker is login-scoped only

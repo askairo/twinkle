@@ -25,7 +25,9 @@ public class IntegerReadConverterExpConverter implements Converter<Integer> {
 
   @Override
   public WriteCellData<?> convertToExcelData(
-      Integer value, ExcelContentProperty contentProperty, GlobalConfiguration globalConfiguration) {
+      Integer value,
+      ExcelContentProperty contentProperty,
+      GlobalConfiguration globalConfiguration) {
     ReadConverterExp exp = readAnno(contentProperty);
     if (exp == null || value == null) {
       return new WriteCellData<>(value == null ? "" : String.valueOf(value));

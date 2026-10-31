@@ -37,10 +37,13 @@ public class WorkbenchCountAppService {
     if (!callerId.equals(userId) || Boolean.TRUE.equals(includeOther)) {
       throw new AccessDeniedException("只能查询本人的待办统计，不开放他人统计");
     }
-    var values = fetchers.stream().map(fetcher -> fetcher.fetchTodoCounts(callerId))
-        .filter(Objects::nonNull).filter(TodoVO::areCountsNotNull)
-        .sorted(Comparator.comparing(TodoVO::getSn, Comparator.nullsLast(Integer::compareTo)))
-        .toList();
+    var values =
+        fetchers.stream()
+            .map(fetcher -> fetcher.fetchTodoCounts(callerId))
+            .filter(Objects::nonNull)
+            .filter(TodoVO::areCountsNotNull)
+            .sorted(Comparator.comparing(TodoVO::getSn, Comparator.nullsLast(Integer::compareTo)))
+            .toList();
     return WorkbenchCountsAssembler.result(callerId, values);
   }
 }

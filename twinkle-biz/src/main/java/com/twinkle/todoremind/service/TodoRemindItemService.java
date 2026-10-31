@@ -47,7 +47,11 @@ public class TodoRemindItemService extends ServiceImpl<TodoRemindItemMapper, Tod
     int capped = Math.max(1, Math.min(limit, 500));
     return lambdaQuery()
         .eq(TodoRemindItem::getStatus, "pending")
-        .and(w -> w.isNull(TodoRemindItem::getNextSendTime).or().le(TodoRemindItem::getNextSendTime, now))
+        .and(
+            w ->
+                w.isNull(TodoRemindItem::getNextSendTime)
+                    .or()
+                    .le(TodoRemindItem::getNextSendTime, now))
         .orderByAsc(TodoRemindItem::getId)
         .last("LIMIT " + capped)
         .list();
@@ -68,7 +72,12 @@ public class TodoRemindItemService extends ServiceImpl<TodoRemindItemMapper, Tod
    */
   @Transactional(rollbackFor = Exception.class)
   public void updateAfterSend(
-      Long id, String status, String lastError, Date lastSendTime, Date nextSendTime, int sendCount) {
+      Long id,
+      String status,
+      String lastError,
+      Date lastSendTime,
+      Date nextSendTime,
+      int sendCount) {
     lambdaUpdate()
         .eq(TodoRemindItem::getId, id)
         .set(TodoRemindItem::getStatus, status)

@@ -15,7 +15,8 @@ public final class WorkbenchCountsAssembler {
    * @return 不可变计数响应
    */
   public static WorkbenchCountsVO result(Long userId, List<TodoVO> values) {
-    return new WorkbenchCountsVO(userId, values.stream().map(WorkbenchCountsAssembler::item).toList(), List.of());
+    return new WorkbenchCountsVO(
+        userId, values.stream().map(WorkbenchCountsAssembler::item).toList(), List.of());
   }
 
   /**
@@ -23,11 +24,25 @@ public final class WorkbenchCountsAssembler {
    * @return 白名单响应项
    */
   private static WorkbenchCountsVO.Item item(TodoVO vo) {
-    return new WorkbenchCountsVO.Item(vo.getSn(), vo.getBusinessName(), vo.getBusinessKey(),
-        vo.getDraftCount(), vo.getReiteratedCount(), vo.getPendingCount(), vo.getToBeSignedCount(),
-        vo.getToBeFulfilledCount(), vo.getOverdueSkuCount(), vo.getPendingSampleCount(),
-        vo.getPendingConfirmerCount(), vo.getPendingSealingCount(), vo.getPendingCleanerCount(),
-        vo.getToBeSupplemented(), vo.getPendingAcceptance(), vo.getPendingSelected(),
-        vo.getPendingContainerLoading(), vo.getPending(), vo.getDataType());
+    return new WorkbenchCountsVO.Item(
+        vo.getSn(),
+        vo.getBusinessName(),
+        vo.getBusinessKey(),
+        vo.getDraftCount(),
+        vo.getReiteratedCount(),
+        vo.getPendingCount(),
+        vo.getToBeSignedCount(),
+        vo.getToBeFulfilledCount(),
+        vo.getOverdueSkuCount(),
+        vo.getPendingSampleCount(),
+        vo.getPendingConfirmerCount(),
+        vo.getPendingSealingCount(),
+        vo.getPendingCleanerCount(),
+        vo.getToBeSupplemented(),
+        vo.getPendingAcceptance(),
+        vo.getPendingSelected(),
+        vo.getPendingContainerLoading(),
+        vo.getPending(),
+        vo.getDataType());
   }
 }

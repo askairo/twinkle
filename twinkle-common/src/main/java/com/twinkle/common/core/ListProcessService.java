@@ -15,4 +15,3 @@ public interface ListProcessService<T, V> {
    */
   List<V> process(List<T> list);
 }
-

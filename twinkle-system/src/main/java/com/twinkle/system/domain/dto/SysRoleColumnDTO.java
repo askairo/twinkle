@@ -3,13 +3,10 @@ package com.twinkle.system.domain.dto;
 import cn.hutool.core.collection.CollectionUtil;
 import com.twinkle.system.domain.SysRoleColumn;
 import io.swagger.v3.oas.annotations.media.Schema;
-
-
+import jakarta.validation.constraints.NotNull;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,7 +36,7 @@ public class SysRoleColumnDTO {
   private List<String> columns;
 
   public List<SysRoleColumn> toEntity() {
-    if(CollectionUtil.isEmpty(columns)){
+    if (CollectionUtil.isEmpty(columns)) {
       return Collections.emptyList();
     }
 
@@ -48,4 +45,3 @@ public class SysRoleColumnDTO {
         .collect(Collectors.toList());
   }
 }
-

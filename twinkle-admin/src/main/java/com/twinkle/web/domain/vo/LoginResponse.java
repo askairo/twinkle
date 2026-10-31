@@ -14,9 +14,11 @@ import lombok.Setter;
 @Schema(title = "登录响应")
 public class LoginResponse extends ApiResult<Void> {
   private static final long serialVersionUID = 1L;
+
   @JsonInclude(JsonInclude.Include.NON_NULL)
   @Schema(description = "认证令牌；失败时不返回")
   private String token;
+
   @JsonInclude(JsonInclude.Include.NON_NULL)
   @JsonProperty(Constants.PWD_EXPIRE)
   @Schema(description = "密码是否过期；失败时不返回")

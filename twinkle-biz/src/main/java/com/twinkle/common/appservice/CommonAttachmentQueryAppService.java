@@ -24,7 +24,8 @@ public class CommonAttachmentQueryAppService {
   @Autowired private ICommonAttachmentService commonAttachmentService;
 
   public List<AnnexVO> getAttachments(Long bizId, String bizModel) {
-    return this.getAttachments(List.of(bizId), bizModel).getOrDefault(bizId, Collections.emptyList());
+    return this.getAttachments(List.of(bizId), bizModel)
+        .getOrDefault(bizId, Collections.emptyList());
   }
 
   public Map<Long, List<AnnexVO>> getAttachments(List<Long> bizIds, String bizModel) {
@@ -39,4 +40,3 @@ public class CommonAttachmentQueryAppService {
                 Map.Entry::getKey, entry -> BizCommonAttachmentAssembler.toVOs(entry.getValue())));
   }
 }
-

@@ -46,4 +46,3 @@ public class EmailSendRequest {
   /** 附件 */
   List<File> attachments;
 }
-

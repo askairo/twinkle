@@ -4,4 +4,3 @@ package com.twinkle.common.enums;
 public interface TabEnum {
   Integer getSn();
 }
-

@@ -1,7 +1,6 @@
 package com.twinkle.common.constants.domain.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,20 +19,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class WorkflowTaskStatusStatVO {
 
-    @Schema(description = "状态值，待审批-0 已审批-1")
-    private Integer key;
+  @Schema(description = "状态值，待审批-0 已审批-1")
+  private Integer key;
 
-    /**
-     * 状态名称
-     */
-    @Schema(description = "状态名称")
-    private String title;
+  /** 状态名称 */
+  @Schema(description = "状态名称")
+  private String title;
 
-    /**
-     * 数量
-     */
-    @Schema(description = "数量")
-    private int count;
-
+  /** 数量 */
+  @Schema(description = "数量")
+  private int count;
 }
-

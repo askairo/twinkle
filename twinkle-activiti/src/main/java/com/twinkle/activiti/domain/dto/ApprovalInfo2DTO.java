@@ -3,10 +3,9 @@ package com.twinkle.activiti.domain.dto;
 import com.twinkle.activiti.constants.ProcessConstants;
 import com.twinkle.common.utils.SecurityUtils;
 import io.swagger.v3.oas.annotations.media.Schema;
-
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Map;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,6 +25,7 @@ import lombok.NoArgsConstructor;
 public class ApprovalInfo2DTO {
   @Schema(description = "当前办理任务ID，多人节点必传，防止重复或旧轮请求误办新任务")
   private String taskId;
+
   /** 业务Key */
   @Schema(description = "业务ID,用于关联业务数据", required = true)
   @NotNull(message = "业务ID不能为空")
@@ -44,7 +44,7 @@ public class ApprovalInfo2DTO {
 
   /** 审批备注 */
   @Schema(description = "审批备注", required = true)
-//  @NotBlank(message = "审批备注必填")
+  //  @NotBlank(message = "审批备注必填")
   private String remark;
 
   /** 流程变量 {"purchasePlanItem": [{"id":1,"purchasing":105,"purchasingName":"采购测试1"}]} */
@@ -82,4 +82,3 @@ public class ApprovalInfo2DTO {
         .build();
   }
 }
-

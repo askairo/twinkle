@@ -11,12 +11,13 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @EnableAsync
 @SpringBootApplication(exclude = DataSourceAutoConfiguration.class)
 public class TwinkleApplication {
-    /**
-     * 启动 Twinkle，配置由环境与本地配置文件注入。
-     * @param args Spring Boot 启动参数
-     */
-    public static void main(String[] args) {
-        SpringApplication.run(TwinkleApplication.class, args);
-        log.info("[Twinkle] Application started. Build something bright.");
-    }
+  /**
+   * 启动 Twinkle，配置由环境与本地配置文件注入。
+   *
+   * @param args Spring Boot 启动参数
+   */
+  public static void main(String[] args) {
+    SpringApplication.run(TwinkleApplication.class, args);
+    log.info("[Twinkle] Application started. Build something bright.");
+  }
 }

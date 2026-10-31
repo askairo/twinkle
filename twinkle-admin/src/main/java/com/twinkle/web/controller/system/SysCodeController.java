@@ -24,11 +24,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class SysCodeController extends BaseController {
   @Autowired private ISysCodeService sysCodeService;
 
-  /** @param code 编码规则标识 @return 保持历史生成值位于msg的响应 */
+  /**
+   * @param code 编码规则标识 @return 保持历史生成值位于msg的响应
+   */
   @GetMapping("/generateCode")
   @Operation(summary = "生成编码")
   public ApiResult<Void> generateCode(@Parameter(name = "code") @RequestParam("code") String code) {
     return ApiResult.success(sysCodeService.generateCode(code), null);
   }
 }
-

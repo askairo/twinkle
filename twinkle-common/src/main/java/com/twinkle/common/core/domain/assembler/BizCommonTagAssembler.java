@@ -5,7 +5,6 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.twinkle.common.core.domain.entity.CommonTag;
 import com.twinkle.common.core.domain.vo.CommonTagVO;
-
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -43,18 +42,18 @@ public class BizCommonTagAssembler {
    * @return 合并后的标签
    */
   public static Map<String, List<CommonTag>> mergeTags(
-          Map<String, List<CommonTag>> oldTagsMap, Map<String, List<CommonTag>> newTagMap) {
+      Map<String, List<CommonTag>> oldTagsMap, Map<String, List<CommonTag>> newTagMap) {
     Map<String, List<CommonTag>> mergedSkuTagMap = new HashMap<>(oldTagsMap);
     newTagMap.forEach(
-            (item, tags) ->
-                    mergedSkuTagMap.merge(
-                            item,
-                            tags,
-                            (oldList, newList) -> {
-                              List<CommonTag> merged = new ArrayList<>(oldList);
-                              merged.addAll(newList);
-                              return merged;
-                            }));
+        (item, tags) ->
+            mergedSkuTagMap.merge(
+                item,
+                tags,
+                (oldList, newList) -> {
+                  List<CommonTag> merged = new ArrayList<>(oldList);
+                  merged.addAll(newList);
+                  return merged;
+                }));
     return mergedSkuTagMap;
   }
 
@@ -84,4 +83,3 @@ public class BizCommonTagAssembler {
     return toVOs(list);
   }
 }
-

@@ -24,12 +24,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class WorkbenchController extends BaseController {
 
   // A new scaffold may have no business plugins yet; an empty workbench is valid.
-  @Autowired(required = false) private List<TodoCountFetcher> todoCountFetchers = List.of();
+  @Autowired(required = false)
+  private List<TodoCountFetcher> todoCountFetchers = List.of();
 
   /*待办列表*/
   @Operation(summary = "当前用户的待办列表", description = "统计待重申和待审批的数据，返回包括“我的”和“他人的”")
   @Log(title = "工作台-当前用户的待办列表", businessType = BusinessType.QUERY, isSaveResponseData = false)
-@GetMapping("/list")
+  @GetMapping("/list")
   public ApiResult<TodoList> list() {
     TodoList todoList = new TodoList();
     long userId = SecurityUtils.getUserId();
@@ -63,4 +64,3 @@ public class WorkbenchController extends BaseController {
     return ApiResult.success(todoList);
   }
 }
-

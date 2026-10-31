@@ -1,7 +1,6 @@
 package com.twinkle.common.domain.VO;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -33,8 +32,7 @@ public class BizCommonAttachmentDetailVO {
   @Schema(description = "业务模块跟实体表名一样")
   private String bizModel;
 
-  /** 业务类型product_pic:商品图片
-attachment:附件 */
+  /** 业务类型product_pic:商品图片 attachment:附件 */
   @Schema(description = "业务类型product_pic:商品图片 attachment:附件")
   private String bizType;
 
@@ -49,6 +47,4 @@ attachment:附件 */
   /** 文件类型 */
   @Schema(description = "文件类型")
   private String fileType;
-
 }
-

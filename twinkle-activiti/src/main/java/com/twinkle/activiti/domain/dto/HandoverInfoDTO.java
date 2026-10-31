@@ -8,4 +8,3 @@ public record HandoverInfoDTO(
     @Schema(description = "交接人账号", requiredMode = Schema.RequiredMode.REQUIRED) String handoverFrom,
     @Schema(description = "接受人账号", requiredMode = Schema.RequiredMode.REQUIRED)
         String handoverTo) {}
-

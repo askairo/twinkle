@@ -4,10 +4,9 @@ import lombok.Data;
 
 @Data
 public class SysUserInfo {
-    private Long userId;
+  private Long userId;
 
-    private String userName;
+  private String userName;
 
-    private String userBy;
+  private String userBy;
 }
-

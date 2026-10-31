@@ -23,4 +23,3 @@ public class EmailSendRecordServiceImpl extends ServiceImpl<EmailSendRecordMappe
     return baseMapper.errorMsgList(bizId, bizModel);
   }
 }
-

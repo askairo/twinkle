@@ -12,8 +12,10 @@ import lombok.Setter;
 @Schema(title = "个人资料响应")
 public class ProfileResponse extends ApiResult<SysUser> {
   private static final long serialVersionUID = 1L;
+
   @Schema(description = "角色名称集合")
   private String roleGroup;
+
   @Schema(description = "岗位名称集合")
   private String postGroup;
 }

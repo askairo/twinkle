@@ -53,4 +53,3 @@ public class StatLineChartVO {
     private String value;
   }
 }
-

@@ -12,4 +12,3 @@ public class UserUtil {
     return Optional.ofNullable(sysUserVO);
   }
 }
-

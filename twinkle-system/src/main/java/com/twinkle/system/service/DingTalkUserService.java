@@ -4,14 +4,13 @@ import com.dingtalk.api.response.OapiV2DepartmentListsubResponse;
 import com.dingtalk.api.response.OapiV2UserListResponse;
 import com.twinkle.common.config.AliDingTalkConfig;
 import com.twinkle.system.client.DingTalkClient;
-import com.twinkle.system.domain.dto.dingtalk.DingtalkDepartment;
 import com.twinkle.system.domain.dto.dingtalk.DepartmentRequest;
+import com.twinkle.system.domain.dto.dingtalk.DingtalkDepartment;
 import com.twinkle.system.domain.dto.dingtalk.DingtalkUser;
+import com.twinkle.system.domain.dto.dingtalk.UserRequest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-
-import com.twinkle.system.domain.dto.dingtalk.UserRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.Lists;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,20 +27,24 @@ public class DingTalkUserService {
 
   public List<DingtalkUser> getAllUsers() {
     return getAllDepartments().stream()
-            .filter(Objects::nonNull)
-            .map(DingtalkDepartment::deptId)
-            .map(this::getUsersByDeptId)
-            .filter(Objects::nonNull)
-            .flatMap(List::stream)
-            .toList();
+        .filter(Objects::nonNull)
+        .map(DingtalkDepartment::deptId)
+        .map(this::getUsersByDeptId)
+        .filter(Objects::nonNull)
+        .flatMap(List::stream)
+        .toList();
   }
 
   public List<DingtalkUser> getUsersByDeptId(Long deptId) {
-    OapiV2UserListResponse response= dingTalkClient.execute(UserRequest.builder().deptId(deptId).cursor(0L).size(MAX_SIZE).build());
-    if(response.isSuccess()){
-    return response.getResult().getList().stream()
-        .map(user -> new DingtalkUser(user.getUserid(), user.getName(), user.getDeptIdList().get(0)))
-        .toList();
+    OapiV2UserListResponse response =
+        dingTalkClient.execute(
+            UserRequest.builder().deptId(deptId).cursor(0L).size(MAX_SIZE).build());
+    if (response.isSuccess()) {
+      return response.getResult().getList().stream()
+          .map(
+              user ->
+                  new DingtalkUser(user.getUserid(), user.getName(), user.getDeptIdList().get(0)))
+          .toList();
     }
     return Lists.newArrayList();
   }
@@ -75,4 +78,3 @@ public class DingTalkUserService {
     }
   }
 }
-

@@ -1,7 +1,6 @@
 package com.twinkle.system.domain.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -81,4 +80,3 @@ public class EmailSendRecordQueryDTO {
   @Schema(description = "排序的方向(asc-顺序 desc-倒序 默认asc)")
   public String isAsc;
 }
-

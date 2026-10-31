@@ -73,4 +73,3 @@ public final class StopWatchPerfUtil {
     logger.warn(logPattern, args);
   }
 }
-

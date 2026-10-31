@@ -31,4 +31,3 @@ public class CleanMaskedValueStrategy implements FieldProcessorStrategy {
     }
   }
 }
-

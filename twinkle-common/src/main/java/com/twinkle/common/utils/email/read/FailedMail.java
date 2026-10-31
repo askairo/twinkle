@@ -7,4 +7,3 @@ public class FailedMail {
   private final String messageId;
   private final String reason;
 }
-

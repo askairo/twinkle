@@ -43,9 +43,7 @@ public class ProcessQueryAppServiceImpl implements IProcessQueryAppService {
     return taskMapper.selectApprovedTaskSimpleList(processInstanceId);
   }
 
-  /**
-   * 批量获取流程实例最新审批记录，用于列表类场景判断上一轮审批结果。
-   */
+  /** 批量获取流程实例最新审批记录，用于列表类场景判断上一轮审批结果。 */
   @Override
   public List<ApprovalRecordVO> selectLatestApprovedTaskList(List<String> processInstanceIds) {
     if (CollectionUtil.isEmpty(processInstanceIds)) {
@@ -79,7 +77,7 @@ public class ProcessQueryAppServiceImpl implements IProcessQueryAppService {
     // 查询审批记录的标签
     List<Long> recordIds = records.stream().map(ApprovalRecordVO::getId).toList();
     Map<String, List<CommonTag>> skuCutoverTagMap =
-            commonTagService.getMapByBiz(recordIds, WorkflowApprovalRecord.BIZ_MODEL, null);
+        commonTagService.getMapByBiz(recordIds, WorkflowApprovalRecord.BIZ_MODEL, null);
 
     records.forEach(
         record -> {
@@ -138,15 +136,19 @@ public class ProcessQueryAppServiceImpl implements IProcessQueryAppService {
     /*查找流程审批信息*/
     List<ApprovalRecordVO> records = this.selectApprovedTaskList(processInstanceId);
     Map<String, List<ApprovalRecordVO>> recordMap =
-        records.stream().collect(Collectors.groupingBy(ApprovalRecordVO::getTaskDefKey, Collectors.toList()));
+        records.stream()
+            .collect(Collectors.groupingBy(ApprovalRecordVO::getTaskDefKey, Collectors.toList()));
     Task currentTask = ProcessHelper.getCurrentTaskByProcessInstanceId(processInstanceId);
-    Map<String, List<SysUser>> assigneeUsers = this.selectAssigneeUsersFromProcessVariables(processInstanceId);
+    Map<String, List<SysUser>> assigneeUsers =
+        this.selectAssigneeUsersFromProcessVariables(processInstanceId);
     /*当前任务节点的序号，默认99,*/
     int currentSn = 99;
     if (currentTask != null) {
       currentSn =
           ProcessHelper.getTaskSn(
-              currentTask.getProcessDefinitionId(), currentTask.getTaskDefinitionKey(), currentTask.getFormKey());
+              currentTask.getProcessDefinitionId(),
+              currentTask.getTaskDefinitionKey(),
+              currentTask.getFormKey());
     }
     String approveName;
     for (UserTask userTask : userTasks) {
@@ -160,10 +162,14 @@ public class ProcessQueryAppServiceImpl implements IProcessQueryAppService {
       /*审批记录小于当前节点*/
       if (tempSn < currentSn && CollectionUtil.isNotEmpty(tempRecords)) {
         approveName =
-            tempRecords.stream().map(ApprovalRecordVO::getApprovedName).distinct().collect(Collectors.joining(", "));
+            tempRecords.stream()
+                .map(ApprovalRecordVO::getApprovedName)
+                .distinct()
+                .collect(Collectors.joining(", "));
         approvalProgressVO.setFlowStatus(ProcessProgressStatus.APPROVED.getCode()); // 已审批
         approvalProgressVO.setApproveName(approveName);
-        approvalProgressVO.setApprovedTime(tempRecords.get(tempRecords.size() - 1).getApprovedTime());
+        approvalProgressVO.setApprovedTime(
+            tempRecords.get(tempRecords.size() - 1).getApprovedTime());
         approvalProgressVO.setRemark(tempRecords.get(tempRecords.size() - 1).getRemark());
         progressList.add(approvalProgressVO);
       } else {
@@ -172,13 +178,24 @@ public class ProcessQueryAppServiceImpl implements IProcessQueryAppService {
         String assignee;
         if (userTask.hasMultiInstanceLoopCharacteristics()) {
           assignee =
-              Objects.toString(userTask.getLoopCharacteristics().getInputDataItem(), "").replace("$", "").replace("{", "").replace("}", "");
+              Objects.toString(userTask.getLoopCharacteristics().getInputDataItem(), "")
+                  .replace("$", "")
+                  .replace("{", "")
+                  .replace("}", "");
         } else {
-          assignee = Objects.toString(userTask.getAssignee(), "").replace("$", "").replace("{", "").replace("}", "");
+          assignee =
+              Objects.toString(userTask.getAssignee(), "")
+                  .replace("$", "")
+                  .replace("{", "")
+                  .replace("}", "");
         }
         List<SysUser> tempUsers = assigneeUsers.get(assignee);
         if (CollectionUtil.isNotEmpty(tempUsers)) {
-          String nickNames = tempUsers.stream().map(SysUser::getNickName).distinct().collect(Collectors.joining(","));
+          String nickNames =
+              tempUsers.stream()
+                  .map(SysUser::getNickName)
+                  .distinct()
+                  .collect(Collectors.joining(","));
           approvalProgressVO.setApproveName(nickNames);
         } else {
           approvalProgressVO.setApproveName("待分配");
@@ -187,7 +204,8 @@ public class ProcessQueryAppServiceImpl implements IProcessQueryAppService {
       }
     }
     progressList.sort(
-        Comparator.comparing(ApprovalProgressVO::getSn, Comparator.nullsFirst(Comparator.naturalOrder())));
+        Comparator.comparing(
+            ApprovalProgressVO::getSn, Comparator.nullsFirst(Comparator.naturalOrder())));
     return progressList;
   }
 
@@ -207,7 +225,8 @@ public class ProcessQueryAppServiceImpl implements IProcessQueryAppService {
     /*查找流程审批信息*/
     List<ApprovalRecordVO> records = this.selectApprovedTaskListWithAttachment(processInstanceId);
     Map<String, List<ApprovalRecordVO>> recordMap =
-        records.stream().collect(Collectors.groupingBy(ApprovalRecordVO::getTaskDefKey, Collectors.toList()));
+        records.stream()
+            .collect(Collectors.groupingBy(ApprovalRecordVO::getTaskDefKey, Collectors.toList()));
 
     userTasks.forEach(
         userTask -> {
@@ -217,7 +236,8 @@ public class ProcessQueryAppServiceImpl implements IProcessQueryAppService {
               && !tempRecords.isEmpty()
               && !ProcessConstants.TASK_APPLY_NODE.equals(userTask.getId())) {
             ApprovalRecordGroupVO recordGroupVO = new ApprovalRecordGroupVO();
-            int tempSn = ProcessHelper.getTaskSn(userTask.getExtensionElements(), userTask.getFormKey());
+            int tempSn =
+                ProcessHelper.getTaskSn(userTask.getExtensionElements(), userTask.getFormKey());
             recordGroupVO.setTaskDefKey(userTask.getId());
             recordGroupVO.setTaskDefName(userTask.getName());
             recordGroupVO.setSn(String.valueOf(tempSn));
@@ -225,7 +245,9 @@ public class ProcessQueryAppServiceImpl implements IProcessQueryAppService {
             list.add(recordGroupVO);
           }
         });
-    list.sort(Comparator.comparing(ApprovalRecordGroupVO::getSn, Comparator.nullsFirst(Comparator.naturalOrder())));
+    list.sort(
+        Comparator.comparing(
+            ApprovalRecordGroupVO::getSn, Comparator.nullsFirst(Comparator.naturalOrder())));
     return list;
   }
 
@@ -244,11 +266,13 @@ public class ProcessQueryAppServiceImpl implements IProcessQueryAppService {
    * @param processInstanceId 程实例ID
    * @return
    */
-  public Map<String, List<SysUser>> selectAssigneeUsersFromProcessVariables(String processInstanceId) {
+  public Map<String, List<SysUser>> selectAssigneeUsersFromProcessVariables(
+      String processInstanceId) {
     Map<String, List<SysUser>> sysUserMap = new HashMap<>();
 
     // 获取流程变量
-    Map<String, HistoricVariableInstance> variables = ProcessHelper.getProcessVariables(processInstanceId);
+    Map<String, HistoricVariableInstance> variables =
+        ProcessHelper.getProcessVariables(processInstanceId);
     if (variables.isEmpty()) {
       return sysUserMap;
     }
@@ -256,7 +280,8 @@ public class ProcessQueryAppServiceImpl implements IProcessQueryAppService {
     List<SysUser> userList =
         sysUserService.selectUserByUserNames(
             values.values().stream().flatMap(List::stream).distinct().toArray(String[]::new));
-    Map<String, SysUser> userMap = userList.stream().collect(Collectors.toMap(SysUser::getUserName, user -> user));
+    Map<String, SysUser> userMap =
+        userList.stream().collect(Collectors.toMap(SysUser::getUserName, user -> user));
     values.forEach(
         (key, value) -> {
           List<SysUser> users = Lists.newArrayList();
@@ -269,4 +294,3 @@ public class ProcessQueryAppServiceImpl implements IProcessQueryAppService {
     return sysUserMap;
   }
 }
-

@@ -108,4 +108,3 @@ public class ImageFitWriteHandler implements CellWriteHandler, RowWriteHandler {
     return false;
   }
 }
-

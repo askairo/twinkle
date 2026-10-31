@@ -11,18 +11,16 @@ import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.mapper.CommonTagMapper;
 import com.twinkle.common.server.CommonTagService;
 import com.twinkle.common.service.ICommonTagService;
+import com.twinkle.common.utils.AutoFillUtil;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
-import com.twinkle.common.utils.AutoFillUtil;
 import org.springframework.stereotype.Service;
 
 @Service
 public class CommonTagServiceImpl extends ServiceImpl<CommonTagMapper, CommonTag>
-    implements ICommonTagService,
-               CommonTagService {
+    implements ICommonTagService, CommonTagService {
 
   @Override
   public List<CommonTag> listByBizKeyAndModel(String bizKey, String bizModel) {
@@ -90,7 +88,8 @@ public class CommonTagServiceImpl extends ServiceImpl<CommonTagMapper, CommonTag
                 .eq(StrUtil.isNotEmpty(bizColumn), CommonTag::getBizColumn, bizColumn)
                 .eq(StrUtil.isNotEmpty(tag), CommonTag::getTag, tag));
     return tags.stream()
-        .collect(Collectors.groupingBy(item -> item.getBizId() + StrUtil.DASHED + item.getBizKey()));
+        .collect(
+            Collectors.groupingBy(item -> item.getBizId() + StrUtil.DASHED + item.getBizKey()));
   }
 
   @Override
@@ -105,4 +104,3 @@ public class CommonTagServiceImpl extends ServiceImpl<CommonTagMapper, CommonTag
     baseMapper.insert(tag);
   }
 }
-

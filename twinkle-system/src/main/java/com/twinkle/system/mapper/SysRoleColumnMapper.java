@@ -2,7 +2,6 @@ package com.twinkle.system.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.twinkle.system.domain.SysRoleColumn;
-
 import java.util.List;
 import java.util.Set;
 
@@ -19,4 +18,3 @@ public interface SysRoleColumnMapper extends BaseMapper<SysRoleColumn> {
 
   Set<String> selectColumnByUserId(Long userId);
 }
-

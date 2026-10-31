@@ -92,17 +92,23 @@ public class BaseController {
     return rspData;
   }
 
-  /** @return 无业务载荷的默认成功响应 */
+  /**
+   * @return 无业务载荷的默认成功响应
+   */
   public ApiResult<Void> success() {
     return ApiResult.success();
   }
 
-  /** @param rows 受影响行数 @return 正数成功，零或负数失败的无载荷结果 */
+  /**
+   * @param rows 受影响行数 @return 正数成功，零或负数失败的无载荷结果
+   */
   protected ApiResult<Void> toAjax(int rows) {
     return ApiResult.fromRows(rows);
   }
 
-  /** @param result 原操作结果 @return 保持原布尔语义的无载荷结果 */
+  /**
+   * @param result 原操作结果 @return 保持原布尔语义的无载荷结果
+   */
   protected ApiResult<Void> toAjax(boolean result) {
     return result ? ApiResult.success() : ApiResult.error();
   }
@@ -141,4 +147,3 @@ public class BaseController {
     return getLoginUser().getUser().getDept().getDeptName();
   }
 }
-

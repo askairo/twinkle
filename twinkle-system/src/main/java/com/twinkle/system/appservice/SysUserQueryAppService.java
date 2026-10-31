@@ -32,4 +32,3 @@ public class SysUserQueryAppService {
     return users.stream().collect(Collectors.toMap(SysUser::getUserId, SysUser::getNickName));
   }
 }
-

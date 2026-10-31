@@ -7,19 +7,19 @@ import com.dingtalk.api.request.OapiMessageCorpconversationAsyncsendV2Request;
 import com.dingtalk.api.request.OapiRobotSendRequest;
 import com.dingtalk.api.response.OapiMessageCorpconversationAsyncsendV2Response;
 import com.taobao.api.ApiException;
-import com.twinkle.common.utils.concurrent.DelayedAsyncExecutor;
 import com.twinkle.common.config.AliDingTalkConfig;
 import com.twinkle.common.enums.BusinessStatus;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.enums.OperatorType;
 import com.twinkle.common.utils.DictUtils;
+import com.twinkle.common.utils.concurrent.DelayedAsyncExecutor;
 import com.twinkle.system.async.AsyncFactory;
 import com.twinkle.system.domain.SysOperLog;
 import com.twinkle.system.domain.dto.dingtalk.MessageBaseRequest;
 import com.twinkle.system.domain.dto.dingtalk.RobotMessage;
 import com.twinkle.system.domain.dto.dingtalk.RobotToken;
-import com.twinkle.system.service.IDingTalkMessageService;
 import com.twinkle.system.service.DingTalkTokenService;
+import com.twinkle.system.service.IDingTalkMessageService;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -72,10 +72,12 @@ public class DingTalkMessageServiceImpl implements IDingTalkMessageService {
   @Override
   public void sendMessage(MessageBaseRequest request) {
     try {
-      OapiMessageCorpconversationAsyncsendV2Request req = request.toOpenApiRequest(aliDingTalkConfig);
+      OapiMessageCorpconversationAsyncsendV2Request req =
+          request.toOpenApiRequest(aliDingTalkConfig);
       log.info("发送钉钉消息 入参：{}", JSONUtil.toJsonStr(req));
       DingTalkClient client = new DefaultDingTalkClient(request.getUrl());
-      OapiMessageCorpconversationAsyncsendV2Response rsp = client.execute(req, dingTalkTokenService.getToken());
+      OapiMessageCorpconversationAsyncsendV2Response rsp =
+          client.execute(req, dingTalkTokenService.getToken());
       log.info("发送钉钉消息 返参：{}", JSONUtil.toJsonStr(rsp));
       recordOperationLog(req, rsp);
     } catch (ApiException e) {
@@ -89,7 +91,8 @@ public class DingTalkMessageServiceImpl implements IDingTalkMessageService {
     for (RobotToken token : tokens) {
       String sign = sign(timestamp, token.getSecret());
       DingTalkClient client =
-          new DefaultDingTalkClient("https://oapi.dingtalk.com/robot/send?sign=" + sign + "&timestamp=" + timestamp);
+          new DefaultDingTalkClient(
+              "https://oapi.dingtalk.com/robot/send?sign=" + sign + "&timestamp=" + timestamp);
       try {
         client.execute(req, token.getAccessToken());
       } catch (ApiException e) {
@@ -136,18 +139,21 @@ public class DingTalkMessageServiceImpl implements IDingTalkMessageService {
     }
     if (tokens.isEmpty()) {
       log.error("找不到钉钉机器人Token：dictType：{}，dictLabel:{}", dictType, dictLabel);
-      throw new RuntimeException(String.format("找不到钉钉机器人Token：dictType：%s，dictLabel:%s", dictType, dictLabel));
+      throw new RuntimeException(
+          String.format("找不到钉钉机器人Token：dictType：%s，dictLabel:%s", dictType, dictLabel));
     }
     return tokens;
   }
 
   /**
    * 延迟保存消息操作日志。
+   *
    * @param request 消息请求
    * @param response 消息响应
    */
   private void recordOperationLog(
-      OapiMessageCorpconversationAsyncsendV2Request request, OapiMessageCorpconversationAsyncsendV2Response response) {
+      OapiMessageCorpconversationAsyncsendV2Request request,
+      OapiMessageCorpconversationAsyncsendV2Response response) {
     SysOperLog operLog = new SysOperLog();
     operLog.setStatus(BusinessStatus.SUCCESS.ordinal());
     operLog.setOperParam(JSONUtil.toJsonStr(request));
@@ -163,4 +169,3 @@ public class DingTalkMessageServiceImpl implements IDingTalkMessageService {
     DelayedAsyncExecutor.me().execute(AsyncFactory.recordOper(operLog));
   }
 }
-

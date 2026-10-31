@@ -16,7 +16,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
  *
  * <p>与其他异步工具区别：
  *
- * <p>1) 本类：强调“延迟调度”。 2) {@link ContextAwareAsyncExecutor}：统一即时异步（单任务 + 批量 + 聚合）并透传上下文（Security/Request/TTL）。
+ * <p>1) 本类：强调“延迟调度”。 2) {@link ContextAwareAsyncExecutor}：统一即时异步（单任务 + 批量 +
+ * 聚合）并透传上下文（Security/Request/TTL）。
  */
 public class DelayedAsyncExecutor {
   /** 默认操作延迟（毫秒） */
@@ -58,4 +59,3 @@ public class DelayedAsyncExecutor {
     Threads.shutdownAndAwaitTermination(executor);
   }
 }
-

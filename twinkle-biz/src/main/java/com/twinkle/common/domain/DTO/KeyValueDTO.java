@@ -6,8 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * KeyValue
- * 用于接受查询结果 方便转换为map
+ * KeyValue 用于接受查询结果 方便转换为map
  *
  * @author twinkle
  * @date 2026-10-26
@@ -18,9 +17,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class KeyValueDTO {
 
-    private String title;
+  private String title;
 
-    private String value;
-
+  private String value;
 }
-

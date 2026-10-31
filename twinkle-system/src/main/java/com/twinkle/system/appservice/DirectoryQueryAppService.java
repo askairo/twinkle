@@ -28,8 +28,11 @@ public class DirectoryQueryAppService {
    * @param departments 本模块部门服务
    * @param roles 本模块角色服务
    */
-  public DirectoryQueryAppService(ISysUserService users, ISysDeptService departments, ISysRoleService roles) {
-    this.users = users; this.departments = departments; this.roles = roles;
+  public DirectoryQueryAppService(
+      ISysUserService users, ISysDeptService departments, ISysRoleService roles) {
+    this.users = users;
+    this.departments = departments;
+    this.roles = roles;
   }
 
   /**
@@ -41,11 +44,17 @@ public class DirectoryQueryAppService {
    */
   public List<UserItem> searchUsers(Long userId, String userName, String nickName, Long deptId) {
     requirePermission("system:user:list");
-    var query = new SysUser(); query.setUserId(userId); query.setDeptId(deptId);
-    query.setUserName(keyword(userName)); query.setNickName(keyword(nickName));
+    var query = new SysUser();
+    query.setUserId(userId);
+    query.setDeptId(deptId);
+    query.setUserName(keyword(userName));
+    query.setNickName(keyword(nickName));
     PageHelper.startPage(1, 100, false);
-    try { return DirectoryAssembler.users(users.selectUserList(query)); }
-    finally { PageHelper.clearPage(); }
+    try {
+      return DirectoryAssembler.users(users.selectUserList(query));
+    } finally {
+      PageHelper.clearPage();
+    }
   }
 
   /**
@@ -55,10 +64,15 @@ public class DirectoryQueryAppService {
    */
   public List<DepartmentItem> listDepartments(String keyword, Long parentId) {
     requirePermission("system:dept:list");
-    var query = new SysDept(); query.setDeptName(keyword(keyword)); query.setParentId(parentId);
+    var query = new SysDept();
+    query.setDeptName(keyword(keyword));
+    query.setParentId(parentId);
     PageHelper.startPage(1, 100, false);
-    try { return DirectoryAssembler.departments(departments.selectDeptList(query)); }
-    finally { PageHelper.clearPage(); }
+    try {
+      return DirectoryAssembler.departments(departments.selectDeptList(query));
+    } finally {
+      PageHelper.clearPage();
+    }
   }
 
   /**
@@ -68,10 +82,15 @@ public class DirectoryQueryAppService {
    */
   public List<RoleItem> listRoles(String roleName, String roleKey) {
     requirePermission("system:role:list");
-    var query = new SysRole(); query.setRoleName(keyword(roleName)); query.setRoleKey(keyword(roleKey));
+    var query = new SysRole();
+    query.setRoleName(keyword(roleName));
+    query.setRoleKey(keyword(roleKey));
     PageHelper.startPage(1, 100, false);
-    try { return DirectoryAssembler.roles(roles.selectRoleList(query)); }
-    finally { PageHelper.clearPage(); }
+    try {
+      return DirectoryAssembler.roles(roles.selectRoleList(query));
+    } finally {
+      PageHelper.clearPage();
+    }
   }
 
   /**
@@ -79,7 +98,8 @@ public class DirectoryQueryAppService {
    */
   private void requirePermission(String permission) {
     var caller = SecurityUtils.requireLoginUser();
-    if (caller.getPermissions() == null || !SecurityUtils.hasPermi(caller.getPermissions(), permission)) {
+    if (caller.getPermissions() == null
+        || !SecurityUtils.hasPermi(caller.getPermissions(), permission)) {
       throw new AccessDeniedException("没有目录查询权限");
     }
   }

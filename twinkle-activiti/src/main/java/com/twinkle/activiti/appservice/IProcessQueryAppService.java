@@ -38,6 +38,4 @@ public interface IProcessQueryAppService {
   public List<ApprovalProgressVO> selectApprovalProgressList(String processInstanceId);
 
   public List<ApprovalRecordGroupVO> selectApprovedRecords(String processInstanceId);
-
 }
-

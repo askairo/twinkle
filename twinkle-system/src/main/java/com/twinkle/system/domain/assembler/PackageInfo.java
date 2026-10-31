@@ -6,4 +6,3 @@
  * <p>命名规则：Entity+Assembler
  */
 package com.twinkle.system.domain.assembler;
-

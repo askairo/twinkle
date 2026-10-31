@@ -58,4 +58,3 @@ public class BizCommonAttachmentAssembler {
         .collect(Collectors.toList());
   }
 }
-

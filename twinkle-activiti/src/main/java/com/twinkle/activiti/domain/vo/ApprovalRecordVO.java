@@ -3,7 +3,6 @@ package com.twinkle.activiti.domain.vo;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.twinkle.common.core.domain.vo.CommonTagVO;
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -82,4 +81,3 @@ public class ApprovalRecordVO {
   @Schema(description = "标签字典：biz_tag")
   private List<CommonTagVO> tags;
 }
-

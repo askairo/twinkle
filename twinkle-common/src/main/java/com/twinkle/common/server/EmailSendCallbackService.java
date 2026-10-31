@@ -13,4 +13,3 @@ public interface EmailSendCallbackService {
    */
   void onSendStatusChanged(Long id, Long bizId, YesNoState status);
 }
-

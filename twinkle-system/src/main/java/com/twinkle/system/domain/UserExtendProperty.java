@@ -35,7 +35,4 @@ public class UserExtendProperty {
 
   /** 属性值 */
   private String value;
-
-
 }
-

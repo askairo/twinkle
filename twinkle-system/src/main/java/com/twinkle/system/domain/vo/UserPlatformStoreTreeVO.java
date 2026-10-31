@@ -1,13 +1,11 @@
 package com.twinkle.system.domain.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 /**
  * 用户平台店铺VO
@@ -22,12 +20,9 @@ import java.util.List;
 @Schema(title = "用户平台店铺树VO")
 public class UserPlatformStoreTreeVO {
 
-    @Schema(description = "用户平台店铺ID")
-    private List<String> platformStoreIds;
+  @Schema(description = "用户平台店铺ID")
+  private List<String> platformStoreIds;
 
-    @Schema(description = "平台店铺树VO")
-    private List<PlatformStoreTreeVO> platformStoreTreeVOS;
-
-
+  @Schema(description = "平台店铺树VO")
+  private List<PlatformStoreTreeVO> platformStoreTreeVOS;
 }
-

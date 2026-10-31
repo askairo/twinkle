@@ -16,12 +16,12 @@ import java.util.Map;
  */
 public interface ICommonAttachmentService extends IService<CommonAttachment> {
 
-  /** @param filter 实体条件 @param excludedModels 业务独占模型 @return 旧HTTP可查询关联 */
-  List<CommonAttachment> httpVisible(CommonAttachment filter,List<String> excludedModels);
+  /**
+   * @param filter 实体条件 @param excludedModels 业务独占模型 @return 旧HTTP可查询关联
+   */
+  List<CommonAttachment> httpVisible(CommonAttachment filter, List<String> excludedModels);
 
   public List<CommonAttachmentVO> list(CommonAttachmentQueryDTO commonAttachmentQueryDTO);
 
-
   public Map<Long, List<CommonAttachment>> map(List<Long> bizIds, String bizModel);
 }
-

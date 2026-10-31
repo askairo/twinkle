@@ -39,4 +39,3 @@ public class CommonTag extends BaseEntity {
   /** 标签字典：biz_tag */
   private String tag;
 }
-

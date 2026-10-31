@@ -2,11 +2,10 @@ package com.twinkle.system.domain.dto.userextend;
 
 import com.twinkle.system.domain.UserExtendProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
-
+import jakarta.validation.constraints.NotNull;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -48,4 +47,3 @@ public class UserExtendDTO {
         .collect(Collectors.toList());
   }
 }
-

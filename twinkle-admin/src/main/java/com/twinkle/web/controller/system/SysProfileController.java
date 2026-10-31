@@ -3,10 +3,6 @@ package com.twinkle.web.controller.system;
 import com.twinkle.common.annotation.Log;
 import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.ApiResult;
-import com.twinkle.web.domain.assembler.SessionResponseAssembler;
-import com.twinkle.web.domain.vo.ProfileResponse;
-import com.twinkle.web.domain.vo.AvatarResponse;
-import com.twinkle.web.domain.vo.LoginResponse;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.enums.BusinessType;
@@ -17,6 +13,10 @@ import com.twinkle.framework.web.service.TokenService;
 import com.twinkle.system.service.IFileManager;
 import com.twinkle.system.service.ISysUserService;
 import com.twinkle.web.controller.appService.SysLoginAppService;
+import com.twinkle.web.domain.assembler.SessionResponseAssembler;
+import com.twinkle.web.domain.vo.AvatarResponse;
+import com.twinkle.web.domain.vo.LoginResponse;
+import com.twinkle.web.domain.vo.ProfileResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,16 +43,21 @@ public class SysProfileController extends BaseController {
   @Autowired private SysLoginService loginService;
   @Autowired private SysLoginAppService loginAppService;
 
-  /** @return 当前用户资料与角色、岗位展示 */
+  /**
+   * @return 当前用户资料与角色、岗位展示
+   */
   @GetMapping
   public ProfileResponse profile() {
     LoginUser loginUser = getLoginUser();
-    return SessionResponseAssembler.profile(loginUser.getUser(),
+    return SessionResponseAssembler.profile(
+        loginUser.getUser(),
         userService.selectUserRoleGroup(loginUser.getUsername()),
         userService.selectUserPostGroup(loginUser.getUsername()));
   }
 
-  /** @param user 仅接收当前用户可编辑资料 @return 更新结果 */
+  /**
+   * @param user 仅接收当前用户可编辑资料 @return 更新结果
+   */
   @Log(title = "个人信息", businessType = BusinessType.UPDATE)
   @PutMapping
   public ApiResult<Void> updateProfile(@RequestBody SysUser user) {
@@ -62,7 +67,8 @@ public class SysProfileController extends BaseController {
     currentUser.setEmail(user.getEmail());
     currentUser.setPhonenumber(user.getPhonenumber());
     currentUser.setSex(user.getSex());
-    if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(currentUser)) {
+    if (StringUtils.isNotEmpty(user.getPhonenumber())
+        && !userService.checkPhoneUnique(currentUser)) {
       return ApiResult.error("修改用户'" + loginUser.getUsername() + "'失败，手机号码已存在");
     }
     if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(currentUser)) {
@@ -76,7 +82,9 @@ public class SysProfileController extends BaseController {
     return ApiResult.error("修改个人信息异常，请联系管理员");
   }
 
-  /** @param oldPassword 当前密码 @param newPassword 新密码 @return 验证结果或新登录凭据 */
+  /**
+   * @param oldPassword 当前密码 @param newPassword 新密码 @return 验证结果或新登录凭据
+   */
   @Log(title = "个人信息", businessType = BusinessType.UPDATE)
   @PutMapping("/updatePwd")
   public LoginResponse updatePwd(String oldPassword, String newPassword) {
@@ -100,7 +108,9 @@ public class SysProfileController extends BaseController {
     return SessionResponseAssembler.loginFailure("修改密码异常，请联系管理员");
   }
 
-  /** @param file 头像文件 @return 受控头像读取路径或失败结果 */
+  /**
+   * @param file 头像文件 @return 受控头像读取路径或失败结果
+   */
   @Log(title = "用户头像", businessType = BusinessType.UPDATE)
   @PostMapping("/avatar")
   public AvatarResponse avatar(@RequestParam("avatarfile") MultipartFile file) throws Exception {
@@ -120,4 +130,3 @@ public class SysProfileController extends BaseController {
     return SessionResponseAssembler.avatarFailure("上传图片异常，请联系管理员");
   }
 }
-

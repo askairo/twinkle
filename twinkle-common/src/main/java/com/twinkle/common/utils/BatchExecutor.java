@@ -116,4 +116,3 @@ public class BatchExecutor {
     return partialResults.stream().flatMap(Collection::stream).collect(Collectors.toList());
   }
 }
-

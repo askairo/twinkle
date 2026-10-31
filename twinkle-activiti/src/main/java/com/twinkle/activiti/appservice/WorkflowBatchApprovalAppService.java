@@ -14,8 +14,7 @@ import org.springframework.stereotype.Service;
 /**
  * 通用批量通过/驳回编排层（紧邻 {@link AbstractWorkflowService}）。
  *
- * <p>逐条委托 {@link WorkflowBatchItemAppService} 开独立事务，再进入既有单条入口；
- * 业务 Controller 只调本通用 API，禁止按业务复制批量推进。
+ * <p>逐条委托 {@link WorkflowBatchItemAppService} 开独立事务，再进入既有单条入口； 业务 Controller 只调本通用 API，禁止按业务复制批量推进。
  *
  * @author twinkle
  */

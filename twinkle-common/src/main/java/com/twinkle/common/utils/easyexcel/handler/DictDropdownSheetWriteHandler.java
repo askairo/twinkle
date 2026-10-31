@@ -21,9 +21,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.usermodel.XSSFDataValidation;
 
-/**
- * 模板导出 Sheet 处理器：在创建 Sheet 后写入字典下拉校验。
- */
+/** 模板导出 Sheet 处理器：在创建 Sheet 后写入字典下拉校验。 */
 public class DictDropdownSheetWriteHandler implements SheetWriteHandler {
   private final Map<String, Map<Integer, String[]>> dropdownsBySheet;
 
@@ -41,7 +39,8 @@ public class DictDropdownSheetWriteHandler implements SheetWriteHandler {
     if (sheet == null) {
       return;
     }
-    String sheetName = StrUtil.blankToDefault(writeSheetHolder.getSheetName(), sheet.getSheetName());
+    String sheetName =
+        StrUtil.blankToDefault(writeSheetHolder.getSheetName(), sheet.getSheetName());
     Map<Integer, String[]> dropdownMap =
         dropdownsBySheet.getOrDefault(sheetName, Collections.emptyMap());
     for (Map.Entry<Integer, String[]> entry : dropdownMap.entrySet()) {
@@ -124,4 +123,3 @@ public class DictDropdownSheetWriteHandler implements SheetWriteHandler {
     return columnDictLabels;
   }
 }
-

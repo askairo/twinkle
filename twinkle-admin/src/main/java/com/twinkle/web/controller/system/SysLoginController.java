@@ -1,18 +1,18 @@
 package com.twinkle.web.controller.system;
 
 import com.twinkle.common.core.domain.ApiResult;
-import com.twinkle.system.domain.vo.RouterVo;
-import com.twinkle.web.domain.assembler.SessionResponseAssembler;
-import com.twinkle.web.domain.vo.LoginResponse;
-import com.twinkle.web.domain.vo.SessionInfoResponse;
 import com.twinkle.common.core.domain.dto.SysPostDTO;
 import com.twinkle.common.core.domain.entity.SysMenu;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginBody;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.framework.web.service.SysPermissionService;
+import com.twinkle.system.domain.vo.RouterVo;
 import com.twinkle.system.service.ISysMenuService;
 import com.twinkle.web.controller.appService.SysLoginAppService;
+import com.twinkle.web.domain.assembler.SessionResponseAssembler;
+import com.twinkle.web.domain.vo.LoginResponse;
+import com.twinkle.web.domain.vo.SessionInfoResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.HashSet;
@@ -36,7 +36,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class SysLoginController {
   @Autowired private SysLoginAppService loginAppService;
 
-  @Autowired(required = false) private com.twinkle.workbench.appservice.PersonalWorkbenchAppService personalWorkbench;
+  @Autowired(required = false)
+  private com.twinkle.workbench.appservice.PersonalWorkbenchAppService personalWorkbench;
 
   @Autowired private ISysMenuService menuService;
 
@@ -54,7 +55,6 @@ public class SysLoginController {
     return SessionResponseAssembler.login(loginAppService.login(loginBody), "操作成功");
   }
 
-
   /**
    * 获取用户信息
    *
@@ -70,7 +70,9 @@ public class SysLoginController {
     // 岗位集合
     Set<String> posts =
         Optional.ofNullable(user.getPosts())
-            .map(sysPostDTOS -> sysPostDTOS.stream().map(SysPostDTO::getPostName).collect(Collectors.toSet()))
+            .map(
+                sysPostDTOS ->
+                    sysPostDTOS.stream().map(SysPostDTO::getPostName).collect(Collectors.toSet()))
             .orElseGet(HashSet::new);
 
     var capabilities = personalWorkbench == null ? null : personalWorkbench.capabilities();
@@ -89,4 +91,3 @@ public class SysLoginController {
     return ApiResult.success(menuService.buildMenus(menus));
   }
 }
-

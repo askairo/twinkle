@@ -13,12 +13,28 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @TableName("biz_example_contact")
 public class BizExampleContact extends BaseEntity {
-  @TableId(type = IdType.AUTO) @Schema(description = "联系人主键") private Long id;
-  @Schema(description = "所属供应商") private Long bizExampleId;
-  @Schema(description = "姓名") private String name;
-  @Schema(description = "电话") private String phone;
-  @Schema(description = "邮箱") private String email;
-  @Schema(description = "职务") private String position;
-  @Schema(description = "显示顺序") private Integer orderNum;
-  @Schema(description = "是否主联系人，最多一位") private Boolean primaryContact;
+  @TableId(type = IdType.AUTO)
+  @Schema(description = "联系人主键")
+  private Long id;
+
+  @Schema(description = "所属供应商")
+  private Long bizExampleId;
+
+  @Schema(description = "姓名")
+  private String name;
+
+  @Schema(description = "电话")
+  private String phone;
+
+  @Schema(description = "邮箱")
+  private String email;
+
+  @Schema(description = "职务")
+  private String position;
+
+  @Schema(description = "显示顺序")
+  private Integer orderNum;
+
+  @Schema(description = "是否主联系人，最多一位")
+  private Boolean primaryContact;
 }

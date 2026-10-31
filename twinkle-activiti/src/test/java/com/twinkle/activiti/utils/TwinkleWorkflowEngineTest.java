@@ -21,12 +21,18 @@ class TwinkleWorkflowEngineTest {
   /** 创建隔离流程引擎并部署带 DI 的通用申请。 */
   @BeforeAll
   static void setup() {
-    engine = ProcessEngineConfiguration.createStandaloneInMemProcessEngineConfiguration()
-        .setJdbcUrl("jdbc:h2:mem:twinkle_workflow_test;DB_CLOSE_DELAY=-1")
-        .setDatabaseSchemaUpdate(ProcessEngineConfiguration.DB_SCHEMA_UPDATE_TRUE)
-        .setAsyncExecutorActivate(false).setHistory("full").buildProcessEngine();
-    engine.getRepositoryService().createDeployment()
-        .addClasspathResource("processes/twinkle-application.bpmn20.xml").deploy();
+    engine =
+        ProcessEngineConfiguration.createStandaloneInMemProcessEngineConfiguration()
+            .setJdbcUrl("jdbc:h2:mem:twinkle_workflow_test;DB_CLOSE_DELAY=-1")
+            .setDatabaseSchemaUpdate(ProcessEngineConfiguration.DB_SCHEMA_UPDATE_TRUE)
+            .setAsyncExecutorActivate(false)
+            .setHistory("full")
+            .buildProcessEngine();
+    engine
+        .getRepositoryService()
+        .createDeployment()
+        .addClasspathResource("processes/twinkle-application.bpmn20.xml")
+        .deploy();
   }
 
   /** 释放测试数据库连接和线程。 */
@@ -51,28 +57,60 @@ class TwinkleWorkflowEngineTest {
     assertEquals("task_review", current(instance).getTaskDefinitionKey());
     engine.getTaskService().complete(current(instance).getId());
     assertEquals("task_approval", current(instance).getTaskDefinitionKey());
-    engine.getManagementService().executeCommand(new DynamicJumpCmd(instance, "task_approval", "task_review"));
+    engine
+        .getManagementService()
+        .executeCommand(new DynamicJumpCmd(instance, "task_approval", "task_review"));
     assertEquals("task_review", current(instance).getTaskDefinitionKey());
     engine.getTaskService().complete(current(instance).getId());
-    engine.getManagementService().executeCommand(new DynamicJumpCmd(instance, "task_approval", ProcessConstants.TASK_APPLY_NODE));
+    engine
+        .getManagementService()
+        .executeCommand(
+            new DynamicJumpCmd(instance, "task_approval", ProcessConstants.TASK_APPLY_NODE));
     assertEquals(ProcessConstants.TASK_APPLY_NODE, current(instance).getTaskDefinitionKey());
-    assertFalse(engine.getHistoryService().createHistoricTaskInstanceQuery().processInstanceId(instance).finished().list().isEmpty());
-    assertNotNull(engine.getRepositoryService().getBpmnModel(current(instance).getProcessDefinitionId()).getLocationMap().get("task_review"));
+    assertFalse(
+        engine
+            .getHistoryService()
+            .createHistoricTaskInstanceQuery()
+            .processInstanceId(instance)
+            .finished()
+            .list()
+            .isEmpty());
+    assertNotNull(
+        engine
+            .getRepositoryService()
+            .getBpmnModel(current(instance).getProcessDefinitionId())
+            .getLocationMap()
+            .get("task_review"));
   }
 
   /**
    * 发起独立流程实例。
+   *
    * @param skip 是否跳过初审
    * @return 实例标识
    */
   private static String start(boolean skip) {
-    return engine.getRuntimeService().startProcessInstanceByKey("twinkleApplication", Map.of(
-        "applicant", "starter", "reviewer", "reviewer", "approver", "approver",
-        "skipReview", skip, ProcessConstants._ACTIVITI_SKIP_EXPRESSION_ENABLED, true)).getId();
+    return engine
+        .getRuntimeService()
+        .startProcessInstanceByKey(
+            "twinkleApplication",
+            Map.of(
+                "applicant",
+                "starter",
+                "reviewer",
+                "reviewer",
+                "approver",
+                "approver",
+                "skipReview",
+                skip,
+                ProcessConstants._ACTIVITI_SKIP_EXPRESSION_ENABLED,
+                true))
+        .getId();
   }
 
   /**
    * 获取测试实例唯一活动任务。
+   *
    * @param instance 流程实例
    * @return 当前活动任务
    */

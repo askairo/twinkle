@@ -3,7 +3,6 @@ package com.twinkle.activiti.domain.dto;
 import cn.hutool.core.lang.UUID;
 import com.twinkle.activiti.domain.ActHiAttachment;
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
@@ -37,4 +36,3 @@ public class AttachmentDTO {
     return actHiAttachment;
   }
 }
-

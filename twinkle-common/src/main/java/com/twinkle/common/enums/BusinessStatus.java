@@ -2,20 +2,13 @@ package com.twinkle.common.enums;
 
 /**
  * 操作状态
- * 
- * @author twinkle
  *
+ * @author twinkle
  */
-public enum BusinessStatus
-{
-    /**
-     * 成功
-     */
-    SUCCESS,
+public enum BusinessStatus {
+  /** 成功 */
+  SUCCESS,
 
-    /**
-     * 失败
-     */
-    FAIL,
+  /** 失败 */
+  FAIL,
 }
-

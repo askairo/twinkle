@@ -1,11 +1,11 @@
 package com.twinkle.common.utils.email.send;
 
+import jakarta.mail.internet.MimeMessage;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,7 +18,9 @@ import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
-@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "twinkle.mail.enabled", havingValue = "true")
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+    name = "twinkle.mail.enabled",
+    havingValue = "true")
 public class EmailUtil {
 
   @Value("${spring.mail.host}")
@@ -149,4 +151,3 @@ public class EmailUtil {
     return mailSender;
   }
 }
-

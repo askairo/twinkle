@@ -23,4 +23,3 @@ public @interface AggregationType {
     LATEST // 取最新 dateEnd 对应的值
   }
 }
-
