@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <!-- 路径保持脚手架友好：./.twinkle/logs（不抄 znder 硬编码 /home/...） -->
+    <!-- ==================== 公共属性 ==================== -->
+    <!-- 路径保持脚手架友好：./.twinkle/logs（不采用硬编码绝对路径） -->
     <property name="log.path" value="./.twinkle/logs"/>
     <property name="log.pattern" value="%d{HH:mm:ss.SSS} [%thread] %-5level %logger{20} - [%method,%line] - %msg%n"/>
 
-    <!-- ==================== 输出渠道（console / sys-info / sys-error / sys-user） ==================== -->
+    <!-- ==================== 一、输出渠道 ==================== -->
+    <!-- console / sys-info / sys-error / sys-user；下方再挂 root 与 sys-user logger -->
     <appender name="console" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <pattern>${log.pattern}</pattern>
@@ -70,8 +72,8 @@
         <appender-ref ref="sys-user"/>
     </logger>
 
-    <!-- ==================== 资源 / 包级别 ==================== -->
-    <!-- 默认 scaffold（及非 dev）→ com.twinkle INFO；不抄 znder 的 !dev→WARN。 -->
+    <!-- ==================== 二、资源包级别 ==================== -->
+    <!-- 业务包：默认 scaffold（及非 dev）→ com.twinkle INFO；不用 !dev→WARN，以免脚手架日常过静。 -->
     <!-- 显式开 DEBUG：SPRING_PROFILES_ACTIVE=scaffold,dev（无需 application-dev.yml；profile 名即可触发）。 -->
     <springProfile name="dev">
         <logger name="com.twinkle" level="DEBUG"/>
@@ -81,10 +83,12 @@
         <logger name="com.twinkle" level="INFO"/>
     </springProfile>
 
+    <!-- 框架包：默认压到 WARN -->
     <logger name="org.springframework" level="WARN"/>
     <logger name="org.activiti" level="WARN"/>
     <logger name="org.quartz" level="WARN"/>
+    <!-- 脚手架入口 / Excel：保持 INFO 可见 -->
     <logger name="com.twinkle.TwinkleApplication" level="INFO"/>
     <logger name="com.twinkle.common.appservice.EasyExcelAppService" level="INFO"/>
-    <!-- 不引入 znder OMS/WMS 等业务包 logger -->
+    <!-- 不引入非脚手架业务包 logger -->
 </configuration>

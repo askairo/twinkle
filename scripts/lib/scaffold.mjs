@@ -33,7 +33,8 @@ export async function listFiles(root) {
 /** Audit reports file paths only, never the secret or matching source text. */
 export async function audit(root) {
   const findings = []
-  const company = /znder|zender|bidaapp|正德|良品ERP|(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}/i
+  // Brand-agnostic: flag private endpoints only (no vendor/company name tokens in-repo).
+  const company = /(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}/i
   const secret = /LTAI[A-Za-z0-9]{12,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/
   for (const relative of await listFiles(root)) {
     const extension = path.extname(relative)
