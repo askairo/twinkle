@@ -24,6 +24,9 @@ public class SysMenu extends BaseEntity
     /** 菜单名称 */
     private String menuName;
 
+    /** 侧栏短名 */
+    private String shortName;
+
     /** 父菜单名称 */
     private String parentName;
 
@@ -86,6 +89,17 @@ public class SysMenu extends BaseEntity
     public void setMenuName(String menuName)
     {
         this.menuName = menuName;
+    }
+
+    @Size(min = 0, max = 16, message = "短名长度不能超过16个字符")
+    public String getShortName()
+    {
+        return shortName;
+    }
+
+    public void setShortName(String shortName)
+    {
+        this.shortName = shortName;
     }
 
     public String getParentName()
@@ -238,6 +252,7 @@ public class SysMenu extends BaseEntity
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("menuId", getMenuId())
             .append("menuName", getMenuName())
+            .append("shortName", getShortName())
             .append("parentId", getParentId())
             .append("orderNum", getOrderNum())
             .append("path", getPath())

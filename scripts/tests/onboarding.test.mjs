@@ -51,7 +51,7 @@ test('onboarding and business guides document actual contracts and one complete 
   assert.match(guide,/npm ci/);assert.match(guide,/check --authenticated/);assert.match(guide,/非空机认证/);assert.match(guide,/不重复`deps`/);
   assert.match(business,/PageResult<List<RowVO>>/);assert.match(business,/Controller → AppService → Service → Mapper/);assert.match(business,/src\/features\/workspace\/model.ts/);
   const db=await fs.readFile(path.join(repo,'database/README.md'),'utf8');
-  assert.match(db,/install\.sql/);assert.match(db,/B24__twinkle_install\.sql/);
+  assert.match(db,/install\.sql/);assert.match(db,/B25__twinkle_install\.sql/);
   assert.doesNotMatch(db,/B23__twinkle_install\.sql/);assert.doesNotMatch(db,/B22__twinkle_install\.sql/);
   assert.doesNotMatch(db,/B21__twinkle_install\.sql/);assert.doesNotMatch(db,/B20__twinkle_install\.sql/);
   assert.doesNotMatch(db,/B14__twinkle_install\.sql/);assert.doesNotMatch(db,/B13__twinkle_install\.sql/);

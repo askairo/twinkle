@@ -15,7 +15,7 @@ Java 25 / Spring Boot 4 通用后端脚手架，配套独立 Vue 3 / TypeScript 
 ## 核心能力与边界
 
 - 人员、公司/部门、岗位、角色、菜单、字典、配置、方法权限与字段脱敏。
-- 完整安装：面向使用者提供[单份最终结构与种子](database/install.sql)，新空库由Flyway一次安装，总计67表（含管理表；对齐V24终态：相对V23省略RuoYi监控菜单109/111–114及按钮1046–1048（保留系统监控父目录与Job）；相对V22已省略死表biz_exchange_rate/biz_syn_record；相对V21已省略sys_notice及通知菜单/字典；相对V20已省略sys_user_supplier；业务功能示例/配置中心/Memo/todo_remind等）；已有受管库保留历史，不覆盖数据或修改已应用checksum。
+- 完整安装：面向使用者提供[单份最终结构与种子](database/install.sql)，新空库由Flyway一次安装，总计67表（含管理表；对齐V25终态（含 sys_menu.short_name）：相对V23省略RuoYi监控菜单109/111–114及按钮1046–1048（保留系统监控父目录与Job）；相对V22已省略死表biz_exchange_rate/biz_syn_record；相对V21已省略sys_notice及通知菜单/字典；相对V20已省略sys_user_supplier；业务功能示例/配置中心/Memo/todo_remind等）；已有受管库保留历史，不覆盖数据或修改已应用checksum。
 - 通用申请：草稿、提交、单人/并行会审/或审、表达式整组跳过、上一/指定历史节点驳回、重提、完成与作废。多人任一驳回退回整轮，重新进入全员重审；有界范围及任务身份/并发规则见[多人审批](docs/multi-approval.md)。
 - 业务功能示例：主从资料/资质、两级角色字典审批、退回修改重提、分页/同范围计数/授权/创建幂等，配套独立列表/详情编辑/审批弹框。配置与已验证边界见[业务功能示例样板](docs/bizexample-onboarding.md)。
 - 私有 MinIO：授权上传下载、短期签名链接、对象归属及显式业务关系检查，不开放匿名桶；容器部署时签发对外端点见 `TWINKLE_MINIO_PUBLIC_ENDPOINT`（详[初始化](docs/initialization.md)）。

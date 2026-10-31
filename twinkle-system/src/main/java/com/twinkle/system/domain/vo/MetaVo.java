@@ -15,6 +15,11 @@ public class MetaVo
     private String title;
 
     /**
+     * 侧栏收起轨短名（来自 sys_menu.short_name；空则前端回退 title）
+     */
+    private String shortTitle;
+
+    /**
      * 设置该路由的图标，对应路径src/assets/icons/svg
      */
     private String icon;
@@ -82,6 +87,16 @@ public class MetaVo
     public void setTitle(String title)
     {
         this.title = title;
+    }
+
+    public String getShortTitle()
+    {
+        return shortTitle;
+    }
+
+    public void setShortTitle(String shortTitle)
+    {
+        this.shortTitle = shortTitle;
     }
 
     public String getIcon()

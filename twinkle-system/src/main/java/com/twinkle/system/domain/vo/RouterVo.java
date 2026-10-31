@@ -47,6 +47,11 @@ public class RouterVo
     private Boolean alwaysShow;
 
     /**
+     * 权限标识（供壳层标签 hydrate 按 permission 连接；非权限门禁替代）
+     */
+    private String perms;
+
+    /**
      * 其他元素
      */
     private MetaVo meta;
@@ -124,6 +129,16 @@ public class RouterVo
     public void setAlwaysShow(Boolean alwaysShow)
     {
         this.alwaysShow = alwaysShow;
+    }
+
+    public String getPerms()
+    {
+        return perms;
+    }
+
+    public void setPerms(String perms)
+    {
+        this.perms = perms;
     }
 
     public MetaVo getMeta()
