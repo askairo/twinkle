@@ -8,10 +8,10 @@ const root = path.resolve(import.meta.dirname, '../..')
 const installDir = path.join(root, 'twinkle-admin/src/main/resources/db/install')
 const migrationDir = path.join(root, 'twinkle-admin/src/main/resources/db/migration')
 const delivery = await fs.readFile(path.join(root, 'database/install.sql'))
-const resource = await fs.readFile(path.join(installDir, 'B25__twinkle_install.sql'))
+const resource = await fs.readFile(path.join(installDir, 'B26__twinkle_install.sql'))
 const sql = delivery.toString('utf8')
-/** Tip content freeze for delivered B25 / database/install.sql (sha256 of tip bytes). */
-const B25_SHA256 = 'd570036e67d3ad9ad50e77cff152fad8530dc36f9dd554917c99a45012774596'
+/** Tip content freeze for delivered B26 / database/install.sql (sha256 of tip bytes). */
+const B26_SHA256 = '8ae705f1130fe73fd24e7e776de32d87cdcf488695999fda2574e3d3a0029c51'
 
 function versionNumbers(names, pattern) {
   return names.map(name => Number(name.match(pattern)?.[1])).filter(Number.isFinite)
@@ -21,9 +21,9 @@ test('the SQL delivered to users and the automatic complete installation are ide
   assert.deepEqual(delivery, resource)
 })
 
-test('delivered B25 and install.sql stay frozen at the tip content hash', () => {
-  assert.equal(createHash('sha256').update(resource).digest('hex'), B25_SHA256, 'applied B25 must keep its tip content')
-  assert.equal(createHash('sha256').update(delivery).digest('hex'), B25_SHA256, 'database/install.sql must match frozen B25 content')
+test('delivered B26 and install.sql stay frozen at the tip content hash', () => {
+  assert.equal(createHash('sha256').update(resource).digest('hex'), B26_SHA256, 'applied B26 must keep its tip content')
+  assert.equal(createHash('sha256').update(delivery).digest('hex'), B26_SHA256, 'database/install.sql must match frozen B26 content')
 })
 
 test('complete installation creates final structure directly without generation or patch replay', () => {
@@ -52,13 +52,19 @@ test('install dir keeps only tip B and max(B)===max(V)', async () => {
   const migrationNames = await fs.readdir(migrationDir)
   const snapshots = versionNumbers(snapshotNames, /^B(\d+)__.*\.sql$/)
   const migrations = versionNumbers(migrationNames, /^V(\d+)__.*\.sql$/)
-  assert.deepEqual(snapshots, [25], 'only tip complete snapshot B25 may remain under db/install')
-  assert.deepEqual(migrations, [25], 'only tip-aligned V25 may remain under db/migration')
+  assert.deepEqual(snapshots, [26], 'only tip complete snapshot B26 may remain under db/install')
+  assert.deepEqual(migrations, [26], 'only tip-aligned V26 may remain under db/migration')
   assert.equal(Math.max(...snapshots), Math.max(...migrations), 'the delivery snapshot must equal the highest migration version')
-  assert.ok(!snapshotNames.some(name => /^B(13|14|20|21|22|23|24)__/.test(name)), 'historical B13/B14/B20–B24 must be removed')
-  assert.ok(!migrationNames.some(name => /^V([1-9]|1\d|2[0-4])__/.test(name)), 'historical V1–V24 must be removed')
+  assert.ok(!snapshotNames.some(name => /^B(13|14|20|21|22|23|24|25)__/.test(name)), 'historical B13/B14/B20–B25 must be removed')
+  assert.ok(!migrationNames.some(name => /^V([1-9]|1\d|2[0-5])__/.test(name)), 'historical V1–V25 must be removed')
   for (const id of [3200, 3201, 3202, 3203, 3204, 3300, 3301, 3302, 3303, 3304, 3305, 3100, 3004]) assert.match(sql, new RegExp("'" + id + "'|\\(" + id + ","))
-  assert.match(sql, /业务功能示例/)
+  assert.match(sql, /业务功能示例/)  // dict/coding seeds (not top-level menu_name)
+  assert.match(sql, /'3100','示例','示例'/)
+  assert.match(sql, /'3302','文件','文件'/)
+  assert.match(sql, /'3304','组织','组织'/)
+  assert.doesNotMatch(sql, /'3100','业务功能示例'/)
+  assert.doesNotMatch(sql, /'3302','文件与报表'/)
+  assert.doesNotMatch(sql, /'3304','组织权限'/)
   assert.match(sql, /short_name varchar\(16\)/)
   assert.doesNotMatch(sql, /供应商准入/)
 })
@@ -103,5 +109,5 @@ test('the default application and initializer select the complete installation w
   assert.match(cli, /V\(\\d\+\)__/)
   assert.match(cli, /maxSnapshot/)
   assert.match(cli, /maxMigration/)
-  assert.doesNotMatch(cli, /db\/install\/B25__twinkle_install\.sql/)
+  assert.doesNotMatch(cli, /db\/install\/B26__twinkle_install\.sql/)
 })

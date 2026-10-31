@@ -65,7 +65,7 @@ class DeprecatedRetirementContractTest {
   /** Source retirement cannot silently drop historic tables from the tip complete install snapshot. */
   @Test
   void historicSchemaResourcesAreStillPresent() throws Exception {
-    try (var input = getClass().getClassLoader().getResourceAsStream("db/install/B25__twinkle_install.sql")) {
+    try (var input = getClass().getClassLoader().getResourceAsStream("db/install/B26__twinkle_install.sql")) {
       assertNotNull(input); String sql = new String(input.readAllBytes(), StandardCharsets.UTF_8);
       assertTrue(sql.contains("CREATE TABLE `act_workflow_formdata`"));
       assertTrue(sql.contains("CREATE TABLE `sys_user_dingtalk`"));
