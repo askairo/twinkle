@@ -4,7 +4,7 @@
 
 > 当前为Java25 / Boot4 / 固定Activiti9.1.0-alpha.98开发基线，非生产发布。业务代码由 AI/开发者按仓库规范手写接入；**Generator 已退役**，不要再走生成器 UI/API/模板路径。空库首次安装使用完整 [`database/install.sql`](../database/README.md)（与 `db/install` 的 **B26** 同字节）。仓库只留最新完整快照；**Windows / Mac OrbStack 等已有受管库须 wipe 后再装**，不提供旧 B/V 升级链。**不要**把开发补丁当首次安装教程，也不要恢复生成器表。
 >
-> **复现边界（2026-10-28 核对）**：Windows 仍是日常开发主平台。Mac Apple Silicon + OrbStack 上，本机已有工具链/镜像/产物缓存前提下，本地 `twinkle-orbstack/up.mjs` 全栈容器曾部署并通过正式 `check`（5 项匿名只读）。这**不是**「全新空机、空依赖缓存、仅凭远程仓库从零」认证，也不能把暖缓存成功说成空机通过。详见下方「Mac Apple Silicon + OrbStack」专节。
+> **复现边界**：Windows 仍是日常开发主平台。Mac Apple Silicon + OrbStack 上，暖缓存 / 现机清栈重装有独立证据；这**不是**「全新空机、空依赖缓存、仅凭远程仓库从零」认证。详见下方「Mac Apple Silicon + OrbStack」专节与 Obsidian `20-new-machine-reproducibility.md`。
 
 > **一键部署诚实边界**：正式公开入口是 `scripts/bootstrap.*` / `node scripts/twinkle.mjs`（+ 可选 `deps`/`deps-local`）。 `~/Projects/twinkle-orbstack/up.mjs` 仅维护者本机编排、**非 Git 交付物**；仓库 `compose.yml` 不含前后端应用。理想态与差距见脚手架整洁度调研（G3–G5），本手册不承诺可移植全栈 compose。
 
@@ -104,21 +104,21 @@ Compose首次初始化MySQL时设置`lower_case_table_names=1`，让Linux容器�
 已有依赖运行后日常只启动应用，不重复`deps`；它遇到占用端口会拒绝。失败时检查Docker/标签/网络/端口，不用删除卷或关闭守卫来重试，不运行`down -v`。
 
 
-## 3.1 Mac Apple Silicon + OrbStack（已部分验证，非空机认证）
+## 3.1 Mac Apple Silicon + OrbStack（暖机/现机有证据，非空机认证）
 
 适用：本机已安装 OrbStack（Docker 兼容）、已有 JDK25 / Node / **Maven 3.9.x**，且后端/前端仓库已在本机检出并可构建产物。
 
-### 已在本机核对过的事实（2026-10-28，Asia/Shanghai）
+### 当前 tip 与本机边界
 
-| 项 | 事实 |
+| 项 | 当前说法 |
 |---|---|
-| 基线 SHA | 后端 `main` `45c34e8`；前端 `main` `e0ad341`（Generator 退役与完整安装交付） |
+| tip | 后端 `c29d10b` / 前端 `32cadfd`（**B26≡install**） |
 | 本机入口目录 | `/Users/xiadingsheng/Projects/twinkle-orbstack`（**不是 Git 仓库**；含硬编码本机绝对路径，不可直接当跨机器模板推送） |
-| 启动脚本 | `node /Users/xiadingsheng/Projects/twinkle-orbstack/up.mjs`：校验 compose → 拉起 MySQL9.7（`lower_case_table_names=1`）/Redis/MinIO/backend/frontend → 再跑仓库 `scripts/twinkle.mjs check` → 抽查前端 `theme.js` |
-| 正式只读检查 | 对已运行栈执行 `node scripts/twinkle.mjs check`：**5/5 PASS**（health / 匿名拒绝 / ApiResult 模型 / 前端 HTML / 代理模型；`authenticated=false`） |
-| 工具链坑 | Homebrew 默认 `mvn` 曾为 **3.10.0**；仓库 Enforcer 与 `doctor` **只接受 Maven 3.9.x**（`[3.9,3.10)`）。系统 PATH 上的 3.10 会使 `doctor` 失败。请改用本机安装的 3.9.x，并让 PATH/`mvn` 实际指向它；私有目录里若已有 `.twinkle/tools/apache-maven-3.9.11`，仍须保证 `doctor` 探测到的是 3.9，而不是 Homebrew 3.10 |
-| JDK | 私有配置 `TWINKLE_JAVA_HOME` 指向 JDK25（例如 Homebrew `openjdk@25`）。默认 `java -version` 仍可能是 17——以 `doctor` 与项目子进程为准，不要只改系统默认 |
-| 安装语义 | 新空库走完整 `install.sql` / **B26**（67 表含管理表）；Generator 已从 tip 省略，**不要**再找生成器入口；**禁止**往 tip B/`install.sql` 尾部追加功能补丁；已有受管库 **强制 wipe 再装** |
+| 启动脚本 | `node …/twinkle-orbstack/up.mjs`：校验 compose → 拉起依赖与（本机）backend/frontend → 再跑仓库 `scripts/twinkle.mjs check` |
+| 正式只读检查 | `node scripts/twinkle.mjs check`：health / 匿名拒绝 / ApiResult 模型 / 前端 HTML / 代理模型（默认 `authenticated=false`） |
+| 工具链坑 | Homebrew 默认 `mvn` 若为 **3.10.x**，Enforcer 与 `doctor` **只接受 Maven 3.9.x**（`[3.9,3.10)`） |
+| JDK | 私有配置 `TWINKLE_JAVA_HOME` 指向 JDK25；以 `doctor` 与项目子进程为准 |
+| 安装语义 | 新空库走完整 `install.sql` / **B26**（67 表含管理表）；一级短名 **示例 / 文件 / 组织**；**禁止**往 tip B/`install.sql` 尾部追加；已有受管库 **强制 wipe 再装** |
 
 ### 与 Windows / 仓库 deps 路线的差异
 

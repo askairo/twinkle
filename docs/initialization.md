@@ -1,6 +1,6 @@
 # Twinkle 初始化与运行
 
-> 首次使用先读[新电脑从零启动](new-machine.md)，接业务读[模块指南](business-module.md)。固定Activiti9.1.0-alpha.98开发基线，不用于生产发布。矩阵见[development-baseline.md](development-baseline.md)。
+> 首次使用先读[新电脑从零启动](new-machine.md)，接业务读[模块指南](business-module.md)。固定Activiti9.1.0-alpha.98开发基线，不用于生产发布。矩阵见[development-baseline.md](development-baseline.md)。当前安装 tip：**B26≡install** / wipe；演变叙事不在本页展开。
 
 ## 1. 本地配置与工具链
 

@@ -19,11 +19,11 @@
 | twinkle-mcp | Spring AI MCP Server：目录只读查询与待办统计（无消息发送） |
 | twinkle-biz | 通用申请示例、共享附件/导入导出/工作台扩展 |
 
-旧行业业务示例和含硬编码账号的演示入口已移出仓库，替换为 `com.twinkle.demo` 通用申请。新示例按 Controller -> AppService -> Service -> Mapper、DTO/Assembler/VO 落地。存量系统控制器仍需逐步统一，不能把规范文件更新当成全仓架构验收。
+通用申请示例位于 `com.twinkle.demo`；业务功能示例为独立业务样板。新示例按 Controller -> AppService -> Service -> Mapper、DTO/Assembler/VO 落地。存量系统控制器仍需逐步统一，不能把规范文件更新当成全仓架构验收。
 
 ## AI 业务接入
 
-业务生成器、生成API/配置UI与Velocity模板已退役，不属于运行工程。新增业务直接遵循[业务接入](business-module.md)、[最小CRUD形状](examples/minimal-crud.md)及AGENTS.md，以已验收供应商模块为真实分层/共享UI样例，按需裁剪，不整包复制审批、附件、导出。整项目派生CLI仍保留，与业务生成器不同。
+业务生成器、生成API/配置UI与Velocity模板已退役，不属于运行工程。新增业务直接遵循[业务接入](business-module.md)、[最小CRUD形状](examples/minimal-crud.md)及AGENTS.md，以已验收业务功能示例模块为真实分层/共享UI样例，按需裁剪，不整包复制审批、附件、导出。整项目派生CLI仍保留，与业务生成器不同。
 
 ## API响应
 
@@ -45,15 +45,15 @@
 - 进度读取依据实际历史和节点顺序，不在查询时重新执行任意 BPMN 表达式；跳过显示为独立状态。
 - 顺序流程保持兼容；新增有界并行会审（全员通过）/或审（任一通过），整轮驳回/取消/新轮、taskId和流程行事务锁、每人历史和权限。更多并行网关/串行多实例/加减签并未认证，完整规则和验证入口见multi-approval.md。
 
-原BPMN `processes/twinkle-application.bpmn20.xml`和单人key保持；多人另用`twinkle-application-multi.bpmn20.xml`/`twinkleApplicationMulti`，名单由业务服务生成。V8新增业务输入字段、V9扩展摘要容量，不重复建投票记录表，旧迁移不编辑。
+BPMN `processes/twinkle-application.bpmn20.xml` 与单人 key 保持；多人另用 `twinkle-application-multi.bpmn20.xml` / `twinkleApplicationMulti`，名单由业务服务生成。多审批人字段与摘要容量已在 tip 完整安装中；不重复建投票记录表。
 
 ## 业务功能示例业务样板
 
-独立com.twinkle.bizexample模块使用Supplier/Contact主从表、公共资质关联、编号公开AppService与两级twinkleBizExampleOnboarding定义，仍继承AbstractWorkflowService。业务读策略仅注册供应商；通用HTTP默认不接受任意流程变量，供应商共享读取不开放历史补写或作废。原参与者权限、上一历史节点驳回及all/any保留。细节与配置见supplier-onboarding.md。相关结构已纳入 tip 完整安装；历史增量链已收口，已有库须 wipe 再装。
+独立 `com.twinkle.bizexample` 模块：主从资料/联系人、公共资质关联、编号公开 AppService 与两级 `twinkleBizExampleOnboarding` 定义，仍继承 AbstractWorkflowService。业务读策略仅注册业务功能示例；通用 HTTP 默认不接受任意流程变量；共享读取不开放历史补写或作废。参与者权限、上一历史节点驳回及 all/any 保留。细节与配置见 [bizexample-onboarding.md](bizexample-onboarding.md)。相关结构已纳入 tip **B26≡install**；已有库须 wipe 再装。
 
 ## 本人导出中心
 
-供应商列表复用ReportTaskAppService异步导出已应用筛选下的全部可见主记录，Excel白名单/文本ID/最多10万条，无当前页截断；结果经分页临时文件和公开FileTransferAppService上传私有MinIO。导出中心仅本人，状态/失败/真实分页、授权60秒链接及普通文件入口均做归属限制（含管理员），不改已应用迁移或角色授权。接口和重启/配额/签名持有者边界见[导出中心](export-center.md)。
+业务功能示例列表复用 ReportTaskAppService 异步导出已应用筛选下的全部可见主记录，Excel白名单/文本ID/最多10万条，无当前页截断；结果经分页临时文件和公开FileTransferAppService上传私有MinIO。导出中心仅本人，状态/失败/真实分页、授权60秒链接及普通文件入口均做归属限制（含管理员），不改已应用迁移或角色授权。接口和重启/配额/签名持有者边界见[导出中心](export-center.md)。
 
 ## 权限与存储
 
@@ -89,6 +89,6 @@
 
 已做Windows/JDK25/MySQL9.7本地核心HTTP/Chrome、真实事务/权限/审批/MinIO、重复初始化及旧8在途/JSON历史迁移专项验证。当前改动必须重新跑相应测试；不沿用旧Java17/MySQL5.7阶段结果作为新基线证明。
 
-Spring cache采用版本化Jackson3协议及按reader Bean的资源隔离；RedisTemplate会话/配置不统一改键。V7只补历史JSON类型元数据转换，正文/Blob不变。详见development-baseline.md。
+Spring cache 采用版本化 Jackson3 协议及按 reader Bean 的资源隔离；RedisTemplate 会话/配置不统一改键。详见 development-baseline.md。
 
 不自动安装系统服务或修改远程机器。生产、5.7数据搬迁、SQL/实体全面审计、旧Git历史与第三方许可、所有存量接口、完整派生成对工程和跨平台验收仍单独完成；不把项目生成器的包名/模块重写通过当成全部派生业务验收通过。

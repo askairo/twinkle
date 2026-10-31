@@ -11,7 +11,7 @@
 
 `biz_application`新增reviewMode/approvalMode（single/all/any）及reviewerList/approverList JSON业务输入，DTO/VO使用reviewers/approvers数组，兼容旧reviewer/approver单账号。single限一人；all/any允许1至30人。账号列表和模式不能在已启动/退回申请中改写。
 
-多审批人字段与 biz_workflow 摘要容量已纳入 tip 完整安装（原增量曾记为 V8/V9）。结构再变开 N+1 完整 B≡install；已有受管库 wipe 再装，不叠旧链补丁。
+多审批人字段与 biz_workflow 摘要容量已纳入 tip **B26≡install**。结构再变开 N+1 完整 B≡install；已有受管库 wipe 再装，不叠旧链补丁。
 
 旧单人申请继续twinkleApplication；出现all/any的申请使用独立twinkleApplicationMulti。初始化只创建缺失定义，不替换已有定义，旧在途保持原版本。多人模板是并行multiInstanceLoopCharacteristics，collection为reviewers/approvers，单人元素为reviewMember/approvalMember，完成条件引用task_review_mode/task_approval_mode。运行变量由业务服务器生成，审批请求的任意variables仍被清空。
 
