@@ -8,6 +8,7 @@ Java 25 / Spring Boot 4 通用后端脚手架，配套独立 Vue 3 / TypeScript 
 
 ## 从哪里开始
 
+- **前端仓库**：[askairo/twinkle-vue](https://github.com/askairo/twinkle-vue)
 - **第一次在新电脑运行**：[从零启动指南](docs/new-machine.md)，包含双仓克隆、环境准备、本机配置、初始化、正式check及故障处理。
 - **接入新业务**：[业务模块接入指南](docs/business-module.md)，包含分层/API、迁移/权限、前端路由/标签与共享能力。
 - **验收状态**：现有环境已实际验证；空机/空依赖缓存、Docker及跨平台仍需独立演练，不能把文档或模板存在当成通过。
