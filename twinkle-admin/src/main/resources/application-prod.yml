@@ -1,11 +1,8 @@
-# Reserved production-style settings. The Activiti alpha development baseline is NOT approved for production.
+# 生产风格预留（仅差异）：关闭 springdoc。Activiti alpha 基线 **未** 批准生产。
+# 用法：SPRING_PROFILES_ACTIVE=prod（仍 import scaffold 共享默认）。
 spring:
   config:
     import: classpath:application-scaffold.yml
-  activiti:
-    database-schema-update: false
-server:
-  address: ${TWINKLE_BIND_ADDRESS:127.0.0.1}
 springdoc:
   api-docs:
     enabled: false

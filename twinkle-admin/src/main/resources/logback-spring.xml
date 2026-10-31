@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
+    <!-- 路径保持脚手架友好：./.twinkle/logs（不抄 znder 硬编码 /home/...） -->
     <property name="log.path" value="./.twinkle/logs"/>
     <property name="log.pattern" value="%d{HH:mm:ss.SSS} [%thread] %-5level %logger{20} - [%method,%line] - %msg%n"/>
 
+    <!-- ==================== 输出渠道（console / sys-info / sys-error / sys-user） ==================== -->
     <appender name="console" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <pattern>${log.pattern}</pattern>
@@ -46,6 +48,7 @@
         </filter>
     </appender>
 
+    <!-- sys-user：AsyncFactory / ShutdownManager 在用；保留独立渠道 -->
     <appender name="sys-user" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${log.path}/sys-user.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
@@ -67,6 +70,9 @@
         <appender-ref ref="sys-user"/>
     </logger>
 
+    <!-- ==================== 资源 / 包级别 ==================== -->
+    <!-- 默认 scaffold（及非 dev）→ com.twinkle INFO；不抄 znder 的 !dev→WARN。 -->
+    <!-- 显式开 DEBUG：SPRING_PROFILES_ACTIVE=scaffold,dev（无需 application-dev.yml；profile 名即可触发）。 -->
     <springProfile name="dev">
         <logger name="com.twinkle" level="DEBUG"/>
     </springProfile>
@@ -80,4 +86,5 @@
     <logger name="org.quartz" level="WARN"/>
     <logger name="com.twinkle.TwinkleApplication" level="INFO"/>
     <logger name="com.twinkle.common.appservice.EasyExcelAppService" level="INFO"/>
+    <!-- 不引入 znder OMS/WMS 等业务包 logger -->
 </configuration>

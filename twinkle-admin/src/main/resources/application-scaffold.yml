@@ -1,4 +1,5 @@
-# Twinkle defaults. Secrets are required environment values, never repository defaults.
+# 现网共享默认真源（runtime.mjs / IT 默认 active=scaffold）。密钥仅 ${ENV}，仓库无明文。
+# 注意：twinkle.profile 是存储路径，不是 Spring profile 名。
 twinkle:
   name: Twinkle
   version: 1.0.0

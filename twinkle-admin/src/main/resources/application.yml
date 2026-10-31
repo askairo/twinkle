@@ -1,3 +1,4 @@
+# 入口：应用名 + 默认 active=scaffold + 全局 MCP 开关（与环境无关）。
 spring:
   application:
     name: twinkle
