@@ -3,11 +3,11 @@ package com.twinkle.compat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import com.twinkle.bizexample.appservice.*;
-import com.twinkle.bizexample.controller.BizExampleController;
-import com.twinkle.bizexample.domain.dto.BizExampleDTO;
-import com.twinkle.bizexample.domain.dto.BizExampleQueryDTO;
 import com.twinkle.common.exception.ServiceException;
+import com.twinkle.example.appservice.*;
+import com.twinkle.example.controller.ExampleController;
+import com.twinkle.example.domain.dto.ExampleDTO;
+import com.twinkle.example.domain.dto.ExampleQueryDTO;
 import com.twinkle.system.appservice.FileStorageAppService;
 import com.twinkle.web.controller.common.OSSController;
 import com.twinkle.workbench.domain.assembler.PersonalTodoAssembler;
@@ -33,7 +33,7 @@ class BusinessResponseContractTest {
   void todoResponseKeepsVersion2WireAndActualTotal() {
     var group =
         new PersonalTodoGroupVO(
-            "bizExample",
+            "example",
             "业务功能示例",
             List.of(
                 new PersonalTodoGroupVO.Action("approve", "待我审批", 1),
@@ -58,23 +58,24 @@ class BusinessResponseContractTest {
   /** A string supplier ID must stay in data rather than the message overload. */
   @Test
   void supplierCreationAndExportKeepExactStringIds() {
-    var creations = mock(BizExampleCreationAppService.class);
-    var exports = mock(BizExampleExportAppService.class);
+    var creations = mock(ExampleCreationAppService.class);
+    var exports = mock(ExampleExportAppService.class);
     var controller =
-        new BizExampleController(
-            mock(BizExampleAppService.class),
-            mock(BizExampleCommandAppService.class),
+        new ExampleController(
+            mock(com.twinkle.example.appservice.ExampleQueryAppService.class),
+            mock(ExampleAppService.class),
+            mock(ExampleCommandAppService.class),
             creations,
-            mock(BizExampleApprovalAppService.class),
+            mock(ExampleApprovalAppService.class),
             exports);
-    var dto = new BizExampleDTO();
+    var dto = new ExampleDTO();
     when(creations.create(dto, true)).thenReturn("9007199254740993");
     when(exports.export(any())).thenReturn("9007199254740995");
     var create = json.valueToTree(controller.create(dto, true));
     assertTrue(create.get("data").isString());
     assertEquals("9007199254740993", create.get("data").asString());
     assertEquals("已提交审批", create.get("msg").asString());
-    var export = json.valueToTree(controller.export(new BizExampleQueryDTO()));
+    var export = json.valueToTree(controller.export(new ExampleQueryDTO()));
     assertEquals("9007199254740995", export.get("data").asString());
     assertEquals("导出任务已创建", export.get("msg").asString());
     verify(creations).create(dto, true);
@@ -84,14 +85,15 @@ class BusinessResponseContractTest {
   /** Existing service rejections propagate instead of becoming successful empty responses. */
   @Test
   void businessFailureIsNotSwallowed() {
-    var examples = mock(BizExampleAppService.class);
+    var examples = mock(ExampleAppService.class);
     var controller =
-        new BizExampleController(
+        new ExampleController(
+            mock(com.twinkle.example.appservice.ExampleQueryAppService.class),
             examples,
-            mock(BizExampleCommandAppService.class),
-            mock(BizExampleCreationAppService.class),
-            mock(BizExampleApprovalAppService.class),
-            mock(BizExampleExportAppService.class));
+            mock(ExampleCommandAppService.class),
+            mock(ExampleCreationAppService.class),
+            mock(ExampleApprovalAppService.class),
+            mock(ExampleExportAppService.class));
     var failure = new ServiceException("fixture-denied", 403);
     doThrow(failure).when(examples).delete(52L);
     assertSame(failure, assertThrows(ServiceException.class, () -> controller.delete(52L)));
@@ -114,14 +116,12 @@ class BusinessResponseContractTest {
   void swaggerResolvesBusinessPayloadTypes() throws Exception {
     var converter = ModelConverters.getInstance();
     var supplierType =
-        BizExampleController.class.getMethod("detail", Long.class).getGenericReturnType();
+        ExampleController.class.getMethod("detail", Long.class).getGenericReturnType();
     Schema<?> supplier = converter.resolveAsResolvedSchema(new AnnotatedType(supplierType)).schema;
     assertNotNull(supplier.getProperties().get("data").get$ref());
-    assertTrue(supplier.getProperties().get("data").get$ref().endsWith("BizExampleVO"));
+    assertTrue(supplier.getProperties().get("data").get$ref().endsWith("ExampleVO"));
     var exportType =
-        BizExampleController.class
-            .getMethod("export", BizExampleQueryDTO.class)
-            .getGenericReturnType();
+        ExampleController.class.getMethod("export", ExampleQueryDTO.class).getGenericReturnType();
     Schema<?> export = converter.resolveAsResolvedSchema(new AnnotatedType(exportType)).schema;
     assertEquals("string", export.getProperties().get("data").getType());
     Schema<?> todo = converter.readAll(PersonalTodoResponse.class).get("PersonalTodoResponse");

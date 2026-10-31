@@ -19,7 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** 显式真实MySQL安装契约测试，不启动Spring；仅允许本任务自建临时mysqld。历史 B/V 升级链已收口；只验 tip 空库一次安装与人工 baseline。 */
 class InstallSnapshotIT {
-  private static final String CURRENT_SNAPSHOT = "db/install/B26__twinkle_install.sql";
+  private static final String CURRENT_SNAPSHOT = "db/install/B27__twinkle_install.sql";
   private static final String PREFIX =
       "twinkle_install_verify_" + Long.toUnsignedString(System.nanoTime()) + "_";
   private static String baseUrl;
@@ -122,7 +122,7 @@ class InstallSnapshotIT {
     }
   }
 
-  /** 新库只执行 tip B26 一次；重复运行不重放任何 V 脚本。旧链升级用例已删除（受管库须 wipe 再装）。 */
+  /** 新库只执行 tip B27 一次；重复运行不重放任何 V 脚本。旧链升级用例已删除（受管库须 wipe 再装）。 */
   @Test
   void freshDatabaseExecutesOnlyLatestSnapshot() throws Exception {
     var schema = schema("fresh");
@@ -282,7 +282,7 @@ class InstallSnapshotIT {
         1,
         scalar(
             schema,
-            "SELECT COUNT(*) FROM sys_menu WHERE menu_id=3100 AND menu_name='示例' AND short_name='示例' AND path='biz-examples' AND perms='bizExample:list'"));
+            "SELECT COUNT(*) FROM sys_menu WHERE menu_id=3100 AND menu_name='示例' AND short_name='示例' AND path='examples' AND perms='example:list'"));
     assertEquals(
         1,
         scalar(

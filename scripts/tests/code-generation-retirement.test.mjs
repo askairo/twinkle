@@ -6,7 +6,7 @@ import { listFiles } from '../lib/scaffold.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const migrationDir = 'twinkle-admin/src/main/resources/db/migration'
-const installPath = 'twinkle-admin/src/main/resources/db/install/B26__twinkle_install.sql'
+const installPath = 'twinkle-admin/src/main/resources/db/install/B27__twinkle_install.sql'
 
 test('runtime module graph and shippable files exclude business generation', async () => {
   for (const relative of ['pom.xml', 'twinkle-admin/pom.xml']) {

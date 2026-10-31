@@ -53,7 +53,7 @@ public final class PersonalTodoAssembler {
         actions.add(
             new PersonalTodoGroupVO.Action(key, "approve".equals(key) ? "待我审批" : "退回待修改", count));
     }
-    if (!"bizExample".equals(business) || actions.isEmpty()) return null;
+    if (!"example".equals(business) || actions.isEmpty()) return null;
     return new PersonalTodoGroupVO(business, "业务功能示例", List.copyOf(actions));
   }
 }

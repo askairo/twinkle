@@ -28,7 +28,7 @@ resources/mapper/<业务名>/     对应XML（可选：普通单表若 BaseMappe
 
 调用顺序固定`Controller → AppService → Service → Mapper`：Service不接请求DTO；跨模块调用对方公开AppService，不能跨模块直接取Mapper/Service。Entity/DTO/VO转换集中Assembler，不能到处BeanUtils复制；Assembler不做授权、查询或状态推进。
 
-参考`BizExampleController`、`BizExampleAppService`及`domain/assembler`了解真实分层，但不要把全部存量系统控制器都当成已完成规范化的样板。新增/修改显式方法写最小Javadoc，对外字段写Schema，写事务放在合适的应用边界。
+参考`ExampleController`、`ExampleAppService`及`domain/assembler`了解真实分层，但不要把全部存量系统控制器都当成已完成规范化的样板。新增/修改显式方法写最小Javadoc，对外字段写Schema，写事务放在合适的应用边界。
 
 ## 3. 数据库和种子
 
@@ -38,7 +38,7 @@ resources/mapper/<业务名>/     对应XML（可选：普通单表若 BaseMappe
 - 菜单、按钮权限、字典是显式种子；不写真实人员/客户、固定审批账号、密码或密码hash，不自动给普通角色授权。
 - 日期筛选包含约定精度、避免对索引列做无必要转换；列表/数量/导出必须用一致的已应用筛选和可见范围。
 
-本指南不新增真实业务表。新库首次启动只执行 tip **B26≡install**，总计 **67** 表（含 Flyway 管理表与 Memo），不建立生成器表；`database/install.sql` 与 tip B 必须同字节。已有受管库 wipe 再装；不靠 repair 或自动接管非空库；开发补丁不代替面向新用户的最终安装脚本。
+本指南不新增真实业务表。新库首次启动只执行 tip **B27≡install**，总计 **67** 表（含 Flyway 管理表与 Memo），不建立生成器表；`database/install.sql` 与 tip B 必须同字节。已有受管库 wipe 再装；不靠 repair 或自动接管非空库；开发补丁不代替面向新用户的最终安装脚本。
 
 ## 4. HTTP响应与分页
 
@@ -82,7 +82,7 @@ AppService转换分页Entity列表到VO时沿用`PageUtils.toPage`保留PageHelp
 
 ## 6. 前端接入点
 
-在同级`twinkle-vue`中按模块分开：`src/api/<模块>.ts`负责明确接口模型，`src/features/<模块>/`放业务组件/状态，`src/views/`放页面。参考`src/api/bizExamples.ts`使用现有request，读取完整信封，不自动解包/摊平；沿用该客户端的分页row类型约定，不把后端完整容器泛型生搬进前端造成嵌套数组。
+在同级`twinkle-vue`中按模块分开：`src/api/<模块>.ts`负责明确接口模型，`src/features/<模块>/`放业务组件/状态，`src/views/`放页面。参考`src/api/examples.ts`使用现有request，读取完整信封，不自动解包/摊平；沿用该客户端的分页row类型约定，不把后端完整容器泛型生搬进前端造成嵌套数组。
 
 接入顺序：
 

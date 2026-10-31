@@ -3,8 +3,8 @@
   <process id="twinkleBizExampleOnboarding" name="业务功能示例" isExecutable="true">
     <startEvent id="start" name="开始"/>
     <userTask id="task_applicant_node" name="填写业务单据" activiti:assignee="${applicant}" activiti:formKey="1"/>
-    <userTask id="task_biz_example_review" name="资料审核" activiti:assignee="${bizExample_review_role}" activiti:formKey="2"/>
-    <userTask id="task_biz_example_approve" name="准入复核" activiti:assignee="${bizExample_approve_role}" activiti:formKey="3"/>
+    <userTask id="task_biz_example_review" name="资料审核" activiti:assignee="${example_review_role}" activiti:formKey="2"/>
+    <userTask id="task_biz_example_approve" name="准入复核" activiti:assignee="${example_approve_role}" activiti:formKey="3"/>
     <endEvent id="end" name="准入通过"/>
     <sequenceFlow id="start_apply" sourceRef="start" targetRef="task_applicant_node"/>
     <sequenceFlow id="apply_review" sourceRef="task_applicant_node" targetRef="task_biz_example_review"/>

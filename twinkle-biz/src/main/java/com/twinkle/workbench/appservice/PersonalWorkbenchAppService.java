@@ -2,10 +2,10 @@ package com.twinkle.workbench.appservice;
 
 import com.github.pagehelper.PageHelper;
 import com.twinkle.activiti.appservice.WorkItemFactAppService;
-import com.twinkle.bizexample.appservice.BizExampleAppService;
 import com.twinkle.common.core.domain.model.WorkbenchBusinessSummary;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.SecurityUtils;
+import com.twinkle.example.appservice.ExampleQueryAppService;
 import com.twinkle.workbench.domain.assembler.PersonalTodoAssembler;
 import com.twinkle.workbench.domain.vo.PersonalTodoGroupVO;
 import com.twinkle.workbench.domain.vo.PersonalTodoSummaryVO;
@@ -22,20 +22,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class PersonalWorkbenchAppService {
   private final WorkItemFactAppService facts;
-  private final BizExampleAppService bizExamples;
+  private final ExampleQueryAppService examples;
   private final int batch;
 
   /**
-   * @param facts public active facts @param bizExamples public business visibility
+   * @param facts public active facts @param examples public business visibility
    * @param batch bounded active-source window
    */
   public PersonalWorkbenchAppService(
       WorkItemFactAppService facts,
-      BizExampleAppService bizExamples,
+      ExampleQueryAppService examples,
       @Value("${twinkle.workbench.batch-size:200}") int batch) {
     if (batch < 1 || batch > 500) throw new IllegalArgumentException("Invalid todo batch size");
     this.facts = facts;
-    this.bizExamples = bizExamples;
+    this.examples = examples;
     this.batch = batch;
   }
 
@@ -61,7 +61,7 @@ public class PersonalWorkbenchAppService {
       List<PersonalTodoGroupVO> groups = new ArrayList<>();
       long total = 0;
       long deadline = System.nanoTime() + 15_000_000_000L;
-      if (SecurityUtils.hasPermi("bizExample:list") && SecurityUtils.hasPermi("bizExample:query")) {
+      if (SecurityUtils.hasPermi("example:list") && SecurityUtils.hasPermi("example:query")) {
         String model = "biz_example";
         Map<String, Long> counts = new HashMap<>();
         long offset = 0;
@@ -73,7 +73,7 @@ public class PersonalWorkbenchAppService {
           offset += window.size();
           if (!window.isEmpty()) {
             var ids = window.stream().map(row -> row.bizId()).toList();
-            List<WorkbenchBusinessSummary> rows = bizExamples.workbenchRows(ids, null);
+            List<WorkbenchBusinessSummary> rows = examples.workbenchRows(ids, null);
             Set<Long> visible = new HashSet<>();
             for (var row : rows) visible.add(row.id());
             for (var fact : window)
@@ -89,7 +89,7 @@ public class PersonalWorkbenchAppService {
           }
           if (window.size() < batch) break;
         }
-        var group = PersonalTodoAssembler.group("bizExample", counts);
+        var group = PersonalTodoAssembler.group("example", counts);
         if (group != null) groups.add(group);
       }
       return PersonalTodoAssembler.summary(groups, total);

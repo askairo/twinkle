@@ -2,7 +2,7 @@
 
 目标：只依赖两个远程仓库、明示的开发工具及本机私有配置，启动一个**新的开发环境**。不复制原电脑`.twinkle`、数据库、账号、对象文件或服务；恢复旧数据是另一项迁移工作。
 
-> 当前为Java25 / Boot4 / 固定Activiti9.1.0-alpha.98开发基线，非生产发布。业务代码由 AI/开发者按仓库规范手写接入；**Generator 已退役**，不要再走生成器 UI/API/模板路径。空库首次安装使用完整 [`database/install.sql`](../database/README.md)（与 `db/install` 的 **B26** 同字节）。仓库只留最新完整快照；**Windows / Mac OrbStack 等已有受管库须 wipe 后再装**，不提供旧 B/V 升级链。**不要**把开发补丁当首次安装教程，也不要恢复生成器表。
+> 当前为Java25 / Boot4 / 固定Activiti9.1.0-alpha.98开发基线，非生产发布。业务代码由 AI/开发者按仓库规范手写接入；**Generator 已退役**，不要再走生成器 UI/API/模板路径。空库首次安装使用完整 [`database/install.sql`](../database/README.md)（与 `db/install` 的 **B27** 同字节）。仓库只留最新完整快照；**Windows / Mac OrbStack 等已有受管库须 wipe 后再装**，不提供旧 B/V 升级链。**不要**把开发补丁当首次安装教程，也不要恢复生成器表。
 >
 > **复现边界**：Windows 仍是日常开发主平台。Mac Apple Silicon + OrbStack 上，暖缓存 / 现机清栈重装有独立证据；这**不是**「全新空机、空依赖缓存、仅凭远程仓库从零」认证。详见下方「Mac Apple Silicon + OrbStack」专节与 Obsidian `20-new-machine-reproducibility.md`。
 
@@ -112,13 +112,13 @@ Compose首次初始化MySQL时设置`lower_case_table_names=1`，让Linux容器�
 
 | 项 | 当前说法 |
 |---|---|
-| tip | 后端 `c29d10b` / 前端 `32cadfd`（**B26≡install**） |
+| tip | 后端 `c29d10b` / 前端 `32cadfd`（**B27≡install**） |
 | 本机入口目录 | `/Users/xiadingsheng/Projects/twinkle-orbstack`（**不是 Git 仓库**；含硬编码本机绝对路径，不可直接当跨机器模板推送） |
 | 启动脚本 | `node …/twinkle-orbstack/up.mjs`：校验 compose → 拉起依赖与（本机）backend/frontend → 再跑仓库 `scripts/twinkle.mjs check` |
 | 正式只读检查 | `node scripts/twinkle.mjs check`：health / 匿名拒绝 / ApiResult 模型 / 前端 HTML / 代理模型（默认 `authenticated=false`） |
 | 工具链坑 | Homebrew 默认 `mvn` 若为 **3.10.x**，Enforcer 与 `doctor` **只接受 Maven 3.9.x**（`[3.9,3.10)`） |
 | JDK | 私有配置 `TWINKLE_JAVA_HOME` 指向 JDK25；以 `doctor` 与项目子进程为准 |
-| 安装语义 | 新空库走完整 `install.sql` / **B26**（67 表含管理表）；一级短名 **示例 / 文件 / 组织**；**禁止**往 tip B/`install.sql` 尾部追加；已有受管库 **强制 wipe 再装** |
+| 安装语义 | 新空库走完整 `install.sql` / **B27**（67 表含管理表）；一级短名 **示例 / 文件 / 组织**；**禁止**往 tip B/`install.sql` 尾部追加；已有受管库 **强制 wipe 再装** |
 
 ### 与 Windows / 仓库 deps 路线的差异
 
@@ -146,7 +146,7 @@ node scripts/twinkle.mjs up
 node scripts/twinkle.mjs check
 ```
 
-`up`默认完整构建，再启动Flyway、缺失管理员/流程及前端。前端缺依赖时自动按lockfile安装；非同级路径须设置`TWINKLE_FRONTEND_DIR`。空库由Flyway一次执行完整安装脚本 **B26**（与 `database/install.sql` 同字节），总计67表（66应用/引擎 + Flyway 管理表）。**已有受管库（Windows / Mac OrbStack 等）必须 wipe 后再装**；不支持旧 `flyway_schema_history` 无 wipe 升级，也不重放历史 V*。交付SQL见[完整安装](../database/README.md)，**不需要逐个执行开发补丁，也不要手工导入历史业务SQL，更不要往 install 尾部打补丁**。结构再变开 **N+1** 完整 B≡install。
+`up`默认完整构建，再启动Flyway、缺失管理员/流程及前端。前端缺依赖时自动按lockfile安装；非同级路径须设置`TWINKLE_FRONTEND_DIR`。空库由Flyway一次执行完整安装脚本 **B27**（与 `database/install.sql` 同字节），总计67表（66应用/引擎 + Flyway 管理表）。**已有受管库（Windows / Mac OrbStack 等）必须 wipe 后再装**；不支持旧 `flyway_schema_history` 无 wipe 升级，也不重放历史 V*。交付SQL见[完整安装](../database/README.md)，**不需要逐个执行开发补丁，也不要手工导入历史业务SQL，更不要往 install 尾部打补丁**。结构再变开 **N+1** 完整 B≡install。
 
 打开本机`http://127.0.0.1:5173`（或配置前端端口），用本机配置的管理员登录；后端默认`http://127.0.0.1:8080`。如需开发者API文档，可打开后端`/swagger-ui.html`。
 
@@ -170,7 +170,7 @@ node scripts/twinkle.mjs check --authenticated
 
 ## 5. 从“能登录”到“业务能办理”
 
-基础系统启动不等于普通账号已获业务权限。先按业务创建账号、角色并明确授权；业务功能示例审批读取`workflow_role`字典的`bizExample_review_role`/`bizExample_approve_role`。tip 安装中空白项种子落到默认 bootstrap 账号`admin`（可在配置中心改成其他有效账号；已配置非空值不被覆盖）。见[业务功能示例样板](bizexample-onboarding.md)。
+基础系统启动不等于普通账号已获业务权限。先按业务创建账号、角色并明确授权；业务功能示例审批读取`workflow_role`字典的`example_review_role`/`example_approve_role`。tip 安装中空白项种子落到默认 bootstrap 账号`admin`（可在配置中心改成其他有效账号；已配置非空值不被覆盖）。见[业务功能示例样板](example-onboarding.md)。
 
 新业务从[业务模块接入指南](business-module.md)进入，不复制临时验证账号/数据，不绕开权限守卫，也不为每个模块另造文件/审批/导出系统。
 

@@ -1,6 +1,6 @@
 # 最小 CRUD 形状参考
 
-这是供 AI/开发者阅读的短约定，不是生成模板、已部署业务或可直接粘贴的完整模块。真实分层依据 `twinkle-biz/src/main/java/com/twinkle/supplier/`，前端依据配套仓库 `src/api/bizExamples.ts`、`src/views/BizExamplesView.vue` 和共享抽屉组件。先读 [业务接入](../business-module.md) 与根 `AGENTS.md`；冲突以规范为准。
+这是供 AI/开发者阅读的短约定，不是生成模板、已部署业务或可直接粘贴的完整模块。真实分层依据 `twinkle-biz/src/main/java/com/twinkle/supplier/`，前端依据配套仓库 `src/api/examples.ts`、`src/views/ExamplesView.vue` 和共享抽屉组件。先读 [业务接入](../business-module.md) 与根 `AGENTS.md`；冲突以规范为准。
 
 ## 普通单表只保留这些
 

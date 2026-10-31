@@ -1510,17 +1510,17 @@ INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`short_name`,`parent_id`,`order_nu
 ('3001','流程定义',NULL,'3300','1','definitions','workflow/definitions/index',NULL,'1','0','C','0','0','activiti:definition:manage','workflow','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
 ('3002','文件存储','存储','3302','1','files','common/files/index',NULL,'1','0','C','0','0','','attachment','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
 ('3003','引擎底层维护',NULL,'3300','2','','',NULL,'1','0','F','1','0','activiti:engine:manage','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
-('3100','示例','示例','0','2','biz-examples','bizexample/index',NULL,'1','0','C','0','0','bizExample:list','partner','bootstrap',NOW(),'bootstrap',NOW(),'P-supplier-neutralize: path/perms neutralized',NULL,'',NULL,'','0'),
-('3101','查看资料',NULL,'3100','1','','',NULL,'1','0','F','1','0','bizExample:query','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0');
+('3100','示例','示例','0','2','examples','example/index',NULL,'1','0','C','0','0','example:list','partner','bootstrap',NOW(),'bootstrap',NOW(),'P-supplier-neutralize: path/perms neutralized',NULL,'',NULL,'','0'),
+('3101','查看资料',NULL,'3100','1','','',NULL,'1','0','F','1','0','example:query','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0');
 
 INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`short_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
-('3102','新增草稿',NULL,'3100','2','','',NULL,'1','0','F','1','0','bizExample:add','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
-('3103','编辑资料',NULL,'3100','3','','',NULL,'1','0','F','1','0','bizExample:edit','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
-('3104','删除草稿',NULL,'3100','4','','',NULL,'1','0','F','1','0','bizExample:remove','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
-('3105','提交审批',NULL,'3100','5','','',NULL,'1','0','F','1','0','bizExample:submit','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
-('3106','办理审批',NULL,'3100','6','','',NULL,'1','0','F','1','0','bizExample:approve','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
-('3107','下载资料',NULL,'3100','7','','',NULL,'1','0','F','1','0','bizExample:download','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
-('3108','跨申请人查看',NULL,'3100','8','','',NULL,'1','0','F','1','0','bizExample:manage','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3102','新增草稿',NULL,'3100','2','','',NULL,'1','0','F','1','0','example:add','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3103','编辑资料',NULL,'3100','3','','',NULL,'1','0','F','1','0','example:edit','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3104','删除草稿',NULL,'3100','4','','',NULL,'1','0','F','1','0','example:remove','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3105','提交审批',NULL,'3100','5','','',NULL,'1','0','F','1','0','example:submit','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3106','办理审批',NULL,'3100','6','','',NULL,'1','0','F','1','0','example:approve','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3107','下载资料',NULL,'3100','7','','',NULL,'1','0','F','1','0','example:download','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3108','跨申请人查看',NULL,'3100','8','','',NULL,'1','0','F','1','0','example:manage','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
 ('3200','备忘','备忘','3301','1','memos','memo/index',NULL,'1','0','C','0','0','memo:list','book','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
 ('3201','查看备忘',NULL,'3200','1','','',NULL,'1','0','F','1','0','memo:query','#','bootstrap',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
 ('3202','新增备忘',NULL,'3200','2','','',NULL,'1','0','F','1','0','memo:add','#','bootstrap',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
@@ -1586,8 +1586,8 @@ INSERT INTO `sys_dict_data` (`dict_code`,`dict_sort`,`dict_label`,`dict_value`,`
 ('36','2','审批中','in_review','twinkle_biz_example_status',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),NULL,NULL,'',NULL,'','0'),
 ('37','3','已退回','returned','twinkle_biz_example_status',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),NULL,NULL,'',NULL,'','0'),
 ('38','4','已通过','approved','twinkle_biz_example_status',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),NULL,NULL,'',NULL,'','0'),
-('39','1001','bizExample_review_role','admin','workflow_role',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),'P-workflow-role-dict demo assignee',NULL,'',NULL,'','0'),
-('40','1002','bizExample_approve_role','admin','workflow_role',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),'P-workflow-role-dict demo assignee',NULL,'',NULL,'','0');
+('39','1001','example_review_role','admin','workflow_role',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),'P-workflow-role-dict demo assignee',NULL,'',NULL,'','0'),
+('40','1002','example_approve_role','admin','workflow_role',NULL,NULL,'N','0','bootstrap',NOW(),'bootstrap',NOW(),'P-workflow-role-dict demo assignee',NULL,'',NULL,'','0');
 
 INSERT INTO `sys_config` (`config_id`,`config_name`,`config_key`,`config_value`,`config_type`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
 ('1','Twinkle 品牌名称','twinkle.brand','Twinkle','Y','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0'),
@@ -1604,15 +1604,15 @@ INSERT INTO `sys_job` (`job_id`,`job_name`,`job_group`,`invoke_target`,`cron_exp
 ('1','待办提醒发送','DEFAULT','todoRemindTask.sendPending()','0 0/15 * * * ?','3','1','1','bootstrap',NOW(),'',NULL,'P-todo-remind: paused; gated by todo.remind.enabled',NULL,'',NULL,'','0');
 
 INSERT INTO `sys_code` (`id`,`name`,`code`,`is_del`,`create_id`,`create_name`,`update_id`,`update_name`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES
-('1','业务功能示例编号','bizExample','0',NULL,NULL,NULL,NULL,'bootstrap',NOW(),'bootstrap',NOW(),NULL);
+('1','业务功能示例编号','example','0',NULL,NULL,NULL,NULL,'bootstrap',NOW(),'bootstrap',NOW(),NULL);
 
 INSERT INTO `sys_code_rule` (`id`,`code_id`,`type`,`template`,`serial_number`,`zero_padding`,`length`,`step`,`model`,`cycle`,`cur_date`,`sort`,`create_id`,`create_by`,`create_name`,`create_time`,`update_id`,`update_by`,`update_name`,`update_time`,`remark`,`is_del`) VALUES
 ('1','1','10','SUP','0','0','3','1','normal','not',NULL,'1',NULL,'bootstrap','',NOW(),NULL,'','',NULL,NULL,'0'),
 ('2','1','30','1','1','1','9','1','normal','not',NULL,'2',NULL,'bootstrap','',NOW(),NULL,'','',NULL,NULL,'0');
 
 INSERT INTO `sys_role_column` (`role_id`,`permission_column`,`create_id`,`create_by`,`create_name`,`create_time`,`update_id`,`update_by`,`update_name`,`update_time`,`remark`,`is_del`,`id`) VALUES
-('1','bizExample:creditCode',NULL,'bootstrap','',NOW(),NULL,'','',NULL,'P-field-permission: serialize+annotate demo','0','1'),
-('1','bizExample:address',NULL,'bootstrap','',NOW(),NULL,'','',NULL,'P-field-permission: serialize+annotate demo','0','2');
+('1','example:creditCode',NULL,'bootstrap','',NOW(),NULL,'','',NULL,'P-field-permission: serialize+annotate demo','0','1'),
+('1','example:address',NULL,'bootstrap','',NOW(),NULL,'','',NULL,'P-field-permission: serialize+annotate demo','0','2');
 
 INSERT INTO `ACT_GE_PROPERTY` (`NAME_`,`VALUE_`,`REV_`) VALUES
 ('schema.version', '9.1.1', 1),
@@ -1621,4 +1621,4 @@ INSERT INTO `ACT_GE_PROPERTY` (`NAME_`,`VALUE_`,`REV_`) VALUES
 
 INSERT INTO `todo_remind_rule` (`id`,`rule_code`,`biz_model`,`channel`,`enabled`,`interval_minutes`,`batch_limit`,`create_id`,`create_by`,`create_name`,`update_id`,`update_by`,`update_name`,`update_time`,`remark`,`is_del`) VALUES
 ('1','application_pending','biz_application','log','1','60','100',NULL,'bootstrap',NULL,NULL,NULL,NULL,NULL,'通用审批样例待办提醒','0'),
-('2','bizExample_pending','biz_example','log','1','60','100',NULL,'bootstrap',NULL,NULL,'bootstrap',NULL,NOW(),'业务功能示例待办提醒','0');
+('2','example_pending','biz_example','log','1','60','100',NULL,'bootstrap',NULL,NULL,'bootstrap',NULL,NOW(),'业务功能示例待办提醒','0');

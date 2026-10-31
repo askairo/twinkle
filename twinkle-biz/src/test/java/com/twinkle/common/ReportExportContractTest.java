@@ -46,7 +46,7 @@ class ReportExportContractTest {
   /** Set synthetic identity and lifecycle recorder. */
   @BeforeEach
   void setup() {
-    login(9, "bizExample:list", "bizExample:query");
+    login(9, "example:list", "example:query");
     when(tasks.save(any()))
         .thenAnswer(
             call -> {

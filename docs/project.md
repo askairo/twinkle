@@ -49,7 +49,7 @@ BPMN `processes/twinkle-application.bpmn20.xml` 与单人 key 保持；多人另
 
 ## 业务功能示例业务样板
 
-独立 `com.twinkle.bizexample` 模块：主从资料/联系人、公共资质关联、编号公开 AppService 与两级 `twinkleBizExampleOnboarding` 定义，仍继承 AbstractWorkflowService。业务读策略仅注册业务功能示例；通用 HTTP 默认不接受任意流程变量；共享读取不开放历史补写或作废。参与者权限、上一历史节点驳回及 all/any 保留。细节与配置见 [bizexample-onboarding.md](bizexample-onboarding.md)。相关结构已纳入 tip **B26≡install**；已有库须 wipe 再装。
+独立 `com.twinkle.example` 模块：主从资料/联系人、公共资质关联、编号公开 AppService 与两级 `twinkleBizExampleOnboarding` 定义，仍继承 AbstractWorkflowService。业务读策略仅注册业务功能示例；通用 HTTP 默认不接受任意流程变量；共享读取不开放历史补写或作废。参与者权限、上一历史节点驳回及 all/any 保留。细节与配置见 [example-onboarding.md](example-onboarding.md)。相关结构已纳入 tip **B27≡install**；已有库须 wipe 再装。
 
 ## 本人导出中心
 

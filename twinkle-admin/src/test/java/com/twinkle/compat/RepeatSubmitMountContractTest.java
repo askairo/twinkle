@@ -5,10 +5,10 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import com.twinkle.activiti.controller.WorkflowController;
-import com.twinkle.bizexample.controller.BizExampleController;
 import com.twinkle.common.annotation.RepeatSubmit;
 import com.twinkle.common.constant.CacheConstants;
 import com.twinkle.common.core.redis.RedisCache;
+import com.twinkle.example.controller.ExampleController;
 import com.twinkle.framework.interceptor.impl.SameUrlDataInterceptor;
 import com.twinkle.memo.controller.MemoController;
 import java.lang.reflect.Method;
@@ -34,23 +34,23 @@ class RepeatSubmitMountContractTest {
     assertAnnotated(MemoController.class, "remove", Long.class);
 
     assertAnnotated(
-        BizExampleController.class,
+        ExampleController.class,
         "create",
-        com.twinkle.bizexample.domain.dto.BizExampleDTO.class,
+        com.twinkle.example.domain.dto.ExampleDTO.class,
         boolean.class);
     assertAnnotated(
-        BizExampleController.class,
+        ExampleController.class,
         "update",
         Long.class,
-        com.twinkle.bizexample.domain.dto.BizExampleDTO.class,
+        com.twinkle.example.domain.dto.ExampleDTO.class,
         boolean.class);
-    assertAnnotated(BizExampleController.class, "submit", Long.class);
+    assertAnnotated(ExampleController.class, "submit", Long.class);
     assertAnnotated(
-        BizExampleController.class,
+        ExampleController.class,
         "approve",
         Long.class,
-        com.twinkle.bizexample.domain.dto.BizExampleApprovalDTO.class);
-    assertAnnotated(BizExampleController.class, "delete", Long.class);
+        com.twinkle.example.domain.dto.ExampleApprovalDTO.class);
+    assertAnnotated(ExampleController.class, "delete", Long.class);
 
     assertAnnotated(
         WorkflowController.class,

@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.github.pagehelper.Page;
 import com.twinkle.activiti.controller.WorkflowController;
-import com.twinkle.bizexample.controller.BizExampleController;
 import com.twinkle.common.controller.CommonAttachmentController;
 import com.twinkle.common.controller.ReportTaskController;
 import com.twinkle.common.core.controller.BaseController;
@@ -13,6 +12,7 @@ import com.twinkle.common.core.domain.BaseEntity;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.utils.PageUtils;
+import com.twinkle.example.controller.ExampleController;
 import com.twinkle.quartz.controller.SysJobController;
 import com.twinkle.quartz.controller.SysJobLogController;
 import com.twinkle.web.controller.monitor.*;
@@ -111,7 +111,7 @@ class PaginationFoundationContractTest {
             WorkflowController.class,
             CommonAttachmentController.class,
             ReportTaskController.class,
-            BizExampleController.class)) {
+            ExampleController.class)) {
       for (var method : type.getDeclaredMethods())
         if (method.getReturnType() == PageResult.class) {
           checked++;

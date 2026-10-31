@@ -8,10 +8,10 @@ const root = path.resolve(import.meta.dirname, '../..')
 const installDir = path.join(root, 'twinkle-admin/src/main/resources/db/install')
 const migrationDir = path.join(root, 'twinkle-admin/src/main/resources/db/migration')
 const delivery = await fs.readFile(path.join(root, 'database/install.sql'))
-const resource = await fs.readFile(path.join(installDir, 'B26__twinkle_install.sql'))
+const resource = await fs.readFile(path.join(installDir, 'B27__twinkle_install.sql'))
 const sql = delivery.toString('utf8')
-/** Tip content freeze for delivered B26 / database/install.sql (sha256 of tip bytes). */
-const B26_SHA256 = '8ae705f1130fe73fd24e7e776de32d87cdcf488695999fda2574e3d3a0029c51'
+/** Tip content freeze for delivered B27 / database/install.sql (sha256 of tip bytes). */
+const B27_SHA256 = 'feb0e2a697d2a92eaa09be17a488123ef2085105dd2e70123b0229da6471a71f'
 
 function versionNumbers(names, pattern) {
   return names.map(name => Number(name.match(pattern)?.[1])).filter(Number.isFinite)
@@ -21,9 +21,9 @@ test('the SQL delivered to users and the automatic complete installation are ide
   assert.deepEqual(delivery, resource)
 })
 
-test('delivered B26 and install.sql stay frozen at the tip content hash', () => {
-  assert.equal(createHash('sha256').update(resource).digest('hex'), B26_SHA256, 'applied B26 must keep its tip content')
-  assert.equal(createHash('sha256').update(delivery).digest('hex'), B26_SHA256, 'database/install.sql must match frozen B26 content')
+test('delivered B27 and install.sql stay frozen at the tip content hash', () => {
+  assert.equal(createHash('sha256').update(resource).digest('hex'), B27_SHA256, 'applied B27 must keep its tip content')
+  assert.equal(createHash('sha256').update(delivery).digest('hex'), B27_SHA256, 'database/install.sql must match frozen B27 content')
 })
 
 test('complete installation creates final structure directly without generation or patch replay', () => {
@@ -52,8 +52,8 @@ test('install dir keeps only tip B and max(B)===max(V)', async () => {
   const migrationNames = await fs.readdir(migrationDir)
   const snapshots = versionNumbers(snapshotNames, /^B(\d+)__.*\.sql$/)
   const migrations = versionNumbers(migrationNames, /^V(\d+)__.*\.sql$/)
-  assert.deepEqual(snapshots, [26], 'only tip complete snapshot B26 may remain under db/install')
-  assert.deepEqual(migrations, [26], 'only tip-aligned V26 may remain under db/migration')
+  assert.deepEqual(snapshots, [27], 'only tip complete snapshot B27 may remain under db/install')
+  assert.deepEqual(migrations, [27], 'only tip-aligned V26 may remain under db/migration')
   assert.equal(Math.max(...snapshots), Math.max(...migrations), 'the delivery snapshot must equal the highest migration version')
   assert.ok(!snapshotNames.some(name => /^B(13|14|20|21|22|23|24|25)__/.test(name)), 'historical B13/B14/B20–B25 must be removed')
   assert.ok(!migrationNames.some(name => /^V([1-9]|1\d|2[0-5])__/.test(name)), 'historical V1–V25 must be removed')
@@ -83,8 +83,8 @@ test('generic seeds do not ship administrator credentials, business rows or auto
   assert.doesNotMatch(sql, /INSERT\s+INTO\s+`?(?:sys_user|sys_role_menu|biz_example|biz_example_contact|biz_application|biz_workflow)`?\s*(?:\(|VALUES)/i)
   assert.doesNotMatch(sql, /'生成代码'/)
   // Tip install seeds workflow_role demo assignees with the bootstrap admin username (not a password hash).
-  assert.match(sql, /bizExample_review_role','admin'/)
-  assert.match(sql, /bizExample_approve_role','admin'/)
+  assert.match(sql, /example_review_role','admin'/)
+  assert.match(sql, /example_approve_role','admin'/)
 })
 
 test('installation integration tests require a dedicated opt-in profile, not the shared compatibility environment', async () => {

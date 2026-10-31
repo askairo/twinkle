@@ -6,11 +6,11 @@ import static org.mockito.Mockito.*;
 import com.github.pagehelper.PageHelper;
 import com.twinkle.activiti.appservice.WorkItemFactAppService;
 import com.twinkle.activiti.domain.vo.WorkItemFactVO;
-import com.twinkle.bizexample.appservice.BizExampleAppService;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.core.domain.model.WorkbenchBusinessSummary;
 import com.twinkle.common.exception.ServiceException;
+import com.twinkle.example.appservice.ExampleQueryAppService;
 import com.twinkle.workbench.appservice.PersonalWorkbenchAppService;
 import java.util.*;
 import org.junit.jupiter.api.*;
@@ -20,15 +20,15 @@ import org.springframework.security.core.context.SecurityContextHolder;
 /** No external services; personal active facts and public visibility seams only. */
 class PersonalWorkbenchContractTest {
   private final WorkItemFactAppService facts = mock(WorkItemFactAppService.class);
-  private final BizExampleAppService bizExamples = mock(BizExampleAppService.class);
+  private final ExampleQueryAppService examples = mock(ExampleQueryAppService.class);
   private final Map<String, List<WorkItemFactVO>> rows = new HashMap<>();
   private PersonalWorkbenchAppService app;
 
   /** Install a current caller and real bounded-window semantics. */
   @BeforeEach
   void setup() {
-    login(52, Set.of("bizExample:list", "bizExample:query"));
-    app = new PersonalWorkbenchAppService(facts, bizExamples, 2);
+    login(52, Set.of("example:list", "example:query"));
+    app = new PersonalWorkbenchAppService(facts, examples, 2);
     when(facts.window(anyString(), anyLong(), anyInt()))
         .thenAnswer(
             c -> {
@@ -36,8 +36,7 @@ class PersonalWorkbenchContractTest {
               int from = (int) Math.min((long) c.getArgument(1), all.size());
               return all.subList(from, Math.min(all.size(), from + (int) c.getArgument(2)));
             });
-    when(bizExamples.workbenchRows(anyList(), isNull()))
-        .thenAnswer(c -> summaries(c.getArgument(0)));
+    when(examples.workbenchRows(anyList(), isNull())).thenAnswer(c -> summaries(c.getArgument(0)));
   }
 
   /**
@@ -108,7 +107,7 @@ class PersonalWorkbenchContractTest {
   void unavailableBusinessNotQueried() {
     login(52, Set.of());
     app.summary(Map.of());
-    verifyNoInteractions(bizExamples);
+    verifyNoInteractions(examples);
     verify(facts, never()).window(eq("biz_example"), anyLong(), anyInt());
   }
 
@@ -116,7 +115,7 @@ class PersonalWorkbenchContractTest {
   @Test
   void hiddenDocumentsDoNotCount() {
     rows.put("biz_example", List.of(fact("biz_example", 1, "approve")));
-    when(bizExamples.workbenchRows(anyList(), isNull())).thenReturn(List.of());
+    when(examples.workbenchRows(anyList(), isNull())).thenReturn(List.of());
     var result = app.summary(Map.of());
     assertTrue(result.groups().isEmpty());
     assertEquals(0, result.total());
@@ -181,7 +180,7 @@ class PersonalWorkbenchContractTest {
   @Test
   void providerFailureIsNotEmpty() {
     rows.put("biz_example", List.of(fact("biz_example", 1, "approve")));
-    when(bizExamples.workbenchRows(anyList(), isNull()))
+    when(examples.workbenchRows(anyList(), isNull()))
         .thenThrow(new IllegalStateException("fixture"));
     assertThrows(IllegalStateException.class, () -> app.summary(Map.of()));
     assertNull(PageHelper.getLocalPage());

@@ -35,11 +35,10 @@ class WorkflowRoleAppServiceTest {
   @Test
   void blankDictValueFailsWithConfigHint() {
     when(dictionaries.entries("workflow_role"))
-        .thenReturn(
-            List.of(row("bizExample_review_role", ""), row("bizExample_approve_role", "admin")));
+        .thenReturn(List.of(row("example_review_role", ""), row("example_approve_role", "admin")));
     ServiceException ex =
-        assertThrows(ServiceException.class, () -> roles.requireRoles("bizExample_review_role"));
-    assertTrue(ex.getMessage().contains("bizExample_review_role"));
+        assertThrows(ServiceException.class, () -> roles.requireRoles("example_review_role"));
+    assertTrue(ex.getMessage().contains("example_review_role"));
     assertTrue(ex.getMessage().contains("工作流角色字典"));
   }
 
@@ -47,15 +46,13 @@ class WorkflowRoleAppServiceTest {
   void seededUniqueAssigneeResolvesActiveUsername() {
     when(dictionaries.entries("workflow_role"))
         .thenReturn(
-            List.of(
-                row("bizExample_review_role", "admin"), row("bizExample_approve_role", "admin")));
+            List.of(row("example_review_role", "admin"), row("example_approve_role", "admin")));
     SysUser admin = new SysUser();
     admin.setUserName("admin");
     when(users.requireActive("admin")).thenReturn(admin);
-    Map<String, Object> vars =
-        roles.requireRoles("bizExample_review_role", "bizExample_approve_role");
-    assertEquals("admin", vars.get("bizExample_review_role"));
-    assertEquals("admin", vars.get("bizExample_approve_role"));
+    Map<String, Object> vars = roles.requireRoles("example_review_role", "example_approve_role");
+    assertEquals("admin", vars.get("example_review_role"));
+    assertEquals("admin", vars.get("example_approve_role"));
     verify(users, times(2)).requireActive("admin");
   }
 }

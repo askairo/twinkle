@@ -2,13 +2,13 @@
 
 ## 使用
 
-供应商列表的“导出”提交**已应用**的关键词/状态/时间筛选，忽略当前页与尚未查询的输入。需要现有`bizExample:list`和`bizExample:query`，不自动扩大角色权限。默认每批1000条，最大10万条；超过限制明确失败要求缩小筛选，不截断后报告成功。
+供应商列表的“导出”提交**已应用**的关键词/状态/时间筛选，忽略当前页与尚未查询的输入。需要现有`example:list`和`example:query`，不自动扩大角色权限。默认每批1000条，最大10万条；超过限制明确失败要求缩小筛选，不截断后报告成功。
 
 返回异步任务ID（字符串）后，可在“导出中心”查看本人任务、生成下载链接。后台读取执行时可见记录，不是时间点数据库快照。导出内容为供应商主表11列，不含联系人子表、资质原件、审批历史或内部身份字段。
 
 ## 接口
 
-- `POST /biz/biz-examples/export`：query参数与列表相同，响应`data`为精确任务ID。
+- `POST /examples/export`：query参数与列表相同，响应`data`为精确任务ID。
 - `GET /common/report/capabilities`：当前服务是否已接入导出中心；前端不在旧服务上冒认支持。
 - `POST /common/report/list?pageNum=1&pageSize=20`：JSON仅接受名称、状态集合、创建起止时间；服务端固定本人/ID倒序与真实total。
 - `GET /common/report/{id}`：本人任务当前状态。
@@ -18,7 +18,7 @@
 
 ## 实现
 
-`BizExampleController -> BizExampleExportAppService -> ReportTaskAppService`复用原报表工具。供应商数据继续经`BizExampleAppService.list`、Service/Mapper使用原可见范围，Assembler处理查询快照/Excel白名单和分页元数据。ID、信用代码写文本，用户文本不写为公式。
+`ExampleController -> ExampleExportAppService -> ReportTaskAppService`复用原报表工具。供应商数据继续经`ExampleAppService.list`、Service/Mapper使用原可见范围，Assembler处理查询快照/Excel白名单和分页元数据。ID、信用代码写文本，用户文本不写为公式。
 
 报表工具状态：WAITING → RUNNING → SUCCESS/FAIL。提交拒绝、空文件ID或异常均进入失败闭环；外层事务存在时只在提交后调度。查询/转换异常不返回伪造成功，用户失败提示不包含SQL/凭据或底层异常。每用户每实例最多3个活动任务；这不是多实例严格分布式配额。
 

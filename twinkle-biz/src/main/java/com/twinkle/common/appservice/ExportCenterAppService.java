@@ -116,8 +116,7 @@ public class ExportCenterAppService {
         || task.getFileId() == null
         || task.getFileId().isBlank()) throw new ServiceException("任务尚无可下载文件，请刷新任务状态。", 409);
     if ("biz_example".equals(task.getBizModel())
-        && (!SecurityUtils.hasPermi("bizExample:list")
-            || !SecurityUtils.hasPermi("bizExample:query")))
+        && (!SecurityUtils.hasPermi("example:list") || !SecurityUtils.hasPermi("example:query")))
       throw new ServiceException("业务功能示例读取权限已不可用，不能下载该报表。", 403);
   }
 }

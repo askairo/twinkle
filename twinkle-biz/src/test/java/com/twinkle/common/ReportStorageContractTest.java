@@ -3,11 +3,11 @@ package com.twinkle.common;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import com.twinkle.bizexample.domain.vo.BizExampleExportRow;
 import com.twinkle.common.appservice.EasyExcelAppService;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.PageHelperUtils;
+import com.twinkle.example.domain.vo.ExampleExportRow;
 import com.twinkle.system.appservice.*;
 import com.twinkle.system.domain.FileUploadRecord;
 import com.twinkle.system.service.*;
@@ -55,9 +55,9 @@ class ReportStorageContractTest {
               .exportAndUploadToOss(
                   "fixture.xlsx",
                   "Fixture",
-                  List::<BizExampleExportRow>of,
+                  List::<ExampleExportRow>of,
                   1000,
-                  BizExampleExportRow.class));
+                  ExampleExportRow.class));
     }
     try (var workbook = WorkbookFactory.create(new ByteArrayInputStream(bytes.get()))) {
       assertEquals(1, workbook.getNumberOfSheets());
@@ -88,9 +88,9 @@ class ReportStorageContractTest {
                   .exportAndUploadToOss(
                       "fixture.xlsx",
                       "Fixture",
-                      List::<BizExampleExportRow>of,
+                      List::<ExampleExportRow>of,
                       1000,
-                      BizExampleExportRow.class));
+                      ExampleExportRow.class));
     }
   }
 
