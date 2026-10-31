@@ -11,7 +11,7 @@ const delivery = await fs.readFile(path.join(root, 'database/install.sql'))
 const resource = await fs.readFile(path.join(installDir, 'B25__twinkle_install.sql'))
 const sql = delivery.toString('utf8')
 /** Tip content freeze for delivered B25 / database/install.sql (sha256 of tip bytes). */
-const B25_SHA256 = 'a335f90c98deed0717f5d10a7f6171461e5aa4e049e52851bd0ae90a016657a1'
+const B25_SHA256 = 'd570036e67d3ad9ad50e77cff152fad8530dc36f9dd554917c99a45012774596'
 
 function versionNumbers(names, pattern) {
   return names.map(name => Number(name.match(pattern)?.[1])).filter(Number.isFinite)

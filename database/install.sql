@@ -1428,9 +1428,9 @@ CREATE TABLE `ACT_RU_INTEGRATION` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE utf8_bin;
 
 INSERT INTO `sys_dept` (`dept_id`,`parent_id`,`ancestors`,`dept_name`,`order_num`,`leader`,`phone`,`email`,`status`,`del_flag`,`create_by`,`create_time`,`update_by`,`update_time`,`create_id`,`create_name`,`update_id`,`update_name`,`remark`,`is_del`) VALUES
-('100','人员管理','人员','Twinkle','0',NULL,NULL,NULL,'0','0','bootstrap',NOW(),'',NULL,NULL,'',NULL,'',NULL,'0'),
-('101','角色权限','角色','研发部','1',NULL,NULL,NULL,'0','0','bootstrap',NOW(),'',NULL,NULL,'',NULL,'',NULL,'0'),
-('102','菜单管理','菜单','运营部','2',NULL,NULL,NULL,'0','0','bootstrap',NOW(),'',NULL,NULL,'',NULL,'',NULL,'0');
+('100','0','0','Twinkle','0',NULL,NULL,NULL,'0','0','bootstrap',NOW(),'',NULL,NULL,'',NULL,'',NULL,'0'),
+('101','100','0,100','研发部','1',NULL,NULL,NULL,'0','0','bootstrap',NOW(),'',NULL,NULL,'',NULL,'',NULL,'0'),
+('102','100','0,100','运营部','2',NULL,NULL,NULL,'0','0','bootstrap',NOW(),'',NULL,NULL,'',NULL,'',NULL,'0');
 
 INSERT INTO `sys_post` (`post_id`,`post_code`,`post_name`,`post_sort`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
 ('1','administrator','系统管理员','1','0','bootstrap',NOW(),'',NULL,NULL,NULL,'',NULL,'','0');
