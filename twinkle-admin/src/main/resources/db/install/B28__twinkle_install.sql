@@ -1510,7 +1510,7 @@ INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`short_name`,`parent_id`,`order_nu
 ('3001','流程定义',NULL,'3300','1','definitions','workflow/definitions/index',NULL,'1','0','C','0','0','activiti:definition:manage','workflow','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
 ('3002','文件存储','存储','3302','1','files','common/files/index',NULL,'1','0','C','0','0','','attachment','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
 ('3003','引擎底层维护',NULL,'3300','2','','',NULL,'1','0','F','1','0','activiti:engine:manage','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
-('3100','示例','示例','0','2','examples','example/index',NULL,'1','0','C','0','0','example:list','partner','bootstrap',NOW(),'bootstrap',NOW(),'P-supplier-neutralize: path/perms neutralized',NULL,'',NULL,'','0'),
+('3100','业务功能示例','流程','3301','1','examples','example/index',NULL,'1','0','C','0','0','example:list','partner','bootstrap',NOW(),'bootstrap',NOW(),'P-collab-into-examples: under examples-group (workflow sample)',NULL,'',NULL,'','0'),
 ('3101','查看资料',NULL,'3100','1','','',NULL,'1','0','F','1','0','example:query','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0');
 
 INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`short_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`,`create_id`,`create_name`,`update_id`,`update_name`,`is_del`) VALUES
@@ -1521,13 +1521,13 @@ INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`short_name`,`parent_id`,`order_nu
 ('3106','办理审批',NULL,'3100','6','','',NULL,'1','0','F','1','0','example:approve','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
 ('3107','下载资料',NULL,'3100','7','','',NULL,'1','0','F','1','0','example:download','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
 ('3108','跨申请人查看',NULL,'3100','8','','',NULL,'1','0','F','1','0','example:manage','#','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
-('3200','备忘','备忘','3301','1','memos','memo/index',NULL,'1','0','C','0','0','memo:list','book','bootstrap',NOW(),'bootstrap',NOW(),'',NULL,'',NULL,'','0'),
+('3200','备忘','备忘','3301','2','memos','memo/index',NULL,'1','0','C','0','0','memo:list','book','bootstrap',NOW(),'bootstrap',NOW(),'P-collab-into-examples: under examples-group (CRUD sample)',NULL,'',NULL,'','0'),
 ('3201','查看备忘',NULL,'3200','1','','',NULL,'1','0','F','1','0','memo:query','#','bootstrap',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
 ('3202','新增备忘',NULL,'3200','2','','',NULL,'1','0','F','1','0','memo:add','#','bootstrap',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
 ('3203','编辑备忘',NULL,'3200','3','','',NULL,'1','0','F','1','0','memo:edit','#','bootstrap',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
 ('3204','删除备忘',NULL,'3200','4','','',NULL,'1','0','F','1','0','memo:remove','#','bootstrap',NOW(),'',NULL,'',NULL,'',NULL,'','0'),
 ('3300','流程','流程','0','4','workflow-group',NULL,NULL,'1','0','M','0','0','','workflow','bootstrap',NOW(),'',NULL,'P-menu-ia flow group',NULL,'',NULL,'','0'),
-('3301','协作','协作','0','5','collab-group',NULL,NULL,'1','0','M','0','0','','book','bootstrap',NOW(),'',NULL,'P-menu-ia collab group',NULL,'',NULL,'','0'),
+('3301','示例','示例','0','2','examples-group',NULL,NULL,'1','0','M','0','0','','partner','bootstrap',NOW(),'bootstrap',NOW(),'P-collab-into-examples: examples group (workflow + CRUD)',NULL,'',NULL,'','0'),
 ('3302','文件','文件','0','6','files-group',NULL,NULL,'1','0','M','0','0','','attachment','bootstrap',NOW(),'',NULL,'P-menu-ia files/reports group',NULL,'',NULL,'','0'),
 ('3303','配置中心','配置','0','8','config-center',NULL,NULL,'1','0','M','0','0','','edit','bootstrap',NOW(),'',NULL,'P-config-center group',NULL,'',NULL,'','0');
 

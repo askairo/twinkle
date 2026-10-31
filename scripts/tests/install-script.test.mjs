@@ -8,10 +8,10 @@ const root = path.resolve(import.meta.dirname, '../..')
 const installDir = path.join(root, 'twinkle-admin/src/main/resources/db/install')
 const migrationDir = path.join(root, 'twinkle-admin/src/main/resources/db/migration')
 const delivery = await fs.readFile(path.join(root, 'database/install.sql'))
-const resource = await fs.readFile(path.join(installDir, 'B27__twinkle_install.sql'))
+const resource = await fs.readFile(path.join(installDir, 'B28__twinkle_install.sql'))
 const sql = delivery.toString('utf8')
-/** Tip content freeze for delivered B27 / database/install.sql (sha256 of tip bytes). */
-const B27_SHA256 = 'feb0e2a697d2a92eaa09be17a488123ef2085105dd2e70123b0229da6471a71f'
+/** Tip content freeze for delivered B28 / database/install.sql (sha256 of tip bytes). */
+const B28_SHA256 = '627caa2a593694ed8a57acf30eac5316a0841731f901baa0b7bacc49102ed53d'
 
 function versionNumbers(names, pattern) {
   return names.map(name => Number(name.match(pattern)?.[1])).filter(Number.isFinite)
@@ -21,9 +21,9 @@ test('the SQL delivered to users and the automatic complete installation are ide
   assert.deepEqual(delivery, resource)
 })
 
-test('delivered B27 and install.sql stay frozen at the tip content hash', () => {
-  assert.equal(createHash('sha256').update(resource).digest('hex'), B27_SHA256, 'applied B27 must keep its tip content')
-  assert.equal(createHash('sha256').update(delivery).digest('hex'), B27_SHA256, 'database/install.sql must match frozen B27 content')
+test('delivered B28 and install.sql stay frozen at the tip content hash', () => {
+  assert.equal(createHash('sha256').update(resource).digest('hex'), B28_SHA256, 'applied B28 must keep its tip content')
+  assert.equal(createHash('sha256').update(delivery).digest('hex'), B28_SHA256, 'database/install.sql must match frozen B28 content')
 })
 
 test('complete installation creates final structure directly without generation or patch replay', () => {
@@ -52,17 +52,19 @@ test('install dir keeps only tip B and max(B)===max(V)', async () => {
   const migrationNames = await fs.readdir(migrationDir)
   const snapshots = versionNumbers(snapshotNames, /^B(\d+)__.*\.sql$/)
   const migrations = versionNumbers(migrationNames, /^V(\d+)__.*\.sql$/)
-  assert.deepEqual(snapshots, [27], 'only tip complete snapshot B27 may remain under db/install')
-  assert.deepEqual(migrations, [27], 'only tip-aligned V27 may remain under db/migration')
+  assert.deepEqual(snapshots, [28], 'only tip complete snapshot B28 may remain under db/install')
+  assert.deepEqual(migrations, [28], 'only tip-aligned V28 may remain under db/migration')
   assert.equal(Math.max(...snapshots), Math.max(...migrations), 'the delivery snapshot must equal the highest migration version')
-  assert.ok(!snapshotNames.some(name => /^B(13|14|20|21|22|23|24|25)__/.test(name)), 'historical B13/B14/B20–B25 must be removed')
-  assert.ok(!migrationNames.some(name => /^V([1-9]|1\d|2[0-5])__/.test(name)), 'historical V1–V25 must be removed')
+  assert.ok(!snapshotNames.some(name => /^B(13|14|20|21|22|23|24|25|26|27)__/.test(name)), 'historical B13/B14/B20–B27 must be removed')
+  assert.ok(!migrationNames.some(name => /^V([1-9]|1\d|2[0-7])__/.test(name)), 'historical V1–V27 must be removed')
   for (const id of [3200, 3201, 3202, 3203, 3204, 3300, 3301, 3302, 3303, 3304, 3305, 3100, 3004]) assert.match(sql, new RegExp("'" + id + "'|\\(" + id + ","))
-  assert.match(sql, /业务功能示例/)  // dict/coding seeds (not top-level menu_name)
-  assert.match(sql, /'3100','示例','示例'/)
+  assert.match(sql, /'3301','示例','示例','0','2','examples-group'/)
+  assert.match(sql, /'3100','业务功能示例','流程','3301'/)
+  assert.match(sql, /'3200','备忘','备忘','3301'/)
   assert.match(sql, /'3302','文件','文件'/)
   assert.match(sql, /'3304','组织','组织'/)
-  assert.doesNotMatch(sql, /'3100','业务功能示例'/)
+  assert.doesNotMatch(sql, /collab-group/)
+  assert.doesNotMatch(sql, /'3301','协作'/)
   assert.doesNotMatch(sql, /'3302','文件与报表'/)
   assert.doesNotMatch(sql, /'3304','组织权限'/)
   assert.match(sql, /short_name varchar\(16\)/)

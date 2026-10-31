@@ -2,6 +2,8 @@
 
 这是供 AI/开发者阅读的短约定，不是生成模板、已部署业务或可直接粘贴的完整模块。真实分层依据 `twinkle-biz/src/main/java/com/twinkle/supplier/`，前端依据配套仓库 `src/api/examples.ts`、`src/views/ExamplesView.vue` 和共享抽屉组件。先读 [业务接入](../business-module.md) 与根 `AGENTS.md`；冲突以规范为准。
 
+产品菜单：备忘挂在**示例**组（`examples-group`）下，与含流程的业务功能示例并列；**无**一级「协作」专区，memo **不**挂审批流程。
+
 ## 普通单表只保留这些
 
 以“备忘条目”为形状说明：主键 `id`、业务字段 `title`，以及 BaseEntity 的审计、`remark`、`is_del`。名称仅用于说明，不创建表、菜单、路由或运行 Bean。
