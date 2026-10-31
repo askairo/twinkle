@@ -12,7 +12,7 @@
 twinkle-admin/src/main/resources/db/install/B24__twinkle_install.sql
 ```
 
-它与 `database/install.sql` 内容一致，包含备忘（Memo）结构及菜单，有测试防止两份文件漂移。首次安装建立66张应用/引擎表，Flyway自行建立1张管理表，总计67张；重复启动不会重复安装。`24` 是当前结构版本标识，不是要求使用者执行前23份脚本。内容对齐 V24 终态（相对 V23 省略 RuoYi 监控菜单 109/111–114 及按钮 1046–1048，保留系统监控父目录与 Job；相对 V22 已省略死表 `biz_exchange_rate`/`biz_syn_record`；相对 V21 已省略 `sys_notice` 及通知菜单/字典；相对 V20 已省略 `sys_user_supplier`；业务功能示例/配置中心/Memo/todo_remind 等保留），不是在旧 B 尾部追加补丁。**禁止**文档或实践再往 `install.sql` / 旧 B 尾部打功能补丁；结构演进应新开与最高 V 对齐的完整 `B<N>` 并与本文件同字节。
+它与 `database/install.sql` 内容一致，包含备忘（Memo）结构及菜单，有测试防止两份文件漂移。首次安装建立66张应用/引擎表，Flyway自行建立1张管理表，总计67张；重复启动不会重复安装。`24` 是当前结构版本标识（号段继续 N+1，**不归零**），不是要求使用者执行历史脚本。仓库**只保留最新完整快照** B24≡install；内容含业务功能示例/配置中心/Memo/todo_remind 等终态，并已省略 `sys_user_supplier`、`sys_notice`、死表 `biz_exchange_rate`/`biz_syn_record`、RuoYi 监控菜单 109/111–114 及按钮 1046–1048（保留系统监控父目录与 Job）。**禁止**往 `install.sql` / tip B 尾部打功能补丁；结构演进应新开与最高 V 对齐的完整 `B<N>` 并与本文件同字节。
 
 管理员账号/随机密码由本机配置提供并由应用初始化；SQL不固化人员、密码或密码hash。管理员已存在时不重置。通用申请和业务功能示例流程由显式启用的应用初始化部署；角色审批账号须管理员自行配置，不虚构默认审批人。
 
@@ -26,26 +26,28 @@ mysql --host=<目标主机> --port=<目标端口> --user=<安装账号> --passwo
 
 Windows PowerShell不支持上面的输入重定向语法时，可在MySQL客户端中对已核对的空库执行 `source database/install.sql`。不要使用 `--force` 忽略错误；MySQL DDL不能整体事务回滚，出现错误应停下检查，不继续覆盖或自动清库。
 
-人工导入后，尚未成为Flyway管理的库。先使用Flyway**官方baseline操作**登记结构版本22，再进入正常应用启动；不要手工插入历史行，也不要全局启用 `baseline-on-migrate`：
+人工导入后，尚未成为Flyway管理的库。先使用Flyway**官方baseline操作**登记结构版本 **24**，再进入正常应用启动；不要手工插入历史行，也不要全局启用 `baseline-on-migrate`：
 
 ```sh
 # FLYWAY_URL、FLYWAY_USER、FLYWAY_PASSWORD由受限本地环境注入，不写进命令或Git。
 # FLYWAY_LOCATIONS指向本仓库的db/install和db/migration目录。
-flyway -baselineVersion=22 -baselineDescription="Twinkle complete installation" baseline
+flyway -baselineVersion=24 -baselineDescription="Twinkle complete installation" baseline
 flyway validate
 ```
 
 这个操作只能用于刚导入本文件且已核对完整性的新库；不能借此接管来源不明的非空库。普通用户优先使用上面的应用自动安装路线，无需另装Flyway CLI。现有CLI会继续拒绝未受管的非空库，不为人工导入旁路安全门禁。
 
-## 开发历史与对外安装分开
+## 只留最新 · 已有库强制 wipe
 
-`db/migration` 保留已应用迁移的原文件与checksum，供维护原有开发库。新库由完整安装资源起步，已有受管库不会执行完整安装去覆盖数据。不要把开发历史当成首次安装教程，也不要同时手工导入完整脚本并重放开发补丁。
+`db/install` **仅**保留 tip 完整快照（当前 **B24**）；`db/migration` 已按 tip 清空/重基，**仅**保留与 tip 对齐的 `V24` 占位（新鲜安装由 B24 登记为 SQL_BASELINE，不会执行该占位脚本）。历史 B13/B14/B20–B23 与 V1–V23 已从仓库移除；**不提供**旧链升级路径。
 
-将来升级结构时，最终安装脚本继续表达当时的完整状态，并用与所含最高迁移版本对应的新 `B<版本>` 资源承接。已执行的旧完整快照也须冻结原内容；当前Flyway的baseline校验不会自动拦截快照改写，不能替代文件hash回归。演进时新开与当时最高 V 对齐的 `B<N>` 后，须同步更新 CLI 最新快照发现逻辑与 install-script 测试（含新快照内容 hash 冻结；旧 B 保留既有固定 hash）。不能覆盖或重命名；冻结快照含 `B13__twinkle_install.sql` / `B14__twinkle_install.sql` / `B20__twinkle_install.sql` / `B21__twinkle_install.sql` / `B22__twinkle_install.sql` / `B23__twinkle_install.sql` 及 V1—V23 原文件。新空库只执行B24；旧B23库通过V24升级，旧B22库通过V23—V24升级，旧B21库通过V22—V24升级，旧B20库通过V21—V24升级，旧B14库通过V15—V24升级，旧B13或V1—V13库通过V14—V24升级，已完成V24的库不重放快照。不能把新结构写回旧B，再让迁移重复建表，也不能用 `IF NOT EXISTS` 或repair掩盖问题。没有默认reset、repair、自动baseline或共享库清理操作。
+**Windows / Mac OrbStack 等已有受管库必须 wipe 后再装**（清掉旧 schema / `flyway_schema_history` / 对应数据卷后，再走空库 `up/init`）。不要期望旧 `flyway_schema_history` 无 wipe 也能升到 tip；也不要同时手工导入完整脚本并重放开发补丁。
+
+结构再变 → 新开 **N+1** 的完整 `B<N>`≡`database/install.sql`，并同步 CLI 最新快照发现逻辑与 install-script 内容 hash 冻结（`max(B)===max(V)`）。不能覆盖或重命名 tip；不能把新结构写回旧号段，也不能用 `IF NOT EXISTS` 或 repair 掩盖问题。没有默认 reset、repair、自动 baseline 或共享库清理操作。
 
 ## 验证与许可
 
-安装回归位于admin的显式 `InstallSnapshotIT`，不启动Spring，只有核对实际datadir的独占临时MySQL 9.7实例才能运行。7项真实MySQL/Flyway用例覆盖错误B13重放复现、baseline校验不拦截快照改写的实际行为、新空库仅B24、旧B14/V13升级、已完成V24不覆盖、结构/种子等价、人工导入官方baseline24及重复执行。普通单测和常规compatibility-it不会连接这个专用实例；默认完整安装与手工导入使用同一份SQL。
+安装回归位于admin的显式 `InstallSnapshotIT`，不启动Spring，只有核对实际datadir的独占临时MySQL 9.7实例才能运行。用例覆盖：新空库仅 tip B24 一次安装、重复不重放、人工导入官方 baseline24、classpath 仅 tip。普通单测和常规compatibility-it不会连接这个专用实例；默认完整安装与手工导入使用同一份SQL。
 
 显式运行前，先自行准备本任务新建的独占MySQL9.7数据目录与空闲回环端口，不连接共享开发实例。仅给验证子进程注入以下环境变量，密码不写进命令/Git：
 

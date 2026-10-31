@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -14,15 +13,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import org.flywaydb.core.Flyway;
-import org.flywaydb.core.api.FlywayException;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** 显式真实MySQL安装契约测试，不启动Spring；仅允许本任务自建临时mysqld。 */
+/** 显式真实MySQL安装契约测试，不启动Spring；仅允许本任务自建临时mysqld。历史 B/V 升级链已收口；只验 tip 空库一次安装与人工 baseline。 */
 class InstallSnapshotIT {
-    private static final String SNAPSHOT_B13 = "db/install/B13__twinkle_install.sql";
-    private static final String SNAPSHOT_B14 = "db/install/B14__twinkle_install.sql";
     private static final String CURRENT_SNAPSHOT = "db/install/B24__twinkle_install.sql";
     private static final String PREFIX = "twinkle_install_verify_" + Long.toUnsignedString(System.nanoTime()) + "_";
     private static String baseUrl;
@@ -83,37 +79,7 @@ class InstallSnapshotIT {
         }
     }
 
-    /** @param name 临时目录名 @param fileName 快照文件名 @param sql 待复现快照文本 @return 仅含该快照的文件资源位置；不修改仓库快照 */
-    private String snapshotLocation(String name, String fileName, String sql) throws Exception {
-        var folder = Files.createDirectory(temporary.resolve(name));
-        Files.writeString(folder.resolve(fileName), sql, StandardCharsets.UTF_8);
-        return "filesystem:" + folder.toAbsolutePath().toString().replace('\\', '/');
-    }
-
-    /** B13若包含终态再保留V14，真实新库必然重放CREATE TABLE；文本一致性不能证明安装成功。 */
-    @Test void overwrittenB13ReproducesDuplicateMemoCreation() throws Exception {
-        var schema = schema("bad_replay");
-        var wrong = snapshotLocation("wrong", "B13__twinkle_install.sql", resource(CURRENT_SNAPSHOT));
-        var error = assertThrows(FlywayException.class, () -> flyway(schema, wrong, "classpath:db/migration").migrate());
-        String failure = error.toString();
-        for (Throwable cause = error.getCause(); cause != null; cause = cause.getCause()) failure += " " + cause.getMessage();
-        assertTrue(failure.contains("biz_memo"), failure);
-        assertTrue(failure.contains("1050") || failure.toLowerCase().contains("already exists"), failure);
-        assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM flyway_schema_history WHERE version='13' AND success=1"));
-    }
-
-    /** 当前Flyway不会靠baseline校验阻止B13改写，必须另以原文件hash保护，不冒称checksum报错。 */
-    @Test void baselineValidationDoesNotProtectAgainstOverwritingAnAppliedSnapshot() throws Exception {
-        var schema = schema("baseline_validation");
-        assertEquals(1, flyway(schema, snapshotLocation("old", "B13__twinkle_install.sql", resource(SNAPSHOT_B13))).migrate().migrationsExecuted);
-        var registered = rows(schema, "SELECT checksum FROM flyway_schema_history WHERE version='13'");
-        var changed = flyway(schema, snapshotLocation("changed", "B13__twinkle_install.sql", resource(CURRENT_SNAPSHOT)));
-        changed.validate(); assertEquals(0, changed.migrate().migrationsExecuted);
-        assertEquals(registered, rows(schema, "SELECT checksum FROM flyway_schema_history WHERE version='13'"));
-        assertEquals(0, scalar(schema, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='biz_memo'"));
-    }
-
-    /** 新库只执行B24一次，包含biz_example/todo_remind/菜单终态且无 sys_user_supplier/sys_notice/biz_exchange_rate/biz_syn_record；监控菜单109/111–114/1046–1048已省略；重复运行不重放任何V脚本。 */
+    /** 新库只执行 tip B24 一次；重复运行不重放任何 V 脚本。旧链升级用例已删除（受管库须 wipe 再装）。 */
     @Test void freshDatabaseExecutesOnlyLatestSnapshot() throws Exception {
         var schema = schema("fresh");
         var installer = flyway(schema, "classpath:db/install", "classpath:db/migration");
@@ -123,58 +89,7 @@ class InstallSnapshotIT {
         assertFinalState(schema); assertEquals(0, installer.migrate().migrationsExecuted);
     }
 
-    /** 旧B14安装库只新增V15—V24，原配置和B14校验保持；新B24不会替换已有schema。 */
-    @Test void previousSnapshotUpgradesThroughAdditiveMigrationsWithoutChangingItsChecksum() throws Exception {
-        var schema = schema("old_snapshot");
-        assertEquals(1, flyway(schema, snapshotLocation("previous", "B14__twinkle_install.sql", resource(SNAPSHOT_B14))).migrate().migrationsExecuted);
-        var before = rows(schema, "SELECT checksum FROM flyway_schema_history WHERE version='14'");
-        preserveMarker(schema);
-        var upgrade = flyway(schema, "classpath:db/install", "classpath:db/migration");
-        assertEquals(10, upgrade.migrate().migrationsExecuted); upgrade.validate();
-        assertEquals(before, rows(schema, "SELECT checksum FROM flyway_schema_history WHERE version='14'"));
-        assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM flyway_schema_history WHERE version='24' AND type='SQL' AND success=1"));
-        assertFinalState(schema); assertMarker(schema); assertEquals(0, upgrade.migrate().migrationsExecuted);
-    }
-
-    /** 传统V1—V13库执行V14—V24，已应用历史和业务配置不被完整安装覆盖。 */
-    @Test void legacyVersion13UpgradesOnce() throws Exception {
-        var schema = schema("legacy13");
-        var old = Flyway.configure().dataSource(baseUrl + "/" + schema + "?allowPublicKeyRetrieval=true&useSSL=false", username, password)
-                .locations("classpath:db/migration").target("13").cleanDisabled(true).load();
-        assertEquals(13, old.migrate().migrationsExecuted);
-        var before = rows(schema, "SELECT version,checksum FROM flyway_schema_history ORDER BY installed_rank"); preserveMarker(schema);
-        var upgrade = flyway(schema, "classpath:db/install", "classpath:db/migration");
-        assertEquals(11, upgrade.migrate().migrationsExecuted); upgrade.validate();
-        assertEquals(before, rows(schema, "SELECT version,checksum FROM flyway_schema_history WHERE CAST(version AS DECIMAL) <= 13 ORDER BY installed_rank"));
-        assertFinalState(schema); assertMarker(schema); assertEquals(0, upgrade.migrate().migrationsExecuted);
-    }
-
-    /** 全V链与新快照最终结构/种子等价；已完成V24的库接入完整快照仍是空操作。 */
-    @Test void completedLegacyChainAndFreshSnapshotHaveEquivalentCatalogsAndSeeds() throws Exception {
-        var legacy = schema("legacy24");
-        assertEquals(24, flyway(legacy, "classpath:db/migration").migrate().migrationsExecuted);
-        var before = rows(legacy, "SELECT version,checksum FROM flyway_schema_history ORDER BY installed_rank");
-        var adopted = flyway(legacy, "classpath:db/install", "classpath:db/migration");
-        adopted.validate(); assertEquals(0, adopted.migrate().migrationsExecuted);
-        assertEquals(before, rows(legacy, "SELECT version,checksum FROM flyway_schema_history ORDER BY installed_rank"));
-        var fresh = schema("compare"); assertEquals(1, flyway(fresh, "classpath:db/install", "classpath:db/migration").migrate().migrationsExecuted);
-        assertFinalState(legacy); assertFinalState(fresh);
-        for (String query : List.of(
-                "SELECT TABLE_NAME,ENGINE,TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME <> 'flyway_schema_history'",
-                "SELECT TABLE_NAME,COLUMN_NAME,ORDINAL_POSITION,COLUMN_TYPE,IS_NULLABLE,COLUMN_DEFAULT,EXTRA,CHARACTER_SET_NAME,COLLATION_NAME,GENERATION_EXPRESSION FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME <> 'flyway_schema_history'",
-                "SELECT TABLE_NAME,INDEX_NAME,NON_UNIQUE,SEQ_IN_INDEX,COLUMN_NAME,COLLATION,SUB_PART,INDEX_TYPE,IS_VISIBLE,EXPRESSION FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME <> 'flyway_schema_history'",
-                "SELECT TABLE_NAME,CONSTRAINT_NAME,REFERENCED_TABLE_NAME,UPDATE_RULE,DELETE_RULE FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE()",
-                "SELECT TABLE_NAME,CONSTRAINT_NAME,COLUMN_NAME,ORDINAL_POSITION,POSITION_IN_UNIQUE_CONSTRAINT,REFERENCED_TABLE_NAME,REFERENCED_COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE CONSTRAINT_SCHEMA=DATABASE() AND TABLE_NAME <> 'flyway_schema_history'",
-                "SELECT CONSTRAINT_NAME,CHECK_CLAUSE FROM information_schema.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE()")) {
-            assertEquals(rows(legacy, query), rows(fresh, query), query);
-        }
-        for (var row : rows(fresh, "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME <> 'flyway_schema_history'")) {
-            var name = row.get("TABLE_NAME"); assertTrue(name.matches("[a-zA-Z0-9_]+"));
-            assertEquals(seedRows(legacy, name), seedRows(fresh, name), name);
-        }
-    }
-
-    /** 人工导入当前完整SQL后官方baseline24可接管，不能再跑V24或写手工历史行。 */
+    /** 人工导入 tip 完整 SQL 后官方 baseline24 可接管，不能再跑 V24 或写手工历史行。 */
     @Test void manualInstallationUsesOfficialBaseline24WithoutReplay() throws Exception {
         var manual = schema("manual_sql");
         // Multi-statement execution is allowed only for this fixed installation SQL in the owned fixture.
@@ -187,6 +102,23 @@ class InstallSnapshotIT {
                 .locations("classpath:db/install", "classpath:db/migration").baselineVersion("24").cleanDisabled(true).load();
         config.baseline(); config.validate(); assertEquals(0, config.migrate().migrationsExecuted); assertFinalState(manual);
         assertEquals(1, scalar(manual, "SELECT COUNT(*) FROM flyway_schema_history WHERE version='24' AND type='BASELINE' AND success=1"));
+    }
+
+    /** classpath 仅保留 tip 完整快照；旧 B13/B14/B20–B23 不得再出现。 */
+    @Test void classpathKeepsOnlyTipCompleteSnapshot() {
+        assertNotNull(getClass().getClassLoader().getResource(CURRENT_SNAPSHOT));
+        for (String gone : List.of(
+                "db/install/B13__twinkle_install.sql",
+                "db/install/B14__twinkle_install.sql",
+                "db/install/B20__twinkle_install.sql",
+                "db/install/B21__twinkle_install.sql",
+                "db/install/B22__twinkle_install.sql",
+                "db/install/B23__twinkle_install.sql")) {
+            assertNull(getClass().getClassLoader().getResource(gone), gone);
+        }
+        assertNotNull(getClass().getClassLoader().getResource("db/migration/V24__tip_schema_delivered_by_install.sql"));
+        assertNull(getClass().getClassLoader().getResource("db/migration/V1__twinkle_foundation.sql"));
+        assertNull(getClass().getClassLoader().getResource("db/migration/V23__drop_biz_exchange_rate_and_syn_record.sql"));
     }
 
     /** @param schema 本测试schema @param sql 只读SQL @return 单行数值 */
@@ -208,26 +140,6 @@ class InstallSnapshotIT {
             }
         }
         rows.sort(Comparator.comparing(Object::toString)); return rows;
-    }
-
-    /** @param schema 本测试schema @param table 校验过名称的表 @return 排除动态审计时间与明确引擎历史标记差异的种子 */
-    private List<Map<String, String>> seedRows(String schema, String table) throws Exception {
-        var result = rows(schema, "SELECT * FROM `" + table + "`");
-        result.removeIf(row -> table.equalsIgnoreCase("act_ge_property") && "schema.history".equals(row.get("NAME_")));
-        result.forEach(row -> { row.remove("create_time"); row.remove("update_time"); });
-        result.sort(Comparator.comparing(Object::toString)); return result;
-    }
-
-    /** @param schema 本测试schema，插入一条合成配置以证明升级不覆盖已有数据 */
-    private void preserveMarker(String schema) throws Exception {
-        try (var connection = connection(schema); var statement = connection.createStatement()) {
-            statement.executeUpdate("INSERT INTO sys_config(config_name,config_key,config_value) VALUES ('isolation fixture','twinkle.fixture.preserve','keep-existing')");
-        }
-    }
-
-    /** @param schema 本测试schema，原配置必须仍存在且值不变 */
-    private void assertMarker(String schema) throws Exception {
-        assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM sys_config WHERE config_key='twinkle.fixture.preserve' AND config_value='keep-existing'"));
     }
 
     /** @param schema 本测试schema，最终表/菜单/引擎版本不得重复或包含生成器 */

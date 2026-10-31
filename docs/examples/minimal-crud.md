@@ -66,7 +66,7 @@ src/features/workspace/model.ts 静态菜单、标题和权限
 
 ## 迁移与安装脚本
 
-- 已有库：只新增下一版 Flyway（本演练为 `V14__…`），**不改**已应用 V1–Vn 内容/checksum。
+- 结构演进：新开 **N+1** 完整 `B<N>`≡`database/install.sql` 与对齐的 `V<N>`；已有受管库 **wipe 再装**。不要往 tip 尾部打补丁，也不要叠旧链 V*。
 - 草案可先放 `sql/features/<任务分支>.sql`，评审后再进 `db/migration`。
 - `database/install.sql` / 完整安装资源是面向**新空库**的定稿包；演练/增量任务可先只交 Flyway，在安装交付或 Release 前再把新表/菜单并入完整安装并保持一致。不要把增量脚本当成新用户唯一安装路径。
 

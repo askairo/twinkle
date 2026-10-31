@@ -62,10 +62,10 @@ class DeprecatedRetirementContractTest {
     assertNull(getClass().getClassLoader().getResource("mapper/system/SysUserDingtalkMapper.xml"));
   }
 
-  /** Source retirement cannot silently drop historic tables from the applied foundation migration. */
+  /** Source retirement cannot silently drop historic tables from the tip complete install snapshot. */
   @Test
   void historicSchemaResourcesAreStillPresent() throws Exception {
-    try (var input = getClass().getClassLoader().getResourceAsStream("db/migration/V1__twinkle_foundation.sql")) {
+    try (var input = getClass().getClassLoader().getResourceAsStream("db/install/B24__twinkle_install.sql")) {
       assertNotNull(input); String sql = new String(input.readAllBytes(), StandardCharsets.UTF_8);
       assertTrue(sql.contains("CREATE TABLE `act_workflow_formdata`"));
       assertTrue(sql.contains("CREATE TABLE `sys_user_dingtalk`"));

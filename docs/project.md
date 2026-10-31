@@ -49,7 +49,7 @@
 
 ## 业务功能示例业务样板
 
-独立com.twinkle.bizexample模块使用Supplier/Contact主从表、公共资质关联、编号公开AppService与两级twinkleBizExampleOnboarding定义，仍继承AbstractWorkflowService。业务读策略仅注册供应商；通用HTTP默认不接受任意流程变量，供应商共享读取不开放历史补写或作废。原参与者权限、上一历史节点驳回及all/any保留。细节与配置见supplier-onboarding.md。V10—V12为增量，原V1—V9不变。
+独立com.twinkle.bizexample模块使用Supplier/Contact主从表、公共资质关联、编号公开AppService与两级twinkleBizExampleOnboarding定义，仍继承AbstractWorkflowService。业务读策略仅注册供应商；通用HTTP默认不接受任意流程变量，供应商共享读取不开放历史补写或作废。原参与者权限、上一历史节点驳回及all/any保留。细节与配置见supplier-onboarding.md。相关结构已纳入 tip 完整安装；历史增量链已收口，已有库须 wipe 再装。
 
 ## 本人导出中心
 

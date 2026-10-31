@@ -120,7 +120,7 @@ class Boot4CompatibilityIT {
         () -> cache.get("fixture"));
   }
 
-  /** Real V7 SQL must change only legacy JSON class metadata, never payloads or other types. */
+  /** Historic JSON metadata compat SQL (test fixture; live V7 migration removed in history slim) must change only legacy JSON class metadata, never payloads or other types. */
   @Test
   void historicJsonMetadataMigrationIsScopedAndRepeatable() throws Exception {
     requireIsolation();
@@ -149,7 +149,7 @@ class Boot4CompatibilityIT {
         var fixtureJdbc = new org.springframework.jdbc.core.JdbcTemplate(
             new org.springframework.jdbc.datasource.SingleConnectionDataSource(connection, true));
         var migration = new org.springframework.core.io.ClassPathResource(
-            "db/migration/V7__isolated_activiti_historic_json_metadata.sql");
+            "fixtures/historic-json-metadata-compat.sql");
         var original = fixtureJdbc.queryForList("SELECT ID_,TEXT_,BYTEARRAY_ID_ FROM ACT_HI_VARINST ORDER BY ID_");
         org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(connection, migration);
         for (String table : List.of("ACT_HI_VARINST", "ACT_HI_DETAIL")) {

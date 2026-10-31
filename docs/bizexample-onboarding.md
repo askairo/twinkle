@@ -4,7 +4,7 @@
 
 ## 初始化与权限
 
-新增迁移V10（两张业务表/编号/菜单/状态）、V11（角色占位）、V12（创建请求幂等）。V1—V9不改；本任务只在专用验证环境应用，原运行库并未自动升级。合并/部署/将新迁移应用到现有库须独立评审。
+业务功能示例表/菜单/角色占位/创建幂等已纳入 tip 完整安装（原增量曾记为 V10—V12）。新环境走 tip install；已有受管库 wipe 再装。结构再变开 N+1，不叠旧链。
 
 - 页面权限：`bizExample:list/query/add/edit/remove/submit/approve/download/manage`。普通角色不自动获得权限；查看/办理角色需配好list/query及相应动作权限。manage只扩大查看范围，不赋予冒领他人任务/改他人资料的能力。
 - `workflow_role`字典的label为`bizExample_review_role`、`bizExample_approve_role`，value分别填有效系统账号。不是系统权限角色，也不是客户端自由选人。
