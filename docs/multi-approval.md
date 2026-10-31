@@ -9,7 +9,7 @@
 
 ## 业务与引擎
 
-`biz_application`新增reviewMode/approvalMode（single/all/any）及reviewerList/approverList JSON业务输入，DTO/VO使用reviewers/approvers数组，兼容旧reviewer/approver单账号。single限一人；all/any允许1至30人。账号列表和模式不能在已启动/退回申请中改写。
+`biz_application`新增reviewMode/approvalMode（single/all/any）及reviewerList/approverList JSON业务输入，DTO/VO使用reviewers/approvers数组。single限一人；all/any允许1至30人。账号列表和模式不能在已启动/退回申请中改写。
 
 多审批人字段与 biz_workflow 摘要容量已纳入 tip **B27≡install**。结构再变开 N+1 完整 B≡install；已有受管库 wipe 再装，不叠旧链补丁。
 
@@ -31,7 +31,7 @@
 
 WorkflowEntryAppService事务先锁biz_workflow行，再读引擎任务，避免MySQL repeatable-read在等待锁前建立旧快照。申请重提和作废同样参与序列化；或审通过/驳回竞争以先成功提交的有效终局为准，后到明确失败。事务覆盖业务、票、任务取消、流程推进与历史，后续节点校验失败时整票/引擎操作回滚。
 
-为兼容旧客户端，非多人节点仍接受没有taskId的旧请求；新界面总是携带taskId。没有任务身份的旧单人请求不被宣传为具备完整重复请求幂等保护。
+非多人节点可省略taskId；新界面总是携带taskId。省略taskId的单人请求不被宣传为具备完整重复请求幂等保护。
 
 业务before/after approval钩子按节点终局票触发，partial all通过票不触发节点完成逻辑；驳回钩子为整节点一次。原单人钩子行为保持。引擎task-local保存twinkleRound/twinkleApprovalMode/twinkleDecision，和引擎历史一起提交，不额外维护一套业务投票表。
 

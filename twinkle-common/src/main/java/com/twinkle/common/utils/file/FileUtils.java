@@ -2,7 +2,6 @@ package com.twinkle.common.utils.file;
 
 import com.twinkle.common.config.AliOSSConfig;
 import com.twinkle.common.server.OSSService;
-import com.twinkle.common.utils.DateUtils;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.spring.SpringUtils;
 import com.twinkle.common.utils.uuid.IdUtils;
@@ -145,29 +144,6 @@ public class FileUtils {
             .getObject(getObjectRequest)
             .getObjectContent();
     return IOUtils.toByteArray(inputStream);
-  }
-
-  /**
-   * 写数据到文件中
-   *
-   * @param data 数据
-   * @param uploadDir 目标文件
-   * @return 目标文件
-   * @throws IOException IO异常
-   */
-  public static String writeBytes(byte[] data, String uploadDir) throws IOException {
-    FileOutputStream fos = null;
-    String pathName = "";
-    try {
-      String extension = getFileExtendName(data);
-      pathName = DateUtils.datePath() + "/" + IdUtils.fastUUID() + "." + extension;
-      File file = FileUploadUtils.getAbsoluteFile(uploadDir, pathName);
-      fos = new FileOutputStream(file);
-      fos.write(data);
-    } finally {
-      IOUtils.close(fos);
-    }
-    return FileUploadUtils.getPathFileName(uploadDir, pathName);
   }
 
   /**

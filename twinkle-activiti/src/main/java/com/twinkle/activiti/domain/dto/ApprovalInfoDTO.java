@@ -11,7 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * 新品开发计划审批 DTO
+ * 内部审批 DTO（身份取自服务端会话，不接受客户端伪造字段）。
  *
  * @author twinkle
  * @date 2026-10-26
@@ -20,23 +20,13 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(title = "审批信息", description = "用于提交审批数据传输，包括附件、流程变量。")
+@Schema(title = "审批信息", description = "内部审批数据；申请人/审批人身份由会话确定。")
 public class ApprovalInfoDTO {
 
   /** 流程实例ID */
   @Schema(description = "流程实例ID", required = true)
   @NotBlank(message = "processInstanceId不能为空")
   private String processInstanceId;
-
-  /** 审批人 */
-  @Schema(description = "审批人账号，默认当前用户")
-  private String assignee;
-
-  /** 审批人ID */
-  private Long approverId;
-
-  /** 审批人姓名 */
-  private String approverName;
 
   /** 业务Key */
   @Schema(description = "业务Key,用于关联业务数据", required = true)

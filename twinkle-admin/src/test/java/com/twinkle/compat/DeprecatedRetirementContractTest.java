@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.twinkle.activiti.appservice.WorkflowEntryAppService;
 import com.twinkle.activiti.domain.dto.ApprovalInfo2DTO;
+import com.twinkle.activiti.domain.dto.ApprovalInfoDTO;
 import com.twinkle.activiti.domain.dto.StartWorkflowDTO;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginUser;
@@ -53,7 +54,12 @@ class DeprecatedRetirementContractTest {
             "com.twinkle.system.service.ISysUserDingtalkService",
             "com.twinkle.system.service.impl.SysUserDingtalkServiceImpl",
             "com.twinkle.system.mapper.SysUserDingtalkMapper",
-            "com.twinkle.system.domain.SysUserDingtalk")) {
+            "com.twinkle.system.domain.SysUserDingtalk",
+            "com.twinkle.system.service.DingTalkUserService",
+            "com.twinkle.system.domain.dto.dingtalk.DingtalkUser",
+            "com.twinkle.system.domain.dto.dingtalk.DingtalkDepartment",
+            "com.twinkle.system.domain.dto.dingtalk.UserRequest",
+            "com.twinkle.system.domain.dto.dingtalk.DepartmentRequest")) {
       assertThrows(
           ClassNotFoundException.class,
           () -> Class.forName(name, false, getClass().getClassLoader()),
@@ -75,7 +81,7 @@ class DeprecatedRetirementContractTest {
   @Test
   void historicSchemaResourcesAreStillPresent() throws Exception {
     try (var input =
-        getClass().getClassLoader().getResourceAsStream("db/install/B26__twinkle_install.sql")) {
+        getClass().getClassLoader().getResourceAsStream("db/install/B27__twinkle_install.sql")) {
       assertNotNull(input);
       String sql = new String(input.readAllBytes(), StandardCharsets.UTF_8);
       assertTrue(sql.contains("CREATE TABLE `act_workflow_formdata`"));
@@ -90,15 +96,30 @@ class DeprecatedRetirementContractTest {
         Arrays.stream(StartWorkflowDTO.class.getDeclaredFields())
             .map(java.lang.reflect.Field::getName)
             .collect(Collectors.toSet());
-    Set<String> approval =
+    Set<String> approval2 =
         Arrays.stream(ApprovalInfo2DTO.class.getDeclaredFields())
             .map(java.lang.reflect.Field::getName)
             .collect(Collectors.toSet());
+    Set<String> approval =
+        Arrays.stream(ApprovalInfoDTO.class.getDeclaredFields())
+            .map(java.lang.reflect.Field::getName)
+            .collect(Collectors.toSet());
+    Set<String> forgeable =
+        Set.of(
+            "assignee",
+            "approverId",
+            "approverName",
+            "applicant",
+            "applicantName",
+            "applicantId",
+            "applyDept");
     assertTrue(
         java.util.Collections.disjoint(
             start, Set.of("applicant", "applicantName", "applicantId", "applyDept")));
     assertTrue(
-        java.util.Collections.disjoint(approval, Set.of("assignee", "approverId", "approverName")));
+        java.util.Collections.disjoint(
+            approval2, Set.of("assignee", "approverId", "approverName")));
+    assertTrue(java.util.Collections.disjoint(approval, forgeable));
     // Even under permissive unknown-property parsing these keys have no writable identity target.
     var mapper =
         JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
@@ -112,8 +133,11 @@ class DeprecatedRetirementContractTest {
     var login = new LoginUser(42L, 7L, user, Set.of("fixture:approve"), List.of());
     SecurityContextHolder.getContext()
         .setAuthentication(new UsernamePasswordAuthenticationToken(login, null, List.of()));
-    assertEquals("fixture-actor", request.toApprovalInfoDTO().getAssignee());
+    var internal = request.toApprovalInfoDTO();
+    assertEquals(1, internal.getState());
+    assertEquals("fixture-actor", com.twinkle.common.utils.SecurityUtils.getUsername());
     assertFalse(mapper.writeValueAsString(request).contains("forged"));
+    assertFalse(mapper.writeValueAsString(internal).contains("forged"));
   }
 
   /** Only the legacy dynamic form is retired; current workflow entry and real templates remain. */

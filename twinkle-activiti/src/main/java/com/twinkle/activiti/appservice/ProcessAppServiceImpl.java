@@ -232,11 +232,12 @@ public class ProcessAppServiceImpl implements IProcessAppService {
   }
 
   public void doApproval(ApprovalInfoDTO approvalInfoDTO) {
+    String actor = SecurityUtils.getUsername();
     List<Task> tasks =
         ProcessHelper.getTaskService()
             .createTaskQuery()
             .processInstanceId(approvalInfoDTO.getProcessInstanceId())
-            .taskAssignee(approvalInfoDTO.getAssignee())
+            .taskAssignee(actor)
             .list();
     Assert.notEmpty(tasks, "您不是当前的审批人，无权限审批。");
     /* 提交审批时更新最新流程变量--start */
@@ -258,10 +259,10 @@ public class ProcessAppServiceImpl implements IProcessAppService {
    * @param approvalInfoDTO 当前审批人及目标节点
    */
   public void doRollback(ApprovalInfoDTO approvalInfoDTO) {
-    // 查找当前任务
+    // 查找当前任务（身份取会话，不接受 DTO 伪造）
     Task currentTask =
         ProcessHelper.findCurrentTask(
-            approvalInfoDTO.getProcessInstanceId(), approvalInfoDTO.getAssignee());
+            approvalInfoDTO.getProcessInstanceId(), SecurityUtils.getUsername());
 
     Assert.notNull(currentTask, "当前没有可办理的任务，请刷新流程后重试。");
     List<String> allowedTargets =

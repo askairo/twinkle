@@ -1,7 +1,6 @@
 package com.twinkle.activiti.domain.dto;
 
 import com.twinkle.activiti.constants.ProcessConstants;
-import com.twinkle.common.utils.SecurityUtils;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
@@ -12,7 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * 审批信息 DTO
+ * 审批信息 DTO（HTTP 入口；不含可伪造申请人/审批人身份字段）。
  *
  * @author twinkle
  * @date 2026-10-26
@@ -21,7 +20,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(title = "审批信息", description = "用于提交审批数据传输，包括附件、流程变量。")
+@Schema(title = "审批信息", description = "用于提交审批数据传输，包括附件、流程变量。身份由服务端会话确定。")
 public class ApprovalInfo2DTO {
   @Schema(description = "当前办理任务ID，多人节点必传，防止重复或旧轮请求误办新任务")
   private String taskId;
@@ -60,7 +59,6 @@ public class ApprovalInfo2DTO {
 
   public ApprovalInfoDTO toApprovalInfoDTO() {
     return ApprovalInfoDTO.builder()
-        .assignee(SecurityUtils.getUsername())
         .state(this.getState())
         .attachments(this.getAttachments())
         .variables(this.getVariables())

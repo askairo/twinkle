@@ -78,11 +78,11 @@ BPMN `processes/twinkle-application.bpmn20.xml` 与单人 key 保持；多人另
 
 通用能力存在不代表所有旧工具接口都已做端到端验收。验证码开关、空字典、默认存储、密码策略等启动和联调发现的问题已补充验证。
 
-## 已退役的弃用能力
+## 审批与表单（当前方案）
 
-项目只采用BPMN设计器＋独立业务表单＋统一审批，不提供旧FormProperty动态控件方案。旧/task/list、/task/formDataShow/{taskID}、/task/formDataSave/{taskID}测试接口与其动态表单Service/DTO/Mapper已移除，不重建兼容路由；现有通用申请/供应商/设计器不变。无调用的旧钉钉用户映射服务孤岛一并移除，其他有效消息能力不扩大重构。
+审批与业务表单采用三件套：BPMN 流程设计器、独立业务表单/业务表、统一审批入口（`WorkflowEntryAppService`）。业务模块自建表单与状态机，流程变量与办理人由服务端按会话与模型绑定生成；HTTP 审批入口使用 `ApprovalInfo2DTO`，请求体不含可伪造的申请人/审批人身份字段，身份一律取当前登录会话。
 
-历史表act_workflow_formdata、sys_user_dingtalk与已应用迁移保留，不删历史行或修改checksum。请求DTO不再声明历史申请人/审批人身份字段；身份由服务端当前会话确定，不接受客户端伪造。显式目录写入使用FileUtils.writeBytes(data, path)，不再有导入目录的弃用包装。
+本地文件下载走 `FileUtils.writeBytes(filePath, OutputStream)`（显式路径）；对象写入走 OSS/`FileStorageAppService` 授权路径，不提供按 uploadDir 自动拼 UUID 的本地写盘重载。
 
 ## 验证与边界
 
