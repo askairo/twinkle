@@ -53,7 +53,7 @@ test('install dir keeps only tip B and max(B)===max(V)', async () => {
   const snapshots = versionNumbers(snapshotNames, /^B(\d+)__.*\.sql$/)
   const migrations = versionNumbers(migrationNames, /^V(\d+)__.*\.sql$/)
   assert.deepEqual(snapshots, [27], 'only tip complete snapshot B27 may remain under db/install')
-  assert.deepEqual(migrations, [27], 'only tip-aligned V26 may remain under db/migration')
+  assert.deepEqual(migrations, [27], 'only tip-aligned V27 may remain under db/migration')
   assert.equal(Math.max(...snapshots), Math.max(...migrations), 'the delivery snapshot must equal the highest migration version')
   assert.ok(!snapshotNames.some(name => /^B(13|14|20|21|22|23|24|25)__/.test(name)), 'historical B13/B14/B20–B25 must be removed')
   assert.ok(!migrationNames.some(name => /^V([1-9]|1\d|2[0-5])__/.test(name)), 'historical V1–V25 must be removed')

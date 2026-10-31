@@ -46,7 +46,8 @@ class ExampleSubmitTodoRemindTest {
             processes,
             roles,
             mock(ExampleAttachmentAppService.class),
-            todoRemind);
+            todoRemind,
+            mock(org.springframework.transaction.PlatformTransactionManager.class));
     SysUser user = new SysUser();
     user.setUserId(42L);
     user.setUserName("fixture_owner");

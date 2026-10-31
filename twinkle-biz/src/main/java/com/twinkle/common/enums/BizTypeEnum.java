@@ -5,7 +5,8 @@ import lombok.Getter;
 /** Twinkle 业务示例注册信息；新增业务按同一契约扩展。 */
 @Getter
 public enum BizTypeEnum {
-  APPLICATION(10, "application", "通用申请", "twinkleApplication", "Twinkle 通用申请", "biz_application");
+  APPLICATION(10, "application", "通用申请", "twinkleApplication", "Twinkle 通用申请", "biz_application"),
+  EXAMPLE(20, "example", "业务功能示例", "twinkleBizExampleOnboarding", "Twinkle 业务功能示例", "biz_example");
 
   private final int sn;
   private final String key;

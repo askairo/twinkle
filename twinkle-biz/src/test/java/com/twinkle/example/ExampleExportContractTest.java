@@ -10,6 +10,7 @@ import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.easyexcel.EasyExcelUtil;
 import com.twinkle.example.appservice.*;
+import com.twinkle.example.controller.ExampleController;
 import com.twinkle.example.domain.assembler.ExampleExportAssembler;
 import com.twinkle.example.domain.dto.ExampleQueryDTO;
 import com.twinkle.example.domain.vo.*;
@@ -65,16 +66,9 @@ class ExampleExportContractTest {
   /** String task IDs must use the data overload, not the single-String success message overload. */
   @Test
   void controllerReturnsTaskIdInData() {
-    var exports = mock(ExampleExportAppService.class);
-    when(exports.export(any())).thenReturn("9007199254740993");
-    var controller =
-        new com.twinkle.example.controller.ExampleController(
-            mock(com.twinkle.example.appservice.ExampleQueryAppService.class),
-            mock(ExampleQueryAppService.class),
-            mock(ExampleCommandAppService.class),
-            mock(ExampleCreationAppService.class),
-            mock(ExampleApprovalAppService.class),
-            exports);
+    var queries = mock(ExampleQueryAppService.class);
+    when(queries.export(any())).thenReturn("9007199254740993");
+    var controller = new ExampleController(queries, mock(ExampleAppService.class));
     var response = controller.export(new ExampleQueryDTO());
     assertEquals("9007199254740993", response.getData());
     assertEquals("导出任务已创建", response.getMsg());
@@ -128,30 +122,37 @@ class ExampleExportContractTest {
   @Test
   void noPermissionDoesNotCreateTask() {
     login("example:list");
-    var queries = mock(ExampleQueryAppService.class);
     var reports = mock(ReportTaskAppService.class);
-    assertThrows(
-        ServiceException.class,
-        () ->
-            new ExampleExportAppService(queries, reports, mock(ExampleFieldPermissionGate.class))
-                .export(new ExampleQueryDTO()));
-    verifyNoInteractions(queries, reports);
+    var service =
+        new ExampleQueryAppService(
+            mock(com.twinkle.example.service.ExampleService.class),
+            mock(com.twinkle.activiti.appservice.WorkflowParticipationAppService.class),
+            mock(com.twinkle.activiti.appservice.WorkItemFactAppService.class),
+            mock(ExampleAttachmentAppService.class),
+            reports,
+            mock(ExampleFieldPermissionGate.class));
+    assertThrows(ServiceException.class, () -> service.export(new ExampleQueryDTO()));
+    verifyNoInteractions(reports);
   }
 
   /** Over-limit results are rejected explicitly, not silently truncated into a successful file. */
   @Test
   void overLimitDoesNotCreateTask() {
     login("example:list", "example:query");
-    var queries = mock(ExampleQueryAppService.class);
     var reports = mock(ReportTaskAppService.class);
+    var service =
+        spy(
+            new ExampleQueryAppService(
+                mock(com.twinkle.example.service.ExampleService.class),
+                mock(com.twinkle.activiti.appservice.WorkflowParticipationAppService.class),
+                mock(com.twinkle.activiti.appservice.WorkItemFactAppService.class),
+                mock(ExampleAttachmentAppService.class),
+                reports,
+                mock(ExampleFieldPermissionGate.class)));
     var page = new Page<ExampleVO>(1, 1);
     page.setTotal(100001);
-    when(queries.list(any())).thenReturn(page);
-    assertThrows(
-        ServiceException.class,
-        () ->
-            new ExampleExportAppService(queries, reports, mock(ExampleFieldPermissionGate.class))
-                .export(new ExampleQueryDTO()));
+    doReturn(page).when(service).list(any());
+    assertThrows(ServiceException.class, () -> service.export(new ExampleQueryDTO()));
     verifyNoInteractions(reports);
     assertNull(PageHelper.getLocalPage());
   }

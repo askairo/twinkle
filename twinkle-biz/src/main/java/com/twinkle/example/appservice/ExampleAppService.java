@@ -26,8 +26,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 业务功能示例写编排：创建/更新/提交/删除与审批结果钩子。读路径见 {@link ExampleQueryAppService}。 Creation/Command
- * 薄壳保留在事务外幂等与外层写事务边界。
+ * 业务功能示例写编排：创建/更新/提交/删除与审批结果钩子。读路径见 {@link ExampleQueryAppService}。 幂等创建与「保存并提交」外层事务在本类完成，不再拆
+ * Creation/Command 薄壳。
  */
 @Service
 @RequiredArgsConstructor
@@ -42,6 +42,7 @@ public class ExampleAppService {
   private final WorkflowRoleAppService roles;
   private final ExampleAttachmentAppService attachments;
   private final TodoRemindAppService todoRemind;
+  private final org.springframework.transaction.PlatformTransactionManager transactionManager;
 
   /**
    * @param dto 资料输入 @return 创建的本人草稿ID；不启动审批或接受客户端状态
@@ -107,6 +108,52 @@ public class ExampleAppService {
     if (Integer.valueOf(1).equals(row.getIsDel()))
       throw new ServiceException("此请求的草稿已删除，请重新打开新增表单。", 409);
     return row.getId().toString();
+  }
+
+  /**
+   * 创建幂等入口：必须在写事务之外探测已提交赢家，不能在回滚标记的事务内吞掉唯一键冲突。
+   *
+   * @param dto 创建资料与可选重试键 @param submit 是否原子提交 @return 唯一提交结果
+   */
+  public String createWithIdempotency(ExampleDTO dto, boolean submit) {
+    String prior = createdRequest(dto, submit);
+    if (prior != null) return prior;
+    try {
+      return createAndMaybeSubmit(dto, submit);
+    } catch (ServiceException failure) {
+      String winner = createdRequest(dto, submit);
+      if (winner != null) return winner;
+      throw failure;
+    }
+  }
+
+  /**
+   * 保存并可选提交的外层事务；启动失败不能留下半份主从资料。
+   *
+   * @param dto 输入资料 @param submit 是否保存并提交 @return 创建主键
+   */
+  public String createAndMaybeSubmit(ExampleDTO dto, boolean submit) {
+    return new org.springframework.transaction.support.TransactionTemplate(transactionManager)
+        .execute(
+            status -> {
+              String id = create(dto, submit);
+              if (submit) submit(Long.valueOf(id));
+              return id;
+            });
+  }
+
+  /**
+   * 更新并可选提交的外层事务。
+   *
+   * @param id 供应商主键 @param dto 完整资料 @param submit 是否保存并提交
+   */
+  public void update(Long id, ExampleDTO dto, boolean submit) {
+    new org.springframework.transaction.support.TransactionTemplate(transactionManager)
+        .executeWithoutResult(
+            status -> {
+              update(id, dto);
+              if (submit) submit(id);
+            });
   }
 
   /**

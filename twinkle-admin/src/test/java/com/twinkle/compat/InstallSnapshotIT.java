@@ -133,15 +133,15 @@ class InstallSnapshotIT {
         1,
         scalar(
             schema,
-            "SELECT COUNT(*) FROM flyway_schema_history WHERE version='26' AND type='SQL_BASELINE' AND success=1"));
+            "SELECT COUNT(*) FROM flyway_schema_history WHERE version='27' AND type='SQL_BASELINE' AND success=1"));
     assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM flyway_schema_history WHERE success=1"));
     assertFinalState(schema);
     assertEquals(0, installer.migrate().migrationsExecuted);
   }
 
-  /** 人工导入 tip 完整 SQL 后官方 baseline26 可接管，不能再跑 V26 或写手工历史行。 */
+  /** 人工导入 tip 完整 SQL 后官方 baseline27 可接管，不能再跑 V27 或写手工历史行。 */
   @Test
-  void manualInstallationUsesOfficialBaseline25WithoutReplay() throws Exception {
+  void manualInstallationUsesOfficialBaseline27WithoutReplay() throws Exception {
     var manual = schema("manual_sql");
     // Multi-statement execution is allowed only for this fixed installation SQL in the owned
     // fixture.
@@ -166,7 +166,7 @@ class InstallSnapshotIT {
                 username,
                 password)
             .locations("classpath:db/install", "classpath:db/migration")
-            .baselineVersion("26")
+            .baselineVersion("27")
             .cleanDisabled(true)
             .load();
     config.baseline();
@@ -177,7 +177,7 @@ class InstallSnapshotIT {
         1,
         scalar(
             manual,
-            "SELECT COUNT(*) FROM flyway_schema_history WHERE version='26' AND type='BASELINE' AND success=1"));
+            "SELECT COUNT(*) FROM flyway_schema_history WHERE version='27' AND type='BASELINE' AND success=1"));
   }
 
   /** classpath 仅保留 tip 完整快照；旧 B13/B14/B20–B23 不得再出现。 */
@@ -193,13 +193,14 @@ class InstallSnapshotIT {
             "db/install/B22__twinkle_install.sql",
             "db/install/B23__twinkle_install.sql",
             "db/install/B24__twinkle_install.sql",
-            "db/install/B25__twinkle_install.sql")) {
+            "db/install/B25__twinkle_install.sql",
+            "db/install/B26__twinkle_install.sql")) {
       assertNull(getClass().getClassLoader().getResource(gone), gone);
     }
     assertNotNull(
         getClass()
             .getClassLoader()
-            .getResource("db/migration/V26__tip_schema_delivered_by_install.sql"));
+            .getResource("db/migration/V27__tip_schema_delivered_by_install.sql"));
     assertNull(getClass().getClassLoader().getResource("db/migration/V1__twinkle_foundation.sql"));
     assertNull(
         getClass()
@@ -213,6 +214,10 @@ class InstallSnapshotIT {
         getClass()
             .getClassLoader()
             .getResource("db/migration/V25__tip_schema_delivered_by_install.sql"));
+    assertNull(
+        getClass()
+            .getClassLoader()
+            .getResource("db/migration/V26__tip_schema_delivered_by_install.sql"));
   }
 
   /**

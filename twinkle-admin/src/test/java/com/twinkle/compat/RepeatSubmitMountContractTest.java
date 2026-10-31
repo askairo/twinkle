@@ -45,11 +45,6 @@ class RepeatSubmitMountContractTest {
         com.twinkle.example.domain.dto.ExampleDTO.class,
         boolean.class);
     assertAnnotated(ExampleController.class, "submit", Long.class);
-    assertAnnotated(
-        ExampleController.class,
-        "approve",
-        Long.class,
-        com.twinkle.example.domain.dto.ExampleApprovalDTO.class);
     assertAnnotated(ExampleController.class, "delete", Long.class);
 
     assertAnnotated(

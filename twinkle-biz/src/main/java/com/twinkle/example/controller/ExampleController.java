@@ -7,12 +7,8 @@ import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.page.PageResult;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.example.appservice.ExampleAppService;
-import com.twinkle.example.appservice.ExampleApprovalAppService;
-import com.twinkle.example.appservice.ExampleCommandAppService;
-import com.twinkle.example.appservice.ExampleCreationAppService;
 import com.twinkle.example.appservice.ExampleQueryAppService;
 import com.twinkle.example.domain.dto.*;
-import com.twinkle.example.domain.vo.ExampleApprovalVO;
 import com.twinkle.example.domain.vo.ExampleCountVO;
 import com.twinkle.example.domain.vo.ExampleVO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,7 +18,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-/** 业务功能示例HTTP边界；所有业务编排和实体转换在AppService之后。 */
+/** 业务功能示例HTTP边界；审批/作废走通用 /activiti/workflow 接口，不另开专用端点。 */
 @RestController
 @RequestMapping("/examples")
 @Tag(name = "业务功能示例")
@@ -30,10 +26,6 @@ import org.springframework.web.bind.annotation.*;
 public class ExampleController extends BaseController {
   private final ExampleQueryAppService queries;
   private final ExampleAppService examples;
-  private final ExampleCommandAppService commands;
-  private final ExampleCreationAppService creations;
-  private final ExampleApprovalAppService approvals;
-  private final com.twinkle.example.appservice.ExampleExportAppService exports;
 
   /**
    * @param query 查询条件 @return 可见记录的真实分页
@@ -57,7 +49,7 @@ public class ExampleController extends BaseController {
       isSaveRequestData = false,
       isSaveResponseData = false)
   public ApiResult<String> export(@Valid ExampleQueryDTO query) {
-    return ApiResult.success("导出任务已创建", exports.export(query));
+    return ApiResult.success("导出任务已创建", queries.export(query));
   }
 
   /**
@@ -91,7 +83,8 @@ public class ExampleController extends BaseController {
   @RepeatSubmit
   public ApiResult<String> create(
       @Valid @RequestBody ExampleDTO dto, @RequestParam(defaultValue = "false") boolean submit) {
-    return ApiResult.success(submit ? "已提交审批" : "草稿已保存", creations.create(dto, submit));
+    return ApiResult.success(
+        submit ? "已提交审批" : "草稿已保存", examples.createWithIdempotency(dto, submit));
   }
 
   /**
@@ -109,7 +102,7 @@ public class ExampleController extends BaseController {
       @PathVariable Long id,
       @Valid @RequestBody ExampleDTO dto,
       @RequestParam(defaultValue = "false") boolean submit) {
-    commands.update(id, dto, submit);
+    examples.update(id, dto, submit);
     return ApiResult.success();
   }
 
@@ -125,30 +118,6 @@ public class ExampleController extends BaseController {
   @RepeatSubmit
   public ApiResult<Void> submit(@PathVariable Long id) {
     examples.submit(id);
-    return ApiResult.success();
-  }
-
-  /**
-   * @param id 供应商ID @return 真实流程快照
-   */
-  @GetMapping("/{id}/approval")
-  public ApiResult<ExampleApprovalVO> approval(@PathVariable Long id) {
-    return ApiResult.success(approvals.read(id));
-  }
-
-  /**
-   * @param id 供应商ID @param dto 审批白名单 @return 办理结果
-   */
-  @PostMapping("/{id}/approval")
-  @Log(
-      title = "供应商审批",
-      businessType = BusinessType.APPROVE,
-      isSaveRequestData = false,
-      isSaveResponseData = false)
-  @RepeatSubmit
-  public ApiResult<Void> approve(
-      @PathVariable Long id, @Valid @RequestBody ExampleApprovalDTO dto) {
-    approvals.approve(id, dto);
     return ApiResult.success();
   }
 

@@ -202,43 +202,6 @@ public final class ExampleAssembler {
   }
 
   /**
-   * @return 未发起草稿的空流程视图
-   */
-  public static com.twinkle.example.domain.vo.ExampleApprovalVO emptyApproval() {
-    return new com.twinkle.example.domain.vo.ExampleApprovalVO(
-        List.of(), List.of(), List.of(), null, false);
-  }
-
-  /**
-   * @param steps 引擎进度 @param records 引擎历史 @param tasks 实际任务 @param taskId 已确定的本人有效任务 @return 流程视图
-   */
-  public static com.twinkle.example.domain.vo.ExampleApprovalVO approval(
-      List<com.twinkle.activiti.domain.vo.ApprovalProgressVO> steps,
-      List<com.twinkle.activiti.domain.vo.ApprovalRecordGroupVO> records,
-      List<com.twinkle.activiti.domain.vo.ApprovalTaskVO> tasks,
-      String taskId) {
-    return new com.twinkle.example.domain.vo.ExampleApprovalVO(
-        steps, records, tasks, taskId, taskId != null);
-  }
-
-  /**
-   * @param id 路由业务ID @param dto 审批白名单 @return 固定模型和退回目标的统一请求
-   */
-  public static com.twinkle.activiti.domain.dto.ApprovalInfo2DTO approvalRequest(
-      Long id, ExampleApprovalDTO dto) {
-    var request = new com.twinkle.activiti.domain.dto.ApprovalInfo2DTO();
-    request.setBizId(id);
-    request.setBizModel(Example.BIZ_MODEL);
-    request.setTaskId(dto.getTaskId());
-    request.setState(dto.getState());
-    request.setRemark(clean(dto.getRemark()));
-    if (Integer.valueOf(0).equals(dto.getState()))
-      request.setToTaskDefinitionKey(
-          com.twinkle.activiti.constants.ProcessConstants.TASK_APPLY_NODE);
-    return request;
-  }
-
-  /**
    * @param value 可空文本 @return trim后文本或null
    */
   private static String clean(String value) {

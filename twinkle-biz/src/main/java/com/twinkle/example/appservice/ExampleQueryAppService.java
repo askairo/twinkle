@@ -5,11 +5,13 @@ import com.github.pagehelper.PageHelper;
 import com.twinkle.activiti.appservice.WorkItemFactAppService;
 import com.twinkle.activiti.appservice.WorkflowParticipationAppService;
 import com.twinkle.common.BizTabFetcher;
+import com.twinkle.common.appservice.ReportTaskAppService;
 import com.twinkle.common.domain.VO.TabVO;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.example.domain.*;
 import com.twinkle.example.domain.assembler.ExampleAssembler;
+import com.twinkle.example.domain.assembler.ExampleExportAssembler;
 import com.twinkle.example.domain.dto.*;
 import com.twinkle.example.domain.vo.*;
 import com.twinkle.example.service.ExampleService;
@@ -18,7 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 业务功能示例查询编排：列表、页签、详情与工作台可见行。 */
+/** 业务功能示例查询编排：列表、页签、详情、导出与工作台可见行。 */
 @Service
 @RequiredArgsConstructor
 public class ExampleQueryAppService {
@@ -27,6 +29,11 @@ public class ExampleQueryAppService {
   private final WorkflowParticipationAppService participation;
   private final WorkItemFactAppService personalFacts;
   private final ExampleAttachmentAppService attachments;
+  private final ReportTaskAppService reports;
+  private final ExampleFieldPermissionGate fieldPermissionGate;
+
+  @org.springframework.beans.factory.annotation.Value("${twinkle.report.page-size:1000}")
+  private int pageSize = 1000;
 
   /**
    * 列表的范围查询不能消耗Controller设置的分页。
@@ -138,6 +145,50 @@ public class ExampleQueryAppService {
     List<Example> rows = examples.visible(filter);
     if (rows.isEmpty()) throw new ServiceException("供应商不存在或不在您的可见范围，请返回列表核对。", 403);
     return rows.getFirst();
+  }
+
+  /**
+   * 导出复用同一列表授权与通用报表工具，不受当前页限制；导出行走字段权限注解路径。
+   *
+   * @param query 提交时的列表筛选，不接收客户端ID范围/页码
+   * @return 已提交异步报表任务ID
+   */
+  public String export(ExampleQueryDTO query) {
+    requireExportPermissions();
+    var frozen = ExampleExportAssembler.snapshot(query);
+    PageHelper.startPage(1, 1);
+    try {
+      var first = list(frozen);
+      if (first instanceof com.github.pagehelper.Page<?> page
+          && page.getTotal() > ReportTaskAppService.MAX_ROWS)
+        throw new ServiceException("导出最多10万条，请缩小筛选后重试。", 400);
+    } finally {
+      PageHelper.clearPage();
+    }
+    return reports
+        .export(
+            "业务功能示例列表",
+            Example.BIZ_MODEL,
+            () -> exportPage(frozen),
+            pageSize,
+            ExampleExportRow.class)
+        .toString();
+  }
+
+  /**
+   * @param frozen 不可被HTTP后续修改的查询快照
+   * @return 工作线程当前权限下的一批记录（已按字段权限注解路径掩码）
+   */
+  private List<ExampleExportRow> exportPage(ExampleQueryDTO frozen) {
+    requireExportPermissions();
+    return fieldPermissionGate.maskExportRows(ExampleExportAssembler.rows(list(frozen)));
+  }
+
+  /** 同列表/详情权限，不新增或扩大普通角色授权。 */
+  private void requireExportPermissions() {
+    SecurityUtils.requireLoginUser();
+    if (!SecurityUtils.hasPermi("example:list") || !SecurityUtils.hasPermi("example:query"))
+      throw new ServiceException("缺少业务功能示例列表或读取权限，不能导出。", 403);
   }
 
   /**

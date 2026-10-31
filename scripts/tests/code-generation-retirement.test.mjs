@@ -19,9 +19,9 @@ test('runtime module graph and shippable files exclude business generation', asy
   await assert.rejects(fs.stat(path.join(root, 'twinkle-generator/src')), { code: 'ENOENT' })
 })
 
-test('migration directory keeps only tip-aligned V26 after tip advance', async () => {
+test('migration directory keeps only tip-aligned V27 after tip advance', async () => {
   const files = (await fs.readdir(path.join(root, migrationDir))).filter(file => /^V\d+__.*\.sql$/.test(file))
-  assert.deepEqual(files, ['V26__tip_schema_delivered_by_install.sql'])
+  assert.deepEqual(files, ['V27__tip_schema_delivered_by_install.sql'])
   const sql = await fs.readFile(path.join(root, migrationDir, files[0]), 'utf8')
   assert.match(sql, /wipe/i)
   assert.doesNotMatch(sql, /CREATE TABLE|DROP TABLE|ALTER TABLE/i)

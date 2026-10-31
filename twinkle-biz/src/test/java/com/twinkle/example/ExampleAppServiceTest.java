@@ -50,8 +50,16 @@ class ExampleAppServiceTest {
             mock(IProcessAppService.class),
             mock(WorkflowRoleAppService.class),
             attachments,
-            mock(com.twinkle.todoremind.appservice.TodoRemindAppService.class));
-    queries = new ExampleQueryAppService(examples, participation, personalFacts, attachments);
+            mock(com.twinkle.todoremind.appservice.TodoRemindAppService.class),
+            mock(org.springframework.transaction.PlatformTransactionManager.class));
+    queries =
+        new ExampleQueryAppService(
+            examples,
+            participation,
+            personalFacts,
+            attachments,
+            mock(com.twinkle.common.appservice.ReportTaskAppService.class),
+            mock(com.twinkle.example.appservice.ExampleFieldPermissionGate.class));
     SysUser user = new SysUser();
     user.setUserId(42L);
     user.setUserName("fixture_owner");

@@ -58,19 +58,12 @@ class BusinessResponseContractTest {
   /** A string supplier ID must stay in data rather than the message overload. */
   @Test
   void supplierCreationAndExportKeepExactStringIds() {
-    var creations = mock(ExampleCreationAppService.class);
-    var exports = mock(ExampleExportAppService.class);
-    var controller =
-        new ExampleController(
-            mock(com.twinkle.example.appservice.ExampleQueryAppService.class),
-            mock(ExampleAppService.class),
-            mock(ExampleCommandAppService.class),
-            creations,
-            mock(ExampleApprovalAppService.class),
-            exports);
+    var queries = mock(ExampleQueryAppService.class);
+    var examples = mock(ExampleAppService.class);
+    var controller = new ExampleController(queries, examples);
     var dto = new ExampleDTO();
-    when(creations.create(dto, true)).thenReturn("9007199254740993");
-    when(exports.export(any())).thenReturn("9007199254740995");
+    when(examples.createWithIdempotency(dto, true)).thenReturn("9007199254740993");
+    when(queries.export(any())).thenReturn("9007199254740995");
     var create = json.valueToTree(controller.create(dto, true));
     assertTrue(create.get("data").isString());
     assertEquals("9007199254740993", create.get("data").asString());
@@ -78,22 +71,15 @@ class BusinessResponseContractTest {
     var export = json.valueToTree(controller.export(new ExampleQueryDTO()));
     assertEquals("9007199254740995", export.get("data").asString());
     assertEquals("导出任务已创建", export.get("msg").asString());
-    verify(creations).create(dto, true);
-    verify(exports).export(any());
+    verify(examples).createWithIdempotency(dto, true);
+    verify(queries).export(any());
   }
 
   /** Existing service rejections propagate instead of becoming successful empty responses. */
   @Test
   void businessFailureIsNotSwallowed() {
     var examples = mock(ExampleAppService.class);
-    var controller =
-        new ExampleController(
-            mock(com.twinkle.example.appservice.ExampleQueryAppService.class),
-            examples,
-            mock(ExampleCommandAppService.class),
-            mock(ExampleCreationAppService.class),
-            mock(ExampleApprovalAppService.class),
-            mock(ExampleExportAppService.class));
+    var controller = new ExampleController(mock(ExampleQueryAppService.class), examples);
     var failure = new ServiceException("fixture-denied", 403);
     doThrow(failure).when(examples).delete(52L);
     assertSame(failure, assertThrows(ServiceException.class, () -> controller.delete(52L)));

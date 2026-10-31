@@ -12,7 +12,7 @@
 twinkle-admin/src/main/resources/db/install/B27__twinkle_install.sql
 ```
 
-它与 `database/install.sql` 内容一致，包含备忘（Memo）结构及菜单，有测试防止两份文件漂移。首次安装建立66张应用/引擎表，Flyway自行建立1张管理表，总计67张；重复启动不会重复安装。`24` 是当前结构版本标识（号段继续 N+1，**不归零**），不是要求使用者执行历史脚本。仓库**只保留最新完整快照** B27≡install；内容含业务功能示例/配置中心/Memo/todo_remind 等终态，并已省略 `sys_user_supplier`、`sys_notice`、死表 `biz_exchange_rate`/`biz_syn_record`、RuoYi 监控菜单 109/111–114 及按钮 1046–1048（保留系统监控父目录与 Job）。**禁止**往 `install.sql` / tip B 尾部打功能补丁；结构演进应新开与最高 V 对齐的完整 `B<N>` 并与本文件同字节。
+它与 `database/install.sql` 内容一致，包含备忘（Memo）结构及菜单，有测试防止两份文件漂移。首次安装建立66张应用/引擎表，Flyway自行建立1张管理表，总计67张；重复启动不会重复安装。`27` 是当前结构版本标识（号段继续 N+1，**不归零**），不是要求使用者执行历史脚本。仓库**只保留最新完整快照** B27≡install；内容含业务功能示例/配置中心/Memo/todo_remind 等终态，并已省略 `sys_user_supplier`、`sys_notice`、死表 `biz_exchange_rate`/`biz_syn_record`、RuoYi 监控菜单 109/111–114 及按钮 1046–1048（保留系统监控父目录与 Job）。**禁止**往 `install.sql` / tip B 尾部打功能补丁；结构演进应新开与最高 V 对齐的完整 `B<N>` 并与本文件同字节。
 
 管理员账号/随机密码由本机配置提供并由应用初始化；SQL不固化人员、密码或密码hash。管理员已存在时不重置。通用申请和业务功能示例流程由显式启用的应用初始化部署；角色审批账号须管理员自行配置，不虚构默认审批人。
 
@@ -26,12 +26,12 @@ mysql --host=<目标主机> --port=<目标端口> --user=<安装账号> --passwo
 
 Windows PowerShell不支持上面的输入重定向语法时，可在MySQL客户端中对已核对的空库执行 `source database/install.sql`。不要使用 `--force` 忽略错误；MySQL DDL不能整体事务回滚，出现错误应停下检查，不继续覆盖或自动清库。
 
-人工导入后，尚未成为Flyway管理的库。先使用Flyway**官方baseline操作**登记结构版本 **24**，再进入正常应用启动；不要手工插入历史行，也不要全局启用 `baseline-on-migrate`：
+人工导入后，尚未成为Flyway管理的库。先使用Flyway**官方baseline操作**登记结构版本 **27**，再进入正常应用启动；不要手工插入历史行，也不要全局启用 `baseline-on-migrate`：
 
 ```sh
 # FLYWAY_URL、FLYWAY_USER、FLYWAY_PASSWORD由受限本地环境注入，不写进命令或Git。
 # FLYWAY_LOCATIONS指向本仓库的db/install和db/migration目录。
-flyway -baselineVersion=24 -baselineDescription="Twinkle complete installation" baseline
+flyway -baselineVersion=27 -baselineDescription="Twinkle complete installation" baseline
 flyway validate
 ```
 
@@ -39,7 +39,7 @@ flyway validate
 
 ## 只留最新 · 已有库强制 wipe
 
-`db/install` **仅**保留 tip 完整快照（当前 **B27**）；`db/migration` 已按 tip 清空/重基，**仅**保留与 tip 对齐的 `V26` 占位（新鲜安装由 B26 登记为 SQL_BASELINE，不会执行该占位脚本）。历史 B13/B14/B20–B23 与 V1–V23 已从仓库移除；**不提供**旧链升级路径。
+`db/install` **仅**保留 tip 完整快照（当前 **B27**）；`db/migration` 已按 tip 清空/重基，**仅**保留与 tip 对齐的 `V27` 占位（新鲜安装由 B27 登记为 SQL_BASELINE，不会执行该占位脚本）。更早 B/V 已从仓库移除；**不提供**旧链升级路径。
 
 **Windows / Mac OrbStack 等已有受管库必须 wipe 后再装**（清掉旧 schema / `flyway_schema_history` / 对应数据卷后，再走空库 `up/init`）。不要期望旧 `flyway_schema_history` 无 wipe 也能升到 tip；也不要同时手工导入完整脚本并重放开发补丁。
 
@@ -47,7 +47,7 @@ flyway validate
 
 ## 验证与许可
 
-安装回归位于admin的显式 `InstallSnapshotIT`，不启动Spring，只有核对实际datadir的独占临时MySQL 9.7实例才能运行。用例覆盖：新空库仅 tip B27 一次安装、重复不重放、人工导入官方 baseline24、classpath 仅 tip。普通单测和常规compatibility-it不会连接这个专用实例；默认完整安装与手工导入使用同一份SQL。
+安装回归位于admin的显式 `InstallSnapshotIT`，不启动Spring，只有核对实际datadir的独占临时MySQL 9.7实例才能运行。用例覆盖：新空库仅 tip B27 一次安装、重复不重放、人工导入官方 baseline27、classpath 仅 tip。普通单测和常规compatibility-it不会连接这个专用实例；默认完整安装与手工导入使用同一份SQL。
 
 显式运行前，先自行准备本任务新建的独占MySQL9.7数据目录与空闲回环端口，不连接共享开发实例。仅给验证子进程注入以下环境变量，密码不写进命令/Git：
 

@@ -29,7 +29,7 @@
 
 ## API
 
-基路径`/examples`：GET分页、GET`/tabs`、GET`/{id}`、POST创建、PUT`/{id}`、DELETE`/{id}`、POST`/{id}/submit`、GET/POST`/{id}/approval`、GET`/duplicate-name`。创建/更新可带query参数`submit=true`进行原子保存提交；失败回滚主从/关系/引擎，界面保留输入。
+基路径`/examples`：GET分页、GET`/tabs`、GET`/{id}`、POST创建、PUT`/{id}`、DELETE`/{id}`、POST`/{id}/submit`、GET`/duplicate-name`、POST`/export`。审批/作废走通用`/activiti/workflow/approval*`，不另开业务专用端点。创建/更新可带query参数`submit=true`进行原子保存提交；失败回滚主从/关系/引擎，界面保留输入。
 
 新增DTO只接收可编辑字段、联系人、qualificationFileIds、revision、createRequestKey，不接受身份、业务状态或引擎变量。通用审批HTTP也默认清空任意客户端variables；已注册业务读策略只对供应商生效，其他流程仍用参与者规则、默认退回上一历史节点。
 

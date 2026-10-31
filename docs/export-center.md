@@ -18,7 +18,7 @@
 
 ## 实现
 
-`ExampleController -> ExampleExportAppService -> ReportTaskAppService`复用原报表工具。供应商数据继续经`ExampleAppService.list`、Service/Mapper使用原可见范围，Assembler处理查询快照/Excel白名单和分页元数据。ID、信用代码写文本，用户文本不写为公式。
+`ExampleController -> ExampleQueryAppService.export -> ReportTaskAppService`复用原报表工具。供应商数据继续经`ExampleQueryAppService.list`、Service/Mapper使用原可见范围，Assembler处理查询快照/Excel白名单和分页元数据。ID、信用代码写文本，用户文本不写为公式。
 
 报表工具状态：WAITING → RUNNING → SUCCESS/FAIL。提交拒绝、空文件ID或异常均进入失败闭环；外层事务存在时只在提交后调度。查询/转换异常不返回伪造成功，用户失败提示不包含SQL/凭据或底层异常。每用户每实例最多3个活动任务；这不是多实例严格分布式配额。
 
