@@ -18,7 +18,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /** 业务功能示例HTTP边界；所有业务编排和实体转换在AppService之后。 */
@@ -38,7 +37,6 @@ public class BizExampleController extends BaseController {
    */
   @GetMapping
   @Operation(summary = "业务功能示例分页列表")
-  @PreAuthorize("@ss.hasPermi('bizExample:list')")
   public PageResult<List<BizExampleVO>> list(@Valid BizExampleQueryDTO query) {
     startPage();
     return getDataTable(bizExamples.list(query));
@@ -50,7 +48,6 @@ public class BizExampleController extends BaseController {
    */
   @PostMapping("/export")
   @Operation(summary = "业务功能示例异步导出")
-  @PreAuthorize("@ss.hasPermi('bizExample:list') and @ss.hasPermi('bizExample:query')")
   @Log(
       title = "业务功能示例导出",
       businessType = BusinessType.EXPORT,
@@ -65,7 +62,6 @@ public class BizExampleController extends BaseController {
    */
   @GetMapping("/tabs")
   @Operation(summary = "业务单据状态数量")
-  @PreAuthorize("@ss.hasPermi('bizExample:list')")
   public ApiResult<List<BizExampleCountVO>> counts(@Valid BizExampleQueryDTO query) {
     return ApiResult.success(bizExamples.counts(query));
   }
@@ -75,7 +71,6 @@ public class BizExampleController extends BaseController {
    */
   @GetMapping("/{id}")
   @Operation(summary = "业务功能示例详情")
-  @PreAuthorize("@ss.hasPermi('bizExample:query')")
   public ApiResult<BizExampleVO> detail(@PathVariable Long id) {
     return ApiResult.success(bizExamples.detail(id));
   }
@@ -85,7 +80,6 @@ public class BizExampleController extends BaseController {
    */
   @PostMapping
   @Operation(summary = "保存业务单据草稿")
-  @PreAuthorize("@ss.hasPermi('bizExample:add')")
   @Log(
       title = "业务功能示例",
       businessType = BusinessType.INSERT,
@@ -102,7 +96,6 @@ public class BizExampleController extends BaseController {
    */
   @PutMapping("/{id}")
   @Operation(summary = "更新本人可编辑资料")
-  @PreAuthorize("@ss.hasPermi('bizExample:edit')")
   @Log(
       title = "业务功能示例",
       businessType = BusinessType.UPDATE,
@@ -121,7 +114,6 @@ public class BizExampleController extends BaseController {
    * @param id 供应商ID @return 提交结果
    */
   @PostMapping("/{id}/submit")
-  @PreAuthorize("@ss.hasPermi('bizExample:submit')")
   @Log(
       title = "业务功能示例提交",
       businessType = BusinessType.UPDATE,
@@ -137,7 +129,6 @@ public class BizExampleController extends BaseController {
    * @param id 供应商ID @return 真实流程快照
    */
   @GetMapping("/{id}/approval")
-  @PreAuthorize("@ss.hasPermi('bizExample:query')")
   public ApiResult<BizExampleApprovalVO> approval(@PathVariable Long id) {
     return ApiResult.success(approvals.read(id));
   }
@@ -146,7 +137,6 @@ public class BizExampleController extends BaseController {
    * @param id 供应商ID @param dto 审批白名单 @return 办理结果
    */
   @PostMapping("/{id}/approval")
-  @PreAuthorize("@ss.hasPermi('bizExample:approve')")
   @Log(
       title = "供应商审批",
       businessType = BusinessType.APPROVE,
@@ -164,7 +154,6 @@ public class BizExampleController extends BaseController {
    */
   @DeleteMapping("/{id}")
   @Operation(summary = "删除未提交草稿")
-  @PreAuthorize("@ss.hasPermi('bizExample:remove')")
   @Log(
       title = "业务单据草稿",
       businessType = BusinessType.DELETE,
@@ -181,7 +170,6 @@ public class BizExampleController extends BaseController {
    */
   @GetMapping("/duplicate-name")
   @Operation(summary = "供应商同名提示")
-  @PreAuthorize("@ss.hasPermi('bizExample:query')")
   public ApiResult<Boolean> duplicateName(
       @RequestParam String name, @RequestParam(required = false) Long id) {
     return ApiResult.success(bizExamples.duplicateName(id, name));

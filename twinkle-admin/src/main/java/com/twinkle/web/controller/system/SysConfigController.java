@@ -13,7 +13,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,7 +39,6 @@ public class SysConfigController extends BaseController {
    *
    * @param config 查询条件 @return 参数配置行数组与原分页元数据
    */
-  @PreAuthorize("@ss.hasPermi('system:config:list')")
   @GetMapping("/list")
   public PageResult<List<SysConfig>> list(SysConfig config) {
     startPage();
@@ -49,7 +47,6 @@ public class SysConfigController extends BaseController {
   }
 
   @Log(title = "参数管理", businessType = BusinessType.EXPORT)
-  @PreAuthorize("@ss.hasPermi('system:config:export')")
   @PostMapping("/export")
   public void export(HttpServletResponse response, SysConfig config) throws IOException {
     List<SysConfig> list = configService.selectConfigList(config);
@@ -61,7 +58,6 @@ public class SysConfigController extends BaseController {
    *
    * @param configId 参数ID @return 参数详情
    */
-  @PreAuthorize("@ss.hasPermi('system:config:query')")
   @GetMapping(value = "/{configId}")
   public ApiResult<SysConfig> getInfo(@PathVariable Long configId) {
     return ApiResult.success(configService.selectConfigById(configId));
@@ -82,7 +78,6 @@ public class SysConfigController extends BaseController {
    *
    * @param config 配置资料 @return 操作结果
    */
-  @PreAuthorize("@ss.hasPermi('system:config:add')")
   @Log(title = "参数管理", businessType = BusinessType.INSERT)
   @PostMapping
   public ApiResult<Void> add(@Validated @RequestBody SysConfig config) {
@@ -98,7 +93,6 @@ public class SysConfigController extends BaseController {
    *
    * @param config 配置资料 @return 更新结果
    */
-  @PreAuthorize("@ss.hasPermi('system:config:edit')")
   @Log(title = "参数管理", businessType = BusinessType.UPDATE)
   @PutMapping
   public ApiResult<Void> edit(@Validated @RequestBody SysConfig config) {
@@ -114,7 +108,6 @@ public class SysConfigController extends BaseController {
    *
    * @param configIds 参数ID集合 @return 删除结果
    */
-  @PreAuthorize("@ss.hasPermi('system:config:remove')")
   @Log(title = "参数管理", businessType = BusinessType.DELETE)
   @DeleteMapping("/{configIds}")
   public ApiResult<Void> remove(@PathVariable Long[] configIds) {
@@ -127,7 +120,6 @@ public class SysConfigController extends BaseController {
    *
    * @return 原操作成功响应
    */
-  @PreAuthorize("@ss.hasPermi('system:config:remove')")
   @Log(title = "参数管理", businessType = BusinessType.CLEAN)
   @DeleteMapping("/refreshCache")
   public ApiResult<Void> refreshCache() {

@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.util.List;
 import org.quartz.SchedulerException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,7 +42,6 @@ public class SysJobController extends BaseController {
    *
    * @param sysJob 查询条件 @return 任务行数组与原分页元数据
    */
-  @PreAuthorize("@ss.hasPermi('monitor:job:list')")
   @GetMapping("/list")
   public PageResult<List<SysJob>> list(SysJob sysJob) {
     startPage();
@@ -52,7 +50,6 @@ public class SysJobController extends BaseController {
   }
 
   /** 导出定时任务列表 */
-  @PreAuthorize("@ss.hasPermi('monitor:job:export')")
   @Log(title = "定时任务", businessType = BusinessType.EXPORT)
   @PostMapping("/export")
   public void export(HttpServletResponse response, SysJob sysJob) throws IOException {
@@ -65,7 +62,6 @@ public class SysJobController extends BaseController {
    *
    * @param jobId 任务ID @return 任务详情
    */
-  @PreAuthorize("@ss.hasPermi('monitor:job:query')")
   @GetMapping(value = "/{jobId}")
   public ApiResult<SysJob> getInfo(@PathVariable("jobId") Long jobId) {
     return ApiResult.success(jobService.selectJobById(jobId));
@@ -76,7 +72,6 @@ public class SysJobController extends BaseController {
    *
    * @param job 任务定义 @return 原校验规则下的操作结果
    */
-  @PreAuthorize("@ss.hasPermi('monitor:job:add')")
   @Log(title = "定时任务", businessType = BusinessType.INSERT)
   @PostMapping
   public ApiResult<Void> add(@RequestBody SysJob job) throws SchedulerException, TaskException {
@@ -104,7 +99,6 @@ public class SysJobController extends BaseController {
    *
    * @param job 任务定义 @return 原校验规则下的更新结果
    */
-  @PreAuthorize("@ss.hasPermi('monitor:job:edit')")
   @Log(title = "定时任务", businessType = BusinessType.UPDATE)
   @PutMapping
   public ApiResult<Void> edit(@RequestBody SysJob job) throws SchedulerException, TaskException {
@@ -132,7 +126,6 @@ public class SysJobController extends BaseController {
    *
    * @param job 任务与状态 @return 更新结果
    */
-  @PreAuthorize("@ss.hasPermi('monitor:job:changeStatus')")
   @Log(title = "定时任务", businessType = BusinessType.UPDATE)
   @PutMapping("/changeStatus")
   public ApiResult<Void> changeStatus(@RequestBody SysJob job) throws SchedulerException {
@@ -146,7 +139,6 @@ public class SysJobController extends BaseController {
    *
    * @param job 目标任务 @return 原执行结果
    */
-  @PreAuthorize("@ss.hasPermi('monitor:job:changeStatus')")
   @Log(title = "定时任务", businessType = BusinessType.UPDATE)
   @PutMapping("/run")
   public ApiResult<Void> run(@RequestBody SysJob job) throws SchedulerException {
@@ -159,7 +151,6 @@ public class SysJobController extends BaseController {
    *
    * @param jobIds 任务ID集合 @return 删除结果
    */
-  @PreAuthorize("@ss.hasPermi('monitor:job:remove')")
   @Log(title = "定时任务", businessType = BusinessType.DELETE)
   @DeleteMapping("/{jobIds}")
   public ApiResult<Void> remove(@PathVariable Long[] jobIds)

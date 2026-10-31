@@ -12,7 +12,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,7 +29,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class SysOperlogController extends BaseController {
   @Autowired private ISysOperLogService operLogService;
 
-  @PreAuthorize("@ss.hasPermi('monitor:operlog:list')")
   /**
    * @param operLog 查询条件 @return 操作日志行数组与原分页元数据
    */
@@ -42,7 +40,6 @@ public class SysOperlogController extends BaseController {
   }
 
   @Log(title = "操作日志", businessType = BusinessType.EXPORT)
-  @PreAuthorize("@ss.hasPermi('monitor:operlog:export')")
   @PostMapping("/export")
   public void export(HttpServletResponse response, SysOperLog operLog) throws IOException {
     List<SysOperLog> list = operLogService.selectOperLogList(operLog);
@@ -50,7 +47,6 @@ public class SysOperlogController extends BaseController {
   }
 
   @Log(title = "操作日志", businessType = BusinessType.DELETE)
-  @PreAuthorize("@ss.hasPermi('monitor:operlog:remove')")
   /**
    * @param operIds 日志ID集合 @return 删除结果
    */
@@ -60,7 +56,6 @@ public class SysOperlogController extends BaseController {
   }
 
   @Log(title = "操作日志", businessType = BusinessType.CLEAN)
-  @PreAuthorize("@ss.hasPermi('monitor:operlog:remove')")
   /**
    * @return 原清理成功响应
    */

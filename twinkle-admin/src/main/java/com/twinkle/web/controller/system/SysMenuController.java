@@ -18,7 +18,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -40,7 +39,6 @@ public class SysMenuController extends BaseController {
    *
    * @param menu 查询条件 @return 现有范围内菜单集合
    */
-  @PreAuthorize("@ss.hasPermi('system:menu:list')")
   @GetMapping("/list")
   public ApiResult<List<SysMenu>> list(SysMenu menu) {
     List<SysMenu> menus = menuService.selectMenuList(menu, getUserId());
@@ -52,7 +50,6 @@ public class SysMenuController extends BaseController {
    *
    * @param menuId 菜单ID @return 菜单详情
    */
-  @PreAuthorize("@ss.hasPermi('system:menu:query')")
   @GetMapping(value = "/{menuId}")
   public ApiResult<SysMenu> getInfo(@PathVariable Long menuId) {
     return ApiResult.success(menuService.selectMenuById(menuId));
@@ -86,7 +83,6 @@ public class SysMenuController extends BaseController {
    *
    * @param menu 菜单资料 @return 操作结果
    */
-  @PreAuthorize("@ss.hasPermi('system:menu:add')")
   @Log(title = "菜单管理", businessType = BusinessType.INSERT)
   @PostMapping
   public ApiResult<Void> add(@Validated @RequestBody SysMenu menu) {
@@ -105,7 +101,6 @@ public class SysMenuController extends BaseController {
    *
    * @param menu 菜单资料 @return 更新结果
    */
-  @PreAuthorize("@ss.hasPermi('system:menu:edit')")
   @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
   @PutMapping
   public ApiResult<Void> edit(@Validated @RequestBody SysMenu menu) {
@@ -126,7 +121,6 @@ public class SysMenuController extends BaseController {
    *
    * @param menuId 菜单ID @return 删除结果或原警告状态
    */
-  @PreAuthorize("@ss.hasPermi('system:menu:remove')")
   @Log(title = "菜单管理", businessType = BusinessType.DELETE)
   @DeleteMapping("/{menuId}")
   public ApiResult<Void> remove(@PathVariable("menuId") Long menuId) {

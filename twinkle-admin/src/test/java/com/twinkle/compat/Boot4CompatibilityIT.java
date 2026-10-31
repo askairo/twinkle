@@ -30,7 +30,6 @@ import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -219,8 +218,9 @@ class Boot4CompatibilityIT {
   }
 
   /**
-   * Real MVC/security/Jackson3 chain must deny unauthenticated/unprivileged callers and mask
-   * other-owner values.
+   * Real MVC/security/Jackson3 chain must deny anonymous callers and mask
+   * sensitive/field-permission values for authenticated callers (method-level PreAuthorize removed;
+   * login filter remains).
    */
   @Test
   void actualMvcUsesJackson3AndPreservesNegativePermissionBoundaries() throws Exception {
@@ -230,14 +230,17 @@ class Boot4CompatibilityIT {
     assertTrue(
         anonymous.getStatus() == 401
             || json.readTree(anonymous.getContentAsString()).path("code").asInt() == 401);
-    var denied =
+    // Authenticated without authority: no longer 403 (method-level authorization annotation
+    // dropped).
+    var authedNoAuth =
         mvc.perform(get("/__spike__/json").with(authentication(auth(false))))
             .andReturn()
             .getResponse();
-    assertTrue(
-        denied.getStatus() == 403
-            || json.readTree(denied.getContentAsString()).path("code").asInt() == 403);
-    assertFalse(denied.getContentAsString().contains("fixture-amount"));
+    assertEquals(200, authedNoAuth.getStatus());
+    var deniedBody = json.readTree(authedNoAuth.getContentAsString());
+    assertEquals("138****8000", deniedBody.path("phone").asString());
+    assertEquals("***", deniedBody.path("amount").asString());
+    assertFalse(authedNoAuth.getContentAsString().contains("fixture-amount"));
     var allowed =
         mvc.perform(get("/__spike__/json").with(authentication(auth(true))))
             .andReturn()
@@ -302,7 +305,6 @@ class Boot4CompatibilityIT {
      * @return synthetic response exercising real migrated serializers
      */
     @GetMapping("/__spike__/json")
-    @PreAuthorize("hasAuthority('spike:read')")
     public Fixture fixture() {
       return new Fixture();
     }

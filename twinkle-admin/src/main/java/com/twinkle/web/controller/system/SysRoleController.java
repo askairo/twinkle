@@ -28,7 +28,6 @@ import jakarta.validation.Valid;
 import java.io.IOException;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -59,7 +58,6 @@ public class SysRoleController extends BaseController {
   @Autowired private ISysDeptService deptService;
   @Autowired private ISysRoleColumnService roleColumnService;
 
-  @PreAuthorize("@ss.hasPermi('system:role:list')")
   /**
    * @param role 查询条件 @return 角色行数组与原分页元数据
    */
@@ -71,7 +69,6 @@ public class SysRoleController extends BaseController {
   }
 
   @Log(title = "角色管理", businessType = BusinessType.EXPORT)
-  @PreAuthorize("@ss.hasPermi('system:role:export')")
   @PostMapping("/export")
   public void export(HttpServletResponse response, SysRole role) throws IOException {
     List<SysRole> list = roleService.selectRoleList(role);
@@ -83,7 +80,6 @@ public class SysRoleController extends BaseController {
    *
    * @param roleId 角色ID @return 可见角色详情
    */
-  @PreAuthorize("@ss.hasPermi('system:role:query')")
   @GetMapping(value = "/{roleId}")
   public ApiResult<SysRole> getInfo(@PathVariable Long roleId) {
     roleService.checkRoleDataScope(roleId);
@@ -95,7 +91,6 @@ public class SysRoleController extends BaseController {
    *
    * @param role 待新增角色 @return 操作结果
    */
-  @PreAuthorize("@ss.hasPermi('system:role:add')")
   @Log(title = "角色管理", businessType = BusinessType.INSERT)
   @PostMapping
   public ApiResult<Void> add(@Validated @RequestBody SysRole role) {
@@ -113,7 +108,6 @@ public class SysRoleController extends BaseController {
    *
    * @param role 待更新角色 @return 更新结果
    */
-  @PreAuthorize("@ss.hasPermi('system:role:edit')")
   @Log(title = "角色管理", businessType = BusinessType.UPDATE)
   @PutMapping
   public ApiResult<Void> edit(@Validated @RequestBody SysRole role) {
@@ -144,7 +138,6 @@ public class SysRoleController extends BaseController {
    *
    * @param role 角色与数据范围 @return 更新结果
    */
-  @PreAuthorize("@ss.hasPermi('system:role:edit')")
   @Log(title = "角色管理", businessType = BusinessType.UPDATE)
   @PutMapping("/dataScope")
   public ApiResult<Void> dataScope(@RequestBody SysRole role) {
@@ -158,7 +151,6 @@ public class SysRoleController extends BaseController {
    *
    * @param role 目标角色和状态 @return 更新结果
    */
-  @PreAuthorize("@ss.hasPermi('system:role:edit')")
   @Log(title = "角色管理", businessType = BusinessType.UPDATE)
   @PutMapping("/changeStatus")
   public ApiResult<Void> changeStatus(@RequestBody SysRole role) {
@@ -173,7 +165,6 @@ public class SysRoleController extends BaseController {
    *
    * @param roleIds 角色ID集合 @return 删除结果
    */
-  @PreAuthorize("@ss.hasPermi('system:role:remove')")
   @Log(title = "角色管理", businessType = BusinessType.DELETE)
   @DeleteMapping("/{roleIds}")
   public ApiResult<Void> remove(@PathVariable Long[] roleIds) {
@@ -185,7 +176,6 @@ public class SysRoleController extends BaseController {
    *
    * @return 现有可选角色
    */
-  @PreAuthorize("@ss.hasPermi('system:role:query')")
   @GetMapping("/optionselect")
   public ApiResult<List<SysRole>> optionselect() {
     return ApiResult.success(roleService.selectRoleAll());
@@ -196,7 +186,6 @@ public class SysRoleController extends BaseController {
    *
    * @param user 查询条件 @return 用户行数组与原分页元数据
    */
-  @PreAuthorize("@ss.hasPermi('system:role:list')")
   @GetMapping("/authUser/allocatedList")
   public PageResult<List<SysUser>> allocatedList(SysUser user) {
     startPage();
@@ -209,7 +198,6 @@ public class SysRoleController extends BaseController {
    *
    * @param user 查询条件 @return 用户行数组与原分页元数据
    */
-  @PreAuthorize("@ss.hasPermi('system:role:list')")
   @GetMapping("/authUser/unallocatedList")
   public PageResult<List<SysUser>> unallocatedList(SysUser user) {
     startPage();
@@ -222,7 +210,6 @@ public class SysRoleController extends BaseController {
    *
    * @param userRole 用户角色关联 @return 取消结果
    */
-  @PreAuthorize("@ss.hasPermi('system:role:edit')")
   @Log(title = "角色管理", businessType = BusinessType.GRANT)
   @PutMapping("/authUser/cancel")
   public ApiResult<Void> cancelAuthUser(@RequestBody SysUserRole userRole) {
@@ -234,7 +221,6 @@ public class SysRoleController extends BaseController {
    *
    * @param roleId 角色ID @param userIds 用户ID集合 @return 取消结果
    */
-  @PreAuthorize("@ss.hasPermi('system:role:edit')")
   @Log(title = "角色管理", businessType = BusinessType.GRANT)
   @PutMapping("/authUser/cancelAll")
   public ApiResult<Void> cancelAuthUserAll(Long roleId, Long[] userIds) {
@@ -246,7 +232,6 @@ public class SysRoleController extends BaseController {
    *
    * @param roleId 角色ID @param userIds 用户ID集合 @return 授权结果
    */
-  @PreAuthorize("@ss.hasPermi('system:role:edit')")
   @Log(title = "角色管理", businessType = BusinessType.GRANT)
   @PutMapping("/authUser/selectAll")
   public ApiResult<Void> selectAuthUserAll(Long roleId, Long[] userIds) {
@@ -259,7 +244,6 @@ public class SysRoleController extends BaseController {
    *
    * @param roleId 角色ID @return 现有已选部门与部门树
    */
-  @PreAuthorize("@ss.hasPermi('system:role:query')")
   @GetMapping(value = "/deptTree/{roleId}")
   public RoleDeptResponse deptTree(@PathVariable("roleId") Long roleId) {
     return SystemResponseAssembler.roleDepartments(

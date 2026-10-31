@@ -12,7 +12,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -39,7 +38,6 @@ public class SysDeptController extends BaseController {
    *
    * @param dept 查询条件 @return 现有范围内部门
    */
-  @PreAuthorize("@ss.hasPermi('system:dept:list')")
   @GetMapping("/list")
   public ApiResult<List<SysDept>> list(SysDept dept) {
     List<SysDept> depts = deptService.selectDeptList(dept);
@@ -51,7 +49,6 @@ public class SysDeptController extends BaseController {
    *
    * @param deptId 排除的部门ID @return 保持既有排除规则的部门集合
    */
-  @PreAuthorize("@ss.hasPermi('system:dept:list')")
   @GetMapping("/list/exclude/{deptId}")
   public ApiResult<List<SysDept>> excludeChild(
       @PathVariable(value = "deptId", required = false) Long deptId) {
@@ -68,7 +65,6 @@ public class SysDeptController extends BaseController {
    *
    * @param deptId 部门ID @return 已验证数据范围的部门详情
    */
-  @PreAuthorize("@ss.hasPermi('system:dept:query')")
   @GetMapping(value = "/{deptId}")
   public ApiResult<SysDept> getInfo(@PathVariable Long deptId) {
     deptService.checkDeptDataScope(deptId);
@@ -80,7 +76,6 @@ public class SysDeptController extends BaseController {
    *
    * @param dept 部门资料 @return 操作结果
    */
-  @PreAuthorize("@ss.hasPermi('system:dept:add')")
   @Log(title = "部门管理", businessType = BusinessType.INSERT)
   @PostMapping
   public ApiResult<Void> add(@Validated @RequestBody SysDept dept) {
@@ -96,7 +91,6 @@ public class SysDeptController extends BaseController {
    *
    * @param dept 部门资料 @return 更新结果
    */
-  @PreAuthorize("@ss.hasPermi('system:dept:edit')")
   @Log(title = "部门管理", businessType = BusinessType.UPDATE)
   @PutMapping
   public ApiResult<Void> edit(@Validated @RequestBody SysDept dept) {
@@ -119,7 +113,6 @@ public class SysDeptController extends BaseController {
    *
    * @param deptId 部门ID @return 删除结果或原警告码
    */
-  @PreAuthorize("@ss.hasPermi('system:dept:remove')")
   @Log(title = "部门管理", businessType = BusinessType.DELETE)
   @DeleteMapping("/{deptId}")
   public ApiResult<Void> remove(@PathVariable Long deptId) {

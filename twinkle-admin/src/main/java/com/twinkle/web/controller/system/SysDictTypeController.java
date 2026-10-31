@@ -13,7 +13,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,7 +34,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class SysDictTypeController extends BaseController {
   @Autowired private ISysDictTypeService dictTypeService;
 
-  @PreAuthorize("@ss.hasPermi('system:dict:list')")
   /**
    * @param dictType 查询条件 @return 字典类型行数组与原分页元数据
    */
@@ -47,7 +45,6 @@ public class SysDictTypeController extends BaseController {
   }
 
   @Log(title = "字典类型", businessType = BusinessType.EXPORT)
-  @PreAuthorize("@ss.hasPermi('system:dict:export')")
   @PostMapping("/export")
   public void export(HttpServletResponse response, SysDictType dictType) throws IOException {
     List<SysDictType> list = dictTypeService.selectDictTypeList(dictType);
@@ -59,7 +56,6 @@ public class SysDictTypeController extends BaseController {
    *
    * @param dictId 字典类型ID @return 类型详情
    */
-  @PreAuthorize("@ss.hasPermi('system:dict:query')")
   @GetMapping(value = "/{dictId}")
   public ApiResult<SysDictType> getInfo(@PathVariable Long dictId) {
     return ApiResult.success(dictTypeService.selectDictTypeById(dictId));
@@ -70,7 +66,6 @@ public class SysDictTypeController extends BaseController {
    *
    * @param dict 字典类型 @return 操作结果
    */
-  @PreAuthorize("@ss.hasPermi('system:dict:add')")
   @Log(title = "字典类型", businessType = BusinessType.INSERT)
   @PostMapping
   public ApiResult<Void> add(@Validated @RequestBody SysDictType dict) {
@@ -86,7 +81,6 @@ public class SysDictTypeController extends BaseController {
    *
    * @param dict 字典类型 @return 更新结果
    */
-  @PreAuthorize("@ss.hasPermi('system:dict:edit')")
   @Log(title = "字典类型", businessType = BusinessType.UPDATE)
   @PutMapping
   public ApiResult<Void> edit(@Validated @RequestBody SysDictType dict) {
@@ -102,7 +96,6 @@ public class SysDictTypeController extends BaseController {
    *
    * @param dictIds 字典类型ID集合 @return 删除结果
    */
-  @PreAuthorize("@ss.hasPermi('system:dict:remove')")
   @Log(title = "字典类型", businessType = BusinessType.DELETE)
   @DeleteMapping("/{dictIds}")
   public ApiResult<Void> remove(@PathVariable Long[] dictIds) {
@@ -115,7 +108,6 @@ public class SysDictTypeController extends BaseController {
    *
    * @return 原成功响应
    */
-  @PreAuthorize("@ss.hasPermi('system:dict:remove')")
   @Log(title = "字典类型", businessType = BusinessType.CLEAN)
   @DeleteMapping("/refreshCache")
   public ApiResult<Void> refreshCache() {

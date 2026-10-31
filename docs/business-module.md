@@ -57,7 +57,6 @@ return ApiResult.fromRows(affectedRows);
 
 ```java
 @GetMapping
-@PreAuthorize("@ss.hasPermi('example:list')")
 public PageResult<List<ExampleVO>> list(@Valid ExampleQueryDTO query) {
     startPage();
     return getDataTable(app.list(query));
@@ -70,7 +69,7 @@ AppService转换分页Entity列表到VO时沿用`PageUtils.toPage`保留PageHelp
 
 ## 5. 权限与共享能力按需接入
 
-- 读/写动作先定义如`example:list/query/add/edit/remove`的权限，再配菜单/角色；后端`@PreAuthorize`及记录归属检查不能只靠前端隐藏按钮。
+- 读/写动作先定义如`example:list/query/add/edit/remove`的权限，再配菜单/角色；**权限仅前端操作按钮**（后端方法级`@PreAuthorize`已移除；登录态仍由`SecurityFilterChain`/`authenticated()`保证）。AppService 对跨入口可调用的写操作仍可做归属/程序化校验；不能只靠前端隐藏按钮当作唯一安全边界。
 - 审批：继承`AbstractWorkflowService`的业务钩子，推进/驳回/作废走统一入口；遵守`workflow_role`、`TASK_APPLY_NODE`与申请人身份，不复制另一套审批记录。样板`bizExample_*`角色在 tip 空白种子为`admin`；缺/重/停用仍明确提示，不静默伪造审批人。
 - 写接口应挂`@RepeatSubmit`（创建/提交/审批等）；防重沿用现有拦截壳，不全仓扫 POST。
 - 样例应演示`@EnableOperateLog`、SysCode `generateCode`（有编号字段时）、`BizTabFetcher` 状态 Tab；只接线既有壳。

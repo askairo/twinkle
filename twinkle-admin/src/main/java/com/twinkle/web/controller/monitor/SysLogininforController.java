@@ -13,7 +13,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,7 +32,6 @@ public class SysLogininforController extends BaseController {
 
   @Autowired private SysPasswordService passwordService;
 
-  @PreAuthorize("@ss.hasPermi('monitor:logininfor:list')")
   /**
    * @param logininfor 查询条件 @return 登录日志行数组与原分页元数据
    */
@@ -45,14 +43,12 @@ public class SysLogininforController extends BaseController {
   }
 
   @Log(title = "登录日志", businessType = BusinessType.EXPORT)
-  @PreAuthorize("@ss.hasPermi('monitor:logininfor:export')")
   @PostMapping("/export")
   public void export(HttpServletResponse response, SysLogininfor logininfor) throws IOException {
     List<SysLogininfor> list = logininforService.selectLogininforList(logininfor);
     EasyExcelUtil.export(response, "登录日志", list, SysLogininfor.class);
   }
 
-  @PreAuthorize("@ss.hasPermi('monitor:logininfor:remove')")
   @Log(title = "登录日志", businessType = BusinessType.DELETE)
   /**
    * @param infoIds 日志ID集合 @return 删除结果
@@ -62,7 +58,6 @@ public class SysLogininforController extends BaseController {
     return ApiResult.fromRows(logininforService.deleteLogininforByIds(infoIds));
   }
 
-  @PreAuthorize("@ss.hasPermi('monitor:logininfor:remove')")
   @Log(title = "登录日志", businessType = BusinessType.CLEAN)
   /**
    * @return 清理结果
@@ -73,7 +68,6 @@ public class SysLogininforController extends BaseController {
     return ApiResult.success();
   }
 
-  @PreAuthorize("@ss.hasPermi('monitor:logininfor:unlock')")
   @Log(title = "账户解锁", businessType = BusinessType.OTHER)
   /**
    * @param userName 目标账号 @return 原解锁结果

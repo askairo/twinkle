@@ -16,7 +16,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,7 +39,6 @@ public class SysDictDataController extends BaseController {
 
   @Autowired private ISysDictTypeService dictTypeService;
 
-  @PreAuthorize("@ss.hasPermi('system:dict:list')")
   /**
    * @param dictData 查询条件 @return 字典条目行数组与原分页元数据
    */
@@ -52,7 +50,6 @@ public class SysDictDataController extends BaseController {
   }
 
   @Log(title = "字典数据", businessType = BusinessType.EXPORT)
-  @PreAuthorize("@ss.hasPermi('system:dict:export')")
   @PostMapping("/export")
   public void export(HttpServletResponse response, SysDictData dictData) throws IOException {
     List<SysDictData> list = dictDataService.selectDictDataList(dictData);
@@ -64,7 +61,6 @@ public class SysDictDataController extends BaseController {
    *
    * @param dictCode 字典数据ID @return 字典数据详情
    */
-  @PreAuthorize("@ss.hasPermi('system:dict:query')")
   @GetMapping(value = "/{dictCode}")
   public ApiResult<SysDictData> getInfo(@PathVariable Long dictCode) {
     return ApiResult.success(dictDataService.selectDictDataById(dictCode));
@@ -89,7 +85,6 @@ public class SysDictDataController extends BaseController {
    *
    * @param dict 字典数据 @return 操作结果
    */
-  @PreAuthorize("@ss.hasPermi('system:dict:add')")
   @Log(title = "字典数据", businessType = BusinessType.INSERT)
   @PostMapping
   public ApiResult<Void> add(@Validated @RequestBody SysDictData dict) {
@@ -102,7 +97,6 @@ public class SysDictDataController extends BaseController {
    *
    * @param dict 字典数据 @return 更新结果
    */
-  @PreAuthorize("@ss.hasPermi('system:dict:edit')")
   @Log(title = "字典数据", businessType = BusinessType.UPDATE)
   @PutMapping
   public ApiResult<Void> edit(@Validated @RequestBody SysDictData dict) {
@@ -115,7 +109,6 @@ public class SysDictDataController extends BaseController {
    *
    * @param dictCodes 字典数据ID集合 @return 删除结果
    */
-  @PreAuthorize("@ss.hasPermi('system:dict:remove')")
   @Log(title = "字典类型", businessType = BusinessType.DELETE)
   @DeleteMapping("/{dictCodes}")
   public ApiResult<Void> remove(@PathVariable Long[] dictCodes) {

@@ -15,7 +15,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /** 备忘 HTTP 边界；业务编排在 AppService。 */
@@ -32,7 +31,6 @@ public class MemoController extends BaseController {
    */
   @GetMapping
   @Operation(summary = "备忘分页列表")
-  @PreAuthorize("@ss.hasPermi('memo:list')")
   public PageResult<List<MemoVO>> list(@Valid MemoQueryDTO query) {
     startPage();
     return getDataTable(memos.list(query));
@@ -44,7 +42,6 @@ public class MemoController extends BaseController {
    */
   @GetMapping("/{id}")
   @Operation(summary = "备忘详情")
-  @PreAuthorize("@ss.hasPermi('memo:query')")
   public ApiResult<MemoVO> detail(@PathVariable Long id) {
     return ApiResult.success(memos.detail(id));
   }
@@ -55,7 +52,6 @@ public class MemoController extends BaseController {
    */
   @PostMapping
   @Operation(summary = "新建备忘")
-  @PreAuthorize("@ss.hasPermi('memo:add')")
   @Log(
       title = "备忘",
       businessType = BusinessType.INSERT,
@@ -73,7 +69,6 @@ public class MemoController extends BaseController {
    */
   @PutMapping("/{id}")
   @Operation(summary = "更新备忘")
-  @PreAuthorize("@ss.hasPermi('memo:edit')")
   @Log(
       title = "备忘",
       businessType = BusinessType.UPDATE,
@@ -91,7 +86,6 @@ public class MemoController extends BaseController {
    */
   @DeleteMapping("/{id}")
   @Operation(summary = "删除备忘")
-  @PreAuthorize("@ss.hasPermi('memo:remove')")
   @Log(
       title = "备忘",
       businessType = BusinessType.DELETE,

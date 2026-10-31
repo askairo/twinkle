@@ -22,8 +22,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "流程定义管理")
 @RestController
-@org.springframework.security.access.prepost.PreAuthorize(
-    "@ss.hasPermi('activiti:definition:manage')")
 @RequestMapping("/processDefinition")
 public class ProcessDefinitionController extends BaseController {
 

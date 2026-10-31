@@ -13,7 +13,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,7 +39,6 @@ public class SysPostController extends BaseController {
    *
    * @param post 查询条件 @return 岗位行数组与原分页元数据
    */
-  @PreAuthorize("@ss.hasPermi('system:post:list')")
   @GetMapping("/list")
   public PageResult<List<SysPost>> list(SysPost post) {
     startPage();
@@ -49,7 +47,6 @@ public class SysPostController extends BaseController {
   }
 
   @Log(title = "岗位管理", businessType = BusinessType.EXPORT)
-  @PreAuthorize("@ss.hasPermi('system:post:export')")
   @PostMapping("/export")
   public void export(HttpServletResponse response, SysPost post) throws IOException {
     List<SysPost> list = postService.selectPostList(post);
@@ -61,7 +58,6 @@ public class SysPostController extends BaseController {
    *
    * @param postId 岗位ID @return 岗位详情
    */
-  @PreAuthorize("@ss.hasPermi('system:post:query')")
   @GetMapping(value = "/{postId}")
   public ApiResult<SysPost> getInfo(@PathVariable Long postId) {
     return ApiResult.success(postService.selectPostById(postId));
@@ -72,7 +68,6 @@ public class SysPostController extends BaseController {
    *
    * @param post 岗位资料 @return 操作结果
    */
-  @PreAuthorize("@ss.hasPermi('system:post:add')")
   @Log(title = "岗位管理", businessType = BusinessType.INSERT)
   @PostMapping
   public ApiResult<Void> add(@Validated @RequestBody SysPost post) {
@@ -90,7 +85,6 @@ public class SysPostController extends BaseController {
    *
    * @param post 岗位资料 @return 更新结果
    */
-  @PreAuthorize("@ss.hasPermi('system:post:edit')")
   @Log(title = "岗位管理", businessType = BusinessType.UPDATE)
   @PutMapping
   public ApiResult<Void> edit(@Validated @RequestBody SysPost post) {
@@ -108,7 +102,6 @@ public class SysPostController extends BaseController {
    *
    * @param postIds 岗位ID集合 @return 删除结果
    */
-  @PreAuthorize("@ss.hasPermi('system:post:remove')")
   @Log(title = "岗位管理", businessType = BusinessType.DELETE)
   @DeleteMapping("/{postIds}")
   public ApiResult<Void> remove(@PathVariable Long[] postIds) {
