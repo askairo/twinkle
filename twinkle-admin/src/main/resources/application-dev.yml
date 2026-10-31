@@ -1,4 +1,0 @@
-# Twinkle development profile. Machine-specific values belong in local environment variables.
-spring:
-  config:
-    import: classpath:application-scaffold.yml
