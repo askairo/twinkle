@@ -75,7 +75,7 @@ test('generated defaults and Java package references are independent of the sour
     'scripts/lib/scaffold.mjs': generator,
     'twinkle-biz/src/main/java/com/twinkle/Fixture.java': 'package com.twinkle; import com.twinkle.common.core.domain.BaseEntity;',
     'twinkle-admin/src/main/resources/application.yml': 'spring:\n  application:\n    name: twinkle\n',
-    'twinkle-admin/src/main/resources/application-scaffold.yml': 'twinkle:\n  name: Twinkle\nurl: ${TWINKLE_MYSQL_DATABASE:twinkle}\n',
+    'twinkle-admin/src/main/resources/application-common.yml': 'twinkle:\n  name: Twinkle\nurl: ${TWINKLE_MYSQL_DATABASE:twinkle}\n',
     'twinkle-common/src/main/java/com/twinkle/Cache.java': 'String prefix="twinkle:cache:jackson3:v1::";'
   })) {
     const filename = path.join(source, relative)

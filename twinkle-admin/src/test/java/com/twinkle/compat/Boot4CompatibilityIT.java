@@ -44,7 +44,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Explicit opt-in real-MySQL integration tests. Never run against the main workspace schema. */
-@SpringBootTest(properties = {"spring.profiles.active=scaffold", "twinkle.bootstrap.enabled=true"})
+@SpringBootTest(properties = {"spring.profiles.active=local", "twinkle.bootstrap.enabled=true"})
 @AutoConfigureMockMvc
 @ContextConfiguration(initializers = Boot4CompatibilityIT.IsolationGuard.class)
 @Import(Boot4CompatibilityIT.ProbeConfiguration.class)

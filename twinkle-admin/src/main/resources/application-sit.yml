@@ -1,0 +1,35 @@
+# SIT 环境差异槽（完整键位 + ${ENV}）。group 已拉入 common；禁止空 import。
+# 部署侧注入 DB/Redis/端口/对象存储等；仓库无明文密钥。
+server:
+  address: ${TWINKLE_BIND_ADDRESS:0.0.0.0}
+  port: ${TWINKLE_PORT:8080}
+twinkle:
+  website: ${TWINKLE_PUBLIC_URL}
+  profile: ${TWINKLE_STORAGE_PATH:./.twinkle/storage}
+  bootstrap:
+    enabled: ${TWINKLE_BOOTSTRAP_ENABLED:false}
+spring:
+  datasource:
+    druid:
+      master:
+        url: jdbc:mysql://${TWINKLE_MYSQL_HOST}:${TWINKLE_MYSQL_PORT}/${TWINKLE_MYSQL_DATABASE}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=${TWINKLE_MYSQL_SSL:false}
+        username: ${TWINKLE_MYSQL_USER}
+        password: ${TWINKLE_MYSQL_PASSWORD}
+  data:
+    redis:
+      host: ${TWINKLE_REDIS_HOST}
+      port: ${TWINKLE_REDIS_PORT}
+      password: ${TWINKLE_REDIS_PASSWORD}
+springdoc:
+  api-docs:
+    enabled: ${TWINKLE_SPRINGDOC_ENABLED:true}
+  swagger-ui:
+    enabled: ${TWINKLE_SPRINGDOC_ENABLED:true}
+oss:
+  provider: ${TWINKLE_STORAGE_PROVIDER:minio}
+minio:
+  endpoint: ${TWINKLE_MINIO_ENDPOINT}
+  endpointPublic: ${TWINKLE_MINIO_PUBLIC_ENDPOINT:}
+  accessKey: ${TWINKLE_MINIO_ACCESS_KEY}
+  secretKey: ${TWINKLE_MINIO_SECRET_KEY}
+  bucketName: ${TWINKLE_STORAGE_BUCKET}

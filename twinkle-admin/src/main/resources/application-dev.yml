@@ -1,0 +1,31 @@
+# 联调 / 开发机差异槽。group 已拉入 common。
+# 常用：SPRING_PROFILES_ACTIVE=local,dev（本机 + DEBUG）或单独 dev。
+# logback：显式含 profile 名 dev 时 com.twinkle → DEBUG；默认仅 local → INFO。
+server:
+  # Dev machines often need LAN bind; override with ENV when sharing a host.
+  address: ${TWINKLE_BIND_ADDRESS:0.0.0.0}
+  port: ${TWINKLE_PORT:8080}
+twinkle:
+  website: ${TWINKLE_PUBLIC_URL:http://localhost:8080}
+  bootstrap:
+    enabled: ${TWINKLE_BOOTSTRAP_ENABLED:false}
+spring:
+  datasource:
+    druid:
+      master:
+        url: jdbc:mysql://${TWINKLE_MYSQL_HOST:127.0.0.1}:${TWINKLE_MYSQL_PORT:13306}/${TWINKLE_MYSQL_DATABASE:twinkle}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=${TWINKLE_MYSQL_SSL:false}
+        username: ${TWINKLE_MYSQL_USER:twinkle}
+        password: ${TWINKLE_MYSQL_PASSWORD}
+  data:
+    redis:
+      host: ${TWINKLE_REDIS_HOST:127.0.0.1}
+      port: ${TWINKLE_REDIS_PORT:16379}
+      password: ${TWINKLE_REDIS_PASSWORD}
+springdoc:
+  api-docs:
+    enabled: ${TWINKLE_SPRINGDOC_ENABLED:true}
+  swagger-ui:
+    enabled: ${TWINKLE_SPRINGDOC_ENABLED:true}
+minio:
+  endpoint: ${TWINKLE_MINIO_ENDPOINT:http://127.0.0.1:19000}
+  endpointPublic: ${TWINKLE_MINIO_PUBLIC_ENDPOINT:}

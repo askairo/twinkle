@@ -252,7 +252,7 @@ export async function startBackend(root, config) {
     const jar = path.join(root, 'twinkle-admin/target/twinkle-admin.jar')
     await fs.access(jar).catch(() => { throw new Error('Backend artifact missing. Run build first.') })
     const java = config.TWINKLE_JAVA_COMMAND || (config.JAVA_HOME ? path.join(config.JAVA_HOME, 'bin', process.platform === 'win32' ? 'java.exe' : 'java') : 'java')
-    const pid = await launch(root, 'backend', java, ['-jar', jar, '--spring.profiles.active=scaffold'], { ...config, TWINKLE_BOOTSTRAP_ENABLED: 'true' })
+    const pid = await launch(root, 'backend', java, ['-jar', jar, '--spring.profiles.active=local'], { ...config, TWINKLE_BOOTSTRAP_ENABLED: 'true' })
     await fs.writeFile(filename, JSON.stringify({ pid, identity: jar, database: config.TWINKLE_MYSQL_DATABASE, port: Number(config.TWINKLE_PORT) }, null, 2))
     console.log(`Twinkle backend started: PID ${pid}, port ${config.TWINKLE_PORT}. Waiting for verified readiness.`)
   }

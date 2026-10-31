@@ -1,0 +1,23 @@
+# 本机 / OrbStack 默认运行环境（现网默认 active=local）。group 已拉入 common。
+# 此处只保留本机友好差异；密钥仍仅 ${ENV}。开 DEBUG：SPRING_PROFILES_ACTIVE=local,dev。
+server:
+  # Host-run defaults to loopback; OrbStack backend compose overrides via TWINKLE_BIND_ADDRESS=0.0.0.0.
+  address: ${TWINKLE_BIND_ADDRESS:127.0.0.1}
+  port: ${TWINKLE_PORT:8080}
+twinkle:
+  website: ${TWINKLE_PUBLIC_URL:http://localhost:8080}
+  profile: ${TWINKLE_STORAGE_PATH:./.twinkle/storage}
+  bootstrap:
+    # Local/dev bootstrap may mint the first admin when explicitly enabled by runtime.
+    enabled: ${TWINKLE_BOOTSTRAP_ENABLED:false}
+spring:
+  data:
+    redis:
+      host: ${TWINKLE_REDIS_HOST:127.0.0.1}
+      port: ${TWINKLE_REDIS_PORT:16379}
+  datasource:
+    druid:
+      master:
+        url: jdbc:mysql://${TWINKLE_MYSQL_HOST:127.0.0.1}:${TWINKLE_MYSQL_PORT:13306}/${TWINKLE_MYSQL_DATABASE:twinkle}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=${TWINKLE_MYSQL_SSL:false}
+minio:
+  endpoint: ${TWINKLE_MINIO_ENDPOINT:http://127.0.0.1:19000}

@@ -1,10 +1,35 @@
-# 生产风格预留（仅差异）：关闭 springdoc。Activiti alpha 基线 **未** 批准生产。
-# 用法：SPRING_PROFILES_ACTIVE=prod（仍 import scaffold 共享默认）。
+# 生产风格差异槽。group 已拉入 common；**不再** import 其它环境文件。
+# Activiti alpha 基线 **未** 批准生产。用法：SPRING_PROFILES_ACTIVE=prod。
+server:
+  address: ${TWINKLE_BIND_ADDRESS:0.0.0.0}
+  port: ${TWINKLE_PORT:8080}
+twinkle:
+  website: ${TWINKLE_PUBLIC_URL}
+  profile: ${TWINKLE_STORAGE_PATH}
+  bootstrap:
+    enabled: ${TWINKLE_BOOTSTRAP_ENABLED:false}
 spring:
-  config:
-    import: classpath:application-scaffold.yml
+  datasource:
+    druid:
+      master:
+        url: jdbc:mysql://${TWINKLE_MYSQL_HOST}:${TWINKLE_MYSQL_PORT}/${TWINKLE_MYSQL_DATABASE}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=${TWINKLE_MYSQL_SSL:true}
+        username: ${TWINKLE_MYSQL_USER}
+        password: ${TWINKLE_MYSQL_PASSWORD}
+  data:
+    redis:
+      host: ${TWINKLE_REDIS_HOST}
+      port: ${TWINKLE_REDIS_PORT}
+      password: ${TWINKLE_REDIS_PASSWORD}
 springdoc:
   api-docs:
     enabled: false
   swagger-ui:
     enabled: false
+oss:
+  provider: ${TWINKLE_STORAGE_PROVIDER}
+minio:
+  endpoint: ${TWINKLE_MINIO_ENDPOINT}
+  endpointPublic: ${TWINKLE_MINIO_PUBLIC_ENDPOINT:}
+  accessKey: ${TWINKLE_MINIO_ACCESS_KEY}
+  secretKey: ${TWINKLE_MINIO_SECRET_KEY}
+  bucketName: ${TWINKLE_STORAGE_BUCKET}

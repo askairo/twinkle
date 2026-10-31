@@ -73,8 +73,8 @@
     </logger>
 
     <!-- ==================== 二、资源包级别 ==================== -->
-    <!-- 业务包：默认 scaffold（及非 dev）→ com.twinkle INFO；不用 !dev→WARN，以免脚手架日常过静。 -->
-    <!-- 显式开 DEBUG：SPRING_PROFILES_ACTIVE=scaffold,dev（无需 application-dev.yml；profile 名即可触发）。 -->
+    <!-- 业务包：默认 local（及非 dev）→ com.twinkle INFO；不用 !dev→WARN，以免本机日常过静。 -->
+    <!-- 显式开 DEBUG：SPRING_PROFILES_ACTIVE=local,dev（或含 profile 名 dev）；logback 按 springProfile 触发。 -->
     <springProfile name="dev">
         <logger name="com.twinkle" level="DEBUG"/>
     </springProfile>

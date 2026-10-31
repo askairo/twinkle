@@ -1,4 +1,4 @@
-# 现网共享默认真源（runtime.mjs / IT 默认 active=scaffold）。密钥仅 ${ENV}，仓库无明文。
+# 跨环境共用层（由 spring.profiles.group.* 拉入）。密钥仅 ${ENV}，仓库无明文。
 # 注意：twinkle.profile 是存储路径，不是 Spring profile 名。
 twinkle:
   name: Twinkle
@@ -105,6 +105,19 @@ spring:
     history-level: full
     db-history-used: true
     check-process-definitions: false
+  ai:
+    mcp:
+      server:
+        # Optional in every profile; reuses the platform JWT, never an anonymous directory.
+        enabled: ${TWINKLE_MCP_ENABLED:false}
+        name: twinkle-mcp
+        version: 1.0.0
+        protocol: STREAMABLE
+        type: SYNC
+        annotation-scanner:
+          enabled: true
+        streamable-http:
+          mcp-endpoint: /mcp
 
 mybatis-plus:
   typeAliasesPackage: com.twinkle.**.domain

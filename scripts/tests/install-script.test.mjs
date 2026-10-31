@@ -98,7 +98,7 @@ test('installation integration tests require a dedicated opt-in profile, not the
 })
 
 test('the default application and initializer select the complete installation without enabling automatic baseline', async () => {
-  const config = await fs.readFile(path.join(root, 'twinkle-admin/src/main/resources/application-scaffold.yml'), 'utf8')
+  const config = await fs.readFile(path.join(root, 'twinkle-admin/src/main/resources/application-common.yml'), 'utf8')
   assert.match(config, /locations: classpath:db\/install,classpath:db\/migration/)
   assert.match(config, /baseline-on-migrate: false/)
   assert.match(config, /clean-disabled: true/)

@@ -145,7 +145,7 @@ function renderProjectText(relative, text, plan) {
       .replaceAll(`TWINKLE_MINIO_ACCESS_KEY: '${plan.name}-local'`, `TWINKLE_MINIO_ACCESS_KEY: '${accessKey}'`)
   }
   if (filename.endsWith('/application.yml')) text = text.replace('    name: twinkle', `    name: ${plan.name}`)
-  if (filename.endsWith('/application-scaffold.yml')) text = text.replace('  name: Twinkle', `  name: ${plan.name}`)
+  if (filename.endsWith('/application-common.yml')) text = text.replace('  name: Twinkle', `  name: ${plan.name}`)
   return text.replaceAll('${TWINKLE_MYSQL_DATABASE:twinkle}', '${TWINKLE_MYSQL_DATABASE:' + databaseName + '}')
     .replaceAll('${TWINKLE_MYSQL_USER:twinkle}', '${TWINKLE_MYSQL_USER:' + databaseUser + '}')
     .replaceAll('${TWINKLE_STORAGE_BUCKET:twinkle}', '${TWINKLE_STORAGE_BUCKET:' + plan.name + '-files}')
