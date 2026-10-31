@@ -53,6 +53,7 @@ class ExampleBoundaryTest {
         ProcessConstants.TASK_APPLY_NODE,
         new ExampleWorkflowAppService(
                 mock(ExampleAppService.class),
+                mock(ExampleQueryAppService.class),
                 mock(com.twinkle.todoremind.appservice.TodoRemindAppService.class))
             .defaultRollbackTarget());
   }
@@ -63,6 +64,7 @@ class ExampleBoundaryTest {
     var workflow =
         new ExampleWorkflowAppService(
             mock(ExampleAppService.class),
+            mock(ExampleQueryAppService.class),
             mock(com.twinkle.todoremind.appservice.TodoRemindAppService.class));
     assertThrows(
         ServiceException.class,
@@ -76,7 +78,11 @@ class ExampleBoundaryTest {
   @Test
   void workflowReadDelegatesBusinessAuthorization() {
     ExampleQueryAppService queries = mock(ExampleQueryAppService.class);
-    var policy = new ExampleWorkflowReadPolicy(queries);
+    var policy =
+        new ExampleWorkflowAppService(
+            mock(ExampleAppService.class),
+            queries,
+            mock(com.twinkle.todoremind.appservice.TodoRemindAppService.class));
     when(queries.requireReadable(7L)).thenThrow(new ServiceException("Denied", 403));
     assertFalse(policy.canRead(7L));
     when(queries.requireReadable(8L)).thenReturn(new com.twinkle.example.domain.Example());
@@ -137,8 +143,19 @@ class ExampleBoundaryTest {
     var files = mock(FileStorageAppService.class);
     when(relations.list(anyString(), anyLong(), anyString())).thenReturn(List.of());
     when(files.requireOwned("legacy.png")).thenReturn(new FileUploadRecord());
-    var app = new ExampleAttachmentAppService(relations, files);
-    assertThrows(ServiceException.class, () -> app.replace(1L, List.of("legacy.png")));
+    var app =
+        new ExampleAppService(
+            mock(com.twinkle.example.service.ExampleService.class),
+            mock(CodeReferenceAppService.class),
+            mock(com.twinkle.activiti.appservice.WorkflowAccessAppService.class),
+            mock(com.twinkle.activiti.appservice.IProcessAppService.class),
+            mock(com.twinkle.activiti.appservice.WorkflowRoleAppService.class),
+            relations,
+            files,
+            mock(com.twinkle.todoremind.appservice.TodoRemindAppService.class),
+            mock(org.springframework.transaction.PlatformTransactionManager.class));
+    assertThrows(
+        ServiceException.class, () -> app.replaceQualifications(1L, List.of("legacy.png")));
     verify(relations, never()).replace(anyString(), anyLong(), anyString(), anyList());
   }
 
@@ -154,9 +171,18 @@ class ExampleBoundaryTest {
     when(files.open("fake.png"))
         .thenReturn(
             new ByteArrayInputStream("not png".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
-    assertThrows(
-        ServiceException.class,
-        () -> new ExampleAttachmentAppService(relations, files).replace(1L, List.of("fake.png")));
+    var app =
+        new ExampleAppService(
+            mock(com.twinkle.example.service.ExampleService.class),
+            mock(CodeReferenceAppService.class),
+            mock(com.twinkle.activiti.appservice.WorkflowAccessAppService.class),
+            mock(com.twinkle.activiti.appservice.IProcessAppService.class),
+            mock(com.twinkle.activiti.appservice.WorkflowRoleAppService.class),
+            relations,
+            files,
+            mock(com.twinkle.todoremind.appservice.TodoRemindAppService.class),
+            mock(org.springframework.transaction.PlatformTransactionManager.class));
+    assertThrows(ServiceException.class, () -> app.replaceQualifications(1L, List.of("fake.png")));
     verify(relations, never()).replace(anyString(), anyLong(), anyString(), anyList());
   }
 }

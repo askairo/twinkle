@@ -1,6 +1,7 @@
 package com.twinkle.example.appservice;
 
 import com.twinkle.activiti.appservice.AbstractWorkflowService;
+import com.twinkle.activiti.appservice.WorkflowReadPolicy;
 import com.twinkle.activiti.constants.ProcessConstants;
 import com.twinkle.activiti.domain.dto.ApprovalInfo2DTO;
 import com.twinkle.common.annotation.BizModel;
@@ -10,13 +11,36 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 只提供供应商业务钩子，不复制流程推进/记录/驳回实现。 */
+/** 只提供供应商业务钩子与流程读范围，不复制流程推进/记录/驳回实现。 */
 @Service
 @BizModel("biz_example")
 @RequiredArgsConstructor
-public class ExampleWorkflowAppService extends AbstractWorkflowService {
+public class ExampleWorkflowAppService extends AbstractWorkflowService
+    implements WorkflowReadPolicy {
   private final ExampleAppService examples;
+  private final ExampleQueryAppService queries;
   private final TodoRemindAppService todoRemind;
+
+  /**
+   * @return 本策略业务模型
+   */
+  @Override
+  public String model() {
+    return ExampleQueryAppService.BIZ_MODEL;
+  }
+
+  /**
+   * @param businessId 主键 @return 当前用户是否拥有业务读取权限
+   */
+  @Override
+  public boolean canRead(Long businessId) {
+    try {
+      queries.requireReadable(businessId);
+      return true;
+    } catch (ServiceException denied) {
+      return false;
+    }
+  }
 
   /**
    * @return 供应商首版统一退回申请人

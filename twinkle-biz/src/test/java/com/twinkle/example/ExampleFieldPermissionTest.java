@@ -13,8 +13,8 @@ import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.utils.ConfigUtils;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.common.utils.field.FieldMaskProcessor;
-import com.twinkle.example.appservice.ExampleAttachmentAppService;
-import com.twinkle.example.appservice.ExampleFieldPermissionGate;
+import com.twinkle.example.appservice.ExampleAppService;
+import com.twinkle.example.appservice.ExampleQueryAppService;
 import com.twinkle.example.domain.vo.ExampleExportRow;
 import com.twinkle.example.domain.vo.ExampleVO;
 import java.lang.reflect.Method;
@@ -49,8 +49,8 @@ class ExampleFieldPermissionTest {
 
   @Test
   void attachmentTypeNeutralized() {
-    assertEquals("biz_example_qualification", ExampleAttachmentAppService.TYPE);
-    assertFalse(ExampleAttachmentAppService.TYPE.contains("supplier"));
+    assertEquals("biz_example_qualification", ExampleAppService.QUALIFICATION_TYPE);
+    assertFalse(ExampleAppService.QUALIFICATION_TYPE.contains("supplier"));
   }
 
   @Test
@@ -169,7 +169,7 @@ class ExampleFieldPermissionTest {
             .getDeclaredField("address")
             .getAnnotation(FieldPermission.class)
             .value());
-    Method gate = ExampleFieldPermissionGate.class.getMethod("maskExportRows", List.class);
+    Method gate = ExampleQueryAppService.class.getMethod("maskExportRows", List.class);
     assertNotNull(gate.getAnnotation(EnableFieldPermission.class));
   }
 

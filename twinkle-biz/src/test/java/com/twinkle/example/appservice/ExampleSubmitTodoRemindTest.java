@@ -45,7 +45,8 @@ class ExampleSubmitTodoRemindTest {
             access,
             processes,
             roles,
-            mock(ExampleAttachmentAppService.class),
+            mock(com.twinkle.common.appservice.CommonAttachmentReferenceAppService.class),
+            mock(com.twinkle.system.appservice.FileStorageAppService.class),
             todoRemind,
             mock(org.springframework.transaction.PlatformTransactionManager.class));
     SysUser user = new SysUser();

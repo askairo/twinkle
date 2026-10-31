@@ -8,7 +8,10 @@ import com.twinkle.activiti.domain.dto.ApprovalInfo2DTO;
 import com.twinkle.activiti.domain.dto.StartWorkflowDTO;
 import com.twinkle.activiti.utils.ProcessHelper;
 import com.twinkle.common.annotation.EnableOperateLog;
+import com.twinkle.common.appservice.CommonAttachmentReferenceAppService;
+import com.twinkle.common.appservice.ProtectedAttachmentModel;
 import com.twinkle.common.core.domain.BaseEntity;
+import com.twinkle.common.domain.CommonAttachment;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.SecurityUtils;
@@ -18,7 +21,9 @@ import com.twinkle.example.domain.assembler.ExampleAssembler;
 import com.twinkle.example.domain.dto.*;
 import com.twinkle.example.service.ExampleService;
 import com.twinkle.system.appservice.CodeReferenceAppService;
+import com.twinkle.system.appservice.FileStorageAppService;
 import com.twinkle.todoremind.appservice.TodoRemindAppService;
+import java.io.InputStream;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
@@ -26,13 +31,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 业务功能示例写编排：创建/更新/提交/删除与审批结果钩子。读路径见 {@link ExampleQueryAppService}。 幂等创建与「保存并提交」外层事务在本类完成，不再拆
- * Creation/Command 薄壳。
+ * 业务功能示例写编排：创建/更新/提交/删除、资质附件替换与审批结果钩子。读路径见 {@link ExampleQueryAppService}。幂等创建与「保存并提交」外层事务在本类完成。
  */
 @Service
 @RequiredArgsConstructor
-public class ExampleAppService {
+public class ExampleAppService implements ProtectedAttachmentModel {
   public static final String BIZ_MODEL = Example.BIZ_MODEL;
+  public static final String QUALIFICATION_TYPE = "biz_example_qualification";
   public static final String REVIEW_ROLE = "example_review_role";
   public static final String APPROVAL_ROLE = "example_approve_role";
   private final ExampleService examples;
@@ -40,9 +45,18 @@ public class ExampleAppService {
   private final WorkflowAccessAppService workflowAccess;
   private final IProcessAppService processes;
   private final WorkflowRoleAppService roles;
-  private final ExampleAttachmentAppService attachments;
+  private final CommonAttachmentReferenceAppService relations;
+  private final FileStorageAppService files;
   private final TodoRemindAppService todoRemind;
   private final org.springframework.transaction.PlatformTransactionManager transactionManager;
+
+  /**
+   * @return 本业务的受保护附件模型
+   */
+  @Override
+  public String model() {
+    return BIZ_MODEL;
+  }
 
   /**
    * @param dto 资料输入 @return 创建的本人草稿ID；不启动审批或接受客户端状态
@@ -84,7 +98,7 @@ public class ExampleAppService {
       stamp(row, true);
     }
     examples.saveContacts(entity.getId(), contacts);
-    attachments.replace(entity.getId(), dto.getQualificationFileIds());
+    replaceQualifications(entity.getId(), dto.getQualificationFileIds());
     return entity.getId().toString();
   }
 
@@ -187,7 +201,7 @@ public class ExampleAppService {
     }
     for (ExampleContact row : contacts) stamp(row, row.getId() == null);
     examples.saveContacts(id, contacts);
-    attachments.replace(id, dto.getQualificationFileIds());
+    replaceQualifications(id, dto.getQualificationFileIds());
   }
 
   /**
@@ -296,8 +310,59 @@ public class ExampleAppService {
     Example entity = requireEditable(id);
     if (!"draft".equals(entity.getApprovalStatus()))
       throw new ServiceException("只有从未提交的草稿可删除，已提交记录须保留。");
-    attachments.replace(id, List.of());
+    replaceQualifications(id, List.of());
     examples.deleteDraft(id);
+  }
+
+  /**
+   * 资质关联编排；调用方必须先持父行锁并校验可编辑状态。null 保留旧关系，空集合解绑。
+   *
+   * @param id 已持锁且可编辑的供应商 @param fileIds 完整选择
+   */
+  @Transactional(rollbackFor = Exception.class)
+  public void replaceQualifications(Long id, List<String> fileIds) {
+    if (fileIds == null) return;
+    if (fileIds.size() > 10 || new HashSet<>(fileIds).size() != fileIds.size())
+      throw new ServiceException("资质附件最多10份且不能重复，请核对选择。");
+    var old = relations.list(model(), id, QUALIFICATION_TYPE);
+    List<CommonAttachment> selected = new ArrayList<>();
+    for (String fileId : fileIds) {
+      if (fileId == null || fileId.isBlank() || fileId.length() > 255)
+        throw new ServiceException("资质文件标识无效，请重新上传。");
+      var existing = old.stream().filter(row -> fileId.equals(row.getFileId())).findFirst();
+      if (existing.isPresent()) {
+        selected.add(existing.get());
+        continue;
+      }
+      var file = files.requireOwned(fileId);
+      if (file.getContentType() == null
+          || !Set.of("application/pdf", "image/jpeg", "image/png").contains(file.getContentType()))
+        throw new ServiceException("资质文件仅支持PDF、JPEG和PNG，请重新上传。");
+      try (InputStream stream = files.open(fileId)) {
+        byte[] header = stream.readNBytes(8);
+        boolean pdf =
+            header.length >= 5
+                && header[0] == '%'
+                && header[1] == 'P'
+                && header[2] == 'D'
+                && header[3] == 'F'
+                && header[4] == '-';
+        boolean jpeg =
+            header.length >= 3
+                && (header[0] & 255) == 255
+                && (header[1] & 255) == 216
+                && (header[2] & 255) == 255;
+        boolean png = Arrays.equals(header, new byte[] {(byte) 137, 80, 78, 71, 13, 10, 26, 10});
+        if (!("application/pdf".equals(file.getContentType()) && pdf
+            || "image/jpeg".equals(file.getContentType()) && jpeg
+            || "image/png".equals(file.getContentType()) && png))
+          throw new ServiceException("资质内容与文件类型不符，请上传有效PDF或图片。");
+      } catch (java.io.IOException error) {
+        throw new ServiceException("读取资质文件失败，请重新上传后保存。");
+      }
+      selected.add(ExampleAssembler.attachment(id, file, QUALIFICATION_TYPE, new Date()));
+    }
+    relations.replace(model(), id, QUALIFICATION_TYPE, selected);
   }
 
   /**

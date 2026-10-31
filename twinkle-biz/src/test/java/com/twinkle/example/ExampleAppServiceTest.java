@@ -41,7 +41,7 @@ class ExampleAppServiceTest {
     participation = mock(WorkflowParticipationAppService.class);
     access = mock(WorkflowAccessAppService.class);
     var personalFacts = mock(WorkItemFactAppService.class);
-    var attachments = mock(com.twinkle.example.appservice.ExampleAttachmentAppService.class);
+    var relations = mock(com.twinkle.common.appservice.CommonAttachmentReferenceAppService.class);
     app =
         new ExampleAppService(
             examples,
@@ -49,7 +49,8 @@ class ExampleAppServiceTest {
             access,
             mock(IProcessAppService.class),
             mock(WorkflowRoleAppService.class),
-            attachments,
+            relations,
+            mock(com.twinkle.system.appservice.FileStorageAppService.class),
             mock(com.twinkle.todoremind.appservice.TodoRemindAppService.class),
             mock(org.springframework.transaction.PlatformTransactionManager.class));
     queries =
@@ -57,9 +58,9 @@ class ExampleAppServiceTest {
             examples,
             participation,
             personalFacts,
-            attachments,
+            relations,
             mock(com.twinkle.common.appservice.ReportTaskAppService.class),
-            mock(com.twinkle.example.appservice.ExampleFieldPermissionGate.class));
+            mock(org.springframework.beans.factory.ObjectProvider.class));
     SysUser user = new SysUser();
     user.setUserId(42L);
     user.setUserName("fixture_owner");

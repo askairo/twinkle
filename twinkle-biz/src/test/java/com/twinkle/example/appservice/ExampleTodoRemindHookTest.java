@@ -12,8 +12,10 @@ class ExampleTodoRemindHookTest {
   @Test
   void rollbackKeepsValidationWithoutSync() {
     ExampleAppService examples = mock(ExampleAppService.class);
+    ExampleQueryAppService queries = mock(ExampleQueryAppService.class);
     TodoRemindAppService todoRemind = mock(TodoRemindAppService.class);
-    ExampleWorkflowAppService workflow = new ExampleWorkflowAppService(examples, todoRemind);
+    ExampleWorkflowAppService workflow =
+        new ExampleWorkflowAppService(examples, queries, todoRemind);
     ApprovalInfo2DTO dto = new ApprovalInfo2DTO();
     dto.setBizId(5L);
     dto.setBizModel("biz_example");
@@ -26,8 +28,10 @@ class ExampleTodoRemindHookTest {
   @Test
   void afterRollbackSyncsReminderForNewAssignee() {
     ExampleAppService examples = mock(ExampleAppService.class);
+    ExampleQueryAppService queries = mock(ExampleQueryAppService.class);
     TodoRemindAppService todoRemind = mock(TodoRemindAppService.class);
-    ExampleWorkflowAppService workflow = new ExampleWorkflowAppService(examples, todoRemind);
+    ExampleWorkflowAppService workflow =
+        new ExampleWorkflowAppService(examples, queries, todoRemind);
     ApprovalInfo2DTO dto = new ApprovalInfo2DTO();
     dto.setBizId(5L);
     workflow.doBizAfterRollback(dto);

@@ -39,7 +39,8 @@ class ExampleCreationTest {
                 mock(com.twinkle.activiti.appservice.WorkflowAccessAppService.class),
                 mock(com.twinkle.activiti.appservice.IProcessAppService.class),
                 mock(com.twinkle.activiti.appservice.WorkflowRoleAppService.class),
-                mock(com.twinkle.example.appservice.ExampleAttachmentAppService.class),
+                mock(com.twinkle.common.appservice.CommonAttachmentReferenceAppService.class),
+                mock(com.twinkle.system.appservice.FileStorageAppService.class),
                 mock(com.twinkle.todoremind.appservice.TodoRemindAppService.class),
                 passthroughTx())
             .defaultAnswer(CALLS_REAL_METHODS));

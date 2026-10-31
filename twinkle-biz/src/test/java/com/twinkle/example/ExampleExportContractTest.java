@@ -128,9 +128,9 @@ class ExampleExportContractTest {
             mock(com.twinkle.example.service.ExampleService.class),
             mock(com.twinkle.activiti.appservice.WorkflowParticipationAppService.class),
             mock(com.twinkle.activiti.appservice.WorkItemFactAppService.class),
-            mock(ExampleAttachmentAppService.class),
+            mock(com.twinkle.common.appservice.CommonAttachmentReferenceAppService.class),
             reports,
-            mock(ExampleFieldPermissionGate.class));
+            mock(org.springframework.beans.factory.ObjectProvider.class));
     assertThrows(ServiceException.class, () -> service.export(new ExampleQueryDTO()));
     verifyNoInteractions(reports);
   }
@@ -146,9 +146,9 @@ class ExampleExportContractTest {
                 mock(com.twinkle.example.service.ExampleService.class),
                 mock(com.twinkle.activiti.appservice.WorkflowParticipationAppService.class),
                 mock(com.twinkle.activiti.appservice.WorkItemFactAppService.class),
-                mock(ExampleAttachmentAppService.class),
+                mock(com.twinkle.common.appservice.CommonAttachmentReferenceAppService.class),
                 reports,
-                mock(ExampleFieldPermissionGate.class)));
+                mock(org.springframework.beans.factory.ObjectProvider.class)));
     var page = new Page<ExampleVO>(1, 1);
     page.setTotal(100001);
     doReturn(page).when(service).list(any());

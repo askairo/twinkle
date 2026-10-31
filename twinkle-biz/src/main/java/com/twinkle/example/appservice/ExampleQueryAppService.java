@@ -5,7 +5,10 @@ import com.github.pagehelper.PageHelper;
 import com.twinkle.activiti.appservice.WorkItemFactAppService;
 import com.twinkle.activiti.appservice.WorkflowParticipationAppService;
 import com.twinkle.common.BizTabFetcher;
+import com.twinkle.common.annotation.field.EnableFieldPermission;
+import com.twinkle.common.appservice.CommonAttachmentReferenceAppService;
 import com.twinkle.common.appservice.ReportTaskAppService;
+import com.twinkle.common.domain.CommonAttachment;
 import com.twinkle.common.domain.VO.TabVO;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.SecurityUtils;
@@ -15,22 +18,24 @@ import com.twinkle.example.domain.assembler.ExampleExportAssembler;
 import com.twinkle.example.domain.dto.*;
 import com.twinkle.example.domain.vo.*;
 import com.twinkle.example.service.ExampleService;
+import com.twinkle.system.appservice.BusinessFileReadPolicy;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 业务功能示例查询编排：列表、页签、详情、导出与工作台可见行。 */
+/** 业务功能示例查询编排：列表、页签、详情、导出、资质读取与工作台可见行。 */
 @Service
 @RequiredArgsConstructor
-public class ExampleQueryAppService {
+public class ExampleQueryAppService implements BusinessFileReadPolicy {
   public static final String BIZ_MODEL = Example.BIZ_MODEL;
   private final ExampleService examples;
   private final WorkflowParticipationAppService participation;
   private final WorkItemFactAppService personalFacts;
-  private final ExampleAttachmentAppService attachments;
+  private final CommonAttachmentReferenceAppService relations;
   private final ReportTaskAppService reports;
-  private final ExampleFieldPermissionGate fieldPermissionGate;
+  private final ObjectProvider<ExampleQueryAppService> self;
 
   @org.springframework.beans.factory.annotation.Value("${twinkle.report.page-size:1000}")
   private int pageSize = 1000;
@@ -115,7 +120,25 @@ public class ExampleQueryAppService {
    */
   @Transactional(readOnly = true)
   public ExampleVO detail(Long id) {
-    return ExampleAssembler.view(requireReadable(id), examples.contacts(id), attachments.list(id));
+    return ExampleAssembler.view(
+        requireReadable(id), examples.contacts(id), listQualifications(id));
+  }
+
+  /**
+   * @param id 已授权供应商 @return 资质附件元数据
+   */
+  @Transactional(readOnly = true)
+  public List<ExampleAttachmentVO> listQualifications(Long id) {
+    return ExampleAssembler.attachments(
+        relations.list(BIZ_MODEL, id, ExampleAppService.QUALIFICATION_TYPE));
+  }
+
+  /**
+   * @param fileId 已存在文件 @return 本模型的关联，交给调用方逐个验证业务读范围
+   */
+  @Transactional(readOnly = true)
+  public List<CommonAttachment> qualificationReferences(String fileId) {
+    return relations.references(BIZ_MODEL, fileId, ExampleAppService.QUALIFICATION_TYPE);
   }
 
   /**
@@ -148,6 +171,26 @@ public class ExampleQueryAppService {
   }
 
   /**
+   * 附件标识不是权限；关联存在且当前用户可读业务才授予下载。
+   *
+   * @param fileId 文件标识 @return 供应商关系是否授予当前用户读取
+   */
+  @Override
+  @Transactional(readOnly = true)
+  public boolean canRead(String fileId) {
+    if (!SecurityUtils.hasPermi("example:download")) return false;
+    for (var relation : qualificationReferences(fileId)) {
+      try {
+        requireReadable(relation.getBizId());
+        return true;
+      } catch (ServiceException denied) {
+        /* Another linked business must be independently authorized. */
+      }
+    }
+    return false;
+  }
+
+  /**
    * 导出复用同一列表授权与通用报表工具，不受当前页限制；导出行走字段权限注解路径。
    *
    * @param query 提交时的列表筛选，不接收客户端ID范围/页码
@@ -176,12 +219,23 @@ public class ExampleQueryAppService {
   }
 
   /**
+   * 注解路径入口：导出行经 {@link EnableFieldPermission} 切面按 {@code @FieldPermission} 掩码。经 ObjectProvider
+   * 自代理调用，避免同类自调用绕过 Spring AOP。
+   *
+   * @param rows 已组装的导出白名单行 @return 按当前用户字段权限掩码后的同一列表
+   */
+  @EnableFieldPermission
+  public List<ExampleExportRow> maskExportRows(List<ExampleExportRow> rows) {
+    return rows;
+  }
+
+  /**
    * @param frozen 不可被HTTP后续修改的查询快照
    * @return 工作线程当前权限下的一批记录（已按字段权限注解路径掩码）
    */
   private List<ExampleExportRow> exportPage(ExampleQueryDTO frozen) {
     requireExportPermissions();
-    return fieldPermissionGate.maskExportRows(ExampleExportAssembler.rows(list(frozen)));
+    return self.getObject().maskExportRows(ExampleExportAssembler.rows(list(frozen)));
   }
 
   /** 同列表/详情权限，不新增或扩大普通角色授权。 */
