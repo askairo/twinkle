@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.twinkle.common.annotation.EnableOperateLog;
 import com.twinkle.common.enums.BusinessType;
 import com.twinkle.example.appservice.ExampleAppService;
+import com.twinkle.example.appservice.ExampleQueryAppService;
 import com.twinkle.example.domain.Example;
 import com.twinkle.example.domain.ExampleApprovalStatus;
 import com.twinkle.example.domain.dto.ExampleDTO;
