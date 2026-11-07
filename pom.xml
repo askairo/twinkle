@@ -320,6 +320,7 @@
         <module>twinkle-system</module>
         <module>twinkle-quartz</module>
         <module>twinkle-common</module>
+        <module>twinkle-http-client</module>
         <module>twinkle-activiti</module>
         <module>twinkle-biz</module>
         <module>twinkle-mcp</module>

@@ -1,6 +1,6 @@
 package com.twinkle.common.config;
 
-import java.util.concurrent.TimeUnit;
+import com.twinkle.platform.http.OkHttpClients;
 import okhttp3.OkHttpClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -17,9 +17,6 @@ public class OkHttpConfig {
 
   @Bean
   public OkHttpClient okHttpClient() {
-    return new OkHttpClient.Builder()
-        .connectTimeout(connectTimeout, TimeUnit.MILLISECONDS)
-        .readTimeout(readTimeout, TimeUnit.MILLISECONDS)
-        .build();
+    return OkHttpClients.create(connectTimeout, readTimeout);
   }
 }
