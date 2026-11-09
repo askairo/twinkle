@@ -237,7 +237,7 @@
         <dependency>
             <groupId>com.twinkle.platform</groupId>
             <artifactId>twinkle-http-client</artifactId>
-            <version>0.0.1-t0trial.1</version>
+            <version>0.0.1-t0trial.2</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/com.squareup.okhttp3/okhttp -->
