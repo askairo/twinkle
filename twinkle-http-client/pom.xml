@@ -13,6 +13,50 @@
     <artifactId>twinkle-http-client</artifactId>
     <version>0.0.1-t0trial.2</version>
     <packaging>jar</packaging>
+    <url>https://github.com/askairo/twinkle</url>
+
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages</name>
+            <url>https://maven.pkg.github.com/askairo/twinkle</url>
+        </repository>
+    </distributionManagement>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>1.6.0</version>
+                <configuration>
+                    <flattenMode>clean</flattenMode>
+                    <pomElements>
+                        <url>keep</url>
+                        <repositories>flatten</repositories>
+                        <distributionManagement>keep</distributionManagement>
+                    </pomElements>
+                    <updatePomFile>true</updatePomFile>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten.clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 
     <description>
         Plain OkHttp construction for the two existing millisecond timeouts. No Spring, SQL, security, or startup hooks.
