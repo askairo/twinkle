@@ -24,7 +24,7 @@ MyBatis-Plus3.5.17移动了IService/ServiceImpl包名；本基线固定3.5.16，
 
 ## 私有 Maven 包
 
-主站从 GitHub Packages 获取 `com.twinkle.platform:twinkle-http-client`。本机构建前，在 Maven 用户级 `~/.m2/settings.xml` 配置服务器凭据，server id 必须为 `github`，用户名使用 GitHub 用户名，密码使用具有 `read:packages` 权限的 classic PAT。该文件位于仓库外，不要复制到项目、提交或分享；不要在终端输出 PAT。CI 使用仓库提供的短期 `GITHUB_TOKEN`。
+主站从 GitHub Packages 获取 `com.twinkle.platform:twinkle-http-client`。该 Maven 包使用 repository-scoped 权限。同仓库 CI 使用带 `packages: read` 权限的 `GITHUB_TOKEN`；另一个 private repo（如 SRM）需要 classic PAT 的 `read:packages` 权限，并将 PAT 配置为该仓库的 Actions secret。本机在 Maven 用户级 `~/.m2/settings.xml` 使用同类 classic PAT，Maven server id 必须为 `github`。settings 位于仓库外，不要复制到项目或提交，也不要在终端输出 PAT。
 
 ## JSON与缓存
 
