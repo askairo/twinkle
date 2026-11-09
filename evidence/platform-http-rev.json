@@ -4,9 +4,9 @@
   "branch": "feat-platform-http-rev",
   "worktree": "/Users/xiadingsheng/Projects/twinkle-worktrees/feat-platform-http-rev",
   "baseline": "f3e22d3a57e20c3058266bb7ce491bbecdad3a03",
-  "head": "f3e22d3a57e20c3058266bb7ce491bbecdad3a03",
-  "committed": false,
-  "workspaceStatus": "uncommitted; modified twinkle-http-client/pom.xml and twinkle-common/pom.xml; untracked evidence/platform-http-rev.json",
+  "head": "2b7e5355a6179c7dc881d40c204b438d57666b8c",
+  "committed": true,
+  "workspaceStatus": "clean; pushed to origin/feat-platform-http-rev; PR https://github.com/askairo/twinkle/pull/2 OPEN, base main",
   "diffSummary": "version pin only: com.twinkle.platform:twinkle-http-client 0.0.1-t0trial.1 -> 0.0.1-t0trial.2 in twinkle-http-client/pom.xml and twinkle-common/pom.xml. No Java diff.",
   "changedFiles": [
     "twinkle-http-client/pom.xml",
@@ -74,13 +74,9 @@
     "moduleRemovedFromReactor": false
   },
   "notDone": [
-    "no commit",
-    "no push",
-    "no pull request",
     "no merge",
     "no tag",
     "no deploy",
-    "Obsidian not modified",
     "verified not set"
   ]
 }
