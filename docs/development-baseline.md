@@ -22,6 +22,10 @@ Boot父BOM管理平台，不混用Boot2/3 starter。Lombok显式声明处理器�
 
 MyBatis-Plus3.5.17移动了IService/ServiceImpl包名；本基线固定3.5.16，不因为补丁号更新而机械修改全部业务import。JWT、Excel等旧工具依赖并未宣称全部追到最新；这些链路仍需专项兼容/安全检查。
 
+## 私有 Maven 包
+
+主站从 GitHub Packages 获取 `com.twinkle.platform:twinkle-http-client`。该 Maven 包使用 repository-scoped 权限。同仓库 CI 使用带 `packages: read` 权限的 `GITHUB_TOKEN`；另一个 private repo（如 SRM）需要 classic PAT 的 `read:packages` 权限，并将 PAT 配置为该仓库的 Actions secret。本机在 Maven 用户级 `~/.m2/settings.xml` 使用同类 classic PAT，Maven server id 必须为 `github`。settings 位于仓库外，不要复制到项目或提交，也不要在终端输出 PAT。
+
 ## JSON与缓存
 
 默认MVC和Spring cache使用Jackson3，权限/脱敏serializer与元注解已迁移；共享JsonProperty写入限制保持。Jackson2仅为第三方旧依赖共存，不能把旧databind注解自动视为新HTTP链已生效。

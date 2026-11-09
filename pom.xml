@@ -320,7 +320,6 @@
         <module>twinkle-system</module>
         <module>twinkle-quartz</module>
         <module>twinkle-common</module>
-        <module>twinkle-http-client</module>
         <module>twinkle-activiti</module>
         <module>twinkle-biz</module>
         <module>twinkle-mcp</module>
@@ -396,6 +395,11 @@
     </build>
 
     <repositories>
+        <repository>
+            <id>github</id>
+            <name>Twinkle GitHub Packages</name>
+            <url>https://maven.pkg.github.com/askairo/twinkle</url>
+        </repository>
         <repository>
             <id>public</id>
             <name>aliyun nexus</name>
