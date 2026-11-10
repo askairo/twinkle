@@ -22,7 +22,7 @@ jobs:
       - uses: stCarolas/setup-maven@v5
         with:
           maven-version: '3.9.9'
-      - name: Resolve package from GitHub Packages and run common tests
+      - name: Resolve HTTP starter from GitHub Packages and run common tests
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -44,7 +44,7 @@ jobs:
           mvn -B -ntp -s "$RUNNER_TEMP/maven-settings.xml" \
             -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
             -pl twinkle-common -am test dependency:tree \
-            -Dincludes=com.twinkle.platform:twinkle-http-client \
+            -Dincludes=com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure,com.twinkle.platform:twinkle-http-client-spring-boot-starter \
             | tee "$RUNNER_TEMP/dependency-tree.log"
           python3 - <<'PY'
           import os
@@ -52,12 +52,20 @@ jobs:
           from pathlib import Path
 
           output = Path(os.environ["RUNNER_TEMP"]) / "dependency-tree.log"
-          versions = re.findall(
-              r"com\.twinkle\.platform:twinkle-http-client:jar:([^:\s]+):",
+          artifacts = re.findall(
+              r"com\.twinkle\.platform:([^:\s]+):jar:([^:\s]+):",
               output.read_text(),
           )
-          expected = ["0.0.1-t0trial.2"]
-          if versions != expected:
-              raise SystemExit(f"Expected only twinkle-http-client {expected}, found {versions}")
-          print(f"Verified remote dependency: com.twinkle.platform:twinkle-http-client:{versions[0]}")
+          expected = [
+              ("twinkle-http-client", "0.0.1-t0trial.2"),
+              ("twinkle-http-client-spring-boot-autoconfigure", "0.0.1-t0trial.1"),
+              ("twinkle-http-client-spring-boot-starter", "0.0.1-t0trial.1"),
+          ]
+          if sorted(artifacts) != sorted(expected):
+              raise SystemExit(f"Expected only platform artifacts {expected}, found {artifacts}")
+          print(f"Verified remote platform dependencies: {sorted(artifacts)}")
           PY
+          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-starter/0.0.1-t0trial.1/twinkle-http-client-spring-boot-starter-0.0.1-t0trial.1.jar"
+          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-autoconfigure/0.0.1-t0trial.1/twinkle-http-client-spring-boot-autoconfigure-0.0.1-t0trial.1.jar"
+          unzip -p "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-autoconfigure/0.0.1-t0trial.1/twinkle-http-client-spring-boot-autoconfigure-0.0.1-t0trial.1.jar" META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports \
+            | grep -Fx 'com.twinkle.platform.http.autoconfigure.OkHttpClientAutoConfiguration'
