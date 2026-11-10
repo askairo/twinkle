@@ -1,4 +1,4 @@
-package com.twinkle.framework.aspectj;
+package com.twinkle.system.aspectj;
 
 import com.twinkle.common.constant.CacheConstants;
 import com.twinkle.common.core.domain.entity.SysUser;

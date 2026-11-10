@@ -70,6 +70,11 @@
             <groupId>com.twinkle</groupId>
             <artifactId>twinkle-framework</artifactId>
         </dependency>
+        <!-- 系统管理与登录查询由应用显式依赖，不再经 framework 传递。 -->
+        <dependency>
+            <groupId>com.twinkle</groupId>
+            <artifactId>twinkle-system</artifactId>
+        </dependency>
 
         <!-- 定时任务-->
         <dependency>

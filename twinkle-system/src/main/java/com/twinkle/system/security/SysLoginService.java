@@ -1,4 +1,4 @@
-package com.twinkle.framework.web.service;
+package com.twinkle.system.security;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -22,6 +22,7 @@ import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.concurrent.DelayedAsyncExecutor;
 import com.twinkle.common.utils.ip.IpUtils;
 import com.twinkle.framework.security.context.AuthenticationContextHolder;
+import com.twinkle.framework.web.service.TokenService;
 import com.twinkle.system.async.AsyncFactory;
 import com.twinkle.system.service.ISysConfigService;
 import com.twinkle.system.service.ISysUserService;

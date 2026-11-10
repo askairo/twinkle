@@ -21,6 +21,11 @@
             <groupId>com.twinkle</groupId>
             <artifactId>twinkle-common</artifactId>
         </dependency>
+        <!-- 认证基础能力。system 提供 UserDetailsService，framework 不再回依赖本模块。 -->
+        <dependency>
+            <groupId>com.twinkle</groupId>
+            <artifactId>twinkle-framework</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp</artifactId>

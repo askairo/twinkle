@@ -1,5 +1,7 @@
 package com.twinkle.framework.config;
 
+import com.twinkle.common.config.TwinkleRedisProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,14 +17,18 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
  */
 @Configuration
 @EnableCaching
+@EnableConfigurationProperties(TwinkleRedisProperties.class)
 public class RedisConfig {
   @Bean
   @SuppressWarnings(value = {"unchecked", "rawtypes"})
-  public RedisTemplate<Object, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
+  public RedisTemplate<Object, Object> redisTemplate(
+      RedisConnectionFactory connectionFactory, TwinkleRedisProperties properties) {
     RedisTemplate<Object, Object> template = new RedisTemplate<>();
     template.setConnectionFactory(connectionFactory);
 
-    FastJson2JsonRedisSerializer serializer = new FastJson2JsonRedisSerializer(Object.class);
+    FastJson2JsonRedisSerializer serializer =
+        new FastJson2JsonRedisSerializer(
+            Object.class, properties.getTemplate().getAutoTypePrefixes().toArray(String[]::new));
 
     // 使用StringRedisSerializer来序列化和反序列化redis的key值
     template.setKeySerializer(new StringRedisSerializer());

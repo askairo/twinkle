@@ -1,4 +1,4 @@
-package com.twinkle.framework.web.service;
+package com.twinkle.system.security;
 
 import com.twinkle.common.core.domain.entity.SysRole;
 import com.twinkle.common.core.domain.entity.SysUser;

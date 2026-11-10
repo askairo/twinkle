@@ -5,12 +5,13 @@ import com.twinkle.common.annotation.field.OwnerUser;
 import com.twinkle.common.constant.CacheConstants;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginUser;
+import com.twinkle.common.security.spi.DirectSubordinateQuery;
+import com.twinkle.common.security.spi.SubordinateIdentity;
 import com.twinkle.common.utils.ConfigUtils;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.spring.SpringUtils;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -133,15 +134,15 @@ public class FieldPermissionJsonSerializer extends ValueSerializer<Object> {
     Set<Long> subordinateUserIds = new HashSet<>();
     Set<String> subordinateUserNames = new HashSet<>();
     Set<String> subordinateNickNames = new HashSet<>();
-    for (SysUser subordinate : queryDirectSubordinates(currentUserId)) {
-      if (subordinate.getUserId() != null) {
-        subordinateUserIds.add(subordinate.getUserId());
+    for (SubordinateIdentity subordinate : queryDirectSubordinates(currentUserId)) {
+      if (subordinate.userId() != null) {
+        subordinateUserIds.add(subordinate.userId());
       }
-      if (StringUtils.isNotBlank(subordinate.getUserName())) {
-        subordinateUserNames.add(subordinate.getUserName());
+      if (StringUtils.isNotBlank(subordinate.userName())) {
+        subordinateUserNames.add(subordinate.userName());
       }
-      if (StringUtils.isNotBlank(subordinate.getNickName())) {
-        subordinateNickNames.add(subordinate.getNickName());
+      if (StringUtils.isNotBlank(subordinate.nickName())) {
+        subordinateNickNames.add(subordinate.nickName());
       }
     }
     loginUser.setSubordinateUserIds(subordinateUserIds);
@@ -161,19 +162,14 @@ public class FieldPermissionJsonSerializer extends ValueSerializer<Object> {
     return StringUtils.equalsIgnoreCase(StringUtils.trim(configValue), "true");
   }
 
-  @SuppressWarnings("unchecked")
-  private List<SysUser> queryDirectSubordinates(Long currentUserId) {
+  private List<SubordinateIdentity> queryDirectSubordinates(Long currentUserId) {
     try {
-      Object userService = SpringUtils.getBean("sysUserServiceImpl");
-      Method method = userService.getClass().getMethod("selectDirectSubordinates", Long.class);
-      Object result = method.invoke(userService, currentUserId);
-      if (result instanceof List<?> list) {
-        return (List<SysUser>) list;
-      }
+      DirectSubordinateQuery query = SpringUtils.getBean(DirectSubordinateQuery.class);
+      List<SubordinateIdentity> result = query.findDirectSubordinates(currentUserId);
+      return result == null ? List.of() : result;
     } catch (Exception ignored) {
-      // ignore and fallback empty
+      return List.of();
     }
-    return Collections.emptyList();
   }
 
   private boolean matchOwner(

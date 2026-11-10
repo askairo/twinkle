@@ -1,8 +1,10 @@
 package com.twinkle.common.config;
 
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,21 +25,28 @@ import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
  */
 @Configuration
 @EnableCaching
+@EnableConfigurationProperties(TwinkleRedisProperties.class)
 public class RedisCacheConfig {
 
   /**
-   * Keeps business null rejection while supporting Activiti's legitimate Optional.empty cache
-   * result.
+   * Builds the cache manager from application-selected subtype prefixes. Activiti packages and
+   * nullable engine caches are not hardcoded.
    *
    * @param redisConnectionFactory isolated Redis connection factory
-   * @return Jackson 3 cache manager with one explicitly scoped nullable engine cache
+   * @param properties application Redis allow-list
+   * @return Jackson 3 cache manager
    */
   @Bean
-  public RedisCacheManager cacheManager(RedisConnectionFactory redisConnectionFactory) {
+  public RedisCacheManager cacheManager(
+      RedisConnectionFactory redisConnectionFactory, TwinkleRedisProperties properties) {
+    var trustedTypeBuilder = BasicPolymorphicTypeValidator.builder();
+    for (String prefix : properties.getCache().getAllowedSubtypes()) {
+      if (prefix != null && !prefix.isBlank()) {
+        trustedTypeBuilder.allowIfSubType(prefix);
+      }
+    }
     var trustedTypes =
-        BasicPolymorphicTypeValidator.builder()
-            .allowIfSubType("com.twinkle.")
-            .allowIfSubType("org.activiti.spring.process.model.")
+        trustedTypeBuilder
             .allowIfSubType(
                 Pattern.compile(
                     "java\\.util\\.(ArrayList|LinkedList|HashMap|LinkedHashMap|HashSet|LinkedHashSet|TreeMap|TreeSet|Date|Collections\\$[A-Za-z]+|ImmutableCollections\\$[A-Za-z0-9]+)"))
@@ -55,7 +64,7 @@ public class RedisCacheConfig {
             // List.of(...).
             .writer((mapper, value) -> mapper.writerFor(Object.class).writeValueAsBytes(value))
             .build();
-    RedisCacheConfiguration engineCache =
+    RedisCacheConfiguration valueCache =
         RedisCacheConfiguration.defaultCacheConfig()
             // Do not deserialize legacy cache bytes with a different polymorphic contract.
             // RedisTemplate sessions/configuration keep their existing independent keyspace.
@@ -63,10 +72,18 @@ public class RedisCacheConfig {
             .entryTtl(Duration.ofMinutes(10))
             .serializeValuesWith(
                 RedisSerializationContext.SerializationPair.fromSerializer(serializer));
-    return RedisCacheManager.builder(redisConnectionFactory)
-        .cacheDefaults(engineCache.disableCachingNullValues())
-        // Activiti CacheableProcessExtensionRepository unwraps Optional.empty to null.
-        .withInitialCacheConfigurations(Map.of("processExtensionsById", engineCache))
-        .build();
+    Map<String, RedisCacheConfiguration> nullableCaches = new LinkedHashMap<>();
+    for (String cacheName : properties.getCache().getNullableCacheNames()) {
+      if (cacheName != null && !cacheName.isBlank()) {
+        nullableCaches.put(cacheName, valueCache);
+      }
+    }
+    RedisCacheManager.RedisCacheManagerBuilder builder =
+        RedisCacheManager.builder(redisConnectionFactory)
+            .cacheDefaults(valueCache.disableCachingNullValues());
+    if (!nullableCaches.isEmpty()) {
+      builder.withInitialCacheConfigurations(nullableCaches);
+    }
+    return builder.build();
   }
 }

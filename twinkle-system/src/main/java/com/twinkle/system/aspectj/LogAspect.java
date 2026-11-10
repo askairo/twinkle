@@ -1,4 +1,4 @@
-package com.twinkle.framework.aspectj;
+package com.twinkle.system.aspectj;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONWriter;

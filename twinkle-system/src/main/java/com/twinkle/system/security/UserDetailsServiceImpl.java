@@ -1,9 +1,10 @@
-package com.twinkle.framework.web.service;
+package com.twinkle.system.security;
 
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.enums.UserStatus;
 import com.twinkle.common.exception.ServiceException;
+import com.twinkle.common.security.spi.LoginAuthorityContributor;
 import com.twinkle.common.utils.MessageUtils;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.system.service.ISysUserService;
@@ -14,6 +15,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -35,6 +37,8 @@ public class UserDetailsServiceImpl implements UserDetailsService {
   @Autowired private SysPasswordService passwordService;
 
   @Autowired private SysPermissionService permissionService;
+
+  @Autowired private ObjectProvider<LoginAuthorityContributor> authorityContributors;
 
   @Override
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -59,11 +63,16 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     return createLoginUser(user);
   }
 
+  /**
+   * Builds the authenticated principal. Workflow authorities are contributed by the consumer, not
+   * implied for every login.
+   *
+   * @param user loaded account
+   * @return security principal
+   */
   public UserDetails createLoginUser(SysUser user) {
-    // 增加activiti相关权限 这里默认全加上
     Set<String> postCode = new HashSet<>();
-    postCode.add("ROLE_ACTIVITI_USER");
-    // 加上配置的角色
+    authorityContributors.forEach(contributor -> postCode.addAll(contributor.contribute(user)));
     postCode.addAll(
         user.getRoles().stream().map(s -> s.getRoleName()).collect(Collectors.toList()));
     List<SimpleGrantedAuthority> collect =

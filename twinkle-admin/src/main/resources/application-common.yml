@@ -8,6 +8,19 @@ twinkle:
   profile: ${TWINKLE_STORAGE_PATH:./.twinkle/storage}
   addressEnabled: false
   captchaType: math
+  workflow:
+    grant-activiti-user-role: true
+  redis:
+    cache:
+      allowed-subtypes:
+        - "com.twinkle."
+        - "org.activiti.spring.process.model."
+      nullable-cache-names:
+        - processExtensionsById
+    template:
+      auto-type-prefixes:
+        - org.springframework
+        - com.twinkle
   bootstrap:
     enabled: ${TWINKLE_BOOTSTRAP_ENABLED:false}
     username: ${TWINKLE_ADMIN_USERNAME:admin}

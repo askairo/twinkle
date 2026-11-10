@@ -1,4 +1,4 @@
-package com.twinkle.framework.aspectj;
+package com.twinkle.system.aspectj;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.twinkle.common.annotation.EnableOperateLog;
