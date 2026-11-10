@@ -6,7 +6,7 @@ The trial artifact is `com.twinkle.platform:twinkle-http-client:0.0.1-t0trial.2`
 
 `.github/workflows/publish-http-client-trial.yml` is manually dispatched and runs only when the selected ref is the repository default branch. Before Maven deploy runs, it verifies the exact group, artifact, version, and registry URL. It deploys the module POM directly, not the root reactor, and grants the job only `contents: read` and `packages: write`.
 
-The workflow must first be merged to the default branch before it can be dispatched there. Version `0.0.1-t0trial.2` was successfully published by run `42605610589` and remains private. This is a Maven repository-scoped package. The fixed `.2` version is a one-time trial coordinate; GitHub Packages does not permit replacing an existing version, so any later artifact requires a new version.
+The workflow must first be merged to the default branch before it can be dispatched there. Version `0.0.1-t0trial.2` was successfully published by run `42605610589` and remains private. This is a Maven repository-scoped package. The fixed `.2` version is a one-time trial coordinate; republishing the same GAV was not tested, so use a new version for any later artifact.
 
 ## Private consumers
 
