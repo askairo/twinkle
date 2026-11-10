@@ -13,6 +13,7 @@ class OkHttpClientAutoConfigurationTest {
       new ApplicationContextRunner()
           .withConfiguration(AutoConfigurations.of(OkHttpClientAutoConfiguration.class));
 
+  /** Verifies the client uses the existing integer millisecond properties. */
   @Test
   void createsClientWithRequiredMillisecondTimeouts() {
     contextRunner
@@ -26,6 +27,7 @@ class OkHttpClientAutoConfigurationTest {
             });
   }
 
+  /** Verifies missing required properties still prevent startup. */
   @Test
   void failsWhenRequiredTimeoutPropertiesAreMissing() {
     contextRunner.run(
@@ -36,6 +38,7 @@ class OkHttpClientAutoConfigurationTest {
         });
   }
 
+  /** Verifies a consumer-provided client takes precedence. */
   @Test
   void backsOffWhenConsumerProvidesClient() {
     OkHttpClient customClient = new OkHttpClient();

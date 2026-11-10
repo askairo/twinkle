@@ -3,7 +3,7 @@
   "project": "twinkle",
   "status": "executing",
   "verification": "pass_with_limits",
-  "verifiedAt": "2026-11-10T09:22:21+08:00",
+  "verifiedAt": "2026-11-10T09:30:00+08:00",
   "repository": {
     "url": "https://github.com/askairo/twinkle",
     "branch": "feat-platform-http-autoconfigure",
@@ -41,6 +41,8 @@
     "starterSpotless": "passed",
     "pomXml": "valid",
     "publisherWorkflowYaml": "parsed successfully",
+    "verificationWorkflowYaml": "parsed successfully; its fresh-repository Maven and dependency assertions were exercised locally",
+    "dependencyClosure": "autoconfigure and starter dependency trees contain only the expected platform artifacts; no com.twinkle product modules",
     "publisherCoordinateAllowlist": "both new .1 GAVs match their POMs and GitHub Packages URL",
     "autoConfigurationImports": "present in generated JAR",
     "consumerOverride": "custom OkHttpClient bean retained without timeout properties",

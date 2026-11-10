@@ -1,0 +1,75 @@
+name: Verify HTTP client auto-configuration
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/verify-http-client-autoconfigure.yml'
+      - '.github/workflows/publish-http-client-spring-boot-trial.yml'
+      - 'pom.xml'
+      - 'twinkle-http-client-autoconfigure/**'
+      - 'twinkle-http-client-starter/**'
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  verify-http-client-autoconfigure:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+      - name: Build auto-configuration from a fresh Maven repository
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-http-client-autoconfigure/pom.xml clean install
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-http-client-autoconfigure/pom.xml spotless:check
+      - name: Build starter and confirm the exact dependency closure
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-http-client-starter/pom.xml clean verify
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-http-client-starter/pom.xml spotless:check
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-http-client-autoconfigure/pom.xml dependency:tree \
+            -Dincludes=com.twinkle.platform:twinkle-http-client \
+            -DoutputFile="$RUNNER_TEMP/autoconfigure-dependencies.txt"
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-http-client-starter/pom.xml dependency:tree \
+            -Dincludes=com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure \
+            -DoutputFile="$RUNNER_TEMP/starter-dependencies.txt"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          exact_client = "com.twinkle.platform:twinkle-http-client:jar:0.0.1-t0trial.2:compile"
+          auto_config = "com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure:jar:0.0.1-t0trial.1:compile"
+          runner_temp = Path(os.environ["RUNNER_TEMP"])
+          checks = {
+              runner_temp / "autoconfigure-dependencies.txt": {exact_client: 1},
+              runner_temp / "starter-dependencies.txt": {auto_config: 1, exact_client: 1},
+          }
+          for path, expected in checks.items():
+              text = path.read_text()
+              for coordinate, count in expected.items():
+                  actual = sum(coordinate in line for line in text.splitlines())
+                  if actual != count:
+                      raise SystemExit(f"{path.name}: expected {coordinate} {count} time(s), found {actual}")
+          PY
+          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client/0.0.1-t0trial.2/twinkle-http-client-0.0.1-t0trial.2.jar"
+          sha256sum "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client/0.0.1-t0trial.2/twinkle-http-client-0.0.1-t0trial.2.jar"
