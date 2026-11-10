@@ -59,6 +59,12 @@
       "verifyHttpClientAutoconfigure": {"runId": "42737584738", "conclusion": "success"},
       "verifyHttpClientConsumer": {"runId": "42737584581", "conclusion": "success"}
     },
+    "subsequentEvidenceCommitVerification": {
+      "testedCommit": "68f73b491432dc87eac36c25208a1d9482246b5d",
+      "verifyHttpClientAutoconfigure": {"runId": "42738080495", "conclusion": "success"},
+      "verifyHttpClientConsumer": {"runId": "42738080209", "conclusion": "success"},
+      "note": "The tested commit adds only this evidence update; application source and workflow definitions are unchanged."
+    },
     "initialCiFailure": "run 42736581800 used the runner default Maven, which failed the repository Maven version gate; both workflows now pin Maven 3.9.9 and final-head runs 42737584738 and 42737584581 passed",
     "pullRequest": "opened; awaiting review; not merged"
   },
