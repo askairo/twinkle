@@ -3,12 +3,12 @@
   "project": "twinkle",
   "status": "awaiting_review",
   "verification": "pass_with_limits",
-  "verifiedAt": "2026-11-10T09:39:26+08:00",
+  "verifiedAt": "2026-11-10T09:45:00+08:00",
   "repository": {
     "url": "https://github.com/askairo/twinkle",
     "branch": "feat-platform-http-autoconfigure",
     "baseline": "d99aa21cbf34d23015d49aaf01692e7d34012c61",
-    "head": "48605595a41607267ed8984bd14bc43cba7f9b0e",
+    "head": "ff6cc0f77d736debb1e2e309ed33e2d7c2811e0d",
     "workingTree": "clean",
     "pullRequest": {
       "url": "https://github.com/askairo/twinkle/pull/5",
@@ -56,10 +56,10 @@
     "credentialScan": "no PAT-like token text in new source or workflow",
     "packagePublish": "not triggered",
     "finalHeadCi": {
-      "verifyHttpClientAutoconfigure": {"runId": "42736986793", "conclusion": "success"},
-      "verifyHttpClientConsumer": {"runId": "42736986751", "conclusion": "success"}
+      "verifyHttpClientAutoconfigure": {"runId": "42737584738", "conclusion": "success"},
+      "verifyHttpClientConsumer": {"runId": "42737584581", "conclusion": "success"}
     },
-    "initialCiFailure": "run 42736581800 used the runner default Maven, which failed the repository Maven version gate; both workflows now pin Maven 3.9.9 and the final head passed",
+    "initialCiFailure": "run 42736581800 used the runner default Maven, which failed the repository Maven version gate; both workflows now pin Maven 3.9.9 and final-head runs 42737584738 and 42737584581 passed",
     "pullRequest": "opened; awaiting review; not merged"
   },
   "limits": [
