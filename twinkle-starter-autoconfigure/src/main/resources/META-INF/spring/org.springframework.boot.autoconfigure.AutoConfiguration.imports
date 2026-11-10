@@ -1,0 +1,15 @@
+com.twinkle.platform.starter.config.TwinklePropertiesAutoConfiguration
+com.twinkle.platform.starter.config.TwinkleAliOssAutoConfiguration
+com.twinkle.platform.starter.config.TwinkleDingTalkAutoConfiguration
+com.twinkle.platform.starter.jackson.TwinkleJacksonAutoConfiguration
+com.twinkle.platform.starter.web.TwinkleI18nAutoConfiguration
+com.twinkle.platform.starter.web.TwinkleRetryAutoConfiguration
+com.twinkle.platform.starter.web.TwinkleServerAutoConfiguration
+com.twinkle.platform.starter.async.TwinkleThreadPoolAutoConfiguration
+com.twinkle.platform.starter.async.TwinkleAsyncAutoConfiguration
+com.twinkle.platform.starter.captcha.TwinkleCaptchaAutoConfiguration
+com.twinkle.platform.starter.redis.TwinkleRedisCacheAutoConfiguration
+com.twinkle.platform.starter.redis.TwinkleRedisTemplateAutoConfiguration
+com.twinkle.platform.starter.datasource.TwinkleDataSourceAutoConfiguration
+com.twinkle.platform.starter.mybatis.TwinkleMybatisAutoConfiguration
+com.twinkle.platform.starter.doc.TwinkleSpringdocAutoConfiguration

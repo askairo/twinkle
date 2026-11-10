@@ -1,0 +1,57 @@
+package com.twinkle.framework.aspectj;
+
+import com.twinkle.common.annotation.DataSource;
+import com.twinkle.framework.datasource.DynamicDataSourceContextHolder;
+import java.util.Objects;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+import org.aspectj.lang.reflect.MethodSignature;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.core.annotation.AnnotationUtils;
+import org.springframework.core.annotation.Order;
+
+/**
+ * 多数据源处理。不是组件扫描 Bean；仅在数据源自动配置启用时注册。
+ *
+ * @author twinkle
+ */
+@Aspect
+@Order(1)
+public class DataSourceAspect {
+  protected Logger logger = LoggerFactory.getLogger(getClass());
+
+  @Pointcut(
+      "@annotation(com.twinkle.common.annotation.DataSource)"
+          + "|| @within(com.twinkle.common.annotation.DataSource)")
+  public void dsPointCut() {}
+
+  @Around("dsPointCut()")
+  public Object around(ProceedingJoinPoint point) throws Throwable {
+    DataSource dataSource = getDataSource(point);
+
+    if (dataSource != null) {
+      DynamicDataSourceContextHolder.setDataSourceType(dataSource.value().name());
+    }
+
+    try {
+      return point.proceed();
+    } finally {
+      // 销毁数据源 在执行方法之后
+      DynamicDataSourceContextHolder.clearDataSourceType();
+    }
+  }
+
+  /** 获取需要切换的数据源 */
+  public DataSource getDataSource(ProceedingJoinPoint point) {
+    MethodSignature signature = (MethodSignature) point.getSignature();
+    DataSource dataSource = AnnotationUtils.findAnnotation(signature.getMethod(), DataSource.class);
+    if (Objects.nonNull(dataSource)) {
+      return dataSource;
+    }
+
+    return AnnotationUtils.findAnnotation(signature.getDeclaringType(), DataSource.class);
+  }
+}

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.twinkle</groupId>
+        <artifactId>twinkle</artifactId>
+        <version>1.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.twinkle.platform</groupId>
+    <artifactId>twinkle-starter</artifactId>
+    <version>0.0.1-t0trial.1</version>
+    <packaging>jar</packaging>
+    <name>twinkle-starter</name>
+    <description>Aggregate starter. Product name is twinkle-starter. The artifact id does not use a spring-boot-starter suffix; Boot loads META-INF/spring AutoConfiguration.imports from the autoconfigure module. The suffix is not required for discovery.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.twinkle.platform</groupId>
+            <artifactId>twinkle-starter-autoconfigure</artifactId>
+            <version>0.0.1-t0trial.1</version>
+        </dependency>
+        <dependency>
+            <groupId>com.twinkle.platform</groupId>
+            <artifactId>twinkle-http-client-spring-boot-starter</artifactId>
+            <version>0.0.1-t0trial.1</version>
+        </dependency>
+    </dependencies>
+</project>

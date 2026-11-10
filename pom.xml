@@ -49,6 +49,7 @@
         <angus.mail.version>2.0.4</angus.mail.version>
         <mysql.connector.j.version>9.7.0</mysql.connector.j.version>
         <springdoc.version>3.0.3</springdoc.version>
+        <twinkle.starter.version>0.0.1-t0trial.1</twinkle.starter.version>
 
         <spring-ai.version>2.0.1</spring-ai.version>
         <spotless.version>3.10.4</spotless.version>
@@ -284,6 +285,18 @@
             </dependency>
 
             <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-starter-autoconfigure</artifactId>
+                <version>${twinkle.starter.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-starter</artifactId>
+                <version>${twinkle.starter.version}</version>
+            </dependency>
+
+            <dependency>
                 <groupId>com.twinkle</groupId>
                 <artifactId>twinkle-activiti</artifactId>
                 <version>${twinkle.version}</version>
@@ -319,6 +332,8 @@
         <module>twinkle-framework</module>
         <module>twinkle-system</module>
         <module>twinkle-quartz</module>
+        <module>twinkle-starter-autoconfigure</module>
+        <module>twinkle-starter</module>
         <module>twinkle-common</module>
         <module>twinkle-activiti</module>
         <module>twinkle-biz</module>

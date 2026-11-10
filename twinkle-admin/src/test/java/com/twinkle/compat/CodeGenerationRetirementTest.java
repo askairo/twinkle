@@ -2,8 +2,8 @@ package com.twinkle.compat;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.twinkle.common.config.SwaggerConfig;
 import com.twinkle.common.enums.BusinessType;
+import com.twinkle.platform.starter.doc.TwinkleSpringdocAutoConfiguration;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -39,7 +39,13 @@ class CodeGenerationRetirementTest {
       assertNull(getClass().getClassLoader().getResource(name), name);
     }
     assertThrows(
-        NoSuchMethodException.class, () -> SwaggerConfig.class.getDeclaredMethod("generatorGroup"));
+        ClassNotFoundException.class,
+        () ->
+            Class.forName(
+                "com.twinkle.common.config.SwaggerConfig", false, getClass().getClassLoader()));
+    assertThrows(
+        NoSuchMethodException.class,
+        () -> TwinkleSpringdocAutoConfiguration.class.getDeclaredMethod("generatorGroup"));
   }
 
   /** 删除能力不应让清空/审批等现存操作日志的数字类型发生位移。 */
