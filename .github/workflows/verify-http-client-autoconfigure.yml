@@ -6,6 +6,7 @@ on:
       - '.github/workflows/verify-http-client-autoconfigure.yml'
       - '.github/workflows/publish-http-client-spring-boot-trial.yml'
       - 'pom.xml'
+      - 'evidence/platform-http-autoconfigure.json'
       - 'twinkle-http-client-autoconfigure/**'
       - 'twinkle-http-client-starter/**'
 
