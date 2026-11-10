@@ -20,6 +20,9 @@ jobs:
           server-id: github
           server-username: GITHUB_ACTOR
           server-password: GITHUB_TOKEN
+      - uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: '3.9.9'
       - name: Verify only the new coordinates can be published
         shell: bash
         run: |

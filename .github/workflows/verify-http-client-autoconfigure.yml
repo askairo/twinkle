@@ -25,6 +25,9 @@ jobs:
           server-id: github
           server-username: GITHUB_ACTOR
           server-password: GITHUB_TOKEN
+      - uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: '3.9.9'
       - name: Build auto-configuration from a fresh Maven repository
         env:
           GITHUB_ACTOR: ${{ github.actor }}
