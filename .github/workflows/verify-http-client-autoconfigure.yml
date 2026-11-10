@@ -7,6 +7,7 @@ on:
       - '.github/workflows/publish-http-client-spring-boot-trial.yml'
       - 'pom.xml'
       - 'evidence/platform-http-autoconfigure.json'
+      - 'twinkle-http-client/**'
       - 'twinkle-http-client-autoconfigure/**'
       - 'twinkle-http-client-starter/**'
 
