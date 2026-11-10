@@ -2,6 +2,6 @@
 
 Artifact: `com.twinkle.platform:twinkle-http-client-spring-boot-starter`.
 
-Add this single-capability starter to bring in the HTTP client auto-configuration and its plain `twinkle-http-client` implementation. Configure the existing required integer millisecond properties `http.client.connect-timeout` and `http.client.read-timeout`; consumer-provided `OkHttpClient` beans take precedence.
+If the consumer has not supplied an `OkHttpClient` bean, auto-configuration creates one using the required integer millisecond properties `http.client.connect-timeout` and `http.client.read-timeout`. A consumer-provided `OkHttpClient` takes precedence, so those properties are not needed for that override.
 
 The starter does not enable unrelated Twinkle capabilities.
