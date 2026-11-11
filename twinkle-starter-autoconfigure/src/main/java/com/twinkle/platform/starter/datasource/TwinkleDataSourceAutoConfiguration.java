@@ -1,6 +1,7 @@
 package com.twinkle.platform.starter.datasource;
 
 import com.alibaba.druid.pool.DruidDataSource;
+import com.alibaba.druid.spring.boot4.autoconfigure.DruidDataSourceAutoConfigure;
 import com.alibaba.druid.spring.boot4.autoconfigure.DruidDataSourceBuilder;
 import com.alibaba.druid.spring.boot4.autoconfigure.properties.DruidStatProperties;
 import com.alibaba.druid.util.Utils;
@@ -29,8 +30,13 @@ import org.springframework.context.annotation.Primary;
 /**
  * Dynamic Druid sources. Off unless {@code twinkle.datasource.enabled=true}. This configuration
  * does not scan mapper packages.
+ *
+ * <p>Runs before {@link DruidDataSourceAutoConfigure}. That auto-configuration creates a bean named
+ * {@code dataSource} unless a {@link javax.sql.DataSource} already exists, and it reads {@code
+ * spring.datasource.url}. The scaffold only sets {@code spring.datasource.druid.master}. Ordering
+ * lets its {@code ConditionalOnMissingBean} back off. Consumers do not exclude it.
  */
-@AutoConfiguration
+@AutoConfiguration(before = DruidDataSourceAutoConfigure.class)
 @ConditionalOnClass(DruidDataSource.class)
 @ConditionalOnProperty(prefix = "twinkle.datasource", name = "enabled", havingValue = "true")
 public class TwinkleDataSourceAutoConfiguration {
