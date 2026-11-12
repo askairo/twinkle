@@ -15,17 +15,12 @@
     <version>0.0.1-t0trial.1</version>
     <packaging>jar</packaging>
     <name>twinkle-starter</name>
-    <description>Aggregate starter. Product name is twinkle-starter. The artifact id does not use a spring-boot-starter suffix; Boot loads META-INF/spring AutoConfiguration.imports from the autoconfigure module. The suffix is not required for discovery.</description>
+    <description>Aggregate starter. Product name is twinkle-starter. HTTP client auto-configuration ships inside twinkle-starter-autoconfigure; consumers depend only on this artifact. The artifact id does not use a spring-boot-starter suffix; Boot loads META-INF/spring AutoConfiguration.imports from the autoconfigure module. The suffix is not required for discovery.</description>
 
     <dependencies>
         <dependency>
             <groupId>com.twinkle.platform</groupId>
             <artifactId>twinkle-starter-autoconfigure</artifactId>
-            <version>0.0.1-t0trial.1</version>
-        </dependency>
-        <dependency>
-            <groupId>com.twinkle.platform</groupId>
-            <artifactId>twinkle-http-client-spring-boot-starter</artifactId>
             <version>0.0.1-t0trial.1</version>
         </dependency>
     </dependencies>

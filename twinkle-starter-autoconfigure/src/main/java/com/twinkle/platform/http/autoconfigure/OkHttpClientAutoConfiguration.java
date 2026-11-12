@@ -8,7 +8,13 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 
-/** Auto-configures the shared HTTP client from the existing timeout properties. */
+/**
+ * Auto-configures the shared HTTP client from the existing timeout properties.
+ *
+ * <p>Part of the {@code twinkle-starter} aggregate (always on when OkHttp is present; no feature
+ * switch). Prefer depending on {@code com.twinkle.platform:twinkle-starter} rather than the retired
+ * independent HTTP starter GAV.
+ */
 @AutoConfiguration
 @ConditionalOnClass(OkHttpClient.class)
 public class OkHttpClientAutoConfiguration {

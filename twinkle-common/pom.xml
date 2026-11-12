@@ -234,12 +234,6 @@
             <version>1.11</version>
         </dependency>
 
-        <dependency>
-            <groupId>com.twinkle.platform</groupId>
-            <artifactId>twinkle-http-client-spring-boot-starter</artifactId>
-            <version>0.0.1-t0trial.1</version>
-        </dependency>
-
         <!-- angus mail -->
         <dependency>
             <groupId>org.eclipse.angus</groupId>

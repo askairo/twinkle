@@ -16,3 +16,4 @@ com.twinkle.platform.starter.doc.TwinkleSpringdocAutoConfiguration
 com.twinkle.platform.starter.filter.TwinkleFilterAutoConfiguration
 com.twinkle.platform.starter.mail.TwinkleMailAutoConfiguration
 com.twinkle.platform.starter.excel.TwinkleEasyExcelAutoConfiguration
+com.twinkle.platform.http.autoconfigure.OkHttpClientAutoConfiguration

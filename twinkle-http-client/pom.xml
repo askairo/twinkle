@@ -59,7 +59,7 @@
     </build>
 
     <description>
-        Plain OkHttp construction for the two existing millisecond timeouts. No Spring, SQL, security, or startup hooks.
+        DEPRECATED. No new versions will be published. Canonical OkHttp construction lives in twinkle-starter-autoconfigure and is consumed via twinkle-starter. Already-published 0.0.1-t0trial.2 remains in GitHub Packages.
     </description>
 
     <dependencies>

@@ -15,7 +15,7 @@
     <version>0.0.1-t0trial.1</version>
     <packaging>jar</packaging>
     <url>https://github.com/askairo/twinkle</url>
-    <description>Starter for the Twinkle HTTP client auto-configuration.</description>
+    <description>DEPRECATED. No new versions will be published. Depend on com.twinkle.platform:twinkle-starter instead. Already-published 0.0.1-t0trial.1 remains in GitHub Packages.</description>
 
     <distributionManagement>
         <repository>

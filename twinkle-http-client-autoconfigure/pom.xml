@@ -15,7 +15,7 @@
     <version>0.0.1-t0trial.1</version>
     <packaging>jar</packaging>
     <url>https://github.com/askairo/twinkle</url>
-    <description>Conditional Spring Boot auto-configuration for the Twinkle HTTP client.</description>
+    <description>DEPRECATED. No new versions will be published. Canonical OkHttp auto-configuration lives in twinkle-starter-autoconfigure. Already-published 0.0.1-t0trial.1 remains in GitHub Packages.</description>
 
     <distributionManagement>
         <repository>

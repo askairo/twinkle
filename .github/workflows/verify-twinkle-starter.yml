@@ -7,6 +7,7 @@ on:
       - 'pom.xml'
       - 'twinkle-starter/**'
       - 'twinkle-starter-autoconfigure/**'
+      - 'docs/http-client-migration.md'
 
 permissions:
   contents: read
@@ -41,7 +42,7 @@ jobs:
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
             -pl twinkle-starter-autoconfigure,twinkle-starter \
             spotless:check
-      - name: Confirm the exact dependency closure
+      - name: Confirm aggregate dependency closure and HTTP assembly
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -52,7 +53,7 @@ jobs:
             -DoutputFile="$RUNNER_TEMP/starter-autoconfigure-dependencies.txt"
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
             -pl twinkle-starter dependency:tree \
-            -Dincludes=com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client-spring-boot-starter \
+            -Dincludes=com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client-spring-boot-starter,com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure \
             -DoutputFile="$RUNNER_TEMP/starter-dependencies.txt"
           python3 - <<'PY'
           import os
@@ -61,30 +62,45 @@ jobs:
           starter_autoconfigure = (
               "com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-t0trial.1:compile"
           )
-          http_starter = (
-              "com.twinkle.platform:twinkle-http-client-spring-boot-starter:jar:0.0.1-t0trial.1:compile"
+          retired = (
+              "twinkle-http-client-spring-boot-starter",
+              "twinkle-http-client-spring-boot-autoconfigure",
+              "twinkle-http-client",
           )
           runner_temp = Path(os.environ["RUNNER_TEMP"])
 
           auto_tree = (runner_temp / "starter-autoconfigure-dependencies.txt").read_text()
-          for name in ("twinkle-common", "twinkle-system"):
+          for name in ("twinkle-common", "twinkle-system", *retired):
               hits = [line for line in auto_tree.splitlines() if f":{name}:" in line]
               if hits:
                   raise SystemExit(
                       "starter-autoconfigure-dependencies.txt: "
                       f"forbidden artifact {name} found: {hits}"
                   )
+          if "com.squareup.okhttp3:okhttp:" not in auto_tree:
+              raise SystemExit(
+                  "starter-autoconfigure-dependencies.txt: expected okhttp on the autoconfigure classpath"
+              )
 
           starter_tree = (runner_temp / "starter-dependencies.txt").read_text()
-          expected = {starter_autoconfigure: 1, http_starter: 1}
-          for coordinate, count in expected.items():
-              actual = sum(coordinate in line for line in starter_tree.splitlines())
-              if actual != count:
+          actual = sum(starter_autoconfigure in line for line in starter_tree.splitlines())
+          if actual != 1:
+              raise SystemExit(
+                  f"starter-dependencies.txt: expected {starter_autoconfigure} once, found {actual}"
+              )
+          for name in retired:
+              hits = [line for line in starter_tree.splitlines() if f":{name}:" in line]
+              if hits:
                   raise SystemExit(
-                      f"starter-dependencies.txt: expected {coordinate} {count} time(s), found {actual}"
+                      f"starter-dependencies.txt: retired independent HTTP GAV still present: {hits}"
                   )
           PY
           test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-starter-autoconfigure/0.0.1-t0trial.1/twinkle-starter-autoconfigure-0.0.1-t0trial.1.jar"
-          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-starter/0.0.1-t0trial.1/twinkle-http-client-spring-boot-starter-0.0.1-t0trial.1.jar"
+          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-starter/0.0.1-t0trial.1/twinkle-starter-0.0.1-t0trial.1.jar"
+          test ! -e "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-starter"
+          unzip -p "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-starter-autoconfigure/0.0.1-t0trial.1/twinkle-starter-autoconfigure-0.0.1-t0trial.1.jar" META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports \
+            | grep -Fx 'com.twinkle.platform.http.autoconfigure.OkHttpClientAutoConfiguration'
+          jar tf "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-starter-autoconfigure/0.0.1-t0trial.1/twinkle-starter-autoconfigure-0.0.1-t0trial.1.jar" \
+            | grep -Fx 'com/twinkle/platform/http/OkHttpClients.class'
           sha256sum "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-starter-autoconfigure/0.0.1-t0trial.1/twinkle-starter-autoconfigure-0.0.1-t0trial.1.jar"
-          sha256sum "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-starter/0.0.1-t0trial.1/twinkle-http-client-spring-boot-starter-0.0.1-t0trial.1.jar"
+          sha256sum "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-starter/0.0.1-t0trial.1/twinkle-starter-0.0.1-t0trial.1.jar"

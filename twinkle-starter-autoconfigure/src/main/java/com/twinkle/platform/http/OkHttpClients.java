@@ -6,8 +6,9 @@ import okhttp3.OkHttpClient;
 /**
  * Builds the shared OkHttp client from explicit timeouts.
  *
- * <p>The method copies the historical {@code OkHttpConfig} builder and nothing else: no property
- * lookup, proxy, TLS, interceptor, pool, or dispatcher policy, and no shutdown hook.
+ * <p>Ships inside {@code twinkle-starter-autoconfigure} as part of the aggregate {@code
+ * twinkle-starter}. The method copies the historical {@code OkHttpConfig} builder and nothing else:
+ * no property lookup, proxy, TLS, interceptor, pool, or dispatcher policy, and no shutdown hook.
  */
 public final class OkHttpClients {
 

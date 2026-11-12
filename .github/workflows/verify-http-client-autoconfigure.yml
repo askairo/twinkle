@@ -1,12 +1,15 @@
-name: Verify HTTP client auto-configuration
+name: Verify HTTP client assembly in twinkle-starter
 
 on:
   pull_request:
     paths:
       - '.github/workflows/verify-http-client-autoconfigure.yml'
       - '.github/workflows/publish-http-client-spring-boot-trial.yml'
+      - '.github/workflows/publish-http-client-trial.yml'
       - 'pom.xml'
-      - 'evidence/platform-http-autoconfigure.json'
+      - 'docs/http-client-migration.md'
+      - 'twinkle-starter/**'
+      - 'twinkle-starter-autoconfigure/**'
       - 'twinkle-http-client/**'
       - 'twinkle-http-client-autoconfigure/**'
       - 'twinkle-http-client-starter/**'
@@ -30,51 +33,60 @@ jobs:
       - uses: stCarolas/setup-maven@v5
         with:
           maven-version: '3.9.9'
-      - name: Build auto-configuration from a fresh Maven repository
+      - name: Build aggregate starter and run HTTP assembly tests
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -f twinkle-http-client-autoconfigure/pom.xml clean install
+            -pl twinkle-starter-autoconfigure,twinkle-starter -am \
+            clean test
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -f twinkle-http-client-autoconfigure/pom.xml spotless:check
-      - name: Build starter and confirm the exact dependency closure
+            -pl twinkle-starter-autoconfigure,twinkle-starter \
+            spotless:check
+      - name: Confirm HTTP lives in the aggregate, not independent GAVs
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -f twinkle-http-client-starter/pom.xml clean verify
+            -pl twinkle-starter-autoconfigure,twinkle-starter -am \
+            package -DskipTests
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -f twinkle-http-client-starter/pom.xml spotless:check
-          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -f twinkle-http-client-autoconfigure/pom.xml dependency:tree \
-            -Dincludes=com.twinkle.platform:twinkle-http-client \
+            -pl twinkle-starter-autoconfigure dependency:tree \
+            -Dincludes=com.squareup.okhttp3:okhttp,com.twinkle.platform:twinkle-http-client \
             -DoutputFile="$RUNNER_TEMP/autoconfigure-dependencies.txt"
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -f twinkle-http-client-starter/pom.xml dependency:tree \
-            -Dincludes=com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure \
+            -pl twinkle-starter dependency:tree \
+            -Dincludes=com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client-spring-boot-starter \
             -DoutputFile="$RUNNER_TEMP/starter-dependencies.txt"
           python3 - <<'PY'
           import os
           from pathlib import Path
 
-          exact_client = "com.twinkle.platform:twinkle-http-client:jar:0.0.1-t0trial.2:compile"
-          auto_config = "com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure:jar:0.0.1-t0trial.1:compile"
           runner_temp = Path(os.environ["RUNNER_TEMP"])
-          checks = {
-              runner_temp / "autoconfigure-dependencies.txt": {exact_client: 1},
-              runner_temp / "starter-dependencies.txt": {auto_config: 1, exact_client: 1},
-          }
-          for path, expected in checks.items():
-              text = path.read_text()
-              for coordinate, count in expected.items():
-                  actual = sum(coordinate in line for line in text.splitlines())
-                  if actual != count:
-                      raise SystemExit(f"{path.name}: expected {coordinate} {count} time(s), found {actual}")
+          auto_tree = (runner_temp / "autoconfigure-dependencies.txt").read_text()
+          if "com.squareup.okhttp3:okhttp:" not in auto_tree:
+              raise SystemExit("expected okhttp on twinkle-starter-autoconfigure")
+          if "twinkle-http-client:" in auto_tree:
+              raise SystemExit("independent twinkle-http-client must not appear on autoconfigure")
+
+          starter_tree = (runner_temp / "starter-dependencies.txt").read_text()
+          expected = "com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-t0trial.1:compile"
+          if sum(expected in line for line in starter_tree.splitlines()) != 1:
+              raise SystemExit(f"expected {expected} once in starter tree")
+          if "twinkle-http-client-spring-boot-starter" in starter_tree:
+              raise SystemExit("retired HTTP starter GAV must not appear on twinkle-starter")
           PY
-          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client/0.0.1-t0trial.2/twinkle-http-client-0.0.1-t0trial.2.jar"
-          sha256sum "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client/0.0.1-t0trial.2/twinkle-http-client-0.0.1-t0trial.2.jar"
+          AUTO_JAR="$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-starter-autoconfigure/0.0.1-t0trial.1/twinkle-starter-autoconfigure-0.0.1-t0trial.1.jar"
+          test -s "$AUTO_JAR"
+          unzip -p "$AUTO_JAR" META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports \
+            | grep -Fx 'com.twinkle.platform.http.autoconfigure.OkHttpClientAutoConfiguration'
+          jar tf "$AUTO_JAR" | grep -Fx 'com/twinkle/platform/http/OkHttpClients.class'
+          jar tf "$AUTO_JAR" | grep -Fx 'com/twinkle/platform/http/autoconfigure/OkHttpClientAutoConfiguration.class'
+          test ! -d twinkle-http-client/src
+          test ! -d twinkle-http-client-autoconfigure/src
+          grep -q 'DEPRECATED' twinkle-http-client-starter/README.md
+          sha256sum "$AUTO_JAR"

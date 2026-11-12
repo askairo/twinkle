@@ -15,7 +15,7 @@
     <version>0.0.1-t0trial.1</version>
     <packaging>jar</packaging>
     <name>twinkle-starter-autoconfigure</name>
-    <description>Conditional auto-configuration for the twinkle-starter aggregate. Product name remains twinkle-starter. This module does not depend on twinkle-common or twinkle-system.</description>
+    <description>Conditional auto-configuration for the twinkle-starter aggregate, including the OkHttp HTTP client assembly formerly published as twinkle-http-client-spring-boot-starter. Product name remains twinkle-starter. This module does not depend on twinkle-common or twinkle-system.</description>
 
     <dependencies>
         <dependency>
@@ -73,6 +73,11 @@
         <dependency>
             <groupId>com.alibaba.fastjson2</groupId>
             <artifactId>fastjson2</artifactId>
+        </dependency>
+        <!-- HTTP client assembly (formerly independent twinkle-http-client*). Always on; no feature switch. -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.commons</groupId>

@@ -1,4 +1,4 @@
-name: Verify HTTP client package consumption
+name: Verify HTTP via aggregate starter consumption
 
 on:
   pull_request:
@@ -22,7 +22,7 @@ jobs:
       - uses: stCarolas/setup-maven@v5
         with:
           maven-version: '3.9.9'
-      - name: Resolve HTTP starter from GitHub Packages and run common tests
+      - name: Prove common has no independent HTTP GAV; admin gets HTTP via twinkle-starter
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -41,31 +41,81 @@ jobs:
           </settings>
           XML
           mkdir -p "$RUNNER_TEMP/m2-clean"
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+          root = ET.parse("twinkle-common/pom.xml").getroot()
+          coords = []
+          for dep in root.findall("m:dependencies/m:dependency", ns):
+              group = dep.findtext("m:groupId", default="", namespaces=ns)
+              artifact = dep.findtext("m:artifactId", default="", namespaces=ns)
+              if group == "com.twinkle.platform":
+                  coords.append(f"{group}:{artifact}")
+          forbidden = {
+              "com.twinkle.platform:twinkle-http-client",
+              "com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure",
+              "com.twinkle.platform:twinkle-http-client-spring-boot-starter",
+              "com.twinkle.platform:twinkle-starter",
+              "com.twinkle.platform:twinkle-starter-autoconfigure",
+          }
+          hits = sorted(forbidden.intersection(coords))
+          if hits:
+              raise SystemExit(f"twinkle-common/pom.xml must not declare {hits}")
+          print("twinkle-common/pom.xml: no HTTP or aggregate-starter platform deps")
+          PY
+          # Build aggregate starter into the clean local repo first (reactor, not Packages).
           mvn -B -ntp -s "$RUNNER_TEMP/maven-settings.xml" \
             -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -pl twinkle-common -am test dependency:tree \
-            -Dincludes=com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure,com.twinkle.platform:twinkle-http-client-spring-boot-starter \
-            | tee "$RUNNER_TEMP/dependency-tree.log"
+            -pl twinkle-starter-autoconfigure,twinkle-starter -am \
+            clean install
+          # Common unit tests (no independent HTTP GAV; no starter dependency).
+          mvn -B -ntp -s "$RUNNER_TEMP/maven-settings.xml" \
+            -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -pl twinkle-common -am test \
+            dependency:tree \
+            -Dincludes=com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure,com.twinkle.platform:twinkle-http-client-spring-boot-starter,com.twinkle.platform:twinkle-starter,com.twinkle.platform:twinkle-starter-autoconfigure \
+            | tee "$RUNNER_TEMP/common-dependency-tree.log"
+          mvn -B -ntp -s "$RUNNER_TEMP/maven-settings.xml" \
+            -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -pl twinkle-admin -am dependency:tree \
+            -Dincludes=com.twinkle.platform:twinkle-starter,com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client-spring-boot-starter \
+            | tee "$RUNNER_TEMP/admin-dependency-tree.log"
           python3 - <<'PY'
           import os
           import re
           from pathlib import Path
 
-          output = Path(os.environ["RUNNER_TEMP"]) / "dependency-tree.log"
-          artifacts = re.findall(
-              r"com\.twinkle\.platform:([^:\s]+):jar:([^:\s]+):",
-              output.read_text(),
+          runner = Path(os.environ["RUNNER_TEMP"])
+          common = (runner / "common-dependency-tree.log").read_text()
+          admin = (runner / "admin-dependency-tree.log").read_text()
+
+          retired = (
+              "twinkle-http-client",
+              "twinkle-http-client-spring-boot-autoconfigure",
+              "twinkle-http-client-spring-boot-starter",
           )
-          expected = [
-              ("twinkle-http-client", "0.0.1-t0trial.2"),
-              ("twinkle-http-client-spring-boot-autoconfigure", "0.0.1-t0trial.1"),
-              ("twinkle-http-client-spring-boot-starter", "0.0.1-t0trial.1"),
-          ]
-          if sorted(artifacts) != sorted(expected):
-              raise SystemExit(f"Expected only platform artifacts {expected}, found {artifacts}")
-          print(f"Verified remote platform dependencies: {sorted(artifacts)}")
+          for name in retired:
+              if re.search(rf"com\.twinkle\.platform:{name}:", common):
+                  raise SystemExit(f"twinkle-common must not depend on retired {name}")
+              if re.search(rf"com\.twinkle\.platform:{name}:", admin):
+                  raise SystemExit(f"twinkle-admin must not depend on retired {name}")
+
+          for name in ("twinkle-starter", "twinkle-starter-autoconfigure"):
+              if re.search(rf"com\.twinkle\.platform:{name}:", common):
+                  raise SystemExit(
+                      f"twinkle-common must not depend on {name} (keeps #9 common→starter leak closed)"
+                  )
+
+          if "com.twinkle.platform:twinkle-starter:jar:0.0.1-t0trial.1" not in admin:
+              raise SystemExit("twinkle-admin must resolve aggregate twinkle-starter")
+          if "com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-t0trial.1" not in admin:
+              raise SystemExit("twinkle-admin must resolve twinkle-starter-autoconfigure via starter")
+          print("Verified: common has no HTTP/starter GAV; admin uses aggregate twinkle-starter")
           PY
-          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-starter/0.0.1-t0trial.1/twinkle-http-client-spring-boot-starter-0.0.1-t0trial.1.jar"
-          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-autoconfigure/0.0.1-t0trial.1/twinkle-http-client-spring-boot-autoconfigure-0.0.1-t0trial.1.jar"
-          unzip -p "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-autoconfigure/0.0.1-t0trial.1/twinkle-http-client-spring-boot-autoconfigure-0.0.1-t0trial.1.jar" META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports \
+          AUTO_JAR="$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-starter-autoconfigure/0.0.1-t0trial.1/twinkle-starter-autoconfigure-0.0.1-t0trial.1.jar"
+          test -s "$AUTO_JAR"
+          unzip -p "$AUTO_JAR" META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports \
             | grep -Fx 'com.twinkle.platform.http.autoconfigure.OkHttpClientAutoConfiguration'
+          test ! -e "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-starter/0.0.1-t0trial.1"
