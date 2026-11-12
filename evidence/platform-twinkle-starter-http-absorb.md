@@ -19,4 +19,8 @@ Baseline: `a420971efe45f62610e29fcec9b61e27b922234a` (origin/main)
 - `twinkle-starter-autoconfigure-0.0.1-t0trial.1.jar` sha256 `407dc5e3addb4dba3bd620e6501023924f9f3ee24db1fc775d6cc4a0b9a418c7`
 - `twinkle-starter-0.0.1-t0trial.1.jar` sha256 `10e513399c0d5976f759abe4e83bce020ec50ffde67ebeab458c0ab7b05cbe36`
 
+## CI fix tip-up
+
+`verify-http-client-autoconfigure` initially failed because the job ran `clean test` / `package` and then asserted JARs under the fresh local Maven repo (nothing was installed). Rewrote the job to `clean install` first, then tree/JAR asserts. Local replay of the fixed workflow passed.
+
 Not a formal release. Do not merge from this agent. Not marked verified.

@@ -33,15 +33,17 @@ jobs:
       - uses: stCarolas/setup-maven@v5
         with:
           maven-version: '3.9.9'
-      - name: Build aggregate starter and run HTTP assembly tests
+      - name: Build aggregate starter, run HTTP tests, install into clean local repo
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
+          # install (not test/package alone) so later -pl trees and JAR asserts
+          # resolve twinkle-starter-autoconfigure from the fresh local repo.
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
             -pl twinkle-starter-autoconfigure,twinkle-starter -am \
-            clean test
+            clean install
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
             -pl twinkle-starter-autoconfigure,twinkle-starter \
             spotless:check
@@ -51,9 +53,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -pl twinkle-starter-autoconfigure,twinkle-starter -am \
-            package -DskipTests
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
             -pl twinkle-starter-autoconfigure dependency:tree \
             -Dincludes=com.squareup.okhttp3:okhttp,com.twinkle.platform:twinkle-http-client \
