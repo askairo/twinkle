@@ -1,0 +1,90 @@
+name: Verify twinkle-starter
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/verify-twinkle-starter.yml'
+      - 'pom.xml'
+      - 'twinkle-starter/**'
+      - 'twinkle-starter-autoconfigure/**'
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  verify-twinkle-starter:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+      - uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: '3.9.9'
+      - name: Build starter auto-configuration from a fresh Maven repository
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-starter-autoconfigure/pom.xml clean install
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-starter-autoconfigure/pom.xml spotless:check
+      - name: Build aggregate starter and confirm the exact dependency closure
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-starter/pom.xml clean verify
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-starter/pom.xml spotless:check
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-starter-autoconfigure/pom.xml dependency:tree \
+            -DoutputFile="$RUNNER_TEMP/starter-autoconfigure-dependencies.txt"
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-starter/pom.xml dependency:tree \
+            -Dincludes=com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client-spring-boot-starter \
+            -DoutputFile="$RUNNER_TEMP/starter-dependencies.txt"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          starter_autoconfigure = (
+              "com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-t0trial.1:compile"
+          )
+          http_starter = (
+              "com.twinkle.platform:twinkle-http-client-spring-boot-starter:jar:0.0.1-t0trial.1:compile"
+          )
+          runner_temp = Path(os.environ["RUNNER_TEMP"])
+
+          auto_tree = (runner_temp / "starter-autoconfigure-dependencies.txt").read_text()
+          for name in ("twinkle-common", "twinkle-system"):
+              hits = [line for line in auto_tree.splitlines() if f":{name}:" in line]
+              if hits:
+                  raise SystemExit(
+                      "starter-autoconfigure-dependencies.txt: "
+                      f"forbidden artifact {name} found: {hits}"
+                  )
+
+          starter_tree = (runner_temp / "starter-dependencies.txt").read_text()
+          expected = {starter_autoconfigure: 1, http_starter: 1}
+          for coordinate, count in expected.items():
+              actual = sum(coordinate in line for line in starter_tree.splitlines())
+              if actual != count:
+                  raise SystemExit(
+                      f"starter-dependencies.txt: expected {coordinate} {count} time(s), found {actual}"
+                  )
+          PY
+          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-starter-autoconfigure/0.0.1-t0trial.1/twinkle-starter-autoconfigure-0.0.1-t0trial.1.jar"
+          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-starter/0.0.1-t0trial.1/twinkle-http-client-spring-boot-starter-0.0.1-t0trial.1.jar"
+          sha256sum "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-starter-autoconfigure/0.0.1-t0trial.1/twinkle-starter-autoconfigure-0.0.1-t0trial.1.jar"
+          sha256sum "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-starter/0.0.1-t0trial.1/twinkle-http-client-spring-boot-starter-0.0.1-t0trial.1.jar"
