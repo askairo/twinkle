@@ -6,15 +6,20 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.twinkle.common.config.TwinkleRedisProperties;
+import com.twinkle.common.utils.email.send.EmailUtil;
 import com.twinkle.framework.datasource.DynamicDataSource;
 import com.twinkle.platform.starter.datasource.TwinkleDataSourceAutoConfiguration;
 import com.twinkle.platform.starter.doc.TwinkleSpringdocAutoConfiguration;
+import com.twinkle.platform.starter.excel.TwinkleEasyExcelAutoConfiguration;
+import com.twinkle.platform.starter.filter.TwinkleFilterAutoConfiguration;
+import com.twinkle.platform.starter.mail.TwinkleMailAutoConfiguration;
 import com.twinkle.platform.starter.mybatis.TwinkleMybatisAutoConfiguration;
 import com.twinkle.platform.starter.redis.TwinkleRedisCacheAutoConfiguration;
 import org.junit.jupiter.api.Test;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.data.redis.cache.RedisCacheManager;
 
 /** Proves gray-zone assembly stays off and does not carry system types or a mapper scan. */
@@ -26,7 +31,10 @@ class TwinkleStarterAutoConfigurationTest {
                   TwinkleRedisCacheAutoConfiguration.class,
                   TwinkleDataSourceAutoConfiguration.class,
                   TwinkleMybatisAutoConfiguration.class,
-                  TwinkleSpringdocAutoConfiguration.class));
+                  TwinkleSpringdocAutoConfiguration.class,
+                  TwinkleFilterAutoConfiguration.class,
+                  TwinkleMailAutoConfiguration.class,
+                  TwinkleEasyExcelAutoConfiguration.class));
 
   /** Missing opt-in properties must not create cache, datasource, or mybatis beans. */
   @Test
@@ -37,6 +45,9 @@ class TwinkleStarterAutoConfigurationTest {
           assertThat(context).doesNotHaveBean(DynamicDataSource.class);
           assertThat(context).doesNotHaveBean("mybatisPlusInterceptor");
           assertThat(context).doesNotHaveBean(TwinkleSpringdocAutoConfiguration.class);
+          assertThat(context).doesNotHaveBean(FilterRegistrationBean.class);
+          assertThat(context).doesNotHaveBean(EmailUtil.class);
+          assertThat(context).doesNotHaveBean(TwinkleEasyExcelAutoConfiguration.class);
         });
   }
 

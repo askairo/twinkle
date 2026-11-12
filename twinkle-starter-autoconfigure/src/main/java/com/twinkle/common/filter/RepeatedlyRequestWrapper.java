@@ -1,7 +1,5 @@
 package com.twinkle.common.filter;
 
-import com.twinkle.common.constant.Constants;
-import com.twinkle.common.utils.http.HttpHelper;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.ServletResponse;
@@ -11,6 +9,8 @@ import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import org.apache.commons.io.IOUtils;
 
 /**
  * 构建可重复读取inputStream的request
@@ -20,18 +20,22 @@ import java.io.InputStreamReader;
 public class RepeatedlyRequestWrapper extends HttpServletRequestWrapper {
   private final byte[] body;
 
+  /**
+   * @param request 原始请求
+   * @param response 响应用于统一字符集
+   * @throws IOException 读取请求体失败
+   */
   public RepeatedlyRequestWrapper(HttpServletRequest request, ServletResponse response)
       throws IOException {
     super(request);
-    request.setCharacterEncoding(Constants.UTF8);
-    response.setCharacterEncoding(Constants.UTF8);
-
-    body = HttpHelper.getBodyString(request).getBytes(Constants.UTF8);
+    request.setCharacterEncoding(StandardCharsets.UTF_8.name());
+    response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+    body = IOUtils.toByteArray(request.getInputStream());
   }
 
   @Override
   public BufferedReader getReader() throws IOException {
-    return new BufferedReader(new InputStreamReader(getInputStream()));
+    return new BufferedReader(new InputStreamReader(getInputStream(), StandardCharsets.UTF_8));
   }
 
   @Override
@@ -50,12 +54,12 @@ public class RepeatedlyRequestWrapper extends HttpServletRequestWrapper {
 
       @Override
       public boolean isFinished() {
-        return false;
+        return bais.available() == 0;
       }
 
       @Override
       public boolean isReady() {
-        return false;
+        return true;
       }
 
       @Override

@@ -1,12 +1,15 @@
 package com.twinkle.framework.config;
 
 import com.twinkle.common.constant.Constants;
+import com.twinkle.framework.config.properties.TwinkleSecurityProperties;
 import com.twinkle.framework.security.filter.JwtAuthenticationTokenFilter;
 import com.twinkle.framework.security.handle.AuthenticationEntryPointImpl;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -26,16 +29,31 @@ import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.web.filter.CorsFilter;
 
-/** Twinkle 无状态认证与方法权限；文件、流程和管理接口默认必须认证。 */
+/** Twinkle 无状态认证与方法权限。过滤器链仍驻留主站（JWT/登出/MCP 耦合）；公开路径经 {@link TwinkleSecurityProperties} 外置。 */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
+@EnableConfigurationProperties(TwinkleSecurityProperties.class)
 @RequiredArgsConstructor
 public class SecurityConfig {
+  private static final List<String> DEFAULT_PERMIT_ALL =
+      List.of(
+          "/login",
+          "/captchaImage",
+          "/register",
+          "/actuator/health",
+          "/error",
+          "/swagger-ui.html",
+          "/swagger-ui/**",
+          "/doc.html",
+          "/webjars/**",
+          "/v3/api-docs/**");
+
   private final AuthenticationEntryPointImpl unauthorizedHandler;
   private final LogoutSuccessHandler logoutSuccessHandler;
   private final JwtAuthenticationTokenFilter authenticationTokenFilter;
   private final CorsFilter corsFilter;
+  private final TwinkleSecurityProperties securityProperties;
 
   @Value("${spring.ai.mcp.server.enabled:false}")
   private boolean mcpEnabled;
@@ -49,6 +67,7 @@ public class SecurityConfig {
    */
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    String[] permitAll = resolvePermitAll();
     http.csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -64,17 +83,7 @@ public class SecurityConfig {
                         AuthorizationManagers.allOf(
                             (authentication, context) -> new AuthorizationDecision(mcpEnabled),
                             AuthenticatedAuthorizationManager.authenticated()))
-                    .requestMatchers(
-                        "/login",
-                        "/captchaImage",
-                        "/register",
-                        "/actuator/health",
-                        "/error",
-                        "/swagger-ui.html",
-                        "/swagger-ui/**",
-                        "/doc.html",
-                        "/webjars/**",
-                        "/v3/api-docs/**")
+                    .requestMatchers(permitAll)
                     .permitAll()
                     .anyRequest()
                     .authenticated())
@@ -91,6 +100,14 @@ public class SecurityConfig {
     http.addFilterBefore(corsFilter, JwtAuthenticationTokenFilter.class);
     http.addFilterBefore(corsFilter, LogoutFilter.class);
     return http.build();
+  }
+
+  private String[] resolvePermitAll() {
+    List<String> configured = securityProperties.getPermitAll();
+    if (configured == null || configured.isEmpty()) {
+      return DEFAULT_PERMIT_ALL.toArray(String[]::new);
+    }
+    return configured.toArray(String[]::new);
   }
 
   /**

@@ -1,26 +1,31 @@
 package com.twinkle.common.utils.easyexcel;
 
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.write.handler.WriteHandler;
 import com.alibaba.excel.write.metadata.WriteSheet;
-import com.twinkle.common.utils.DateUtils;
 import com.twinkle.common.utils.easyexcel.handler.CustomHeadCellWriteHandler;
-import com.twinkle.common.utils.easyexcel.handler.DictDropdownSheetWriteHandler;
 import com.twinkle.common.utils.easyexcel.handler.FormulaTemplateSheetWriteHandler;
 import com.twinkle.common.utils.easyexcel.meta.SheetData;
 import com.twinkle.common.utils.easyexcel.meta.SheetMeta;
-import com.twinkle.common.utils.file.FileUtils;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import org.springframework.web.multipart.MultipartFile;
 
-public class EasyExcelUtil {
+/** EasyExcel 纯工具。不绑定字典缓存或系统实体；字典下拉等应用侧处理器经额外 {@link WriteHandler} 注入。 */
+public final class EasyExcelUtil {
+
+  private EasyExcelUtil() {}
 
   /**
    * 导出 Excel（单 Sheet）
@@ -34,8 +39,7 @@ public class EasyExcelUtil {
       HttpServletResponse response, String fileName, List<T> dataList, Class<T> clazz)
       throws IOException {
 
-    FileUtils.setAttachmentResponseHeader(
-        response, String.format("%s_%s.xlsx", fileName, DateUtils.dateTimeNow()));
+    setAttachmentResponseHeader(response, String.format("%s_%s.xlsx", fileName, dateTimeNow()));
 
     EasyExcel.write(response.getOutputStream(), clazz)
         .registerWriteHandler(new CustomHeadCellWriteHandler())
@@ -53,7 +57,7 @@ public class EasyExcelUtil {
   public static <T> byte[] exportToStream(String fileName, List<T> dataList, Class<T> clazz)
       throws IOException {
 
-    String sheet = StrUtil.subBefore(fileName, "_", true);
+    String sheet = sheetNameFromFileName(fileName);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
     EasyExcel.write(outputStream, clazz)
         .registerWriteHandler(new CustomHeadCellWriteHandler())
@@ -153,22 +157,32 @@ public class EasyExcelUtil {
   }
 
   /**
-   * 导出多 Sheet 模板（仅表头）
+   * 导出多 Sheet 模板（仅表头）。字典下拉等应用侧处理器通过 {@code extraHandlers} 注入。
    *
    * @param response Http 响应对象
    * @param fileName 文件名（不含后缀）
    * @param sheets sheet 定义
+   * @param extraHandlers 额外写入处理器（可为字典下拉）
    */
   public static void exportTemplateMultiSheet(
-      HttpServletResponse response, String fileName, List<SheetMeta> sheets) throws IOException {
-    FileUtils.setAttachmentResponseHeader(
-        response, String.format("%s_%s.xlsx", fileName, DateUtils.dateTimeNow()));
-    try (ExcelWriter excelWriter =
+      HttpServletResponse response,
+      String fileName,
+      List<SheetMeta> sheets,
+      WriteHandler... extraHandlers)
+      throws IOException {
+    setAttachmentResponseHeader(response, String.format("%s_%s.xlsx", fileName, dateTimeNow()));
+    var writerBuilder =
         EasyExcel.write(response.getOutputStream())
             .registerWriteHandler(new CustomHeadCellWriteHandler())
-            .registerWriteHandler(new DictDropdownSheetWriteHandler(sheets))
-            .registerWriteHandler(new FormulaTemplateSheetWriteHandler(sheets))
-            .build()) {
+            .registerWriteHandler(new FormulaTemplateSheetWriteHandler(sheets));
+    if (extraHandlers != null) {
+      for (WriteHandler handler : extraHandlers) {
+        if (handler != null) {
+          writerBuilder.registerWriteHandler(handler);
+        }
+      }
+    }
+    try (ExcelWriter excelWriter = writerBuilder.build()) {
       for (int i = 0; i < sheets.size(); i++) {
         SheetMeta sheet = sheets.get(i);
         WriteSheet writeSheet =
@@ -198,5 +212,33 @@ public class EasyExcelUtil {
       }
     }
     return outputStream.toByteArray();
+  }
+
+  private static String sheetNameFromFileName(String fileName) {
+    if (fileName == null) {
+      return "";
+    }
+    int idx = fileName.indexOf('_');
+    return idx < 0 ? fileName : fileName.substring(0, idx);
+  }
+
+  private static String dateTimeNow() {
+    return new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
+  }
+
+  private static void setAttachmentResponseHeader(HttpServletResponse response, String realFileName)
+      throws UnsupportedEncodingException {
+    String percentEncodedFileName =
+        URLEncoder.encode(realFileName, StandardCharsets.UTF_8).replace("+", "%20");
+    String contentDispositionValue =
+        "attachment;filename="
+            + percentEncodedFileName
+            + ";"
+            + "filename*="
+            + "utf-8''"
+            + percentEncodedFileName;
+    response.addHeader("Access-Control-Expose-Headers", "Content-Disposition,download-filename");
+    response.setHeader("Content-disposition", contentDispositionValue);
+    response.setHeader("download-filename", percentEncodedFileName);
   }
 }
