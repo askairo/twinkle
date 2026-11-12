@@ -65,10 +65,20 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <!-- 总 starter。产品名 twinkle-starter；本模块消费聚合制品。 -->
+        <dependency>
+            <groupId>com.twinkle.platform</groupId>
+            <artifactId>twinkle-starter</artifactId>
+        </dependency>
         <!-- 核心模块-->
         <dependency>
             <groupId>com.twinkle</groupId>
             <artifactId>twinkle-framework</artifactId>
+        </dependency>
+        <!-- 系统管理与登录查询由应用显式依赖，不再经 framework 传递。 -->
+        <dependency>
+            <groupId>com.twinkle</groupId>
+            <artifactId>twinkle-system</artifactId>
         </dependency>
 
         <!-- 定时任务-->

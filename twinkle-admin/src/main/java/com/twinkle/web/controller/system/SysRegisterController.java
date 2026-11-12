@@ -4,7 +4,7 @@ import com.twinkle.common.core.controller.BaseController;
 import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.core.domain.model.RegisterBody;
 import com.twinkle.common.utils.StringUtils;
-import com.twinkle.framework.web.service.SysRegisterService;
+import com.twinkle.system.security.SysRegisterService;
 import com.twinkle.system.service.ISysConfigService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;

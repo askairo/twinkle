@@ -1,7 +1,7 @@
 package com.twinkle.web.controller.appService;
 
 import com.twinkle.common.core.domain.model.LoginBody;
-import com.twinkle.framework.web.service.SysLoginService;
+import com.twinkle.system.security.SysLoginService;
 import com.twinkle.web.domain.vo.LoginPayloadVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

@@ -3,7 +3,6 @@ package com.twinkle.framework.config;
 import com.twinkle.common.constant.Constants;
 import com.twinkle.framework.security.filter.JwtAuthenticationTokenFilter;
 import com.twinkle.framework.security.handle.AuthenticationEntryPointImpl;
-import com.twinkle.framework.security.handle.LogoutSuccessHandlerImpl;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +23,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
+import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.web.filter.CorsFilter;
 
 /** Twinkle 无状态认证与方法权限；文件、流程和管理接口默认必须认证。 */
@@ -33,7 +33,7 @@ import org.springframework.web.filter.CorsFilter;
 @RequiredArgsConstructor
 public class SecurityConfig {
   private final AuthenticationEntryPointImpl unauthorizedHandler;
-  private final LogoutSuccessHandlerImpl logoutSuccessHandler;
+  private final LogoutSuccessHandler logoutSuccessHandler;
   private final JwtAuthenticationTokenFilter authenticationTokenFilter;
   private final CorsFilter corsFilter;
 
