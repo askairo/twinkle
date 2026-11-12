@@ -48,6 +48,8 @@ mvn -B -ntp -Dmaven.repo.local="$ISOLATED_M2" clean install -DskipTests
 
 `scripts/fixtures/twinkle-platform-bom/` + `scripts/ci-install-platform-bom-fixture.sh` install only a **dependencyManagement POM** listing the three known Phase 2 artifacts. Use it for local consumer unit tests when the platform repo 404s. It does **not** ship starter/HTTP jars and is **not** a substitute for CI’s real `ci-install-platform-foundation.sh` checkout.
 
+In-repo HTTP `0.0.1-t0trial.*` module workflows (`verify-http-client-autoconfigure`) use `scripts/fixtures/twinkle-platform-bom-parent-only/` instead — empty `dependencyManagement` so the parent import resolves without rewriting trial HTTP coordinates to `0.0.1-SNAPSHOT`.
+
 ## Out of scope / intentional non-fixes
 
 - FE (`twinkle-vue`), WMS/SRM business, RAG.
