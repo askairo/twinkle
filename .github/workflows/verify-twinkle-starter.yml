@@ -27,34 +27,31 @@ jobs:
       - uses: stCarolas/setup-maven@v5
         with:
           maven-version: '3.9.9'
-      - name: Build starter auto-configuration from a fresh Maven repository
+      - name: Build starter modules from a fresh Maven repository
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          # Starter modules are not flattened; install the reactor parent so
-          # installed module POMs can resolve com.twinkle:twinkle:1.0.0.
-          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" -N install
+          # Reactor build keeps the unpublished root POM on the relativePath;
+          # isolated -f <module>/pom.xml installs cannot re-resolve that parent.
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -f twinkle-starter-autoconfigure/pom.xml clean install
+            -pl twinkle-starter-autoconfigure,twinkle-starter -am \
+            clean install
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -f twinkle-starter-autoconfigure/pom.xml spotless:check
-      - name: Build aggregate starter and confirm the exact dependency closure
+            -pl twinkle-starter-autoconfigure,twinkle-starter \
+            spotless:check
+      - name: Confirm the exact dependency closure
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -f twinkle-starter/pom.xml clean verify
-          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -f twinkle-starter/pom.xml spotless:check
-          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -f twinkle-starter-autoconfigure/pom.xml dependency:tree \
+            -pl twinkle-starter-autoconfigure dependency:tree \
             -DoutputFile="$RUNNER_TEMP/starter-autoconfigure-dependencies.txt"
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -f twinkle-starter/pom.xml dependency:tree \
+            -pl twinkle-starter dependency:tree \
             -Dincludes=com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client-spring-boot-starter \
             -DoutputFile="$RUNNER_TEMP/starter-dependencies.txt"
           python3 - <<'PY'
