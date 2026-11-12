@@ -1,9 +1,7 @@
 package com.twinkle.common.utils.html;
 
-import com.twinkle.common.utils.StringUtils;
-
 /**
- * 转义和反转义工具类
+ * 转义和反转义工具类。驻留 starter，避免依赖主站 StringUtils。
  *
  * @author twinkle
  */
@@ -62,8 +60,8 @@ public class EscapeUtil {
    * @return 编码后的字符
    */
   private static String encode(String text) {
-    if (StringUtils.isEmpty(text)) {
-      return StringUtils.EMPTY;
+    if (text == null || text.isEmpty()) {
+      return "";
     }
 
     final StringBuilder tmp = new StringBuilder(text.length() * 6);
@@ -95,7 +93,7 @@ public class EscapeUtil {
    * @return 解码后的字符串
    */
   public static String decode(String content) {
-    if (StringUtils.isEmpty(content)) {
+    if (content == null || content.isEmpty()) {
       return content;
     }
 
@@ -125,16 +123,5 @@ public class EscapeUtil {
       }
     }
     return tmp.toString();
-  }
-
-  public static void main(String[] args) {
-    String html = "<script>alert(1);</script>";
-    String escape = EscapeUtil.escape(html);
-    // String html = "<scr<script>ipt>alert(\"XSS\")</scr<script>ipt>";
-    // String html = "<123";
-    // String html = "123>";
-    System.out.println("clean: " + EscapeUtil.clean(html));
-    System.out.println("escape: " + escape);
-    System.out.println("unescape: " + EscapeUtil.unescape(escape));
   }
 }

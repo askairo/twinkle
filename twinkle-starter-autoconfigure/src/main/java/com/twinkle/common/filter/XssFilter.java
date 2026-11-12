@@ -1,7 +1,5 @@
 package com.twinkle.common.filter;
 
-import com.twinkle.common.enums.HttpMethod;
-import com.twinkle.common.utils.StringUtils;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
@@ -13,9 +11,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.util.AntPathMatcher;
 
 /**
- * 防止XSS攻击的过滤器
+ * 防止XSS攻击的过滤器。仅依赖 Servlet 与 Spring Ant 路径匹配。
  *
  * @author twinkle
  */
@@ -23,13 +22,17 @@ public class XssFilter implements Filter {
   /** 排除链接 */
   public List<String> excludes = new ArrayList<>();
 
+  private final AntPathMatcher pathMatcher = new AntPathMatcher();
+
   @Override
   public void init(FilterConfig filterConfig) throws ServletException {
     String tempExcludes = filterConfig.getInitParameter("excludes");
-    if (StringUtils.isNotEmpty(tempExcludes)) {
+    if (tempExcludes != null && !tempExcludes.isBlank()) {
       String[] urls = tempExcludes.split(",");
       for (String url : urls) {
-        excludes.add(url);
+        if (url != null && !url.isBlank()) {
+          excludes.add(url.trim());
+        }
       }
     }
   }
@@ -52,10 +55,15 @@ public class XssFilter implements Filter {
     String url = request.getServletPath();
     String method = request.getMethod();
     // GET DELETE 不过滤
-    if (method == null || HttpMethod.GET.matches(method) || HttpMethod.DELETE.matches(method)) {
+    if (method == null || "GET".equalsIgnoreCase(method) || "DELETE".equalsIgnoreCase(method)) {
       return true;
     }
-    return StringUtils.matches(url, excludes);
+    for (String pattern : excludes) {
+      if (pathMatcher.match(pattern, url)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @Override

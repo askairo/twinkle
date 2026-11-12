@@ -16,6 +16,29 @@ twinkle:
     enabled: true
   springdoc:
     enabled: true
+  xss:
+    enabled: true
+    excludes: ""
+    url-patterns: /system/*,/monitor/*
+  filter:
+    repeatable:
+      enabled: true
+  easyexcel:
+    enabled: true
+  mail:
+    enabled: false
+  security:
+    permit-all:
+      - /login
+      - /captchaImage
+      - /register
+      - /actuator/health
+      - /error
+      - /swagger-ui.html
+      - /swagger-ui/**
+      - /doc.html
+      - /webjars/**
+      - /v3/api-docs/**
   integration:
     alioss:
       enabled: true
@@ -170,10 +193,6 @@ http:
   client:
     connect-timeout: 5000
     read-timeout: 10000
-xss:
-  enabled: true
-  excludes: ""
-  urlPatterns: /system/*,/monitor/*
 management:
   endpoints:
     web:

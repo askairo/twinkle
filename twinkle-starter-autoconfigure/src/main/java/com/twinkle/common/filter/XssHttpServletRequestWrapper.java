@@ -1,6 +1,5 @@
 package com.twinkle.common.filter;
 
-import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.html.EscapeUtil;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
@@ -8,9 +7,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import org.apache.commons.io.IOUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.util.StringUtils;
 
 /**
  * XSS过滤处理
@@ -19,7 +20,7 @@ import org.springframework.http.MediaType;
  */
 public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
   /**
-   * @param request
+   * @param request 原始请求
    */
   public XssHttpServletRequestWrapper(HttpServletRequest request) {
     super(request);
@@ -48,14 +49,14 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
     }
 
     // 为空，直接返回
-    String json = IOUtils.toString(super.getInputStream(), "utf-8");
-    if (StringUtils.isEmpty(json)) {
+    String json = IOUtils.toString(super.getInputStream(), StandardCharsets.UTF_8);
+    if (!StringUtils.hasText(json)) {
       return super.getInputStream();
     }
 
     // xss过滤
     json = EscapeUtil.clean(json).trim();
-    byte[] jsonBytes = json.getBytes("utf-8");
+    byte[] jsonBytes = json.getBytes(StandardCharsets.UTF_8);
     final ByteArrayInputStream bis = new ByteArrayInputStream(jsonBytes);
     return new ServletInputStream() {
       @Override
@@ -86,10 +87,16 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
   /**
    * 是否是Json请求
    *
-   * @param request
+   * @return true 当 Content-Type 以 application/json 开头
    */
   public boolean isJsonRequest() {
     String header = super.getHeader(HttpHeaders.CONTENT_TYPE);
-    return StringUtils.startsWithIgnoreCase(header, MediaType.APPLICATION_JSON_VALUE);
+    return header != null
+        && header.regionMatches(
+            true,
+            0,
+            MediaType.APPLICATION_JSON_VALUE,
+            0,
+            MediaType.APPLICATION_JSON_VALUE.length());
   }
 }

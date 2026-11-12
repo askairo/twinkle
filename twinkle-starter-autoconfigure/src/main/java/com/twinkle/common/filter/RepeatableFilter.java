@@ -1,6 +1,5 @@
 package com.twinkle.common.filter;
 
-import com.twinkle.common.utils.StringUtils;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
@@ -12,7 +11,7 @@ import java.io.IOException;
 import org.springframework.http.MediaType;
 
 /**
- * Repeatable 过滤器
+ * Repeatable 过滤器。缓存 JSON 请求体供后续重复读取。
  *
  * @author twinkle
  */
@@ -24,10 +23,17 @@ public class RepeatableFilter implements Filter {
   public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
       throws IOException, ServletException {
     ServletRequest requestWrapper = null;
-    if (request instanceof HttpServletRequest
-        && StringUtils.startsWithIgnoreCase(
-            request.getContentType(), MediaType.APPLICATION_JSON_VALUE)) {
-      requestWrapper = new RepeatedlyRequestWrapper((HttpServletRequest) request, response);
+    if (request instanceof HttpServletRequest httpRequest) {
+      String contentType = httpRequest.getContentType();
+      if (contentType != null
+          && contentType.regionMatches(
+              true,
+              0,
+              MediaType.APPLICATION_JSON_VALUE,
+              0,
+              MediaType.APPLICATION_JSON_VALUE.length())) {
+        requestWrapper = new RepeatedlyRequestWrapper(httpRequest, response);
+      }
     }
     if (null == requestWrapper) {
       chain.doFilter(request, response);

@@ -1,13 +1,12 @@
 package com.twinkle.common.utils.easyexcel;
 
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.enums.CellDataTypeEnum;
 import com.alibaba.excel.metadata.data.ReadCellData;
 import java.util.Arrays;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-/** readConverterExp 双向转换工具。 */
+/** readConverterExp 双向转换工具。不依赖主站工具类。 */
 public final class ReadConverterExpUtils {
 
   private ReadConverterExpUtils() {}
@@ -37,11 +36,11 @@ public final class ReadConverterExpUtils {
    * @return 对应标签，保留未知值与空段
    */
   public static String convertByExp(String propertyValue, String converterExp, String separator) {
-    if (StrUtil.isEmpty(propertyValue) || StrUtil.isEmpty(converterExp)) {
+    if (isEmpty(propertyValue) || isEmpty(converterExp)) {
       return propertyValue;
     }
     String[] convertSource = converterExp.split(",");
-    if (StrUtil.isNotEmpty(separator) && propertyValue.contains(separator)) {
+    if (!isEmpty(separator) && propertyValue.contains(separator)) {
       return Arrays.stream(propertyValue.split(Pattern.quote(separator), -1))
           .map(value -> lookupLabel(value, convertSource))
           .collect(Collectors.joining(separator));
@@ -56,16 +55,20 @@ public final class ReadConverterExpUtils {
    * @return 对应编码，保留未知值与空段
    */
   public static String reverseByExp(String propertyValue, String converterExp, String separator) {
-    if (StrUtil.isEmpty(propertyValue) || StrUtil.isEmpty(converterExp)) {
+    if (isEmpty(propertyValue) || isEmpty(converterExp)) {
       return propertyValue;
     }
     String[] convertSource = converterExp.split(",");
-    if (StrUtil.isNotEmpty(separator) && propertyValue.contains(separator)) {
+    if (!isEmpty(separator) && propertyValue.contains(separator)) {
       return Arrays.stream(propertyValue.split(Pattern.quote(separator), -1))
           .map(value -> lookupCode(value, convertSource))
           .collect(Collectors.joining(separator));
     }
     return lookupCode(propertyValue, convertSource);
+  }
+
+  private static boolean isEmpty(String value) {
+    return value == null || value.isEmpty();
   }
 
   private static String lookupLabel(String code, String[] convertSource) {

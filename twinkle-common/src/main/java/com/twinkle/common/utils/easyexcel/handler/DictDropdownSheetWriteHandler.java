@@ -6,6 +6,7 @@ import com.alibaba.excel.write.handler.SheetWriteHandler;
 import com.alibaba.excel.write.metadata.holder.WriteSheetHolder;
 import com.alibaba.excel.write.metadata.holder.WriteWorkbookHolder;
 import com.twinkle.common.annotation.DictKey;
+import com.twinkle.common.dict.DictLabelSources;
 import com.twinkle.common.utils.DictUtils;
 import com.twinkle.common.utils.easyexcel.meta.SheetMeta;
 import java.lang.reflect.Field;
@@ -114,7 +115,7 @@ public class DictDropdownSheetWriteHandler implements SheetWriteHandler {
         continue;
       }
 
-      String labels = DictUtils.getDictLabels(dictKey.type());
+      String labels = DictLabelSources.getDictLabels(dictKey.type());
       if (StrUtil.isBlank(labels)) {
         continue;
       }

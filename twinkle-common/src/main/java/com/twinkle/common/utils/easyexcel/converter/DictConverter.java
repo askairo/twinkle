@@ -8,7 +8,7 @@ import com.alibaba.excel.metadata.data.ReadCellData;
 import com.alibaba.excel.metadata.data.WriteCellData;
 import com.alibaba.excel.metadata.property.ExcelContentProperty;
 import com.twinkle.common.annotation.DictKey;
-import com.twinkle.common.utils.DictUtils;
+import com.twinkle.common.dict.DictLabelSources;
 import com.twinkle.common.utils.easyexcel.ReadConverterExpUtils;
 import java.lang.reflect.Field;
 import java.util.Map;
@@ -62,8 +62,8 @@ public class DictConverter implements Converter<String> {
       return new WriteCellData<>(value);
     }
 
-    // 权威缓存由DictUtils管理；此处不能永久保留字典更新之前的标签。
-    Map<String, String> labelMap = DictUtils.getLabelMap(dictType);
+    // 权威缓存经 DictLabelSource SPI；此处不能永久保留字典更新之前的标签。
+    Map<String, String> labelMap = DictLabelSources.getLabelMap(dictType);
 
     // 3. 转换标签
     String dictLabel = labelMap.getOrDefault(value, value);
@@ -89,7 +89,7 @@ public class DictConverter implements Converter<String> {
         || contentProperty.getField() == null) return value;
     DictKey key = contentProperty.getField().getAnnotation(DictKey.class);
     if (key == null || key.type().isBlank()) return value;
-    Map<String, String> labels = DictUtils.getLabelMap(key.type());
+    Map<String, String> labels = DictLabelSources.getLabelMap(key.type());
     var codes =
         labels.entrySet().stream()
             .filter(entry -> value.equals(entry.getValue()))

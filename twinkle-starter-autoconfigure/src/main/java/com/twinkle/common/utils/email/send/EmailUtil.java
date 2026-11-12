@@ -14,13 +14,11 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.stereotype.Component;
 
+/**
+ * 纯邮件发送工具。由 {@code TwinkleMailAutoConfiguration} 在主站打开 {@code twinkle.mail.enabled} 时注册，不再依赖组件扫描。
+ */
 @Slf4j
-@Component
-@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
-    name = "twinkle.mail.enabled",
-    havingValue = "true")
 public class EmailUtil {
 
   @Value("${spring.mail.host}")

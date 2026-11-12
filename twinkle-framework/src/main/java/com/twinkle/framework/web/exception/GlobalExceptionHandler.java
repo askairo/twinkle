@@ -8,8 +8,10 @@ import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.html.EscapeUtil;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -20,10 +22,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-/** 全局异常处理；响应类型收敛不改变既有HTTP与业务状态映射。 */
+/** 全局异常处理；响应类型收敛不改变既有HTTP与业务状态映射。异步断连委托 {@link AsyncDisconnectHandler}。 */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
   private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+  @Autowired(required = false)
+  private List<AsyncDisconnectHandler> asyncDisconnectHandlers = List.of();
 
   /**
    * @param e 权限异常 @param request 当前请求 @return 原403业务码响应
@@ -89,13 +94,20 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * Streamable response already closed: never write a unified body for an MCP disconnect.
+   * Streamable response already closed: delegate to application disconnect handlers.
    *
    * @param e 异步响应异常 @param request 当前请求
    */
   @ExceptionHandler(AsyncRequestNotUsableException.class)
   public void handleAsyncRequestNotUsableException(
       AsyncRequestNotUsableException e, HttpServletRequest request) {
+    for (AsyncDisconnectHandler handler : asyncDisconnectHandlers) {
+      if (handler.handle(e, request)) {
+        return;
+      }
+    }
+    // Default quiet path for MCP disconnect when no app handler is registered (unit tests /
+    // minimal boots). Applications can replace via AsyncDisconnectHandler beans.
     if ("/mcp".equals(request.getRequestURI())) {
       log.debug(
           "request '{}' async channel already closed: {}", request.getRequestURI(), e.getMessage());

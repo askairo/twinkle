@@ -7,7 +7,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * 数据权限过滤注解
+ * 数据权限过滤注解。仅描述部门/用户范围；行业扩展走 {@code DataScopeExtension}。
  *
  * @author twinkle
  */
@@ -20,14 +20,6 @@ public @interface DataScope {
 
   /** 用户表的别名 */
   public String userAlias() default "";
-
-  /** 平台店铺表的别名 */
-  public String platformStoreAlias() default "";
-
-  public String warehouseUserAlias() default "";
-
-  /** 供应商编号的别名 */
-  public String supplierCodeAlias() default "";
 
   /** 权限字符（用于多个角色匹配符合要求的权限）默认根据权限注解@ss获取，多个权限用逗号分隔开来 */
   public String permission() default "";
