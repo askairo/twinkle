@@ -12,39 +12,41 @@ permissions:
 
 jobs:
   verify-http-client-consumer:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
       - uses: stCarolas/setup-maven@v5
         with:
           maven-version: '3.9.9'
-      - name: Resolve HTTP starter from GitHub Packages and run common tests
+      - name: Install platform foundation into an isolated Maven repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISOLATED_M2: ${{ runner.temp }}/m2-platform
+          PLATFORM_REF: b8bfcf4dddccc35ad16e220f0c877bf195b65702
+        shell: bash
+        run: |
+          chmod +x scripts/ci-install-platform-foundation.sh
+          if [[ -n "${{ secrets.TWINKLE_PLATFORM_READ_TOKEN }}" ]]; then
+            git config --global url."https://x-access-token:${{ secrets.TWINKLE_PLATFORM_READ_TOKEN }}@github.com/".insteadOf "https://github.com/"
+          fi
+          scripts/ci-install-platform-foundation.sh
+      - name: Resolve platform HTTP via aggregate starter (not retired independent starter)
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -o pipefail
-          cat > "$RUNNER_TEMP/maven-settings.xml" <<'XML'
-          <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
-            <servers>
-              <server>
-                <id>github</id>
-                <username>${env.GITHUB_ACTOR}</username>
-                <password>${env.GITHUB_TOKEN}</password>
-              </server>
-            </servers>
-          </settings>
-          XML
-          mkdir -p "$RUNNER_TEMP/m2-clean"
-          mvn -B -ntp -s "$RUNNER_TEMP/maven-settings.xml" \
-            -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -pl twinkle-common -am test dependency:tree \
-            -Dincludes=com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure,com.twinkle.platform:twinkle-http-client-spring-boot-starter \
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-platform" \
+            -pl twinkle-admin -am dependency:tree \
+            -Dincludes=com.twinkle.platform:twinkle-starter,com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-http-client-spring-boot-starter,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure \
             | tee "$RUNNER_TEMP/dependency-tree.log"
           python3 - <<'PY'
           import os
@@ -52,20 +54,34 @@ jobs:
           from pathlib import Path
 
           output = Path(os.environ["RUNNER_TEMP"]) / "dependency-tree.log"
-          artifacts = re.findall(
-              r"com\.twinkle\.platform:([^:\s]+):jar:([^:\s]+):",
-              output.read_text(),
+          text = output.read_text()
+          artifacts = sorted(
+              set(
+                  re.findall(
+                      r"com\.twinkle\.platform:([^:\s]+):jar:([^:\s]+):",
+                      text,
+                  )
+              )
           )
-          expected = [
-              ("twinkle-http-client", "0.0.1-t0trial.2"),
-              ("twinkle-http-client-spring-boot-autoconfigure", "0.0.1-t0trial.1"),
-              ("twinkle-http-client-spring-boot-starter", "0.0.1-t0trial.1"),
-          ]
-          if sorted(artifacts) != sorted(expected):
-              raise SystemExit(f"Expected only platform artifacts {expected}, found {artifacts}")
-          print(f"Verified remote platform dependencies: {sorted(artifacts)}")
+          names = {name for name, _ in artifacts}
+          required = {
+              "twinkle-starter",
+              "twinkle-starter-autoconfigure",
+              "twinkle-http-client",
+          }
+          missing = required - names
+          if missing:
+              raise SystemExit(f"Missing platform artifacts {missing}; found {artifacts}")
+          retired = {
+              "twinkle-http-client-spring-boot-starter",
+              "twinkle-http-client-spring-boot-autoconfigure",
+          } & names
+          if retired:
+              raise SystemExit(f"Retired independent HTTP GAVs must not resolve: {retired}")
+          print(f"Verified platform HTTP via aggregate starter: {artifacts}")
           PY
-          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-starter/0.0.1-t0trial.1/twinkle-http-client-spring-boot-starter-0.0.1-t0trial.1.jar"
-          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-autoconfigure/0.0.1-t0trial.1/twinkle-http-client-spring-boot-autoconfigure-0.0.1-t0trial.1.jar"
-          unzip -p "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-autoconfigure/0.0.1-t0trial.1/twinkle-http-client-spring-boot-autoconfigure-0.0.1-t0trial.1.jar" META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports \
-            | grep -Fx 'com.twinkle.platform.http.autoconfigure.OkHttpClientAutoConfiguration'
+          # Historical OkHttp AutoConfiguration.imports must not be required from the
+          # retired autoconfigure JAR; platform HTTP is RestClient/TwinkleHttpClient.
+          if [[ -d "$RUNNER_TEMP/m2-platform/com/twinkle/platform/twinkle-http-client-spring-boot-autoconfigure" ]]; then
+            echo "Retired HTTP autoconfigure directory present under isolated m2 (allowed as leftover cache); not asserted as a consumer dependency."
+          fi

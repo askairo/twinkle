@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  FALLBACK FIXTURE only — used when askairo/twinkle-platform cannot be cloned.
+  Lists the Phase 2 coordinates named by the consume card; does not invent extra modules.
+  CI must prefer a real platform checkout (scripts/ci-install-platform-foundation.sh).
+  card:feat-platform-foundation-migrate-consume
+  impl:cursor
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.twinkle.platform</groupId>
+  <artifactId>twinkle-platform-bom</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>twinkle-platform-bom (consumer fallback fixture)</name>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>com.twinkle.platform</groupId>
+        <artifactId>twinkle-starter</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>com.twinkle.platform</groupId>
+        <artifactId>twinkle-starter-autoconfigure</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>com.twinkle.platform</groupId>
+        <artifactId>twinkle-http-client</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+</project>

@@ -31,7 +31,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.multipart.MultipartFile;
 
-/** Real in-memory XLSX bytes, not mocked spreadsheet conversions or external files/services. */
+/**
+ * Real in-memory XLSX bytes, not mocked spreadsheet conversions or external files/services.
+ *
+ * <p>Lives under {@code twinkle-admin} so {@code EasyExcelUtil} (shipped by {@code
+ * twinkle-starter-autoconfigure}) is on the test classpath without reintroducing a common → starter
+ * dependency.
+ */
 class ExcelMigrationContractTest {
   @Data
   @ExcelIgnoreUnannotated

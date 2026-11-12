@@ -65,7 +65,9 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
-        <!-- 总 starter。产品名 twinkle-starter；本模块消费聚合制品。 -->
+        <!-- Platform aggregate starter (BOM-managed 0.0.1-SNAPSHOT). Folds plain
+             twinkle-http-client; not the retired twinkle-http-client-spring-boot-starter.
+             Optional capabilities (Activiti/Quartz/MCP/cloud) stay explicit deps below. -->
         <dependency>
             <groupId>com.twinkle.platform</groupId>
             <artifactId>twinkle-starter</artifactId>

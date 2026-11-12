@@ -22,9 +22,11 @@ Boot父BOM管理平台，不混用Boot2/3 starter。Lombok显式声明处理器�
 
 MyBatis-Plus3.5.17移动了IService/ServiceImpl包名；本基线固定3.5.16，不因为补丁号更新而机械修改全部业务import。JWT、Excel等旧工具依赖并未宣称全部追到最新；这些链路仍需专项兼容/安全检查。
 
-## 私有 Maven 包
+## 私有 Maven 包与 platform foundation
 
-主站通过 GitHub Packages 消费 `com.twinkle.platform:twinkle-http-client-spring-boot-starter`。starter 传递引入 HTTP 自动配置与普通 HTTP 库；CI 使用全新 Maven 仓验证依赖闭包和远端解析。该 Maven 包使用 repository-scoped 权限。同仓库 CI 使用带 `packages: read` 权限的 `GITHUB_TOKEN`；另一个 private repo（如 SRM）需要 classic PAT 的 `read:packages` 权限，并将 PAT 配置为该仓库的 Actions secret。本机在 Maven 用户级 `~/.m2/settings.xml` 使用同类 classic PAT，Maven server id 必须为 `github`。settings 位于仓库外，不要复制到项目或提交，也不要在终端输出 PAT。
+主站 Phase 2 消费 `com.twinkle.platform:twinkle-platform-bom:0.0.1-SNAPSHOT` 与聚合 `com.twinkle.platform:twinkle-starter`（plain `twinkle-http-client` 折入聚合 starter）。**不要**再为应用接线退役的独立 GAV `twinkle-http-client-spring-boot-starter`。已发布的 `0.0.1-t0trial.1` / `0.0.1-t0trial.2` 仍留在 GitHub Packages，本卡不删除、不正式 Release。
+
+SNAPSHOT 制品优先经 `askairo/twinkle-platform` 检出后 `mvn install` 到**隔离** `maven.repo.local`（见 `docs/platform-foundation-consume.md`）；不要为该路径改 `~/.m2/settings.xml`。历史 trial 包仍用 repository-scoped GitHub Packages：同仓 CI 可用带 `packages: read` 的 `GITHUB_TOKEN`；跨仓（如 SRM）需 classic PAT `read:packages`。本机若仍解析 Packages，Maven server id 必须为 `github`，settings 在仓库外，勿提交或打印 PAT。
 
 ## JSON与缓存
 
