@@ -239,10 +239,6 @@
             <artifactId>twinkle-http-client-spring-boot-starter</artifactId>
             <version>0.0.1-t0trial.1</version>
         </dependency>
-        <dependency>
-            <groupId>com.twinkle.platform</groupId>
-            <artifactId>twinkle-starter-autoconfigure</artifactId>
-        </dependency>
 
         <!-- angus mail -->
         <dependency>
