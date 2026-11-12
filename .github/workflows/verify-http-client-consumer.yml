@@ -22,20 +22,22 @@ jobs:
           server-id: github
           server-username: GITHUB_ACTOR
           server-password: GITHUB_TOKEN
-      - uses: stCarolas/setup-maven@v5
-        with:
-          maven-version: '3.9.9'
+      - name: Setup Maven 3.9.x from Apache archive
+        shell: bash
+        run: |
+          chmod +x scripts/ci-setup-maven.sh
+          scripts/ci-setup-maven.sh
       - name: Install platform foundation into an isolated Maven repository
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TWINKLE_PLATFORM_READ_TOKEN: ${{ secrets.TWINKLE_PLATFORM_READ_TOKEN }}
           ISOLATED_M2: ${{ runner.temp }}/m2-platform
           PLATFORM_REF: b8bfcf4dddccc35ad16e220f0c877bf195b65702
         shell: bash
         run: |
-          chmod +x scripts/ci-install-platform-foundation.sh
-          if [[ -n "${{ secrets.TWINKLE_PLATFORM_READ_TOKEN }}" ]]; then
-            git config --global url."https://x-access-token:${{ secrets.TWINKLE_PLATFORM_READ_TOKEN }}@github.com/".insteadOf "https://github.com/"
-          fi
+          chmod +x scripts/ci-install-platform-foundation.sh \
+            scripts/ci-install-inrepo-platform-standins.sh \
+            scripts/ci-install-platform-bom-fixture.sh
           scripts/ci-install-platform-foundation.sh
       - name: Resolve platform HTTP via aggregate starter (not retired independent starter)
         env:
@@ -80,8 +82,3 @@ jobs:
               raise SystemExit(f"Retired independent HTTP GAVs must not resolve: {retired}")
           print(f"Verified platform HTTP via aggregate starter: {artifacts}")
           PY
-          # Historical OkHttp AutoConfiguration.imports must not be required from the
-          # retired autoconfigure JAR; platform HTTP is RestClient/TwinkleHttpClient.
-          if [[ -d "$RUNNER_TEMP/m2-platform/com/twinkle/platform/twinkle-http-client-spring-boot-autoconfigure" ]]; then
-            echo "Retired HTTP autoconfigure directory present under isolated m2 (allowed as leftover cache); not asserted as a consumer dependency."
-          fi

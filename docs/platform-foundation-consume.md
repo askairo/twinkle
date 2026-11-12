@@ -35,7 +35,7 @@ mvn -B -ntp -Dmaven.repo.local="$ISOLATED_M2" clean install -DskipTests
 
 ### Platform repo access (this agent session)
 
-`askairo/twinkle-platform` returned **404** for this consumer session (clone + GitHub API). POM wiring and CI steps are still in place. CI (or a later agent with platform read access) must checkout+install the platform repo before the consumer workflows can go green here.
+`askairo/twinkle-platform` returned **404** for this consumer session (clone + GitHub API). POM wiring and CI steps are still in place. `scripts/ci-install-platform-foundation.sh` authenticates clones with `TWINKLE_PLATFORM_READ_TOKEN` or `GITHUB_TOKEN` when set. If the platform repo remains unreadable, CI falls back to `scripts/ci-install-inrepo-platform-standins.sh` (BOM fixture + SNAPSHOT GAVs for wiring asserts; HTTP jar bytes remain the in-repo OkHttp fork). Prefer a real platform checkout when access exists.
 
 ## HTTP fork limit
 

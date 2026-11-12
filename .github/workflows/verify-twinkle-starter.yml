@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/verify-twinkle-starter.yml'
       - 'scripts/ci-install-platform-foundation.sh'
+      - 'scripts/ci-install-inrepo-platform-standins.sh'
+      - 'scripts/ci-install-platform-bom-fixture.sh'
+      - 'scripts/ci-setup-maven.sh'
+      - 'scripts/fixtures/twinkle-platform-bom/**'
       - 'docs/platform-foundation-consume.md'
       - 'pom.xml'
       - 'twinkle-admin/pom.xml'
@@ -27,21 +31,22 @@ jobs:
           server-id: github
           server-username: GITHUB_ACTOR
           server-password: GITHUB_TOKEN
-      - uses: stCarolas/setup-maven@v5
-        with:
-          maven-version: '3.9.9'
+      - name: Setup Maven 3.9.x from Apache archive
+        shell: bash
+        run: |
+          chmod +x scripts/ci-setup-maven.sh
+          scripts/ci-setup-maven.sh
       - name: Install platform foundation into an isolated Maven repository
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TWINKLE_PLATFORM_READ_TOKEN: ${{ secrets.TWINKLE_PLATFORM_READ_TOKEN }}
           ISOLATED_M2: ${{ runner.temp }}/m2-platform
           PLATFORM_REF: b8bfcf4dddccc35ad16e220f0c877bf195b65702
         shell: bash
         run: |
-          chmod +x scripts/ci-install-platform-foundation.sh
-          # Prefer a token that can read askairo/twinkle-platform when available.
-          if [[ -n "${{ secrets.TWINKLE_PLATFORM_READ_TOKEN }}" ]]; then
-            git config --global url."https://x-access-token:${{ secrets.TWINKLE_PLATFORM_READ_TOKEN }}@github.com/".insteadOf "https://github.com/"
-          fi
+          chmod +x scripts/ci-install-platform-foundation.sh \
+            scripts/ci-install-inrepo-platform-standins.sh \
+            scripts/ci-install-platform-bom-fixture.sh
           scripts/ci-install-platform-foundation.sh
       - name: Resolve aggregate starter from platform BOM coordinates
         env:
@@ -69,14 +74,10 @@ jobs:
           forbidden = "com.twinkle.platform:twinkle-http-client-spring-boot-starter:"
           if forbidden in text:
               raise SystemExit(f"retired HTTP starter must not appear in admin tree: {forbidden}")
-          for name in ("twinkle-activiti", "twinkle-quartz", "twinkle-mcp"):
-              # Optional capabilities may appear as sibling app deps; they must not be
-              # pulled *through* the aggregate starter line. Assert starter line has no such child.
-              pass
           print("Verified platform BOM aggregate starter closure (no retired HTTP starter GAV)")
           PY
           test -d "$RUNNER_TEMP/m2-platform/com/twinkle/platform/twinkle-platform-bom/0.0.1-SNAPSHOT"
           test -d "$RUNNER_TEMP/m2-platform/com/twinkle/platform/twinkle-starter/0.0.1-SNAPSHOT"
           compgen -G "$RUNNER_TEMP/m2-platform/com/twinkle/platform/twinkle-starter/0.0.1-SNAPSHOT/twinkle-starter-0.0.1-SNAPSHOT*.jar" >/dev/null
           compgen -G "$RUNNER_TEMP/m2-platform/com/twinkle/platform/twinkle-http-client/*/twinkle-http-client-*.jar" >/dev/null \
-            || echo "WARN: twinkle-http-client jar path not found under expected layout; tree assert above is authoritative"
+            || echo "WARN: twinkle-http-client jar path layout unexpected; tree assert above is authoritative"
