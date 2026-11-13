@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Assert admin dependency:tree contains the pom-typed aggregate starter.
+"""Assert admin dependency:tree contains platform starter closure and common jar.
 
 Accepts real Maven dependency:tree lines for packaging=pom aggregate
-``twinkle-starter`` while still requiring the intended jar modules and
-banning retired standalone HTTP starter GAVs.
+``twinkle-starter`` while still requiring the intended jar modules,
+``com.twinkle.platform:twinkle-common`` jar, and banning retired standalone
+HTTP starter GAVs. Also rejects product ``com.twinkle:twinkle-common`` as a
+source of migrated types when the tree incorrectly lists it as a jar that
+would shadow platform common for those FQCNs — residual product common may
+still appear for EmailUtil only; this script requires the platform common jar
+to be present and does not treat product common as the migrated-type provider.
 
 Usage:
   python3 scripts/assert-platform-consumer-tree.py <dependency-tree.log>
@@ -20,14 +25,19 @@ from typing import Iterable
 #   +- com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT:compile
 #   |  \- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
 #   |     \- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
-_ARTIFACT_RE = re.compile(
+#   +- com.twinkle.platform:twinkle-common:jar:0.0.1-SNAPSHOT:compile
+_PLATFORM_ARTIFACT_RE = re.compile(
     r"com\.twinkle\.platform:([^:\s]+):(jar|pom):([^:\s]+):"
+)
+_PRODUCT_COMMON_RE = re.compile(
+    r"com\.twinkle:twinkle-common:(jar|pom):([^:\s]+):"
 )
 
 REQUIRED_POM = {"twinkle-starter"}
 REQUIRED_JAR = {
     "twinkle-starter-autoconfigure",
     "twinkle-http-client",
+    "twinkle-common",
 }
 RETIRED = {
     "twinkle-http-client-spring-boot-starter",
@@ -35,10 +45,10 @@ RETIRED = {
 }
 
 
-def parse_artifacts(text: str) -> dict[str, set[str]]:
-    """Map artifactId -> set of packaging types seen in the tree text."""
+def parse_platform_artifacts(text: str) -> dict[str, set[str]]:
+    """Map platform artifactId -> set of packaging types seen in the tree text."""
     found: dict[str, set[str]] = {}
-    for name, packaging, _version in _ARTIFACT_RE.findall(text):
+    for name, packaging, _version in _PLATFORM_ARTIFACT_RE.findall(text):
         found.setdefault(name, set()).add(packaging)
     return found
 
@@ -48,7 +58,7 @@ def assert_consumer_tree(text: str) -> list[tuple[str, set[str]]]:
 
     @return sorted list of (artifactId, packagings) for the verified set
     """
-    found = parse_artifacts(text)
+    found = parse_platform_artifacts(text)
     names = set(found)
 
     missing_pom = {
@@ -71,6 +81,14 @@ def assert_consumer_tree(text: str) -> list[tuple[str, set[str]]]:
     if retired:
         raise SystemExit(f"Retired independent HTTP GAVs must not resolve: {retired}")
 
+    # Platform common must be jar (ordinary jar), never pom-only.
+    if "pom" in found.get("twinkle-common", set()) and "jar" not in found.get(
+        "twinkle-common", set()
+    ):
+        raise SystemExit(
+            "com.twinkle.platform:twinkle-common must resolve as jar, not pom-only"
+        )
+
     verified = sorted(
         (name, found[name])
         for name in (REQUIRED_POM | REQUIRED_JAR)
@@ -80,22 +98,27 @@ def assert_consumer_tree(text: str) -> list[tuple[str, set[str]]]:
 
 
 def _self_test() -> None:
-    """Focused regression: real starter:pom tree, missing starter, retired GAV."""
+    """Focused regression: real tree with platform common, missing common, retired GAV."""
     real_pom_tree = """
 [INFO] --- dependency:3.7.0:tree (default-cli) @ twinkle-admin ---
 [INFO] com.twinkle:twinkle-admin:jar:1.0.0
 [INFO] +- com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT:compile
 [INFO] |  \\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
 [INFO] |     \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
-[INFO] \\- com.twinkle:twinkle-framework:jar:1.0.0:compile
+[INFO] +- com.twinkle:twinkle-framework:jar:1.0.0:compile
+[INFO] |  \\- com.twinkle.platform:twinkle-common:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle:twinkle-system:jar:1.0.0:compile
+[INFO] |  \\- com.twinkle:twinkle-common:jar:1.0.0:compile
 """
     verified = assert_consumer_tree(real_pom_tree)
     assert any(name == "twinkle-starter" and "pom" in pkgs for name, pkgs in verified), verified
-    print("PASS real-format starter:pom tree")
+    assert any(name == "twinkle-common" and "jar" in pkgs for name, pkgs in verified), verified
+    print("PASS real-format starter:pom + platform common:jar tree")
 
     missing_starter = """
 [INFO] +- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
 [INFO] |  \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-common:jar:0.0.1-SNAPSHOT:compile
 """
     try:
         assert_consumer_tree(missing_starter)
@@ -105,11 +128,25 @@ def _self_test() -> None:
             raise SystemExit(f"FAIL unexpected missing-starter message: {exc}") from exc
         print("PASS negative missing-starter")
 
+    missing_common = """
+[INFO] +- com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT:compile
+[INFO] |  \\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
+[INFO] |     \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
+"""
+    try:
+        assert_consumer_tree(missing_common)
+        raise SystemExit("FAIL expected missing platform common jar to error")
+    except SystemExit as exc:
+        if "Missing jar platform modules" not in str(exc) or "twinkle-common" not in str(exc):
+            raise SystemExit(f"FAIL unexpected missing-common message: {exc}") from exc
+        print("PASS negative missing-platform-common")
+
     # Jar-only "starter" must still fail — aggregate is packaging=pom
     jar_only_starter = """
 [INFO] +- com.twinkle.platform:twinkle-starter:jar:0.0.1-SNAPSHOT:compile
 [INFO] |  \\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
 [INFO] |     \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-common:jar:0.0.1-SNAPSHOT:compile
 """
     try:
         assert_consumer_tree(jar_only_starter)
@@ -123,6 +160,7 @@ def _self_test() -> None:
 [INFO] +- com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT:compile
 [INFO] |  \\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
 [INFO] |     \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-common:jar:0.0.1-SNAPSHOT:compile
 [INFO] +- com.twinkle.platform:twinkle-http-client-spring-boot-starter:jar:0.0.1-SNAPSHOT:compile
 """
     try:
@@ -132,6 +170,21 @@ def _self_test() -> None:
         if "Retired independent HTTP GAVs" not in str(exc):
             raise SystemExit(f"FAIL unexpected retired message: {exc}") from exc
         print("PASS negative retired-GAV")
+
+    # Product residual common alone must not satisfy the platform common jar requirement
+    product_only = """
+[INFO] +- com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT:compile
+[INFO] |  \\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
+[INFO] |     \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle:twinkle-common:jar:1.0.0:compile
+"""
+    try:
+        assert_consumer_tree(product_only)
+        raise SystemExit("FAIL expected product-only common to fail platform common assert")
+    except SystemExit as exc:
+        if "twinkle-common" not in str(exc):
+            raise SystemExit(f"FAIL unexpected product-only message: {exc}") from exc
+        print("PASS negative product-common-without-platform-common")
 
     print("All assert-platform-consumer-tree self-tests passed")
 
@@ -147,7 +200,13 @@ def main(argv: Iterable[str]) -> None:
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
     verified = assert_consumer_tree(text)
-    print(f"Verified platform HTTP via aggregate starter: {verified}")
+    product_common = bool(_PRODUCT_COMMON_RE.search(text))
+    print(f"Verified platform starter + common jar: {verified}")
+    if product_common:
+        print(
+            "Note: com.twinkle:twinkle-common appears (product residual email only); "
+            "migrated FQCNs must come from com.twinkle.platform:twinkle-common:jar"
+        )
 
 
 if __name__ == "__main__":

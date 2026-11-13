@@ -13,7 +13,7 @@
 | twinkle-admin | 启动、HTTP、环境、Flyway、首次管理员/流程、存储健康 |
 | twinkle-framework | JWT、无状态 Spring Security、方法权限、数据源、缓存、Web |
 | twinkle-system | 人员、组织、岗位、角色、菜单、字典、配置、文件元数据 |
-| twinkle-common | 通用模型、异常、上下文并发、文件/Excel 基础工具 |
+| twinkle-common | 产品 residual：邮件发送工具（`EmailUtil` 等）；已迁出的 `com.twinkle.common.*` 改自 `com.twinkle.platform:twinkle-common` |
 | twinkle-activiti | 统一审批、授权、历史目标筛选、流程定义管理 |
 | twinkle-quartz | 任务定义、执行与日志（内存调度器） |
 | twinkle-mcp | Spring AI MCP Server：目录只读查询与待办统计（无消息发送） |

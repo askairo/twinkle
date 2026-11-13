@@ -43,8 +43,12 @@
             <artifactId>twinkle-system</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.twinkle</groupId>
+            <groupId>com.twinkle.platform</groupId>
             <artifactId>twinkle-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
         </dependency>
 
     </dependencies>

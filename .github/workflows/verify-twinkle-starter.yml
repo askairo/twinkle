@@ -41,7 +41,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TWINKLE_PLATFORM_READ_TOKEN: ${{ secrets.TWINKLE_PLATFORM_READ_TOKEN }}
           ISOLATED_M2: ${{ runner.temp }}/m2-platform
-          PLATFORM_REF: b8bfcf4dddccc35ad16e220f0c877bf195b65702
+          PLATFORM_REF: 1d435b4e5953920da8fe527f30db593e37b6cf7f
         shell: bash
         run: |
           chmod +x scripts/ci-install-platform-foundation.sh \
@@ -56,8 +56,9 @@ jobs:
         run: |
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-platform" \
             -pl twinkle-admin -am dependency:tree \
-            -Dincludes=com.twinkle.platform:twinkle-platform-bom,com.twinkle.platform:twinkle-starter,com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-http-client-spring-boot-starter \
+            -Dincludes=com.twinkle.platform:twinkle-platform-bom,com.twinkle.platform:twinkle-starter,com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-common,com.twinkle.platform:twinkle-http-client-spring-boot-starter \
             -DoutputFile="$RUNNER_TEMP/admin-platform-dependencies.txt"
+          python3 scripts/assert-platform-consumer-tree.py "$RUNNER_TEMP/admin-platform-dependencies.txt"
           python3 - <<'PY'
           import os
           from pathlib import Path
@@ -67,14 +68,17 @@ jobs:
               "com.twinkle.platform:twinkle-starter:",
               "com.twinkle.platform:twinkle-starter-autoconfigure:",
               "com.twinkle.platform:twinkle-http-client:",
+              "com.twinkle.platform:twinkle-common:",
           )
           for coordinate in required:
               if coordinate not in text:
                   raise SystemExit(f"missing required platform coordinate prefix: {coordinate}")
+          if "com.twinkle.platform:twinkle-common:jar:" not in text:
+              raise SystemExit("expected com.twinkle.platform:twinkle-common:jar in admin tree")
           forbidden = "com.twinkle.platform:twinkle-http-client-spring-boot-starter:"
           if forbidden in text:
               raise SystemExit(f"retired HTTP starter must not appear in admin tree: {forbidden}")
-          print("Verified platform BOM aggregate starter closure (no retired HTTP starter GAV)")
+          print("Verified platform BOM starter + common jar closure (no retired HTTP starter GAV)")
           PY
           test -d "$RUNNER_TEMP/m2-platform/com/twinkle/platform/twinkle-platform-bom/0.0.1-SNAPSHOT"
           test -d "$RUNNER_TEMP/m2-platform/com/twinkle/platform/twinkle-starter/0.0.1-SNAPSHOT"

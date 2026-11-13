@@ -16,7 +16,8 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 
 /**
- * 纯邮件发送工具。由 {@code TwinkleMailAutoConfiguration} 在主站打开 {@code twinkle.mail.enabled} 时注册，不再依赖组件扫描。
+ * 纯邮件发送工具（产品 residual）。由 {@code com.twinkle.system.config.TwinkleMailConfiguration} 在打开 {@code
+ * twinkle.mail.enabled} 时注册；不依赖组件扫描，也不进平台 ordinary common。
  */
 @Slf4j
 public class EmailUtil {
