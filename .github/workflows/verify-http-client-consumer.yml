@@ -50,35 +50,7 @@ jobs:
             -pl twinkle-admin -am dependency:tree \
             -Dincludes=com.twinkle.platform:twinkle-starter,com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-http-client-spring-boot-starter,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure \
             | tee "$RUNNER_TEMP/dependency-tree.log"
-          python3 - <<'PY'
-          import os
-          import re
-          from pathlib import Path
-
-          output = Path(os.environ["RUNNER_TEMP"]) / "dependency-tree.log"
-          text = output.read_text()
-          artifacts = sorted(
-              set(
-                  re.findall(
-                      r"com\.twinkle\.platform:([^:\s]+):jar:([^:\s]+):",
-                      text,
-                  )
-              )
-          )
-          names = {name for name, _ in artifacts}
-          required = {
-              "twinkle-starter",
-              "twinkle-starter-autoconfigure",
-              "twinkle-http-client",
-          }
-          missing = required - names
-          if missing:
-              raise SystemExit(f"Missing platform artifacts {missing}; found {artifacts}")
-          retired = {
-              "twinkle-http-client-spring-boot-starter",
-              "twinkle-http-client-spring-boot-autoconfigure",
-          } & names
-          if retired:
-              raise SystemExit(f"Retired independent HTTP GAVs must not resolve: {retired}")
-          print(f"Verified platform HTTP via aggregate starter: {artifacts}")
-          PY
+          python3 scripts/assert-platform-consumer-tree.py "$RUNNER_TEMP/dependency-tree.log"
+      - name: Regression — consumer tree parser (starter:pom + negatives)
+        shell: bash
+        run: python3 scripts/assert-platform-consumer-tree.py --self-test

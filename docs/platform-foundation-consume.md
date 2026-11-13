@@ -20,6 +20,8 @@ In-repo `twinkle-starter*`, `twinkle-http-client*` trees remain on disk for Phas
 
 Optional capabilities (Activiti, Quartz, MCP, cloud vendors) stay **explicit** `twinkle-admin` dependencies. They must not be pulled unconditionally through the aggregate starter entry.
 
+Product web runtime types that the lean platform aggregate does **not** ship — `com.twinkle.framework.config.ServerConfig`, captcha `Producer` beans (`CaptchaConfig` / `KaptchaTextCreator`), and the `kaptcha` dependency — stay on ordinary product `twinkle-framework`. Do not push captcha/ServerConfig into the platform HTTP aggregate.
+
 ## Isolated Maven install path (CI / local)
 
 Do not change `~/.m2/settings.xml` for this workflow. Prefer an isolated `maven.repo.local`.
@@ -33,7 +35,7 @@ mvn -B -ntp -Dmaven.repo.local="$ISOLATED_M2" clean install -DskipTests
 
 3. Build this app with the same `-Dmaven.repo.local=...` so the BOM and aggregate starter resolve.
 
-`verify-twinkle-starter.yml` and `verify-http-client-consumer.yml` follow this checkout+install path before asserting consumer coordinates.
+`verify-twinkle-starter.yml` and `verify-http-client-consumer.yml` follow this checkout+install path before asserting consumer coordinates. Consumer tree asserts use `scripts/assert-platform-consumer-tree.py` (requires `twinkle-starter:pom` plus autoconfigure/http-client jars; bans retired HTTP starter GAVs; `--self-test` covers starter:pom / missing-starter / retired-GAV).
 
 ### Platform repo access (this agent session)
 
