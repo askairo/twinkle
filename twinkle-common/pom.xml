@@ -234,11 +234,9 @@
             <version>1.11</version>
         </dependency>
 
-        <dependency>
-            <groupId>com.twinkle.platform</groupId>
-            <artifactId>twinkle-http-client-spring-boot-starter</artifactId>
-            <version>0.0.1-t0trial.1</version>
-        </dependency>
+        <!-- HTTP comes via the platform aggregate starter on the app entry module.
+             twinkle-common must not depend on starter/autoconfigure (protects #9)
+             and must not use the retired independent HTTP starter GAV. -->
 
         <!-- angus mail -->
         <dependency>

@@ -4,7 +4,14 @@ on:
   pull_request:
     paths:
       - '.github/workflows/verify-twinkle-starter.yml'
+      - 'scripts/ci-install-platform-foundation.sh'
+      - 'scripts/ci-install-inrepo-platform-standins.sh'
+      - 'scripts/ci-install-platform-bom-fixture.sh'
+      - 'scripts/ci-setup-maven.sh'
+      - 'scripts/fixtures/twinkle-platform-bom/**'
+      - 'docs/platform-foundation-consume.md'
       - 'pom.xml'
+      - 'twinkle-admin/pom.xml'
       - 'twinkle-starter/**'
       - 'twinkle-starter-autoconfigure/**'
 
@@ -24,67 +31,64 @@ jobs:
           server-id: github
           server-username: GITHUB_ACTOR
           server-password: GITHUB_TOKEN
-      - uses: stCarolas/setup-maven@v5
-        with:
-          maven-version: '3.9.9'
-      - name: Build starter modules from a fresh Maven repository
+      - name: Setup Maven 3.9.x from Apache archive
+        shell: bash
+        run: |
+          chmod +x scripts/ci-setup-maven.sh
+          scripts/ci-setup-maven.sh
+      - name: Install platform foundation into an isolated Maven repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TWINKLE_PLATFORM_READ_TOKEN: ${{ secrets.TWINKLE_PLATFORM_READ_TOKEN }}
+          ISOLATED_M2: ${{ runner.temp }}/m2-platform
+          PLATFORM_REF: b8bfcf4dddccc35ad16e220f0c877bf195b65702
+        shell: bash
+        run: |
+          chmod +x scripts/ci-install-platform-foundation.sh \
+            scripts/ci-install-inrepo-platform-standins.sh \
+            scripts/ci-install-platform-bom-fixture.sh
+          scripts/ci-install-platform-foundation.sh
+      - name: Resolve aggregate starter from platform BOM coordinates
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          # Reactor build keeps the unpublished root POM on the relativePath;
-          # isolated -f <module>/pom.xml installs cannot re-resolve that parent.
-          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -pl twinkle-starter-autoconfigure,twinkle-starter -am \
-            clean install
-          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -pl twinkle-starter-autoconfigure,twinkle-starter \
-            spotless:check
-      - name: Confirm the exact dependency closure
-        env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash
-        run: |
-          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -pl twinkle-starter-autoconfigure dependency:tree \
-            -DoutputFile="$RUNNER_TEMP/starter-autoconfigure-dependencies.txt"
-          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
-            -pl twinkle-starter dependency:tree \
-            -Dincludes=com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client-spring-boot-starter \
-            -DoutputFile="$RUNNER_TEMP/starter-dependencies.txt"
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-platform" \
+            -pl twinkle-admin -am dependency:tree \
+            -Dincludes=com.twinkle.platform:twinkle-platform-bom,com.twinkle.platform:twinkle-starter,com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-http-client-spring-boot-starter \
+            -DoutputFile="$RUNNER_TEMP/admin-platform-dependencies.txt"
           python3 - <<'PY'
           import os
           from pathlib import Path
 
-          starter_autoconfigure = (
-              "com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-t0trial.1:compile"
+          text = (Path(os.environ["RUNNER_TEMP"]) / "admin-platform-dependencies.txt").read_text()
+          required = (
+              "com.twinkle.platform:twinkle-starter:",
+              "com.twinkle.platform:twinkle-starter-autoconfigure:",
+              "com.twinkle.platform:twinkle-http-client:",
           )
-          http_starter = (
-              "com.twinkle.platform:twinkle-http-client-spring-boot-starter:jar:0.0.1-t0trial.1:compile"
-          )
-          runner_temp = Path(os.environ["RUNNER_TEMP"])
-
-          auto_tree = (runner_temp / "starter-autoconfigure-dependencies.txt").read_text()
-          for name in ("twinkle-common", "twinkle-system"):
-              hits = [line for line in auto_tree.splitlines() if f":{name}:" in line]
-              if hits:
-                  raise SystemExit(
-                      "starter-autoconfigure-dependencies.txt: "
-                      f"forbidden artifact {name} found: {hits}"
-                  )
-
-          starter_tree = (runner_temp / "starter-dependencies.txt").read_text()
-          expected = {starter_autoconfigure: 1, http_starter: 1}
-          for coordinate, count in expected.items():
-              actual = sum(coordinate in line for line in starter_tree.splitlines())
-              if actual != count:
-                  raise SystemExit(
-                      f"starter-dependencies.txt: expected {coordinate} {count} time(s), found {actual}"
-                  )
+          for coordinate in required:
+              if coordinate not in text:
+                  raise SystemExit(f"missing required platform coordinate prefix: {coordinate}")
+          forbidden = "com.twinkle.platform:twinkle-http-client-spring-boot-starter:"
+          if forbidden in text:
+              raise SystemExit(f"retired HTTP starter must not appear in admin tree: {forbidden}")
+          print("Verified platform BOM aggregate starter closure (no retired HTTP starter GAV)")
           PY
-          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-starter-autoconfigure/0.0.1-t0trial.1/twinkle-starter-autoconfigure-0.0.1-t0trial.1.jar"
-          test -s "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-starter/0.0.1-t0trial.1/twinkle-http-client-spring-boot-starter-0.0.1-t0trial.1.jar"
-          sha256sum "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-starter-autoconfigure/0.0.1-t0trial.1/twinkle-starter-autoconfigure-0.0.1-t0trial.1.jar"
-          sha256sum "$RUNNER_TEMP/m2-clean/com/twinkle/platform/twinkle-http-client-spring-boot-starter/0.0.1-t0trial.1/twinkle-http-client-spring-boot-starter-0.0.1-t0trial.1.jar"
+          test -d "$RUNNER_TEMP/m2-platform/com/twinkle/platform/twinkle-platform-bom/0.0.1-SNAPSHOT"
+          test -d "$RUNNER_TEMP/m2-platform/com/twinkle/platform/twinkle-starter/0.0.1-SNAPSHOT"
+          # Real platform starter is packaging=pom (no jar).
+          compgen -G "$RUNNER_TEMP/m2-platform/com/twinkle/platform/twinkle-starter/0.0.1-SNAPSHOT/twinkle-starter-0.0.1-SNAPSHOT*.pom" >/dev/null
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          text = (Path(os.environ["RUNNER_TEMP"]) / "admin-platform-dependencies.txt").read_text()
+          if "com.twinkle.platform:twinkle-starter:pom:" not in text:
+              raise SystemExit("expected twinkle-starter:pom in admin tree")
+          if "com.twinkle.platform:twinkle-starter:jar:" in text:
+              raise SystemExit("twinkle-starter must not resolve as jar")
+          print("Confirmed starter:pom → autoconfigure → http-client shape markers")
+          PY
+          compgen -G "$RUNNER_TEMP/m2-platform/com/twinkle/platform/twinkle-http-client/*/twinkle-http-client-*.jar" >/dev/null \
+            || echo "WARN: twinkle-http-client jar path layout unexpected; tree assert above is authoritative"

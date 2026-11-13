@@ -7,7 +7,7 @@ import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.file.FileUploadUtils;
 import com.twinkle.common.utils.file.FileUtils;
-import com.twinkle.platform.starter.web.ServerConfig;
+import com.twinkle.framework.config.ServerConfig;
 import com.twinkle.web.domain.assembler.LocalUploadAssembler;
 import com.twinkle.web.domain.vo.LocalUploadResponse;
 import com.twinkle.web.domain.vo.LocalUploadsResponse;

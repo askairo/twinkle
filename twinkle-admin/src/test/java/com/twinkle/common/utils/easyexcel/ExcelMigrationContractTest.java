@@ -31,7 +31,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.multipart.MultipartFile;
 
-/** Real in-memory XLSX bytes, not mocked spreadsheet conversions or external files/services. */
+/**
+ * Real in-memory XLSX bytes, not mocked spreadsheet conversions or external files/services.
+ *
+ * <p>Lives under {@code twinkle-admin} so full EasyExcel wiring (product {@code
+ * twinkle-common}/{@code EasyExcelUtil} plus admin test classpath) is available without a common →
+ * starter dependency. Lean platform aggregate does not own these Excel types.
+ */
 class ExcelMigrationContractTest {
   @Data
   @ExcelIgnoreUnannotated

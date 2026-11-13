@@ -49,7 +49,8 @@
         <angus.mail.version>2.0.4</angus.mail.version>
         <mysql.connector.j.version>9.7.0</mysql.connector.j.version>
         <springdoc.version>3.0.3</springdoc.version>
-        <twinkle.starter.version>0.0.1-t0trial.1</twinkle.starter.version>
+        <!-- Platform foundation BOM / aggregate starter (askairo/twinkle-platform). Not a Release. -->
+        <twinkle.platform.version>0.0.1-SNAPSHOT</twinkle.platform.version>
 
         <spring-ai.version>2.0.1</spring-ai.version>
         <spotless.version>3.10.4</spotless.version>
@@ -60,7 +61,15 @@
     <dependencyManagement>
         <dependencies>
 
-            <!-- Boot parent owns the platform BOM; no mixed Spring 6/Boot 3 imports. -->
+            <!-- Boot parent owns the Spring platform BOM; no mixed Spring 6/Boot 3 imports. -->
+            <!-- Twinkle platform foundation BOM (aggregate starter + plain HTTP jar versions). -->
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-platform-bom</artifactId>
+                <version>${twinkle.platform.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
 
             <dependency>
                 <groupId>org.springframework.ai</groupId>
@@ -284,16 +293,14 @@
                 <version>${twinkle.version}</version>
             </dependency>
 
-            <dependency>
-                <groupId>com.twinkle.platform</groupId>
-                <artifactId>twinkle-starter-autoconfigure</artifactId>
-                <version>${twinkle.starter.version}</version>
-            </dependency>
-
+            <!-- Platform aggregate starter is packaging=pom (BOM may omit type=pom).
+                 Explicit version + type so consumers resolve starter:pom → autoconfigure → http-client.
+                 Do not reintroduce the retired twinkle-http-client-spring-boot-starter GAV. -->
             <dependency>
                 <groupId>com.twinkle.platform</groupId>
                 <artifactId>twinkle-starter</artifactId>
-                <version>${twinkle.starter.version}</version>
+                <version>${twinkle.platform.version}</version>
+                <type>pom</type>
             </dependency>
 
             <dependency>
@@ -332,8 +339,8 @@
         <module>twinkle-framework</module>
         <module>twinkle-system</module>
         <module>twinkle-quartz</module>
-        <module>twinkle-starter-autoconfigure</module>
-        <module>twinkle-starter</module>
+        <!-- In-repo twinkle-starter* / twinkle-http-client* trees stay for Phase 3 extract;
+             the app reactor consumes published/platform-installed coordinates instead. -->
         <module>twinkle-common</module>
         <module>twinkle-activiti</module>
         <module>twinkle-biz</module>

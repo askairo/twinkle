@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/verify-http-client-autoconfigure.yml'
       - '.github/workflows/publish-http-client-spring-boot-trial.yml'
+      - 'scripts/ci-install-platform-bom-parent-only.sh'
+      - 'scripts/ci-setup-maven.sh'
+      - 'scripts/fixtures/twinkle-platform-bom-parent-only/**'
       - 'pom.xml'
       - 'evidence/platform-http-autoconfigure.json'
       - 'twinkle-http-client/**'
@@ -27,15 +30,28 @@ jobs:
           server-id: github
           server-username: GITHUB_ACTOR
           server-password: GITHUB_TOKEN
-      - uses: stCarolas/setup-maven@v5
-        with:
-          maven-version: '3.9.9'
+      - name: Setup Maven 3.9.x from Apache archive
+        shell: bash
+        run: |
+          chmod +x scripts/ci-setup-maven.sh
+          scripts/ci-setup-maven.sh
+      - name: Install parent-only BOM stub so the reactor parent resolves
+        env:
+          ISOLATED_M2: ${{ runner.temp }}/m2-clean
+        shell: bash
+        run: |
+          chmod +x scripts/ci-install-platform-bom-parent-only.sh
+          # Empty dependencyManagement — must not override in-repo 0.0.1-t0trial.* HTTP GAVs.
+          scripts/ci-install-platform-bom-parent-only.sh
       - name: Build auto-configuration from a fresh Maven repository
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
+          # Parent POM imports the platform BOM; parent-only stub is already in m2-clean.
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
+            -f twinkle-http-client/pom.xml clean install -DskipTests
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \
             -f twinkle-http-client-autoconfigure/pom.xml clean install
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-clean" \

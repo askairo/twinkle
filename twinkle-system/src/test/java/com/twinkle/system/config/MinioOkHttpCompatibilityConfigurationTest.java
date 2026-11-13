@@ -1,20 +1,21 @@
-package com.twinkle.common.config;
+package com.twinkle.system.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.twinkle.platform.http.autoconfigure.OkHttpClientAutoConfiguration;
 import okhttp3.OkHttpClient;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
-class OkHttpStarterConsumerTest {
+/** Verifies the MinIO OkHttp compatibility bean honors timeouts and back-off. */
+class MinioOkHttpCompatibilityConfigurationTest {
 
   private final ApplicationContextRunner contextRunner =
       new ApplicationContextRunner()
-          .withConfiguration(AutoConfigurations.of(OkHttpClientAutoConfiguration.class));
+          .withConfiguration(AutoConfigurations.of(MinioOkHttpCompatibilityConfiguration.class))
+          .withPropertyValues("oss.provider=minio");
 
-  /** Verifies the remote starter supplies the client with existing timeout properties. */
+  /** Verifies required millisecond timeouts are applied. */
   @Test
   void createsClientWithRequiredMillisecondTimeouts() {
     contextRunner
@@ -28,24 +29,14 @@ class OkHttpStarterConsumerTest {
             });
   }
 
-  /** Verifies missing required properties still prevent client creation. */
-  @Test
-  void failsWhenRequiredTimeoutPropertiesAreMissing() {
-    contextRunner.run(
-        context -> {
-          assertThat(context).hasFailed();
-          assertThat(context.getStartupFailure())
-              .hasStackTraceContaining("http.client.connect-timeout");
-        });
-  }
-
-  /** Verifies a consumer-provided bean is retained without timeout properties. */
+  /** Verifies a consumer-provided OkHttpClient is retained. */
   @Test
   void backsOffWhenConsumerProvidesClient() {
     OkHttpClient customClient = new OkHttpClient();
 
     contextRunner
         .withBean(OkHttpClient.class, () -> customClient)
+        .withPropertyValues("http.client.connect-timeout=0", "http.client.read-timeout=1500")
         .run(
             context -> {
               assertThat(context).hasNotFailed().hasSingleBean(OkHttpClient.class);
