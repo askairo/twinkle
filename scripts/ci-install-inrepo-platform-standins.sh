@@ -40,18 +40,47 @@ empty_jar() {
   rm -rf "$dir"
 }
 
-# Autoconfigure stand-in: GAV only (consumer tree asserts coordinate presence via starter).
-AUTO_JAR="$STAGE/twinkle-starter-autoconfigure-0.0.1-SNAPSHOT.jar"
-empty_jar "$AUTO_JAR"
-"${MVN[@]}" org.apache.maven.plugins:maven-install-plugin:3.1.2:install-file \
-  -Dfile="$AUTO_JAR" \
-  -DgroupId=com.twinkle.platform \
-  -DartifactId=twinkle-starter-autoconfigure \
-  -Dversion=0.0.1-SNAPSHOT \
-  -Dpackaging=jar \
-  -DgeneratePom=true
+# Autoconfigure: remap in-repo assembly jar + flattened POM to SNAPSHOT (keep deps).
+if "${MVN[@]}" -f "$ROOT/twinkle-starter-autoconfigure/pom.xml" clean package -DskipTests; then
+  AUTO_JAR="$ROOT/twinkle-starter-autoconfigure/target/twinkle-starter-autoconfigure-0.0.1-t0trial.1.jar"
+  AUTO_POM_SRC="$ROOT/twinkle-starter-autoconfigure/.flattened-pom.xml"
+  if [[ ! -f "$AUTO_POM_SRC" ]]; then
+    AUTO_POM_SRC="$ROOT/twinkle-starter-autoconfigure/pom.xml"
+  fi
+  AUTO_POM="$STAGE/twinkle-starter-autoconfigure-0.0.1-SNAPSHOT.pom"
+  # Rewrite GAV version to SNAPSHOT without inventing new dependencies.
+  python3 - "$AUTO_POM_SRC" "$AUTO_POM" <<'PY'
+import pathlib, re, sys
+src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+text = src.read_text()
+text = re.sub(
+    r"(<artifactId>twinkle-starter-autoconfigure</artifactId>\s*<version>)[^<]+(</version>)",
+    r"\g<1>0.0.1-SNAPSHOT\g<2>",
+    text,
+    count=1,
+)
+dst.write_text(text)
+PY
+  "${MVN[@]}" org.apache.maven.plugins:maven-install-plugin:3.1.2:install-file \
+    -Dfile="$AUTO_JAR" \
+    -DpomFile="$AUTO_POM" \
+    -DgroupId=com.twinkle.platform \
+    -DartifactId=twinkle-starter-autoconfigure \
+    -Dversion=0.0.1-SNAPSHOT \
+    -Dpackaging=jar
+else
+  AUTO_JAR="$STAGE/twinkle-starter-autoconfigure-0.0.1-SNAPSHOT.jar"
+  empty_jar "$AUTO_JAR"
+  "${MVN[@]}" org.apache.maven.plugins:maven-install-plugin:3.1.2:install-file \
+    -Dfile="$AUTO_JAR" \
+    -DgroupId=com.twinkle.platform \
+    -DartifactId=twinkle-starter-autoconfigure \
+    -Dversion=0.0.1-SNAPSHOT \
+    -Dpackaging=jar \
+    -DgeneratePom=true
+fi
 
-# Aggregate starter stand-in: folds plain HTTP, not the retired spring-boot HTTP starter.
+# Aggregate starter stand-in matches real platform packaging=pom (no jar).
 cat > "$STAGE/twinkle-starter.pom" <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -61,7 +90,7 @@ cat > "$STAGE/twinkle-starter.pom" <<'XML'
   <groupId>com.twinkle.platform</groupId>
   <artifactId>twinkle-starter</artifactId>
   <version>0.0.1-SNAPSHOT</version>
-  <packaging>jar</packaging>
+  <packaging>pom</packaging>
   <name>twinkle-starter (in-repo CI stand-in)</name>
   <dependencies>
     <dependency>
@@ -77,14 +106,12 @@ cat > "$STAGE/twinkle-starter.pom" <<'XML'
   </dependencies>
 </project>
 XML
-STARTER_JAR="$STAGE/twinkle-starter-0.0.1-SNAPSHOT.jar"
-empty_jar "$STARTER_JAR"
 "${MVN[@]}" org.apache.maven.plugins:maven-install-plugin:3.1.2:install-file \
-  -Dfile="$STARTER_JAR" \
+  -Dfile="$STAGE/twinkle-starter.pom" \
   -DpomFile="$STAGE/twinkle-starter.pom" \
   -DgroupId=com.twinkle.platform \
   -DartifactId=twinkle-starter \
   -Dversion=0.0.1-SNAPSHOT \
-  -Dpackaging=jar
+  -Dpackaging=pom
 
 echo "In-repo platform stand-ins installed into $ISOLATED_M2"

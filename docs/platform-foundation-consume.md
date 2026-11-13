@@ -8,9 +8,11 @@ impl:cursor
 | Coordinate | Role |
 | --- | --- |
 | `com.twinkle.platform:twinkle-platform-bom:0.0.1-SNAPSHOT` | BOM import in the root POM |
-| `com.twinkle.platform:twinkle-starter` | Aggregate starter on `twinkle-admin` (BOM-managed) |
-| `com.twinkle.platform:twinkle-starter-autoconfigure` | Transitive via the aggregate starter |
+| `com.twinkle.platform:twinkle-starter` | Aggregate starter on `twinkle-admin` as **`type=pom`** (explicit root DM version + type; packaging=pom, no jar) |
+| `com.twinkle.platform:twinkle-starter-autoconfigure` | Transitive jar via the aggregate starter pom |
 | `com.twinkle.platform:twinkle-http-client` | Plain HTTP jar folded into the aggregate starter |
+
+Expected tree: `twinkle-starter:pom` → `twinkle-starter-autoconfigure:jar` → `twinkle-http-client:jar`.
 
 Do **not** wire the retired independent GAV `com.twinkle.platform:twinkle-http-client-spring-boot-starter` for this app. Already-published `0.0.1-t0trial.1` / `0.0.1-t0trial.2` packages stay in GitHub Packages; this card does not delete or republish them. There is no official Release.
 
@@ -55,9 +57,13 @@ In-repo HTTP `0.0.1-t0trial.*` module workflows (`verify-http-client-autoconfigu
 - FE (`twinkle-vue`), WMS/SRM business, RAG.
 - Migrating new module source into `twinkle-platform` from this session (extract stays with the platform session).
 - Deleting in-repo foundation module trees (Phase 3).
-- Fixing the #10 leftover where `RepeatedlyRequestWrapper` / `EscapeUtil` live in starter-autoconfigure while framework still imports `com.twinkle.common.*` by making framework depend on starter/autoconfigure (structure-first card). Full `-pl twinkle-framework -am compile` remains broken on that leftover (same as main / paused #11); not addressed here.
 - `#10` default-off switch pattern as a template for new wiring.
 - Paused PR askairo/twinkle#11 (HTTP absorb into the main-site starter) — superseded; do not reopen.
+- Directly consuming `com.twinkle.platform:twinkle-common`.
+
+## Structure compile types (prerequisite)
+
+`card:feat-platform-foundation-structure-compile-types` restores the smallest ordinary product-common surface for reactor compile (`RepeatedlyRequestWrapper`, `EscapeUtil`/`HTMLFilter`, email send DTOs/`EmailUtil`, `EasyExcelUtil`/`SheetData`/handlers/`ExcelFormula`) so framework and `admin -am` do not fail on missing `com.twinkle.common.*` types without framework/common → starter/autoconfigure. In-repo autoconfigure keeps assembly copies for Phase 3 (out of reactor). Does not directly consume platform common.
 
 ## Small compile hygiene for #9
 

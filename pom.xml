@@ -293,9 +293,15 @@
                 <version>${twinkle.version}</version>
             </dependency>
 
-            <!-- twinkle-starter / twinkle-starter-autoconfigure / twinkle-http-client
-                 versions come from twinkle-platform-bom. Do not reintroduce the retired
-                 independent GAV twinkle-http-client-spring-boot-starter for app wiring. -->
+            <!-- Platform aggregate starter is packaging=pom (BOM may omit type=pom).
+                 Explicit version + type so consumers resolve starter:pom → autoconfigure → http-client.
+                 Do not reintroduce the retired twinkle-http-client-spring-boot-starter GAV. -->
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-starter</artifactId>
+                <version>${twinkle.platform.version}</version>
+                <type>pom</type>
+            </dependency>
 
             <dependency>
                 <groupId>com.twinkle</groupId>

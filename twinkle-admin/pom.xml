@@ -65,12 +65,13 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
-        <!-- Platform aggregate starter (BOM-managed 0.0.1-SNAPSHOT). Folds plain
-             twinkle-http-client; not the retired twinkle-http-client-spring-boot-starter.
+        <!-- Platform aggregate starter is packaging=pom; version from root DM.
+             Folds plain twinkle-http-client; not the retired HTTP spring-boot starter.
              Optional capabilities (Activiti/Quartz/MCP/cloud) stay explicit deps below. -->
         <dependency>
             <groupId>com.twinkle.platform</groupId>
             <artifactId>twinkle-starter</artifactId>
+            <type>pom</type>
         </dependency>
         <!-- 核心模块-->
         <dependency>
