@@ -34,9 +34,9 @@ import org.springframework.web.multipart.MultipartFile;
 /**
  * Real in-memory XLSX bytes, not mocked spreadsheet conversions or external files/services.
  *
- * <p>Lives under {@code twinkle-admin} so {@code EasyExcelUtil} (shipped by {@code
- * twinkle-starter-autoconfigure}) is on the test classpath without reintroducing a common → starter
- * dependency.
+ * <p>Lives under {@code twinkle-admin} so full EasyExcel wiring (product {@code
+ * twinkle-common}/{@code EasyExcelUtil} plus admin test classpath) is available without a common →
+ * starter dependency. Lean platform aggregate does not own these Excel types.
  */
 class ExcelMigrationContractTest {
   @Data

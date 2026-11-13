@@ -22,6 +22,8 @@ Optional capabilities (Activiti, Quartz, MCP, cloud vendors) stay **explicit** `
 
 Product web runtime types that the lean platform aggregate does **not** ship — `com.twinkle.framework.config.ServerConfig`, captcha `Producer` beans (`CaptchaConfig` / `KaptchaTextCreator`), and the `kaptcha` dependency — stay on ordinary product `twinkle-framework`. Do not push captcha/ServerConfig into the platform HTTP aggregate.
 
+OpenAPI **groups** stay product-owned (`twinkle-admin` `TwinkleOpenApiGroups`). Lean platform does not ship `com.twinkle.platform.starter.doc`; consumer tests must not compile against that package. `CodeGenerationRetirementTest` asserts the retired empty generator Swagger group against `TwinkleOpenApiGroups` (and, if a fat assembly copy is present, that it also lacks `generatorGroup`).
+
 ## Isolated Maven install path (CI / local)
 
 Do not change `~/.m2/settings.xml` for this workflow. Prefer an isolated `maven.repo.local`.
