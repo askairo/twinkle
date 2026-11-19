@@ -286,7 +286,8 @@
                 <version>${twinkle.version}</version>
             </dependency>
 
-            <!-- 通用工具-->
+            <!-- Product residual common (email send only). Migrated FQCNs resolve from
+                 com.twinkle.platform:twinkle-common via the BOM import above — not folded into starter. -->
             <dependency>
                 <groupId>com.twinkle</groupId>
                 <artifactId>twinkle-common</artifactId>
@@ -295,7 +296,8 @@
 
             <!-- Platform aggregate starter is packaging=pom (BOM may omit type=pom).
                  Explicit version + type so consumers resolve starter:pom → autoconfigure → http-client.
-                 Do not reintroduce the retired twinkle-http-client-spring-boot-starter GAV. -->
+                 Do not reintroduce the retired twinkle-http-client-spring-boot-starter GAV.
+                 Do not fold twinkle-common into the aggregate starter. -->
             <dependency>
                 <groupId>com.twinkle.platform</groupId>
                 <artifactId>twinkle-starter</artifactId>
@@ -339,8 +341,9 @@
         <module>twinkle-framework</module>
         <module>twinkle-system</module>
         <module>twinkle-quartz</module>
-        <!-- In-repo twinkle-starter* / twinkle-http-client* trees stay for Phase 3 extract;
-             the app reactor consumes published/platform-installed coordinates instead. -->
+        <!-- In-repo twinkle-starter* / twinkle-http-client* trees stay for later extract;
+             not reactor modules. Conflicting com.twinkle.common.filter.* copies were removed
+             from the out-of-reactor autoconfigure tree in Phase 3. -->
         <module>twinkle-common</module>
         <module>twinkle-activiti</module>
         <module>twinkle-biz</module>

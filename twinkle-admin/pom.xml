@@ -67,11 +67,21 @@
         </dependency>
         <!-- Platform aggregate starter is packaging=pom; version from root DM.
              Folds plain twinkle-http-client; not the retired HTTP spring-boot starter.
-             Optional capabilities (Activiti/Quartz/MCP/cloud) stay explicit deps below. -->
+             Optional capabilities (Activiti/Quartz/MCP/cloud) stay explicit deps below.
+             Ordinary common is an explicit jar via framework/system — not folded into starter. -->
         <dependency>
             <groupId>com.twinkle.platform</groupId>
             <artifactId>twinkle-starter</artifactId>
             <type>pom</type>
+        </dependency>
+        <!-- OpenAPI groups are product-owned; springdoc was formerly transitive via fat product common. -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
         </dependency>
         <!-- 核心模块-->
         <dependency>

@@ -29,10 +29,15 @@
             </exclusions>
         </dependency>
 
-        <!-- 通用工具-->
+        <!-- Platform ordinary common jar (FQCN com.twinkle.common.*). -->
         <dependency>
-            <groupId>com.twinkle</groupId>
+            <groupId>com.twinkle.platform</groupId>
             <artifactId>twinkle-common</artifactId>
+        </dependency>
+        <!-- Formerly transitive via product common; platform marks lombok optional. -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
         </dependency>
 
     </dependencies>

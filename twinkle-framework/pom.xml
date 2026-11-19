@@ -33,10 +33,19 @@
             <artifactId>oshi-core</artifactId>
         </dependency>
 
-        <!-- 通用工具。不依赖系统管理模块，登录与权限查询由消费方提供。 -->
+        <!-- Platform ordinary common jar (FQCN com.twinkle.common.*). Not folded into starter. -->
         <dependency>
-            <groupId>com.twinkle</groupId>
+            <groupId>com.twinkle.platform</groupId>
             <artifactId>twinkle-common</artifactId>
+        </dependency>
+        <!-- Formerly transitive via product common; platform marks lombok optional and omits UserAgentUtils. -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>eu.bitwalker</groupId>
+            <artifactId>UserAgentUtils</artifactId>
         </dependency>
         <!--常用工具类 -->
         <dependency>

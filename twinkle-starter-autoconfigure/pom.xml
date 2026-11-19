@@ -15,9 +15,26 @@
     <version>0.0.1-t0trial.1</version>
     <packaging>jar</packaging>
     <name>twinkle-starter-autoconfigure</name>
-    <description>Conditional auto-configuration for the twinkle-starter aggregate. Product name remains twinkle-starter. This module does not depend on twinkle-common or twinkle-system.</description>
+    <description>
+      Out-of-reactor transitional autoconfigure tree (not an app module).
+      Phase 3 removes in-tree com.twinkle.common.* copies; compile against platform
+      ordinary common + product residual email module instead. Still must not be
+      reverse-depended from framework/common, and is not folded into aggregate defaults.
+    </description>
 
     <dependencies>
+        <!-- Types formerly copied under com.twinkle.common.* (filters, excel, …). -->
+        <dependency>
+            <groupId>com.twinkle.platform</groupId>
+            <artifactId>twinkle-common</artifactId>
+            <version>${twinkle.platform.version}</version>
+        </dependency>
+        <!-- Product residual EmailUtil for TwinkleMailAutoConfiguration. -->
+        <dependency>
+            <groupId>com.twinkle</groupId>
+            <artifactId>twinkle-common</artifactId>
+            <version>${twinkle.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>

@@ -1,10 +1,10 @@
 # twinkle-starter-autoconfigure (in-repo copy)
 
-Phase 3 extract source. Kept on disk; not a reactor module for the app consume path. Runtime autoconfigure comes from the platform aggregate starter.
+Out-of-reactor transitional tree. Kept on disk for later extract; not an app reactor module. Runtime autoconfigure for admin comes from the platform aggregate starter (lean HTTP).
 
-Do not reverse-depend from `twinkle-common` onto this module (protects #9). The #10 leftover (`RepeatedlyRequestWrapper` / `EscapeUtil` vs framework `com.twinkle.common.*` imports) is a structure-first card — not fixed here by adding a framework → starter edge.
+Phase 3 removed in-tree `com.twinkle.common.*` FQCN copies (including the filter quartet that differed in blob SHA from product common). When this tree is built with `-f`, it depends on `com.twinkle.platform:twinkle-common` plus product residual `com.twinkle:twinkle-common` (email only). Do not reverse-depend from framework/common onto this module.
 
 See `docs/platform-foundation-consume.md`.
 
-card:feat-platform-foundation-migrate-consume  
+card:feat-platform-foundation-delete-copies  
 impl:cursor

@@ -32,7 +32,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TWINKLE_PLATFORM_READ_TOKEN: ${{ secrets.TWINKLE_PLATFORM_READ_TOKEN }}
           ISOLATED_M2: ${{ runner.temp }}/m2-platform
-          PLATFORM_REF: b8bfcf4dddccc35ad16e220f0c877bf195b65702
+          PLATFORM_REF: 1d435b4e5953920da8fe527f30db593e37b6cf7f
         shell: bash
         run: |
           chmod +x scripts/ci-install-platform-foundation.sh \
@@ -48,9 +48,15 @@ jobs:
           set -o pipefail
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-platform" \
             -pl twinkle-admin -am dependency:tree \
-            -Dincludes=com.twinkle.platform:twinkle-starter,com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-http-client-spring-boot-starter,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure \
+            -Dincludes=com.twinkle.platform:twinkle-starter,com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-common,com.twinkle.platform:twinkle-http-client-spring-boot-starter,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure \
             | tee "$RUNNER_TEMP/dependency-tree.log"
           python3 scripts/assert-platform-consumer-tree.py "$RUNNER_TEMP/dependency-tree.log"
-      - name: Regression — consumer tree parser (starter:pom + negatives)
+          # Migrated types must not remain as product common sources.
+          if find twinkle-common/src -name 'RepeatedlyRequestWrapper.java' -o -name 'EscapeUtil.java' -o -name 'EasyExcelUtil.java' 2>/dev/null | grep -q .; then
+            echo "product twinkle-common still has migrated sources" >&2
+            exit 1
+          fi
+          test -f twinkle-common/src/main/java/com/twinkle/common/utils/email/send/EmailUtil.java
+      - name: Regression — consumer tree parser (starter:pom + platform common + negatives)
         shell: bash
         run: python3 scripts/assert-platform-consumer-tree.py --self-test
