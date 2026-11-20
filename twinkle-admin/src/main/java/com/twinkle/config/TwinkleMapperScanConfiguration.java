@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * Application-owned mapper scan. The package pattern stays with this scaffold and is not a starter
- * default.
+ * default (structure-first: do not put {@code @MapperScan} back into the aggregate starter entry).
  */
 @Configuration
 @MapperScan("com.twinkle.**.mapper")

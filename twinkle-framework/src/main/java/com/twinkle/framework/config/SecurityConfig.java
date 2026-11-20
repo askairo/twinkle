@@ -29,7 +29,14 @@ import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.web.filter.CorsFilter;
 
-/** Twinkle 无状态认证与方法权限。过滤器链仍驻留主站（JWT/登出/MCP 耦合）；公开路径经 {@link TwinkleSecurityProperties} 外置。 */
+/**
+ * Product security filter-chain assembly (JWT / logout / MCP).
+ *
+ * <p>Compile-time contracts ({@link com.twinkle.common.security.JwtAuthenticationSupport}, login
+ * types) live on ordinary jars. This {@link SecurityFilterChain} stays in product framework and is
+ * intentionally <strong>not</strong> packed into {@code com.twinkle.platform:twinkle-starter}.
+ * Public paths are externalized via {@link TwinkleSecurityProperties}.
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity

@@ -5,6 +5,7 @@ import com.twinkle.common.constant.CacheConstants;
 import com.twinkle.common.constant.Constants;
 import com.twinkle.common.core.domain.model.LoginUser;
 import com.twinkle.common.core.redis.RedisCache;
+import com.twinkle.common.security.JwtAuthenticationSupport;
 import com.twinkle.common.utils.ServletUtils;
 import com.twinkle.common.utils.StringUtils;
 import com.twinkle.common.utils.ip.AddressUtils;
@@ -24,12 +25,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * token验证处理
+ * JWT token assembly implementing ordinary-jar {@link JwtAuthenticationSupport}. Remains product
+ * framework assembly (Redis/JWT secrets); not packed into the platform aggregate starter.
  *
  * @author twinkle
  */
 @Component
-public class TokenService {
+public class TokenService implements JwtAuthenticationSupport {
   private static final Logger log = LoggerFactory.getLogger(TokenService.class);
 
   // 令牌自定义标识
@@ -55,8 +57,10 @@ public class TokenService {
   /**
    * 获取用户身份信息
    *
+   * @param request 当前请求
    * @return 用户信息
    */
+  @Override
   public LoginUser getLoginUser(HttpServletRequest request) {
     // 获取请求携带的令牌
     String token = getToken(request);
@@ -136,9 +140,9 @@ public class TokenService {
   /**
    * 验证令牌有效期，相差不足20分钟，自动刷新缓存
    *
-   * @param loginUser
-   * @return 令牌
+   * @param loginUser 登录用户
    */
+  @Override
   public void verifyToken(LoginUser loginUser) {
     long expireTime = loginUser.getExpireTime();
     long currentTime = System.currentTimeMillis();

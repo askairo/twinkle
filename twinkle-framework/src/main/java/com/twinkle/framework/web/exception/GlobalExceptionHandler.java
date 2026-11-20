@@ -1,12 +1,9 @@
 package com.twinkle.framework.web.exception;
 
-import com.twinkle.common.constant.HttpStatus;
 import com.twinkle.common.core.domain.ApiResult;
-import com.twinkle.common.core.text.Convert;
+import com.twinkle.common.core.domain.ExceptionApiResults;
 import com.twinkle.common.exception.DemoModeException;
 import com.twinkle.common.exception.ServiceException;
-import com.twinkle.common.utils.StringUtils;
-import com.twinkle.common.utils.html.EscapeUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.slf4j.Logger;
@@ -22,7 +19,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-/** 全局异常处理；响应类型收敛不改变既有HTTP与业务状态映射。异步断连委托 {@link AsyncDisconnectHandler}。 */
+/**
+ * Product Spring MVC assembly for global exceptions.
+ *
+ * <p>ApiResult envelopes are built via ordinary-jar {@link ExceptionApiResults}; this advice stays
+ * out of the platform aggregate starter.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
   private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
@@ -38,7 +40,7 @@ public class GlobalExceptionHandler {
       AccessDeniedException e, HttpServletRequest request) {
     String requestURI = request.getRequestURI();
     log.error("请求地址'{}',权限校验失败'{}'", requestURI, e.getMessage());
-    return ApiResult.error(HttpStatus.FORBIDDEN, "没有权限，请联系管理员授权");
+    return ExceptionApiResults.accessDenied();
   }
 
   /**
@@ -49,7 +51,7 @@ public class GlobalExceptionHandler {
       HttpRequestMethodNotSupportedException e, HttpServletRequest request) {
     String requestURI = request.getRequestURI();
     log.error("请求地址'{}',不支持'{}'请求", requestURI, e.getMethod());
-    return ApiResult.error(e.getMessage());
+    return ExceptionApiResults.transportError(e.getMessage());
   }
 
   /**
@@ -58,10 +60,7 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(ServiceException.class)
   public ApiResult<Void> handleServiceException(ServiceException e, HttpServletRequest request) {
     log.error(e.getMessage(), e);
-    Integer code = e.getCode();
-    return StringUtils.isNotNull(code)
-        ? ApiResult.error(code, e.getMessage())
-        : ApiResult.error(e.getMessage());
+    return ExceptionApiResults.serviceException(e);
   }
 
   /**
@@ -72,7 +71,7 @@ public class GlobalExceptionHandler {
       MissingPathVariableException e, HttpServletRequest request) {
     String requestURI = request.getRequestURI();
     log.error("请求路径中缺少必需的路径变量'{}',发生系统异常.", requestURI, e);
-    return ApiResult.error(String.format("请求路径中缺少必需的路径变量[%s]", e.getVariableName()));
+    return ExceptionApiResults.missingPathVariable(e.getVariableName());
   }
 
   /**
@@ -82,15 +81,9 @@ public class GlobalExceptionHandler {
   public ApiResult<Void> handleMethodArgumentTypeMismatchException(
       MethodArgumentTypeMismatchException e, HttpServletRequest request) {
     String requestURI = request.getRequestURI();
-    String value = Convert.toStr(e.getValue());
-    if (StringUtils.isNotEmpty(value)) {
-      value = EscapeUtil.clean(value);
-    }
     log.error("请求参数类型不匹配'{}',发生系统异常.", requestURI, e);
-    return ApiResult.error(
-        String.format(
-            "请求参数类型不匹配，参数[%s]要求类型为：'%s'，但输入值为：'%s'",
-            e.getName(), e.getRequiredType().getName(), value));
+    return ExceptionApiResults.argumentTypeMismatch(
+        e.getName(), e.getRequiredType().getName(), e.getValue());
   }
 
   /**
@@ -125,7 +118,7 @@ public class GlobalExceptionHandler {
   public ApiResult<Void> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
     String requestURI = request.getRequestURI();
     log.error("请求地址'{}',发生未知异常.", requestURI, e);
-    return ApiResult.error("系统暂时无法完成操作，请稍后重试或联系管理员。");
+    return ExceptionApiResults.unexpectedRuntime();
   }
 
   /**
@@ -135,7 +128,7 @@ public class GlobalExceptionHandler {
   public ApiResult<Void> handleException(Exception e, HttpServletRequest request) {
     String requestURI = request.getRequestURI();
     log.error("请求地址'{}',发生系统异常.", requestURI, e);
-    return ApiResult.error("操作失败");
+    return ExceptionApiResults.unexpectedException();
   }
 
   /**
@@ -145,7 +138,7 @@ public class GlobalExceptionHandler {
   public ApiResult<Void> handleBindException(BindException e) {
     log.error(e.getMessage(), e);
     String message = e.getAllErrors().get(0).getDefaultMessage();
-    return ApiResult.error(message);
+    return ExceptionApiResults.validationError(message);
   }
 
   /**
@@ -155,7 +148,7 @@ public class GlobalExceptionHandler {
   public ApiResult<Void> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
     log.error(e.getMessage(), e);
     String message = e.getBindingResult().getFieldError().getDefaultMessage();
-    return ApiResult.error(message);
+    return ExceptionApiResults.validationError(message);
   }
 
   /**
@@ -163,6 +156,6 @@ public class GlobalExceptionHandler {
    */
   @ExceptionHandler(DemoModeException.class)
   public ApiResult<Void> handleDemoModeException(DemoModeException e) {
-    return ApiResult.error("演示模式，不允许操作");
+    return ExceptionApiResults.demoMode();
   }
 }

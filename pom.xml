@@ -286,8 +286,9 @@
                 <version>${twinkle.version}</version>
             </dependency>
 
-            <!-- Product residual common (email send only). Migrated FQCNs resolve from
-                 com.twinkle.platform:twinkle-common via the BOM import above — not folded into starter. -->
+            <!-- Product residual ordinary jar (email + structure-first type contracts).
+                 Migrated shared FQCNs resolve from com.twinkle.platform:twinkle-common via the BOM
+                 import above — not folded into starter. -->
             <dependency>
                 <groupId>com.twinkle</groupId>
                 <artifactId>twinkle-common</artifactId>

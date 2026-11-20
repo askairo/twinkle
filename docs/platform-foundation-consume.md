@@ -72,7 +72,7 @@ Prefer a real platform checkout. `scripts/ci-install-platform-foundation.sh` aut
 ## Out of scope / intentional non-fixes
 
 - FE (`twinkle-vue`), WMS/SRM business, RAG.
-- Structure-first leftovers (security chain, ApiResult global exception, etc.).
+- Structure-first leftovers are tracked on card `feat-platform-foundation-structure-first` — see `docs/platform-foundation-structure-first.md` (security assembly inventory, ApiResult/`ExceptionApiResults` split, MapperScan on app side). Do not redo compile-types conclusions.
 - Deleting framework / system / quartz / activiti / mcp modules.
 - Paused PR askairo/twinkle#11 — do not reopen or rewrite via this card.
 - `#10` default-off switch pattern as a template for new wiring.
