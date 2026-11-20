@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   FALLBACK FIXTURE only — used when askairo/twinkle-platform cannot be cloned.
-  Lists known platform coordinates including ordinary twinkle-common; does not invent extra modules.
-  CI must prefer a real platform checkout at 1d435b4e… (scripts/ci-install-platform-foundation.sh).
-  Stand-ins are not Phase 3 common-consume proof.
-  card:feat-platform-foundation-delete-copies
+  Lists known platform coordinates including ordinary twinkle-common and optional
+  security/redis; does not invent extra modules or ship jars.
+  CI must prefer a real platform checkout at c7dc7c2e… (scripts/ci-install-platform-foundation.sh).
+  Stand-ins are not consume proof for platform security.
+  card:feat-platform-foundation-optional-capabilities
   impl:cursor
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -25,12 +26,32 @@
       </dependency>
       <dependency>
         <groupId>com.twinkle.platform</groupId>
+        <artifactId>twinkle-redis</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>com.twinkle.platform</groupId>
+        <artifactId>twinkle-security</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>com.twinkle.platform</groupId>
         <artifactId>twinkle-starter</artifactId>
         <version>0.0.1-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>com.twinkle.platform</groupId>
         <artifactId>twinkle-starter-autoconfigure</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>com.twinkle.platform</groupId>
+        <artifactId>twinkle-starter-redis</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>com.twinkle.platform</groupId>
+        <artifactId>twinkle-starter-security</artifactId>
         <version>0.0.1-SNAPSHOT</version>
       </dependency>
       <dependency>

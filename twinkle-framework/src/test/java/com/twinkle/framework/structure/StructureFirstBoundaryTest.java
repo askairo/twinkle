@@ -18,9 +18,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Structure-first compile/module boundary checks (self-test; not official acceptance).
+ * Optional-capabilities consume boundary: assemblies resolve from platform security coordinates;
+ * product framework no longer owns local copies.
  *
- * <p>card:feat-platform-foundation-structure-first impl:cursor
+ * <p>card:feat-platform-foundation-optional-capabilities impl:cursor
  */
 class StructureFirstBoundaryTest {
 
@@ -28,6 +29,8 @@ class StructureFirstBoundaryTest {
   void exceptionAdviceIsAssemblyWhileBuildersAreOrdinaryTypes() {
     assertNotNull(GlobalExceptionHandler.class.getAnnotation(RestControllerAdvice.class));
     assertNull(ExceptionApiResults.class.getAnnotation(RestControllerAdvice.class));
+    assertEqualsPlatformJar(GlobalExceptionHandler.class, "twinkle-security");
+    assertEqualsPlatformJar(ExceptionApiResults.class, "twinkle-common");
   }
 
   @Test
@@ -35,28 +38,32 @@ class StructureFirstBoundaryTest {
     assertTrue(JwtAuthenticationSupport.class.isInterface());
     assertTrue(JwtAuthenticationSupport.class.isAssignableFrom(TokenService.class));
     assertTrue(OncePerRequestFilter.class.isAssignableFrom(JwtAuthenticationTokenFilter.class));
+    assertEqualsPlatformJar(TokenService.class, "twinkle-security");
+    assertEqualsPlatformJar(JwtAuthenticationSupport.class, "twinkle-common");
   }
 
   @Test
   void securityFilterChainConfigIsNotRestControllerAdvice() {
     assertNotNull(SecurityConfig.class);
     assertNull(SecurityConfig.class.getAnnotation(RestControllerAdvice.class));
+    assertEqualsPlatformJar(SecurityConfig.class, "twinkle-security");
   }
 
   @Test
   void frameworkAndProductCommonPomsDoNotDependOnStarterArtifacts() throws Exception {
     Path root = Path.of("").toAbsolutePath();
-    // Surefire cwd is the module basedir (twinkle-framework).
     Path frameworkPom = root.resolve("pom.xml");
     Path productCommonPom = root.resolve("../twinkle-common/pom.xml").normalize();
     assertTrue(Files.isRegularFile(frameworkPom), frameworkPom.toString());
     assertTrue(Files.isRegularFile(productCommonPom), productCommonPom.toString());
     String framework = Files.readString(frameworkPom);
     String residual = Files.readString(productCommonPom);
-    assertFalse(framework.contains("twinkle-starter-autoconfigure"));
-    assertFalse(framework.contains(">twinkle-starter<"));
-    assertFalse(residual.contains("twinkle-starter-autoconfigure"));
-    assertFalse(residual.contains(">twinkle-starter<"));
+    assertFalse(framework.contains("<artifactId>twinkle-starter-autoconfigure</artifactId>"));
+    assertFalse(framework.contains("<artifactId>twinkle-starter</artifactId>"));
+    assertFalse(framework.contains("<artifactId>twinkle-starter-security</artifactId>"));
+    assertTrue(framework.contains("<artifactId>twinkle-security</artifactId>"));
+    assertFalse(residual.contains("<artifactId>twinkle-starter-autoconfigure</artifactId>"));
+    assertFalse(residual.contains("<artifactId>twinkle-starter</artifactId>"));
   }
 
   @Test
@@ -73,5 +80,37 @@ class StructureFirstBoundaryTest {
     assertTrue(source.contains("@MapperScan(\"com.twinkle.**.mapper\")"));
     assertTrue(source.contains("not a starter default"));
     assertFalse(source.contains("twinkle-starter-autoconfigure"));
+  }
+
+  @Test
+  void productNoLongerShipsLocalSecurityAssemblySources() throws Exception {
+    Path root = Path.of("").toAbsolutePath();
+    assertFalse(
+        Files.isRegularFile(
+            root.resolve("src/main/java/com/twinkle/framework/config/SecurityConfig.java")));
+    assertFalse(
+        Files.isRegularFile(
+            root.resolve("src/main/java/com/twinkle/framework/web/service/TokenService.java")));
+    assertFalse(
+        Files.isRegularFile(
+            root.resolve(
+                "src/main/java/com/twinkle/framework/web/exception/GlobalExceptionHandler.java")));
+    assertFalse(
+        Files.isRegularFile(
+            root.resolve(
+                    "../twinkle-common/src/main/java/com/twinkle/common/core/domain/ExceptionApiResults.java")
+                .normalize()));
+    assertFalse(
+        Files.isRegularFile(
+            root.resolve(
+                    "../twinkle-common/src/main/java/com/twinkle/common/security/JwtAuthenticationSupport.java")
+                .normalize()));
+  }
+
+  private static void assertEqualsPlatformJar(Class<?> type, String artifactId) {
+    String location = type.getProtectionDomain().getCodeSource().getLocation().toString();
+    assertTrue(
+        location.contains(artifactId),
+        () -> type.getName() + " expected from " + artifactId + " but was " + location);
   }
 }

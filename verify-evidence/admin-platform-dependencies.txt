@@ -1,0 +1,10 @@
+com.twinkle:twinkle-admin:jar:1.0.0
++- com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT:compile
+|  \- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
+|     \- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
++- com.twinkle.platform:twinkle-starter-security:jar:0.0.1-SNAPSHOT:compile
+|  +- com.twinkle.platform:twinkle-security:jar:0.0.1-SNAPSHOT:compile
+|  \- com.twinkle.platform:twinkle-starter-redis:jar:0.0.1-SNAPSHOT:compile
+|     \- com.twinkle.platform:twinkle-redis:jar:0.0.1-SNAPSHOT:compile
+\- com.twinkle:twinkle-framework:jar:1.0.0:compile
+   \- com.twinkle.platform:twinkle-common:jar:0.0.1-SNAPSHOT:compile

@@ -68,11 +68,17 @@
         <!-- Platform aggregate starter is packaging=pom; version from root DM.
              Folds plain twinkle-http-client; not the retired HTTP spring-boot starter.
              Optional capabilities (Activiti/Quartz/MCP/cloud) stay explicit deps below.
-             Ordinary common is an explicit jar via framework/system — not folded into starter. -->
+             Ordinary common is an explicit jar via framework/system — not folded into starter.
+             Security / JWT / GEX are a separate one-time explicit coordinate (not folded into
+             aggregate twinkle-starter). -->
         <dependency>
             <groupId>com.twinkle.platform</groupId>
             <artifactId>twinkle-starter</artifactId>
             <type>pom</type>
+        </dependency>
+        <dependency>
+            <groupId>com.twinkle.platform</groupId>
+            <artifactId>twinkle-starter-security</artifactId>
         </dependency>
         <!-- OpenAPI groups are product-owned; springdoc was formerly transitive via fat product common. -->
         <dependency>

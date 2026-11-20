@@ -1,0 +1,159 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/opt/apache-maven-3.9.11/lib/guice-5.1.0-classes.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] twinkle-platform                                                   [pom]
+[INFO] twinkle-http-client                                                [jar]
+[INFO] twinkle-starter-autoconfigure                                      [jar]
+[INFO] twinkle-starter                                                    [pom]
+[INFO] 
+[INFO] ---------------< com.twinkle.platform:twinkle-platform >----------------
+[INFO] Building twinkle-platform 0.0.1-SNAPSHOT                           [1/4]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:tree (default-cli) @ twinkle-platform ---
+[INFO] com.twinkle.platform:twinkle-platform:pom:0.0.1-SNAPSHOT
+[INFO] 
+[INFO] --------------< com.twinkle.platform:twinkle-http-client >--------------
+[INFO] Building twinkle-http-client 0.0.1-SNAPSHOT                        [2/4]
+[INFO]   from twinkle-http-client/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:tree (default-cli) @ twinkle-http-client ---
+[INFO] com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT
+[INFO] \- org.springframework:spring-web:jar:7.0.8:compile
+[INFO]    +- org.springframework:spring-beans:jar:7.0.8:compile
+[INFO]    +- org.springframework:spring-core:jar:7.0.8:compile
+[INFO]    |  +- commons-logging:commons-logging:jar:1.3.6:compile
+[INFO]    |  \- org.jspecify:jspecify:jar:1.0.0:compile
+[INFO]    \- io.micrometer:micrometer-observation:jar:1.16.6:compile
+[INFO]       \- io.micrometer:micrometer-commons:jar:1.16.6:compile
+[INFO] 
+[INFO] ---------< com.twinkle.platform:twinkle-starter-autoconfigure >---------
+[INFO] Building twinkle-starter-autoconfigure 0.0.1-SNAPSHOT              [3/4]
+[INFO]   from twinkle-starter-autoconfigure/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:tree (default-cli) @ twinkle-starter-autoconfigure ---
+[INFO] com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT
+[INFO] +- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
+[INFO] |  \- org.springframework:spring-web:jar:7.0.8:compile
+[INFO] |     +- org.springframework:spring-beans:jar:7.0.8:compile
+[INFO] |     \- io.micrometer:micrometer-observation:jar:1.16.6:compile
+[INFO] |        \- io.micrometer:micrometer-commons:jar:1.16.6:compile
+[INFO] +- org.springframework.boot:spring-boot-autoconfigure:jar:4.0.7:compile
+[INFO] |  \- org.springframework.boot:spring-boot:jar:4.0.7:compile
+[INFO] |     \- org.springframework:spring-context:jar:7.0.8:compile
+[INFO] |        +- org.springframework:spring-aop:jar:7.0.8:compile
+[INFO] |        \- org.springframework:spring-expression:jar:7.0.8:compile
+[INFO] +- org.springframework.boot:spring-boot-restclient:jar:4.0.7:compile
+[INFO] |  +- org.springframework.boot:spring-boot-http-client:jar:4.0.7:compile
+[INFO] |  \- org.springframework.boot:spring-boot-http-converter:jar:4.0.7:runtime
+[INFO] +- org.springframework.boot:spring-boot-configuration-processor:jar:4.0.7:compile (optional)
+[INFO] +- org.springframework.boot:spring-boot-starter-test:jar:4.0.7:test
+[INFO] |  +- org.springframework.boot:spring-boot-starter:jar:4.0.7:test
+[INFO] |  |  +- org.springframework.boot:spring-boot-starter-logging:jar:4.0.7:test
+[INFO] |  |  |  +- ch.qos.logback:logback-classic:jar:1.5.34:test
+[INFO] |  |  |  |  \- ch.qos.logback:logback-core:jar:1.5.34:test
+[INFO] |  |  |  +- org.apache.logging.log4j:log4j-to-slf4j:jar:2.25.4:test
+[INFO] |  |  |  |  \- org.apache.logging.log4j:log4j-api:jar:2.25.4:test
+[INFO] |  |  |  \- org.slf4j:jul-to-slf4j:jar:2.0.18:test
+[INFO] |  |  +- jakarta.annotation:jakarta.annotation-api:jar:3.0.0:test
+[INFO] |  |  \- org.yaml:snakeyaml:jar:2.5:test
+[INFO] |  +- org.springframework.boot:spring-boot-test:jar:4.0.7:test
+[INFO] |  +- org.springframework.boot:spring-boot-test-autoconfigure:jar:4.0.7:test
+[INFO] |  +- com.jayway.jsonpath:json-path:jar:2.10.0:test
+[INFO] |  |  \- org.slf4j:slf4j-api:jar:2.0.18:test
+[INFO] |  +- jakarta.xml.bind:jakarta.xml.bind-api:jar:4.0.5:test
+[INFO] |  |  \- jakarta.activation:jakarta.activation-api:jar:2.1.4:test
+[INFO] |  +- net.minidev:json-smart:jar:2.6.0:test
+[INFO] |  |  \- net.minidev:accessors-smart:jar:2.6.0:test
+[INFO] |  |     \- org.ow2.asm:asm:jar:9.7.1:test
+[INFO] |  +- org.assertj:assertj-core:jar:3.27.7:test
+[INFO] |  |  \- net.bytebuddy:byte-buddy:jar:1.17.8:test
+[INFO] |  +- org.awaitility:awaitility:jar:4.3.0:test
+[INFO] |  +- org.hamcrest:hamcrest:jar:3.0:test
+[INFO] |  +- org.junit.jupiter:junit-jupiter:jar:6.0.3:test
+[INFO] |  |  +- org.junit.jupiter:junit-jupiter-api:jar:6.0.3:test
+[INFO] |  |  |  +- org.opentest4j:opentest4j:jar:1.3.0:test
+[INFO] |  |  |  +- org.junit.platform:junit-platform-commons:jar:6.0.3:test
+[INFO] |  |  |  \- org.apiguardian:apiguardian-api:jar:1.1.2:test
+[INFO] |  |  +- org.junit.jupiter:junit-jupiter-params:jar:6.0.3:test
+[INFO] |  |  \- org.junit.jupiter:junit-jupiter-engine:jar:6.0.3:test
+[INFO] |  |     \- org.junit.platform:junit-platform-engine:jar:6.0.3:test
+[INFO] |  +- org.mockito:mockito-core:jar:5.20.0:test
+[INFO] |  |  +- net.bytebuddy:byte-buddy-agent:jar:1.17.8:test
+[INFO] |  |  \- org.objenesis:objenesis:jar:3.3:test
+[INFO] |  +- org.mockito:mockito-junit-jupiter:jar:5.20.0:test
+[INFO] |  +- org.skyscreamer:jsonassert:jar:1.5.3:test
+[INFO] |  |  \- com.vaadin.external.google:android-json:jar:0.0.20131108.vaadin1:test
+[INFO] |  +- org.springframework:spring-core:jar:7.0.8:compile
+[INFO] |  |  +- commons-logging:commons-logging:jar:1.3.6:compile
+[INFO] |  |  \- org.jspecify:jspecify:jar:1.0.0:compile
+[INFO] |  +- org.springframework:spring-test:jar:7.0.8:test
+[INFO] |  \- org.xmlunit:xmlunit-core:jar:2.10.4:test
+[INFO] \- org.springframework.boot:spring-boot-starter-restclient:jar:4.0.7:test
+[INFO]    \- org.springframework.boot:spring-boot-starter-jackson:jar:4.0.7:test
+[INFO]       \- org.springframework.boot:spring-boot-jackson:jar:4.0.7:test
+[INFO]          \- tools.jackson.core:jackson-databind:jar:3.1.4:test
+[INFO]             +- com.fasterxml.jackson.core:jackson-annotations:jar:2.21:test
+[INFO]             \- tools.jackson.core:jackson-core:jar:3.1.4:test
+[INFO] 
+[INFO] ----------------< com.twinkle.platform:twinkle-starter >----------------
+[INFO] Building twinkle-starter 0.0.1-SNAPSHOT                            [4/4]
+[INFO]   from twinkle-starter/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:tree (default-cli) @ twinkle-starter ---
+[INFO] com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT
+[INFO] +- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
+[INFO] |  +- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
+[INFO] |  |  \- org.springframework:spring-web:jar:7.0.8:compile
+[INFO] |  |     +- org.springframework:spring-beans:jar:7.0.8:compile
+[INFO] |  |     +- org.springframework:spring-core:jar:7.0.8:compile
+[INFO] |  |     |  +- commons-logging:commons-logging:jar:1.3.6:compile
+[INFO] |  |     |  \- org.jspecify:jspecify:jar:1.0.0:compile
+[INFO] |  |     \- io.micrometer:micrometer-observation:jar:1.16.6:compile
+[INFO] |  |        \- io.micrometer:micrometer-commons:jar:1.16.6:compile
+[INFO] |  +- org.springframework.boot:spring-boot-autoconfigure:jar:4.0.7:compile
+[INFO] |  |  \- org.springframework.boot:spring-boot:jar:4.0.7:compile
+[INFO] |  |     \- org.springframework:spring-context:jar:7.0.8:compile
+[INFO] |  |        +- org.springframework:spring-aop:jar:7.0.8:compile
+[INFO] |  |        \- org.springframework:spring-expression:jar:7.0.8:compile
+[INFO] |  \- org.springframework.boot:spring-boot-restclient:jar:4.0.7:compile
+[INFO] |     +- org.springframework.boot:spring-boot-http-client:jar:4.0.7:compile
+[INFO] |     \- org.springframework.boot:spring-boot-http-converter:jar:4.0.7:runtime
+[INFO] +- org.springframework.boot:spring-boot-starter:jar:4.0.7:compile
+[INFO] |  +- org.springframework.boot:spring-boot-starter-logging:jar:4.0.7:compile
+[INFO] |  |  +- ch.qos.logback:logback-classic:jar:1.5.34:compile
+[INFO] |  |  |  +- ch.qos.logback:logback-core:jar:1.5.34:compile
+[INFO] |  |  |  \- org.slf4j:slf4j-api:jar:2.0.18:compile
+[INFO] |  |  +- org.apache.logging.log4j:log4j-to-slf4j:jar:2.25.4:compile
+[INFO] |  |  |  \- org.apache.logging.log4j:log4j-api:jar:2.25.4:compile
+[INFO] |  |  \- org.slf4j:jul-to-slf4j:jar:2.0.18:compile
+[INFO] |  +- jakarta.annotation:jakarta.annotation-api:jar:3.0.0:compile
+[INFO] |  \- org.yaml:snakeyaml:jar:2.5:compile
+[INFO] \- org.springframework.boot:spring-boot-starter-restclient:jar:4.0.7:compile
+[INFO]    \- org.springframework.boot:spring-boot-starter-jackson:jar:4.0.7:compile
+[INFO]       \- org.springframework.boot:spring-boot-jackson:jar:4.0.7:compile
+[INFO]          \- tools.jackson.core:jackson-databind:jar:3.1.4:compile
+[INFO]             +- com.fasterxml.jackson.core:jackson-annotations:jar:2.21:compile
+[INFO]             \- tools.jackson.core:jackson-core:jar:3.1.4:compile
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for twinkle-platform 0.0.1-SNAPSHOT:
+[INFO] 
+[INFO] twinkle-platform ................................... SUCCESS [  0.393 s]
+[INFO] twinkle-http-client ................................ SUCCESS [  0.020 s]
+[INFO] twinkle-starter-autoconfigure ...................... SUCCESS [  0.073 s]
+[INFO] twinkle-starter .................................... SUCCESS [  0.012 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.774 s
+[INFO] Finished at: 2026-11-20T10:31:42Z
+[INFO] ------------------------------------------------------------------------

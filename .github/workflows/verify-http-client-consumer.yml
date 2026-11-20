@@ -32,7 +32,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TWINKLE_PLATFORM_READ_TOKEN: ${{ secrets.TWINKLE_PLATFORM_READ_TOKEN }}
           ISOLATED_M2: ${{ runner.temp }}/m2-platform
-          PLATFORM_REF: 1d435b4e5953920da8fe527f30db593e37b6cf7f
+          PLATFORM_REF: c7dc7c2e5ea59c679504ff936d2ce347329c37db
         shell: bash
         run: |
           chmod +x scripts/ci-install-platform-foundation.sh \

@@ -1,0 +1,26 @@
+card:feat-platform-foundation-optional-capabilities
+impl:cursor
+platform tip: c7dc7c2e5ea59c679504ff936d2ce347329c37db
+maven version: 0.0.1-SNAPSHOT
+isolated m2: /tmp/twinkle-session-m2 (session-local; not ~/.m2)
+
+## Commands
+
+1. JAVA_HOME=/tmp/jdk-25 (Temurin 25.0.5.1)
+2. Platform install: PLATFORM_M2=/tmp/twinkle-session-m2 bash scripts/install-to-isolated-m2.sh @ tip
+3. mvn -Dmaven.repo.local=/tmp/twinkle-session-m2 spotless:check → PASS
+4. mvn -Dmaven.repo.local=/tmp/twinkle-session-m2 -pl twinkle-common,twinkle-framework,twinkle-system,twinkle-mcp,twinkle-admin -am test -DskipITs=true
+   → BUILD SUCCESS; twinkle-admin Tests run: 117, Failures: 0
+5. mvn -pl twinkle-admin -am dependency:tree -Dincludes=com.twinkle.platform:*
+   → verify-evidence/admin-platform-dependencies.txt
+6. python3 scripts/assert-platform-consumer-tree.py verify-evidence/admin-platform-dependencies.txt → PASS
+7. Aggregate AutoConfiguration.imports from installed tip → only TwinkleHttpClientAutoConfiguration
+8. WMS Activiti absence: copied from platform tip verify-evidence (WMS not modified)
+
+## Proof points
+
+- admin depends on twinkle-starter:pom (HTTP) AND explicit twinkle-starter-security:jar
+- twinkle-security / twinkle-starter-redis / twinkle-redis appear under starter-security
+- product SecurityConfig/TokenService/GEX/ExceptionApiResults/JwtAuthenticationSupport sources removed
+- MCP SPI: McpSecurityExtensionConfiguration + McpAsyncDisconnectHandler
+- UserDetailsService + LogoutSuccessHandlerImpl remain in twinkle-system
