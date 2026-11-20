@@ -1,10 +1,8 @@
 package com.twinkle.framework.security.handle;
 
 import com.alibaba.fastjson2.JSON;
-import com.twinkle.common.constant.HttpStatus;
-import com.twinkle.common.core.domain.ApiResult;
+import com.twinkle.common.core.domain.ExceptionApiResults;
 import com.twinkle.common.utils.ServletUtils;
-import com.twinkle.common.utils.StringUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -14,7 +12,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
 /**
- * 认证失败处理类 返回未授权
+ * 认证失败处理类 返回未授权（product security assembly；信封来自 ordinary-jar {@link ExceptionApiResults}）。
  *
  * @author twinkle
  */
@@ -29,8 +27,7 @@ public class AuthenticationEntryPointImpl implements AuthenticationEntryPoint, S
   public void commence(
       HttpServletRequest request, HttpServletResponse response, AuthenticationException e)
       throws IOException {
-    int code = HttpStatus.UNAUTHORIZED;
-    String msg = StringUtils.format("请求访问：{}，认证失败，无法访问系统资源", request.getRequestURI());
-    ServletUtils.renderString(response, JSON.toJSONString(ApiResult.<Void>error(code, msg)));
+    ServletUtils.renderString(
+        response, JSON.toJSONString(ExceptionApiResults.unauthorized(request.getRequestURI())));
   }
 }

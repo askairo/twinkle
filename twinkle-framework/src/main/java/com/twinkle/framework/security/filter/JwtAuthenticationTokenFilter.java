@@ -1,10 +1,10 @@
 package com.twinkle.framework.security.filter;
 
 import com.twinkle.common.core.domain.model.LoginUser;
+import com.twinkle.common.security.JwtAuthenticationSupport;
 import com.twinkle.common.security.context.PermissionContextHolder;
 import com.twinkle.common.utils.SecurityUtils;
 import com.twinkle.common.utils.StringUtils;
-import com.twinkle.framework.web.service.TokenService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,23 +18,24 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * token过滤器 验证token有效性
+ * JWT filter assembly. Depends on ordinary-jar {@link JwtAuthenticationSupport}; filter-chain
+ * wiring stays in {@link com.twinkle.framework.config.SecurityConfig} (not aggregate starter).
  *
  * @author twinkle
  */
 @Component
 public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
-  @Autowired private TokenService tokenService;
+  @Autowired private JwtAuthenticationSupport jwtAuthenticationSupport;
 
   @Override
   protected void doFilterInternal(
       HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws ServletException, IOException {
     try {
-      LoginUser loginUser = tokenService.getLoginUser(request);
+      LoginUser loginUser = jwtAuthenticationSupport.getLoginUser(request);
       if (StringUtils.isNotNull(loginUser)
           && StringUtils.isNull(SecurityUtils.getAuthentication())) {
-        tokenService.verifyToken(loginUser);
+        jwtAuthenticationSupport.verifyToken(loginUser);
         UsernamePasswordAuthenticationToken authenticationToken =
             new UsernamePasswordAuthenticationToken(loginUser, null, loginUser.getAuthorities());
         authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

@@ -12,12 +12,18 @@
     <artifactId>twinkle-common</artifactId>
 
     <description>
-        Product-only residual after Phase 3: EmailUtil / EmailSendRequest / EmailSendResult,
-        plus fonts/*.ttc omitted from the platform ordinary common pack.
-        Migrated com.twinkle.common.* types come from com.twinkle.platform:twinkle-common.
+        Product residual ordinary jar after Phase 3: EmailUtil / EmailSendRequest / EmailSendResult,
+        fonts/*.ttc omitted from the platform pack, plus structure-first type contracts
+        (ExceptionApiResults, JwtAuthenticationSupport) that stay off the aggregate starter.
+        Migrated shared com.twinkle.common.* types come from com.twinkle.platform:twinkle-common.
         Must not reverse-depend on starter/autoconfigure.
     </description>
     <dependencies>
+        <!-- Platform ordinary common (ApiResult, ServiceException, EscapeUtil, LoginUser). -->
+        <dependency>
+            <groupId>com.twinkle.platform</groupId>
+            <artifactId>twinkle-common</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-mail</artifactId>
@@ -29,6 +35,11 @@
         <dependency>
             <groupId>org.eclipse.angus</groupId>
             <artifactId>angus-mail</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
