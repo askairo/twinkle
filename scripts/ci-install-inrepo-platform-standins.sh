@@ -2,10 +2,11 @@
 # Degraded CI path when askairo/twinkle-platform is unreadable: install the BOM fixture
 # and remap / synthesize 0.0.1-SNAPSHOT foundation GAVs for consumer wiring checks.
 # Aggregate starter stand-in depends on plain twinkle-http-client (not the retired
-# independent HTTP starter GAV).
+# independent HTTP starter GAV). Optional security/redis coordinates get empty jars so
+# main-site consume trees can still resolve GAVs — not a substitute for a real tip install.
 #
 # Env: ISOLATED_M2 (required)
-# card:feat-platform-foundation-migrate-consume
+# card:feat-platform-foundation-optional-capabilities
 # impl:cursor
 set -euo pipefail
 
@@ -21,6 +22,32 @@ bash "$ROOT/scripts/ci-install-platform-bom-fixture.sh"
 # Root POM must resolve as parent for -f module builds.
 "${MVN[@]}" -f "$ROOT/pom.xml" -N install -DskipTests
 
+empty_jar() {
+  local out="$1"
+  local dir
+  dir="$(mktemp -d)"
+  (cd "$dir" && jar cf "$out" .)
+  rm -rf "$dir"
+}
+
+install_empty_jar() {
+  local artifact="$1"
+  local jar="$STAGE/${artifact}-0.0.1-SNAPSHOT.jar"
+  empty_jar "$jar"
+  "${MVN[@]}" org.apache.maven.plugins:maven-install-plugin:3.1.2:install-file \
+    -Dfile="$jar" \
+    -DgroupId=com.twinkle.platform \
+    -DartifactId="$artifact" \
+    -Dversion=0.0.1-SNAPSHOT \
+    -Dpackaging=jar \
+    -DgeneratePom=true
+}
+
+# Ordinary + optional coordinates as empty jars when the real platform tip is unreachable.
+install_empty_jar twinkle-common
+install_empty_jar twinkle-redis
+install_empty_jar twinkle-security
+
 # Plain HTTP jar → real in-repo bytes under 0.0.1-SNAPSHOT (OkHttp fork; documents the limit).
 "${MVN[@]}" -f "$ROOT/twinkle-http-client/pom.xml" clean package -DskipTests
 HTTP_JAR="$ROOT/twinkle-http-client/target/twinkle-http-client-0.0.1-t0trial.2.jar"
@@ -31,14 +58,6 @@ HTTP_JAR="$ROOT/twinkle-http-client/target/twinkle-http-client-0.0.1-t0trial.2.j
   -Dversion=0.0.1-SNAPSHOT \
   -Dpackaging=jar \
   -DgeneratePom=true
-
-empty_jar() {
-  local out="$1"
-  local dir
-  dir="$(mktemp -d)"
-  (cd "$dir" && jar cf "$out" .)
-  rm -rf "$dir"
-}
 
 # Autoconfigure: remap in-repo assembly jar + flattened POM to SNAPSHOT (keep deps).
 if "${MVN[@]}" -f "$ROOT/twinkle-starter-autoconfigure/pom.xml" clean package -DskipTests; then
@@ -80,7 +99,73 @@ else
     -DgeneratePom=true
 fi
 
-# Aggregate starter stand-in matches real platform packaging=pom (no jar).
+# Optional redis/security starters: empty jars with POMs that mirror real tip edges.
+cat > "$STAGE/twinkle-starter-redis.pom" <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.twinkle.platform</groupId>
+  <artifactId>twinkle-starter-redis</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <packaging>jar</packaging>
+  <name>twinkle-starter-redis (in-repo CI stand-in)</name>
+  <dependencies>
+    <dependency>
+      <groupId>com.twinkle.platform</groupId>
+      <artifactId>twinkle-redis</artifactId>
+      <version>0.0.1-SNAPSHOT</version>
+    </dependency>
+  </dependencies>
+</project>
+XML
+REDIS_STARTER_JAR="$STAGE/twinkle-starter-redis-0.0.1-SNAPSHOT.jar"
+empty_jar "$REDIS_STARTER_JAR"
+"${MVN[@]}" org.apache.maven.plugins:maven-install-plugin:3.1.2:install-file \
+  -Dfile="$REDIS_STARTER_JAR" \
+  -DpomFile="$STAGE/twinkle-starter-redis.pom" \
+  -DgroupId=com.twinkle.platform \
+  -DartifactId=twinkle-starter-redis \
+  -Dversion=0.0.1-SNAPSHOT \
+  -Dpackaging=jar
+
+cat > "$STAGE/twinkle-starter-security.pom" <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.twinkle.platform</groupId>
+  <artifactId>twinkle-starter-security</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <packaging>jar</packaging>
+  <name>twinkle-starter-security (in-repo CI stand-in)</name>
+  <dependencies>
+    <dependency>
+      <groupId>com.twinkle.platform</groupId>
+      <artifactId>twinkle-security</artifactId>
+      <version>0.0.1-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>com.twinkle.platform</groupId>
+      <artifactId>twinkle-starter-redis</artifactId>
+      <version>0.0.1-SNAPSHOT</version>
+    </dependency>
+  </dependencies>
+</project>
+XML
+SECURITY_STARTER_JAR="$STAGE/twinkle-starter-security-0.0.1-SNAPSHOT.jar"
+empty_jar "$SECURITY_STARTER_JAR"
+"${MVN[@]}" org.apache.maven.plugins:maven-install-plugin:3.1.2:install-file \
+  -Dfile="$SECURITY_STARTER_JAR" \
+  -DpomFile="$STAGE/twinkle-starter-security.pom" \
+  -DgroupId=com.twinkle.platform \
+  -DartifactId=twinkle-starter-security \
+  -Dversion=0.0.1-SNAPSHOT \
+  -Dpackaging=jar
+
+# Aggregate starter stand-in matches real platform packaging=pom (no jar); HTTP only.
 cat > "$STAGE/twinkle-starter.pom" <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -115,3 +200,4 @@ XML
   -Dpackaging=pom
 
 echo "In-repo platform stand-ins installed into $ISOLATED_M2"
+echo "WARN: stand-ins are not consume proof for platform tip c7dc7c2e; set TWINKLE_PLATFORM_READ_TOKEN for a real install"

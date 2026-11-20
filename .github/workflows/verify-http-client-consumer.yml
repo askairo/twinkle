@@ -48,7 +48,7 @@ jobs:
           set -o pipefail
           mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/m2-platform" \
             -pl twinkle-admin -am dependency:tree \
-            -Dincludes=com.twinkle.platform:twinkle-starter,com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-common,com.twinkle.platform:twinkle-http-client-spring-boot-starter,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure \
+            -Dincludes=com.twinkle.platform:twinkle-starter,com.twinkle.platform:twinkle-starter-autoconfigure,com.twinkle.platform:twinkle-http-client,com.twinkle.platform:twinkle-common,com.twinkle.platform:twinkle-security,com.twinkle.platform:twinkle-starter-security,com.twinkle.platform:twinkle-redis,com.twinkle.platform:twinkle-starter-redis,com.twinkle.platform:twinkle-http-client-spring-boot-starter,com.twinkle.platform:twinkle-http-client-spring-boot-autoconfigure \
             | tee "$RUNNER_TEMP/dependency-tree.log"
           python3 scripts/assert-platform-consumer-tree.py "$RUNNER_TEMP/dependency-tree.log"
           # Migrated types must not remain as product common sources.
