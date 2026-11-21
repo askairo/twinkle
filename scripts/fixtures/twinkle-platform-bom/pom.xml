@@ -2,9 +2,9 @@
 <!--
   FALLBACK FIXTURE only — used when askairo/twinkle-platform cannot be cloned.
   Lists known platform coordinates including ordinary twinkle-common and optional
-  security/redis; does not invent extra modules or ship jars.
-  CI must prefer a real platform checkout at c7dc7c2e… (scripts/ci-install-platform-foundation.sh).
-  Stand-ins are not consume proof for platform security.
+  security/redis/datasource/mybatis; does not invent extra modules or ship jars.
+  CI must prefer a real platform checkout at 3433071b… (scripts/ci-install-platform-foundation.sh).
+  Stand-ins are not consume proof for platform security/datasource/mybatis.
   card:feat-platform-foundation-optional-capabilities
   impl:cursor
 -->
@@ -73,6 +73,21 @@
       <dependency>
         <groupId>com.twinkle.platform</groupId>
         <artifactId>twinkle-starter-security</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>com.twinkle.platform</groupId>
+        <artifactId>twinkle-datasource</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>com.twinkle.platform</groupId>
+        <artifactId>twinkle-starter-datasource</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>com.twinkle.platform</groupId>
+        <artifactId>twinkle-starter-mybatis</artifactId>
         <version>0.0.1-SNAPSHOT</version>
       </dependency>
       <dependency>

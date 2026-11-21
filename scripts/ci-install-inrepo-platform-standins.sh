@@ -2,8 +2,9 @@
 # Degraded CI path when askairo/twinkle-platform is unreadable: install the BOM fixture
 # and remap / synthesize 0.0.1-SNAPSHOT foundation GAVs for consumer wiring checks.
 # Aggregate starter stand-in depends on plain twinkle-http-client (not the retired
-# independent HTTP starter GAV). Optional security/redis coordinates get empty jars so
-# main-site consume trees can still resolve GAVs — not a substitute for a real tip install.
+# independent HTTP starter GAV). Optional security/redis/datasource/mybatis coordinates
+# get empty jars so main-site consume trees can still resolve GAVs — not a substitute
+# for a real tip install.
 #
 # Env: ISOLATED_M2 (required)
 # card:feat-platform-foundation-optional-capabilities
@@ -47,6 +48,7 @@ install_empty_jar() {
 install_empty_jar twinkle-common
 install_empty_jar twinkle-redis
 install_empty_jar twinkle-security
+install_empty_jar twinkle-datasource
 
 # Plain HTTP jar → real in-repo bytes under 0.0.1-SNAPSHOT (OkHttp fork; documents the limit).
 "${MVN[@]}" -f "$ROOT/twinkle-http-client/pom.xml" clean package -DskipTests
@@ -165,6 +167,66 @@ empty_jar "$SECURITY_STARTER_JAR"
   -Dversion=0.0.1-SNAPSHOT \
   -Dpackaging=jar
 
+cat > "$STAGE/twinkle-starter-datasource.pom" <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.twinkle.platform</groupId>
+  <artifactId>twinkle-starter-datasource</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <packaging>jar</packaging>
+  <name>twinkle-starter-datasource (in-repo CI stand-in)</name>
+  <dependencies>
+    <dependency>
+      <groupId>com.twinkle.platform</groupId>
+      <artifactId>twinkle-datasource</artifactId>
+      <version>0.0.1-SNAPSHOT</version>
+    </dependency>
+  </dependencies>
+</project>
+XML
+DATASOURCE_STARTER_JAR="$STAGE/twinkle-starter-datasource-0.0.1-SNAPSHOT.jar"
+empty_jar "$DATASOURCE_STARTER_JAR"
+"${MVN[@]}" org.apache.maven.plugins:maven-install-plugin:3.1.2:install-file \
+  -Dfile="$DATASOURCE_STARTER_JAR" \
+  -DpomFile="$STAGE/twinkle-starter-datasource.pom" \
+  -DgroupId=com.twinkle.platform \
+  -DartifactId=twinkle-starter-datasource \
+  -Dversion=0.0.1-SNAPSHOT \
+  -Dpackaging=jar
+
+cat > "$STAGE/twinkle-starter-mybatis.pom" <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.twinkle.platform</groupId>
+  <artifactId>twinkle-starter-mybatis</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <packaging>jar</packaging>
+  <name>twinkle-starter-mybatis (in-repo CI stand-in)</name>
+  <dependencies>
+    <dependency>
+      <groupId>com.twinkle.platform</groupId>
+      <artifactId>twinkle-starter-datasource</artifactId>
+      <version>0.0.1-SNAPSHOT</version>
+    </dependency>
+  </dependencies>
+</project>
+XML
+MYBATIS_STARTER_JAR="$STAGE/twinkle-starter-mybatis-0.0.1-SNAPSHOT.jar"
+empty_jar "$MYBATIS_STARTER_JAR"
+"${MVN[@]}" org.apache.maven.plugins:maven-install-plugin:3.1.2:install-file \
+  -Dfile="$MYBATIS_STARTER_JAR" \
+  -DpomFile="$STAGE/twinkle-starter-mybatis.pom" \
+  -DgroupId=com.twinkle.platform \
+  -DartifactId=twinkle-starter-mybatis \
+  -Dversion=0.0.1-SNAPSHOT \
+  -Dpackaging=jar
+
 # Aggregate starter stand-in matches real platform packaging=pom (no jar); HTTP only.
 cat > "$STAGE/twinkle-starter.pom" <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -200,4 +262,4 @@ XML
   -Dpackaging=pom
 
 echo "In-repo platform stand-ins installed into $ISOLATED_M2"
-echo "WARN: stand-ins are not consume proof for platform tip c7dc7c2e; set TWINKLE_PLATFORM_READ_TOKEN for a real install"
+echo "WARN: stand-ins are not consume proof for platform tip 3433071b; set TWINKLE_PLATFORM_READ_TOKEN for a real install"

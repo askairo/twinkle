@@ -69,8 +69,8 @@
              Folds plain twinkle-http-client; not the retired HTTP spring-boot starter.
              Optional capabilities (Activiti/Quartz/MCP/cloud) stay explicit deps below.
              Ordinary common is an explicit jar via framework/system — not folded into starter.
-             Security / JWT / GEX are a separate one-time explicit coordinate (not folded into
-             aggregate twinkle-starter). -->
+             Security / JWT / GEX and DataSource / MyBatis are separate one-time explicit
+             coordinates (not folded into aggregate twinkle-starter). -->
         <dependency>
             <groupId>com.twinkle.platform</groupId>
             <artifactId>twinkle-starter</artifactId>
@@ -79,6 +79,12 @@
         <dependency>
             <groupId>com.twinkle.platform</groupId>
             <artifactId>twinkle-starter-security</artifactId>
+        </dependency>
+        <!-- Optional DataSource / MyBatis / SqlSessionFactory assembly (pulls twinkle-starter-datasource).
+             Explicit one-time coordinate — not folded into aggregate twinkle-starter. -->
+        <dependency>
+            <groupId>com.twinkle.platform</groupId>
+            <artifactId>twinkle-starter-mybatis</artifactId>
         </dependency>
         <!-- OpenAPI groups are product-owned; springdoc was formerly transitive via fat product common. -->
         <dependency>

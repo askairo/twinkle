@@ -327,6 +327,23 @@
                 <artifactId>twinkle-starter-redis</artifactId>
                 <version>${twinkle.platform.version}</version>
             </dependency>
+            <!-- Optional DataSource / MyBatis coordinates (BOM also manages these;
+                 explicit DM keeps type/version obvious for consumers). -->
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-datasource</artifactId>
+                <version>${twinkle.platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-starter-datasource</artifactId>
+                <version>${twinkle.platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-starter-mybatis</artifactId>
+                <version>${twinkle.platform.version}</version>
+            </dependency>
 
             <dependency>
                 <groupId>com.twinkle</groupId>

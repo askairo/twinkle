@@ -1,2 +1,1 @@
-AGGREGATE AutoConfiguration.imports:
 com.twinkle.platform.starter.autoconfigure.http.TwinkleHttpClientAutoConfiguration

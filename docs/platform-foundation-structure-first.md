@@ -6,7 +6,8 @@ impl:cursor
 Baseline: product `main` merge `3235f65fdd46648b7a1ef3956390681b9318236f`.  
 Platform consume pin (superseded for security/GEX by optional-capabilities): historically
 `1d435b4e5953920da8fe527f30db593e37b6cf7f`. Current main-site security consume tip is
-`c7dc7c2e5ea59c679504ff936d2ce347329c37db` — see `docs/platform-foundation-optional-capabilities.md`.
+`3433071b278ad201764abc627f6c18de017d33eb` (security + DataSource/MyBatis) — see
+`docs/platform-foundation-optional-capabilities.md`.
 
 ## Type ownership choice (open question — not closed)
 

@@ -29,7 +29,8 @@ OpenAPI **groups** stay product-owned (`twinkle-admin` `TwinkleOpenApiGroups`). 
 ## Inventory (Phase 3) — product vs platform ordinary common
 
 Baseline platform (Phase 3 common consume): master `1d435b4e5953920da8fe527f30db593e37b6cf7f`.
-Optional security/exception consume tip: `c7dc7c2e5ea59c679504ff936d2ce347329c37db` (see
+Optional capabilities consume tip (security/exception + DataSource/MyBatis):
+`3433071b278ad201764abc627f6c18de017d33eb` (see
 `docs/platform-foundation-optional-capabilities.md`).
 
 | Decision | Items |
@@ -45,7 +46,7 @@ No platform ordinary-common gap required a platform PR for this switch.
 
 Do not change `~/.m2/settings.xml` for this workflow. Prefer an isolated `maven.repo.local`.
 
-1. Checkout `askairo/twinkle-platform` at tip `c7dc7c2e5ea59c679504ff936d2ce347329c37db` (optional-capabilities; based on master `1d435b4e…`).
+1. Checkout `askairo/twinkle-platform` at tip `3433071b278ad201764abc627f6c18de017d33eb` (optional-capabilities; based on master `1d435b4e…`).
 2. Install into an isolated local repo via that repo’s `scripts/install-to-isolated-m2.sh` / `docs/consumer-local-install.md`. Fallback:
 
 ```bash
@@ -58,7 +59,7 @@ mvn -B -ntp -Dmaven.repo.local="$ISOLATED_M2" clean install
 
 ### Platform repo access
 
-Prefer a real platform checkout. `scripts/ci-install-platform-foundation.sh` authenticates clones with `TWINKLE_PLATFORM_READ_TOKEN` or `GITHUB_TOKEN` when set. Default pin is `c7dc7c2e5ea59c679504ff936d2ce347329c37db`. In-repo stand-ins remain a degraded CI fallback only — **not** consume proof for platform common/security.
+Prefer a real platform checkout. `scripts/ci-install-platform-foundation.sh` authenticates clones with `TWINKLE_PLATFORM_READ_TOKEN` or `GITHUB_TOKEN` when set. Default pin is `3433071b278ad201764abc627f6c18de017d33eb`. In-repo stand-ins remain a degraded CI fallback only — **not** consume proof for platform common/security/datasource/mybatis.
 
 ## HTTP fork limit
 

@@ -61,9 +61,22 @@ class StructureFirstBoundaryTest {
     assertFalse(framework.contains("<artifactId>twinkle-starter-autoconfigure</artifactId>"));
     assertFalse(framework.contains("<artifactId>twinkle-starter</artifactId>"));
     assertFalse(framework.contains("<artifactId>twinkle-starter-security</artifactId>"));
+    assertFalse(framework.contains("<artifactId>twinkle-starter-mybatis</artifactId>"));
+    assertFalse(framework.contains("<artifactId>twinkle-starter-datasource</artifactId>"));
     assertTrue(framework.contains("<artifactId>twinkle-security</artifactId>"));
     assertFalse(residual.contains("<artifactId>twinkle-starter-autoconfigure</artifactId>"));
     assertFalse(residual.contains("<artifactId>twinkle-starter</artifactId>"));
+  }
+
+  @Test
+  void adminDeclaresExplicitMybatisStarterDependency() throws Exception {
+    Path adminPom = Path.of("").toAbsolutePath().resolve("../twinkle-admin/pom.xml").normalize();
+    assertTrue(Files.isRegularFile(adminPom), adminPom.toString());
+    String admin = Files.readString(adminPom);
+    assertTrue(admin.contains("<artifactId>twinkle-starter-mybatis</artifactId>"));
+    assertTrue(admin.contains("<type>pom</type>"));
+    assertTrue(admin.contains("<artifactId>twinkle-starter</artifactId>"));
+    assertTrue(admin.contains("<artifactId>twinkle-starter-security</artifactId>"));
   }
 
   @Test
