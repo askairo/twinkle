@@ -1,6 +1,6 @@
 package com.twinkle.config;
 
-import com.twinkle.framework.web.exception.AsyncDisconnectHandler;
+import com.twinkle.common.exception.spi.AsyncDisconnectHandler;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

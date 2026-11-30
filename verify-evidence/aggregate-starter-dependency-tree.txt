@@ -1,0 +1,3 @@
+com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT
+\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
+   \- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile

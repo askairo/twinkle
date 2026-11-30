@@ -60,7 +60,7 @@ Twinkle 是 Java 25 / Spring Boot 4.0.7 的通用后端脚手架，不是行业 
 - 本地存储默认可用；云存储可选，未配置不能阻断基础启动。
 - 工具链检查必须核对实际 Java/javac/Maven JVM；只在子进程对齐项目 JDK25，不改系统环境。开发数据库为 MySQL9.7，不能覆盖旧3306或复用旧版本Docker卷。
 - 不重命名或编辑 tip 已交付的完整安装快照与对齐的 V 占位；结构再变开 **N+1** 完整 B≡install（号段不归零），不用 IF NOT EXISTS 或 repair 掩盖重放。原生 JSON 历史值可读是独立门禁，不能由普通审批接口成功代替。
-- 对外首次安装交付完整定稿的 `database/install.sql`，与 `db/install` tip **B28** 同字节；新空库只执行完整安装。**已有受管库须 wipe 再装**；禁往 install/tip B 尾部打补丁；禁业务 V* 叠旧。验证同一份 SQL、新隔离空库与重复运行，不从本机业务数据 dump 交付。
+- 对外首次安装交付完整定稿的 `database/install.sql`，与 `db/install` tip **B29** 同字节；新空库只执行完整安装。**已有受管库须 wipe 再装**；禁往 install/tip B 尾部打补丁；禁业务 V* 叠旧。验证同一份 SQL、新隔离空库与重复运行，不从本机业务数据 dump 交付。
 - 初始化不得覆盖已有配置或删除数据库；重置必须单独明确授权。
 - 新项目生成不复制 .git、缓存、日志、node_modules、target、本地配置和历史业务 SQL。
 

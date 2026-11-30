@@ -4,17 +4,17 @@
 # When the platform repo is unreadable, fall back to in-repo SNAPSHOT stand-ins.
 #
 # Env:
-#   PLATFORM_REF   git ref (default: 1d435b4e5953920da8fe527f30db593e37b6cf7f Phase 3 platform master HEAD)
+#   PLATFORM_REF   git ref (default: 3433071b278ad201764abc627f6c18de017d33eb optional-capabilities tip)
 #   ISOLATED_M2    maven.repo.local path (required)
 #   PLATFORM_DIR   existing checkout (optional; otherwise clones into $RUNNER_TEMP or /tmp)
 #   GITHUB_TOKEN / TWINKLE_PLATFORM_READ_TOKEN  optional clone credentials
 #   ALLOW_INREPO_STANDINS  default 1; set 0 to hard-fail when platform is unreachable
 #
-# card:feat-platform-foundation-migrate-consume
+# card:feat-platform-foundation-optional-capabilities
 # impl:cursor
 set -euo pipefail
 
-PLATFORM_REF="${PLATFORM_REF:-1d435b4e5953920da8fe527f30db593e37b6cf7f}"
+PLATFORM_REF="${PLATFORM_REF:-3433071b278ad201764abc627f6c18de017d33eb}"
 ALLOW_INREPO_STANDINS="${ALLOW_INREPO_STANDINS:-1}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 if [[ -z "${ISOLATED_M2:-}" ]]; then

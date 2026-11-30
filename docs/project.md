@@ -52,7 +52,7 @@ BPMN `processes/twinkle-application.bpmn20.xml` 与单人 key 保持；多人另
 
 侧栏 **示例**组（`examples-group`）下挂含流程业务功能示例与无流程备忘；已去掉一级「协作」。表 `biz_memo` / `biz_example*` 与 Memo 包保留。
 
-独立 `com.twinkle.example` 模块：主从资料/联系人、公共资质关联与两级 `twinkleBizExampleOnboarding` 定义，仍继承 AbstractWorkflowService。公开 AppService **仅四件**：写 `ExampleAppService`、Query(+export) `ExampleQueryAppService`、Workflow/审批前后 `ExampleWorkflowAppService`、Todo `ExampleTodoAppService`；禁止碎片 Policy/Gate/空壳 Attachment AppService；审批推进/驳回/作废只走通用 `/activiti/workflow`，无业务专用审批/作废 API。编号经公开 `CodeReferenceAppService.generate`。**KEEP**：表/列 `biz_example*`、节点 `task_biz_example_*`、流程 key `twinkleBizExampleOnboarding`。业务读策略仅注册业务功能示例；通用 HTTP 默认不接受任意流程变量；共享读取不开放历史补写或作废。参与者权限、上一历史节点驳回及 all/any 保留。细节与配置见 [example-onboarding.md](example-onboarding.md)。相关结构已纳入 tip **B28≡install**；已有库须 wipe 再装。
+独立 `com.twinkle.example` 模块：主从资料/联系人、公共资质关联与两级 `twinkleBizExampleOnboarding` 定义，仍继承 AbstractWorkflowService。公开 AppService **仅四件**：写 `ExampleAppService`、Query(+export) `ExampleQueryAppService`、Workflow/审批前后 `ExampleWorkflowAppService`、Todo `ExampleTodoAppService`；禁止碎片 Policy/Gate/空壳 Attachment AppService；审批推进/驳回/作废只走通用 `/activiti/workflow`，无业务专用审批/作废 API。编号经公开 `CodeReferenceAppService.generate`。**KEEP**：表/列 `biz_example*`、节点 `task_biz_example_*`、流程 key `twinkleBizExampleOnboarding`。业务读策略仅注册业务功能示例；通用 HTTP 默认不接受任意流程变量；共享读取不开放历史补写或作废。参与者权限、上一历史节点驳回及 all/any 保留。细节与配置见 [example-onboarding.md](example-onboarding.md)。相关结构已纳入 tip **B29≡install**；已有库须 wipe 再装。
 
 ## 本人导出中心
 

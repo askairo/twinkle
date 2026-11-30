@@ -38,10 +38,12 @@
             <groupId>com.twinkle.platform</groupId>
             <artifactId>twinkle-common</artifactId>
         </dependency>
-        <!-- Product residual ordinary jar: ExceptionApiResults / JwtAuthenticationSupport. -->
+        <!-- Platform security ordinary jar (FQCN com.twinkle.framework.* assemblies). Explicit;
+             not folded into aggregate twinkle-starter. Auto-config enters via admin's
+             twinkle-starter-security. -->
         <dependency>
-            <groupId>com.twinkle</groupId>
-            <artifactId>twinkle-common</artifactId>
+            <groupId>com.twinkle.platform</groupId>
+            <artifactId>twinkle-security</artifactId>
         </dependency>
         <!-- Formerly transitive via product common; platform marks lombok optional and omits UserAgentUtils. -->
         <dependency>
