@@ -353,6 +353,8 @@ CREATE TABLE `sys_job_log` (
   status char(1) default '0' comment '执行状态（0正常 1失败）',
   exception_info varchar(2000) default '' comment '异常信息',
   create_time datetime comment '创建时间',
+  start_time datetime comment '开始时间',
+  stop_time datetime comment '停止时间',
   primary key (job_log_id),
   `create_id` BIGINT NULL,
   `create_by` VARCHAR(64) DEFAULT '',

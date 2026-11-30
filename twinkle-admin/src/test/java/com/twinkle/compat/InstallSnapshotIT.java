@@ -19,7 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** 显式真实MySQL安装契约测试，不启动Spring；仅允许本任务自建临时mysqld。历史 B/V 升级链已收口；只验 tip 空库一次安装与人工 baseline。 */
 class InstallSnapshotIT {
-  private static final String CURRENT_SNAPSHOT = "db/install/B28__twinkle_install.sql";
+  private static final String CURRENT_SNAPSHOT = "db/install/B29__twinkle_install.sql";
   private static final String PREFIX =
       "twinkle_install_verify_" + Long.toUnsignedString(System.nanoTime()) + "_";
   private static String baseUrl;
@@ -122,7 +122,7 @@ class InstallSnapshotIT {
     }
   }
 
-  /** 新库只执行 tip B28 一次；重复运行不重放任何 V 脚本。旧链升级用例已删除（受管库须 wipe 再装）。 */
+  /** 新库只执行 tip B29 一次；重复运行不重放任何 V 脚本。旧链升级用例已删除（受管库须 wipe 再装）。 */
   @Test
   void freshDatabaseExecutesOnlyLatestSnapshot() throws Exception {
     var schema = schema("fresh");
@@ -133,15 +133,15 @@ class InstallSnapshotIT {
         1,
         scalar(
             schema,
-            "SELECT COUNT(*) FROM flyway_schema_history WHERE version='28' AND type='SQL_BASELINE' AND success=1"));
+            "SELECT COUNT(*) FROM flyway_schema_history WHERE version='29' AND type='SQL_BASELINE' AND success=1"));
     assertEquals(1, scalar(schema, "SELECT COUNT(*) FROM flyway_schema_history WHERE success=1"));
     assertFinalState(schema);
     assertEquals(0, installer.migrate().migrationsExecuted);
   }
 
-  /** 人工导入 tip 完整 SQL 后官方 baseline28 可接管，不能再跑 V28 或写手工历史行。 */
+  /** 人工导入 tip 完整 SQL 后官方 baseline29 可接管，不能再跑 V29 或写手工历史行。 */
   @Test
-  void manualInstallationUsesOfficialBaseline28WithoutReplay() throws Exception {
+  void manualInstallationUsesOfficialBaseline29WithoutReplay() throws Exception {
     var manual = schema("manual_sql");
     // Multi-statement execution is allowed only for this fixed installation SQL in the owned
     // fixture.
@@ -166,7 +166,7 @@ class InstallSnapshotIT {
                 username,
                 password)
             .locations("classpath:db/install", "classpath:db/migration")
-            .baselineVersion("28")
+            .baselineVersion("29")
             .cleanDisabled(true)
             .load();
     config.baseline();
@@ -177,7 +177,7 @@ class InstallSnapshotIT {
         1,
         scalar(
             manual,
-            "SELECT COUNT(*) FROM flyway_schema_history WHERE version='28' AND type='BASELINE' AND success=1"));
+            "SELECT COUNT(*) FROM flyway_schema_history WHERE version='29' AND type='BASELINE' AND success=1"));
   }
 
   /** classpath 仅保留 tip 完整快照；旧 B13/B14/B20–B23 不得再出现。 */
@@ -195,13 +195,14 @@ class InstallSnapshotIT {
             "db/install/B24__twinkle_install.sql",
             "db/install/B25__twinkle_install.sql",
             "db/install/B26__twinkle_install.sql",
-            "db/install/B27__twinkle_install.sql")) {
+            "db/install/B27__twinkle_install.sql",
+            "db/install/B28__twinkle_install.sql")) {
       assertNull(getClass().getClassLoader().getResource(gone), gone);
     }
     assertNotNull(
         getClass()
             .getClassLoader()
-            .getResource("db/migration/V28__tip_schema_delivered_by_install.sql"));
+            .getResource("db/migration/V29__tip_schema_delivered_by_install.sql"));
     assertNull(getClass().getClassLoader().getResource("db/migration/V1__twinkle_foundation.sql"));
     assertNull(
         getClass()
@@ -223,6 +224,10 @@ class InstallSnapshotIT {
         getClass()
             .getClassLoader()
             .getResource("db/migration/V27__tip_schema_delivered_by_install.sql"));
+    assertNull(
+        getClass()
+            .getClassLoader()
+            .getResource("db/migration/V28__tip_schema_delivered_by_install.sql"));
   }
 
   /**
@@ -334,6 +339,16 @@ class InstallSnapshotIT {
         scalar(
             schema,
             "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='sys_menu' AND COLUMN_NAME='short_name'"));
+    assertEquals(
+        1,
+        scalar(
+            schema,
+            "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='sys_job_log' AND COLUMN_NAME='start_time'"));
+    assertEquals(
+        1,
+        scalar(
+            schema,
+            "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='sys_job_log' AND COLUMN_NAME='stop_time'"));
     assertEquals(
         0,
         scalar(schema, "SELECT COUNT(*) FROM sys_menu WHERE menu_id IN (107,1035,1036,1037,1038)"));

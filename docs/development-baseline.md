@@ -38,7 +38,7 @@ Spring cache使用`twinkle:cache:jackson3:v1::`协议前缀和显式类型白名
 
 ## 数据迁移
 
-结构交付以 tip 完整快照 **B28≡install** 为准（`db/migration` 仅保留与 tip 对齐的 V28 占位；历史 V1—V23 / 旧 B 已从仓库移除）。已有受管库须 **wipe 再装**；结构再变开 N+1 完整 B≡install，不往 tip 尾部打补丁。
+结构交付以 tip 完整快照 **B29≡install** 为准（`db/migration` 仅保留与 tip 对齐的 V29 占位；历史 V1—V23 / 旧 B 已从仓库移除）。已有受管库须 **wipe 再装**；结构再变开 N+1 完整 B≡install，不往 tip 尾部打补丁。
 
 官方运行表类名转换未覆盖历史表时，普通审批可能正常而HistoryService.getValue返回null。V7只转换历史json/longJson类型的旧Jackson类名，不改正文、Blob、ID或schema.version。变更后必须同时检查运行/历史值，不用接口200掩盖数据不可读。
 

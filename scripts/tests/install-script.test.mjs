@@ -8,10 +8,11 @@ const root = path.resolve(import.meta.dirname, '../..')
 const installDir = path.join(root, 'twinkle-admin/src/main/resources/db/install')
 const migrationDir = path.join(root, 'twinkle-admin/src/main/resources/db/migration')
 const delivery = await fs.readFile(path.join(root, 'database/install.sql'))
-const resource = await fs.readFile(path.join(installDir, 'B28__twinkle_install.sql'))
+const resource = await fs.readFile(path.join(installDir, 'B29__twinkle_install.sql'))
 const sql = delivery.toString('utf8')
-/** Tip content freeze for delivered B28 / database/install.sql (sha256 of tip bytes). */
-const B28_SHA256 = '627caa2a593694ed8a57acf30eac5316a0841731f901baa0b7bacc49102ed53d'
+/** Historical B28 tip freeze (no longer the tip): 627caa2a593694ed8a57acf30eac5316a0841731f901baa0b7bacc49102ed53d */
+/** Tip content freeze for delivered B29 / database/install.sql (sha256 of tip bytes). */
+const B29_SHA256 = '3686a1ee81aa7d5e16c0fc9b9f399a0ad1c15b64457f8a1a328f2fecabb09fe4'
 
 function versionNumbers(names, pattern) {
   return names.map(name => Number(name.match(pattern)?.[1])).filter(Number.isFinite)
@@ -21,9 +22,9 @@ test('the SQL delivered to users and the automatic complete installation are ide
   assert.deepEqual(delivery, resource)
 })
 
-test('delivered B28 and install.sql stay frozen at the tip content hash', () => {
-  assert.equal(createHash('sha256').update(resource).digest('hex'), B28_SHA256, 'applied B28 must keep its tip content')
-  assert.equal(createHash('sha256').update(delivery).digest('hex'), B28_SHA256, 'database/install.sql must match frozen B28 content')
+test('delivered B29 and install.sql stay frozen at the tip content hash', () => {
+  assert.equal(createHash('sha256').update(resource).digest('hex'), B29_SHA256, 'applied B29 must keep its tip content')
+  assert.equal(createHash('sha256').update(delivery).digest('hex'), B29_SHA256, 'database/install.sql must match frozen B29 content')
 })
 
 test('complete installation creates final structure directly without generation or patch replay', () => {
@@ -45,6 +46,8 @@ test('complete installation creates final structure directly without generation 
   assert.match(sql, /'schema.history', 'create\(9\.1\.1\)'/)
   for (const field of ['DETAILS_', 'CLAIM_TOKEN_', 'review_mode', 'approver_list', 'create_request_key', 'create_request_hash']) assert.ok(sql.includes(field), field)
   assert.match(sql, /`approver_by` VARCHAR\(2048\)/)
+  assert.match(sql, /start_time datetime comment '开始时间'/)
+  assert.match(sql, /stop_time datetime comment '停止时间'/)
 })
 
 test('install dir keeps only tip B and max(B)===max(V)', async () => {
@@ -52,11 +55,11 @@ test('install dir keeps only tip B and max(B)===max(V)', async () => {
   const migrationNames = await fs.readdir(migrationDir)
   const snapshots = versionNumbers(snapshotNames, /^B(\d+)__.*\.sql$/)
   const migrations = versionNumbers(migrationNames, /^V(\d+)__.*\.sql$/)
-  assert.deepEqual(snapshots, [28], 'only tip complete snapshot B28 may remain under db/install')
-  assert.deepEqual(migrations, [28], 'only tip-aligned V28 may remain under db/migration')
+  assert.deepEqual(snapshots, [29], 'only tip complete snapshot B29 may remain under db/install')
+  assert.deepEqual(migrations, [29], 'only tip-aligned V29 may remain under db/migration')
   assert.equal(Math.max(...snapshots), Math.max(...migrations), 'the delivery snapshot must equal the highest migration version')
-  assert.ok(!snapshotNames.some(name => /^B(13|14|20|21|22|23|24|25|26|27)__/.test(name)), 'historical B13/B14/B20–B27 must be removed')
-  assert.ok(!migrationNames.some(name => /^V([1-9]|1\d|2[0-7])__/.test(name)), 'historical V1–V27 must be removed')
+  assert.ok(!snapshotNames.some(name => /^B(13|14|20|21|22|23|24|25|26|27|28)__/.test(name)), 'historical B13/B14/B20–B28 must be removed')
+  assert.ok(!migrationNames.some(name => /^V([1-9]|1\d|2[0-8])__/.test(name)), 'historical V1–V28 must be removed')
   for (const id of [3200, 3201, 3202, 3203, 3204, 3300, 3301, 3302, 3303, 3304, 3305, 3100, 3004]) assert.match(sql, new RegExp("'" + id + "'|\\(" + id + ","))
   assert.match(sql, /'3301','示例','示例','0','2','examples-group'/)
   assert.match(sql, /'3100','业务功能示例','流程','3301'/)
