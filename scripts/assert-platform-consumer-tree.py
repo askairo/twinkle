@@ -38,6 +38,11 @@ REQUIRED_JAR = {
     "twinkle-starter-autoconfigure",
     "twinkle-http-client",
     "twinkle-common",
+    "twinkle-security",
+    "twinkle-starter-security",
+    "twinkle-starter-mybatis",
+    "twinkle-starter-datasource",
+    "twinkle-datasource",
 }
 RETIRED = {
     "twinkle-http-client-spring-boot-starter",
@@ -99,13 +104,21 @@ def assert_consumer_tree(text: str) -> list[tuple[str, set[str]]]:
 
 def _self_test() -> None:
     """Focused regression: real tree with platform common, missing common, retired GAV."""
-    real_pom_tree = """
+    mybatis_edge = """
+[INFO] +- com.twinkle.platform:twinkle-starter-mybatis:jar:0.0.1-SNAPSHOT:compile
+[INFO] |  \\- com.twinkle.platform:twinkle-starter-datasource:jar:0.0.1-SNAPSHOT:compile
+[INFO] |     \\- com.twinkle.platform:twinkle-datasource:jar:0.0.1-SNAPSHOT:compile
+"""
+    real_pom_tree = f"""
 [INFO] --- dependency:3.7.0:tree (default-cli) @ twinkle-admin ---
 [INFO] com.twinkle:twinkle-admin:jar:1.0.0
 [INFO] +- com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT:compile
 [INFO] |  \\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
 [INFO] |     \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
-[INFO] +- com.twinkle:twinkle-framework:jar:1.0.0:compile
+[INFO] +- com.twinkle.platform:twinkle-starter-security:jar:0.0.1-SNAPSHOT:compile
+[INFO] |  +- com.twinkle.platform:twinkle-security:jar:0.0.1-SNAPSHOT:compile
+[INFO] |  \\- com.twinkle.platform:twinkle-starter-redis:jar:0.0.1-SNAPSHOT:compile
+{mybatis_edge}[INFO] +- com.twinkle:twinkle-framework:jar:1.0.0:compile
 [INFO] |  \\- com.twinkle.platform:twinkle-common:jar:0.0.1-SNAPSHOT:compile
 [INFO] +- com.twinkle:twinkle-system:jar:1.0.0:compile
 [INFO] |  \\- com.twinkle:twinkle-common:jar:1.0.0:compile
@@ -113,13 +126,26 @@ def _self_test() -> None:
     verified = assert_consumer_tree(real_pom_tree)
     assert any(name == "twinkle-starter" and "pom" in pkgs for name, pkgs in verified), verified
     assert any(name == "twinkle-common" and "jar" in pkgs for name, pkgs in verified), verified
-    print("PASS real-format starter:pom + platform common:jar tree")
+    assert any(name == "twinkle-security" and "jar" in pkgs for name, pkgs in verified), verified
+    assert any(
+        name == "twinkle-starter-security" and "jar" in pkgs for name, pkgs in verified
+    ), verified
+    assert any(
+        name == "twinkle-starter-mybatis" and "jar" in pkgs for name, pkgs in verified
+    ), verified
+    assert any(
+        name == "twinkle-starter-datasource" and "jar" in pkgs for name, pkgs in verified
+    ), verified
+    assert any(name == "twinkle-datasource" and "jar" in pkgs for name, pkgs in verified), verified
+    print("PASS real-format starter:pom + security + mybatis + platform common:jar tree")
 
-    missing_starter = """
+    missing_starter = f"""
 [INFO] +- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
 [INFO] |  \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
 [INFO] +- com.twinkle.platform:twinkle-common:jar:0.0.1-SNAPSHOT:compile
-"""
+[INFO] +- com.twinkle.platform:twinkle-security:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-starter-security:jar:0.0.1-SNAPSHOT:compile
+{mybatis_edge}"""
     try:
         assert_consumer_tree(missing_starter)
         raise SystemExit("FAIL expected missing pom-typed starter to error")
@@ -128,11 +154,13 @@ def _self_test() -> None:
             raise SystemExit(f"FAIL unexpected missing-starter message: {exc}") from exc
         print("PASS negative missing-starter")
 
-    missing_common = """
+    missing_common = f"""
 [INFO] +- com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT:compile
 [INFO] |  \\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
 [INFO] |     \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
-"""
+[INFO] +- com.twinkle.platform:twinkle-security:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-starter-security:jar:0.0.1-SNAPSHOT:compile
+{mybatis_edge}"""
     try:
         assert_consumer_tree(missing_common)
         raise SystemExit("FAIL expected missing platform common jar to error")
@@ -141,13 +169,47 @@ def _self_test() -> None:
             raise SystemExit(f"FAIL unexpected missing-common message: {exc}") from exc
         print("PASS negative missing-platform-common")
 
+    missing_security = f"""
+[INFO] +- com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT:compile
+[INFO] |  \\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
+[INFO] |     \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-common:jar:0.0.1-SNAPSHOT:compile
+{mybatis_edge}"""
+    try:
+        assert_consumer_tree(missing_security)
+        raise SystemExit("FAIL expected missing security jars to error")
+    except SystemExit as exc:
+        if "Missing jar platform modules" not in str(exc) or "twinkle-security" not in str(exc):
+            raise SystemExit(f"FAIL unexpected missing-security message: {exc}") from exc
+        print("PASS negative missing-security")
+
+    missing_mybatis = """
+[INFO] +- com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT:compile
+[INFO] |  \\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
+[INFO] |     \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-common:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-security:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-starter-security:jar:0.0.1-SNAPSHOT:compile
+"""
+    try:
+        assert_consumer_tree(missing_mybatis)
+        raise SystemExit("FAIL expected missing mybatis jars to error")
+    except SystemExit as exc:
+        if "Missing jar platform modules" not in str(exc) or "twinkle-starter-mybatis" not in str(
+            exc
+        ):
+            raise SystemExit(f"FAIL unexpected missing-mybatis message: {exc}") from exc
+        print("PASS negative missing-mybatis")
+
     # Jar-only "starter" must still fail — aggregate is packaging=pom
-    jar_only_starter = """
+    jar_only_starter = f"""
 [INFO] +- com.twinkle.platform:twinkle-starter:jar:0.0.1-SNAPSHOT:compile
 [INFO] |  \\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
 [INFO] |     \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
 [INFO] +- com.twinkle.platform:twinkle-common:jar:0.0.1-SNAPSHOT:compile
-"""
+[INFO] +- com.twinkle.platform:twinkle-security:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-starter-security:jar:0.0.1-SNAPSHOT:compile
+{mybatis_edge}"""
     try:
         assert_consumer_tree(jar_only_starter)
         raise SystemExit("FAIL expected jar-typed starter to error")
@@ -156,12 +218,14 @@ def _self_test() -> None:
             raise SystemExit(f"FAIL unexpected jar-starter message: {exc}") from exc
         print("PASS negative jar-typed starter (must be pom)")
 
-    retired_gav = """
+    retired_gav = f"""
 [INFO] +- com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT:compile
 [INFO] |  \\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
 [INFO] |     \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
 [INFO] +- com.twinkle.platform:twinkle-common:jar:0.0.1-SNAPSHOT:compile
-[INFO] +- com.twinkle.platform:twinkle-http-client-spring-boot-starter:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-security:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-starter-security:jar:0.0.1-SNAPSHOT:compile
+{mybatis_edge}[INFO] +- com.twinkle.platform:twinkle-http-client-spring-boot-starter:jar:0.0.1-SNAPSHOT:compile
 """
     try:
         assert_consumer_tree(retired_gav)
@@ -172,11 +236,13 @@ def _self_test() -> None:
         print("PASS negative retired-GAV")
 
     # Product residual common alone must not satisfy the platform common jar requirement
-    product_only = """
+    product_only = f"""
 [INFO] +- com.twinkle.platform:twinkle-starter:pom:0.0.1-SNAPSHOT:compile
 [INFO] |  \\- com.twinkle.platform:twinkle-starter-autoconfigure:jar:0.0.1-SNAPSHOT:compile
 [INFO] |     \\- com.twinkle.platform:twinkle-http-client:jar:0.0.1-SNAPSHOT:compile
-[INFO] +- com.twinkle:twinkle-common:jar:1.0.0:compile
+[INFO] +- com.twinkle.platform:twinkle-security:jar:0.0.1-SNAPSHOT:compile
+[INFO] +- com.twinkle.platform:twinkle-starter-security:jar:0.0.1-SNAPSHOT:compile
+{mybatis_edge}[INFO] +- com.twinkle:twinkle-common:jar:1.0.0:compile
 """
     try:
         assert_consumer_tree(product_only)

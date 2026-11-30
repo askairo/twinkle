@@ -12,10 +12,9 @@
     <artifactId>twinkle-common</artifactId>
 
     <description>
-        Product residual ordinary jar after Phase 3: EmailUtil / EmailSendRequest / EmailSendResult,
-        fonts/*.ttc omitted from the platform pack, plus structure-first type contracts
-        (ExceptionApiResults, JwtAuthenticationSupport) that stay off the aggregate starter.
-        Migrated shared com.twinkle.common.* types come from com.twinkle.platform:twinkle-common.
+        Product residual ordinary jar: EmailUtil / EmailSendRequest / EmailSendResult and
+        fonts/*.ttc omitted from the platform pack. ExceptionApiResults / JwtAuthenticationSupport
+        moved to com.twinkle.platform:twinkle-common on the optional-capabilities tip.
         Must not reverse-depend on starter/autoconfigure.
     </description>
     <dependencies>

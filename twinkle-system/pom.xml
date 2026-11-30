@@ -26,6 +26,12 @@
             <groupId>com.twinkle</groupId>
             <artifactId>twinkle-common</artifactId>
         </dependency>
+        <!-- Platform security assemblies (TokenService / AuthenticationContextHolder FQCNs).
+             UserDetailsService and login-log LogoutSuccessHandler stay in this module. -->
+        <dependency>
+            <groupId>com.twinkle.platform</groupId>
+            <artifactId>twinkle-security</artifactId>
+        </dependency>
         <!-- Vendor SDKs formerly transitive via fat product common; platform ordinary common omits them. -->
         <dependency>
             <groupId>com.aliyun</groupId>

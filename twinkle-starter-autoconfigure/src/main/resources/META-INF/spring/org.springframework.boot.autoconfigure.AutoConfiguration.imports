@@ -10,8 +10,6 @@ com.twinkle.platform.starter.async.TwinkleAsyncAutoConfiguration
 com.twinkle.platform.starter.captcha.TwinkleCaptchaAutoConfiguration
 com.twinkle.platform.starter.redis.TwinkleRedisCacheAutoConfiguration
 com.twinkle.platform.starter.redis.TwinkleRedisTemplateAutoConfiguration
-com.twinkle.platform.starter.datasource.TwinkleDataSourceAutoConfiguration
-com.twinkle.platform.starter.mybatis.TwinkleMybatisAutoConfiguration
 com.twinkle.platform.starter.doc.TwinkleSpringdocAutoConfiguration
 com.twinkle.platform.starter.filter.TwinkleFilterAutoConfiguration
 com.twinkle.platform.starter.mail.TwinkleMailAutoConfiguration

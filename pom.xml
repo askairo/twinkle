@@ -286,7 +286,7 @@
                 <version>${twinkle.version}</version>
             </dependency>
 
-            <!-- Product residual ordinary jar (email + structure-first type contracts).
+            <!-- Product residual ordinary jar (email only after optional-capabilities consume).
                  Migrated shared FQCNs resolve from com.twinkle.platform:twinkle-common via the BOM
                  import above — not folded into starter. -->
             <dependency>
@@ -298,12 +298,51 @@
             <!-- Platform aggregate starter is packaging=pom (BOM may omit type=pom).
                  Explicit version + type so consumers resolve starter:pom → autoconfigure → http-client.
                  Do not reintroduce the retired twinkle-http-client-spring-boot-starter GAV.
-                 Do not fold twinkle-common into the aggregate starter. -->
+                 Do not fold twinkle-common or security into the aggregate starter. -->
             <dependency>
                 <groupId>com.twinkle.platform</groupId>
                 <artifactId>twinkle-starter</artifactId>
                 <version>${twinkle.platform.version}</version>
                 <type>pom</type>
+            </dependency>
+            <!-- Optional security / exception / Redis session coordinates (BOM also manages these;
+                 explicit DM keeps type/version obvious for consumers). -->
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-security</artifactId>
+                <version>${twinkle.platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-starter-security</artifactId>
+                <version>${twinkle.platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-redis</artifactId>
+                <version>${twinkle.platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-starter-redis</artifactId>
+                <version>${twinkle.platform.version}</version>
+            </dependency>
+            <!-- Optional DataSource / MyBatis coordinates (BOM also manages these;
+                 explicit DM keeps type/version obvious for consumers). -->
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-datasource</artifactId>
+                <version>${twinkle.platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-starter-datasource</artifactId>
+                <version>${twinkle.platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.twinkle.platform</groupId>
+                <artifactId>twinkle-starter-mybatis</artifactId>
+                <version>${twinkle.platform.version}</version>
             </dependency>
 
             <dependency>
