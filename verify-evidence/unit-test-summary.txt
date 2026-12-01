@@ -1,7 +1,0 @@
-card:feat-platform-foundation-optional-capabilities
-impl:cursor
-platform tip: 3433071b278ad201764abc627f6c18de017d33eb
-
-mvn -Dmaven.repo.local=/tmp/twinkle-session-m2 -pl twinkle-common,twinkle-framework,twinkle-system,twinkle-mcp,twinkle-admin -am test -DskipITs=true
-→ BUILD SUCCESS
-→ twinkle-admin Tests run: 117, Failures: 0, Errors: 0, Skipped: 0

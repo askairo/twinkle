@@ -4,7 +4,7 @@ import com.google.code.kaptcha.text.impl.DefaultTextCreator;
 import java.util.Random;
 
 /**
- * 验证码文本生成器。产品 ordinary framework 持有。
+ * 验证码文本生成器
  *
  * @author twinkle
  */

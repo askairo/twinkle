@@ -1,6 +1,6 @@
 # Twinkle 初始化与运行
 
-> 首次使用先读[新电脑从零启动](new-machine.md)，接业务读[模块指南](business-module.md)。固定Activiti9.1.0-alpha.98开发基线，不用于生产发布。矩阵见[development-baseline.md](development-baseline.md)。当前安装 tip：**B29≡install** / wipe；演变叙事不在本页展开。
+> 首次使用先读[新电脑从零启动](new-machine.md)，接业务读[模块指南](business-module.md)。固定Activiti9.1.0-alpha.98开发基线，不用于生产发布。矩阵见[development-baseline.md](development-baseline.md)。当前安装 tip：**B28≡install** / wipe；演变叙事不在本页展开。
 
 ## 1. 本地配置与工具链
 
@@ -53,7 +53,7 @@ MinIO容器端口由endpoint与console设置传入；已有TLS服务不由这个
 
 1. 校验适用JDK/编译器/Maven；旧JDK在启动依赖或写数据库前失败。
 2. 按显式`--local-deps`检查/准备本工作区依赖并认证；不杀占用者。
-3. 查询MySQL实际版本，9.7策略在任何CREATE之前检查；仅创建指定schema，非Flyway非空库拒绝接管。空库一次执行完整安装资源 **B29**（与 `database/install.sql` 同字节），不逐个重放开发补丁，也**禁止**往 install/tip B 尾部追加。**已有受管库（Windows / Mac OrbStack 等）须强制 wipe 后再装**；不提供旧链 V* 升级。人工导入及官方baseline步骤见[完整安装说明](../database/README.md)。
+3. 查询MySQL实际版本，9.7策略在任何CREATE之前检查；仅创建指定schema，非Flyway非空库拒绝接管。空库一次执行完整安装资源 **B28**（与 `database/install.sql` 同字节），不逐个重放开发补丁，也**禁止**往 install/tip B 尾部追加。**已有受管库（Windows / Mac OrbStack 等）须强制 wipe 后再装**；不提供旧链 V* 升级。人工导入及官方baseline步骤见[完整安装说明](../database/README.md)。
 4. 默认完整`mvn clean verify`，不以旧target包或模块缓存假装新构建。
 5. 启动并核验本进程存活、HTTP健康、迁移、管理员和定义存在；MinIO仅创建缺失私有桶，不改既有策略/对象。
 6. 已有账号/密码/配置/数据/流程版本保留；没有reset/drop/repair默认命令。

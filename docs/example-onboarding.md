@@ -6,7 +6,7 @@
 
 ## 初始化与权限
 
-业务功能示例表/菜单/角色占位/创建幂等已纳入 tip **B29≡install**。新环境走 tip install；已有受管库 wipe 再装。结构再变开 N+1，不叠旧链。
+业务功能示例表/菜单/角色占位/创建幂等已纳入 tip **B28≡install**。新环境走 tip install；已有受管库 wipe 再装。结构再变开 N+1，不叠旧链。
 
 - 页面权限：`example:list/query/add/edit/remove/submit/approve/download/manage`。普通角色不自动获得权限；查看/办理角色需配好list/query及相应动作权限。manage只扩大查看范围，不赋予冒领他人任务/改他人资料的能力。
 - `workflow_role`字典的label为`example_review_role`、`example_approve_role`，value分别填有效系统账号。不是系统权限角色，也不是客户端自由选人。

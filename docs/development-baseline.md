@@ -22,12 +22,6 @@ Boot父BOM管理平台，不混用Boot2/3 starter。Lombok显式声明处理器�
 
 MyBatis-Plus3.5.17移动了IService/ServiceImpl包名；本基线固定3.5.16，不因为补丁号更新而机械修改全部业务import。JWT、Excel等旧工具依赖并未宣称全部追到最新；这些链路仍需专项兼容/安全检查。
 
-## 私有 Maven 包与 platform foundation
-
-主站 Phase 2 消费 `com.twinkle.platform:twinkle-platform-bom:0.0.1-SNAPSHOT` 与聚合 `com.twinkle.platform:twinkle-starter`（plain `twinkle-http-client` 折入聚合 starter）。**不要**再为应用接线退役的独立 GAV `twinkle-http-client-spring-boot-starter`。已发布的 `0.0.1-t0trial.1` / `0.0.1-t0trial.2` 仍留在 GitHub Packages，本卡不删除、不正式 Release。
-
-SNAPSHOT 制品优先经 `askairo/twinkle-platform` 检出后 `mvn install` 到**隔离** `maven.repo.local`（见 `docs/platform-foundation-consume.md`）；不要为该路径改 `~/.m2/settings.xml`。历史 trial 包仍用 repository-scoped GitHub Packages：同仓 CI 可用带 `packages: read` 的 `GITHUB_TOKEN`；跨仓（如 SRM）需 classic PAT `read:packages`。本机若仍解析 Packages，Maven server id 必须为 `github`，settings 在仓库外，勿提交或打印 PAT。
-
 ## JSON与缓存
 
 默认MVC和Spring cache使用Jackson3，权限/脱敏serializer与元注解已迁移；共享JsonProperty写入限制保持。Jackson2仅为第三方旧依赖共存，不能把旧databind注解自动视为新HTTP链已生效。
@@ -38,7 +32,7 @@ Spring cache使用`twinkle:cache:jackson3:v1::`协议前缀和显式类型白名
 
 ## 数据迁移
 
-结构交付以 tip 完整快照 **B29≡install** 为准（`db/migration` 仅保留与 tip 对齐的 V29 占位；历史 V1—V23 / 旧 B 已从仓库移除）。已有受管库须 **wipe 再装**；结构再变开 N+1 完整 B≡install，不往 tip 尾部打补丁。
+结构交付以 tip 完整快照 **B28≡install** 为准（`db/migration` 仅保留与 tip 对齐的 V28 占位；历史 V1—V23 / 旧 B 已从仓库移除）。已有受管库须 **wipe 再装**；结构再变开 N+1 完整 B≡install，不往 tip 尾部打补丁。
 
 官方运行表类名转换未覆盖历史表时，普通审批可能正常而HistoryService.getValue返回null。V7只转换历史json/longJson类型的旧Jackson类名，不改正文、Blob、ID或schema.version。变更后必须同时检查运行/历史值，不用接口200掩盖数据不可读。
 

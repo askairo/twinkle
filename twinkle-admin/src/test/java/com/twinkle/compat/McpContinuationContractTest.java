@@ -3,7 +3,7 @@ package com.twinkle.compat;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.twinkle.common.constant.Constants;
-import com.twinkle.mcp.security.McpAuthenticatedContinuation;
+import com.twinkle.framework.config.SecurityConfig;
 import jakarta.servlet.DispatcherType;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -18,12 +18,12 @@ class McpContinuationContractTest {
   void initialRequestAndClientHeaderNeverBypassAuthentication() {
     var request = new MockHttpServletRequest("POST", "/mcp");
     request.addHeader(Constants.MCP_AUTHENTICATED_REQUEST, "true");
-    assertFalse(McpAuthenticatedContinuation.matches(request));
+    assertFalse(SecurityConfig.isAuthenticatedMcpContinuation(request));
     request.setDispatcherType(DispatcherType.ASYNC);
-    assertFalse(McpAuthenticatedContinuation.matches(request));
+    assertFalse(SecurityConfig.isAuthenticatedMcpContinuation(request));
     request.setAttribute(Constants.MCP_AUTHENTICATED_REQUEST, Boolean.TRUE);
     request.setDispatcherType(DispatcherType.REQUEST);
-    assertFalse(McpAuthenticatedContinuation.matches(request));
+    assertFalse(SecurityConfig.isAuthenticatedMcpContinuation(request));
   }
 
   /** Only same-path ASYNC/ERROR with the typed server proof can finish a stream. */
@@ -33,10 +33,10 @@ class McpContinuationContractTest {
     request.setAttribute(Constants.MCP_AUTHENTICATED_REQUEST, Boolean.TRUE);
     for (var dispatch : new DispatcherType[] {DispatcherType.ASYNC, DispatcherType.ERROR}) {
       request.setDispatcherType(dispatch);
-      assertTrue(McpAuthenticatedContinuation.matches(request));
+      assertTrue(SecurityConfig.isAuthenticatedMcpContinuation(request));
     }
     request.setRequestURI("/system/user/list");
-    assertFalse(McpAuthenticatedContinuation.matches(request));
+    assertFalse(SecurityConfig.isAuthenticatedMcpContinuation(request));
   }
 
   /** Even an internal textual true value is insufficient; the marker is a server-side boolean. */
@@ -44,8 +44,8 @@ class McpContinuationContractTest {
   void rejectsWrongMarkerTypeAndMissingProof() {
     var request = new MockHttpServletRequest("POST", "/mcp");
     request.setDispatcherType(DispatcherType.ERROR);
-    assertFalse(McpAuthenticatedContinuation.matches(request));
+    assertFalse(SecurityConfig.isAuthenticatedMcpContinuation(request));
     request.setAttribute(Constants.MCP_AUTHENTICATED_REQUEST, "true");
-    assertFalse(McpAuthenticatedContinuation.matches(request));
+    assertFalse(SecurityConfig.isAuthenticatedMcpContinuation(request));
   }
 }

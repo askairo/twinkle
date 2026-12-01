@@ -65,45 +65,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
-        <!-- Platform aggregate starter is packaging=pom; version from root DM.
-             Folds plain twinkle-http-client; not the retired HTTP spring-boot starter.
-             Optional capabilities (Activiti/Quartz/MCP/cloud) stay explicit deps below.
-             Ordinary common is an explicit jar via framework/system — not folded into starter.
-             Security / JWT / GEX and DataSource / MyBatis are separate one-time explicit
-             coordinates (not folded into aggregate twinkle-starter). -->
-        <dependency>
-            <groupId>com.twinkle.platform</groupId>
-            <artifactId>twinkle-starter</artifactId>
-            <type>pom</type>
-        </dependency>
-        <dependency>
-            <groupId>com.twinkle.platform</groupId>
-            <artifactId>twinkle-starter-security</artifactId>
-        </dependency>
-        <!-- Optional DataSource / MyBatis / SqlSessionFactory assembly (pulls twinkle-starter-datasource).
-             Explicit one-time coordinate — not folded into aggregate twinkle-starter. -->
-        <dependency>
-            <groupId>com.twinkle.platform</groupId>
-            <artifactId>twinkle-starter-mybatis</artifactId>
-        </dependency>
-        <!-- OpenAPI groups are product-owned; springdoc was formerly transitive via fat product common. -->
-        <dependency>
-            <groupId>org.springdoc</groupId>
-            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-        </dependency>
         <!-- 核心模块-->
         <dependency>
             <groupId>com.twinkle</groupId>
             <artifactId>twinkle-framework</artifactId>
-        </dependency>
-        <!-- 系统管理与登录查询由应用显式依赖，不再经 framework 传递。 -->
-        <dependency>
-            <groupId>com.twinkle</groupId>
-            <artifactId>twinkle-system</artifactId>
         </dependency>
 
         <!-- 定时任务-->

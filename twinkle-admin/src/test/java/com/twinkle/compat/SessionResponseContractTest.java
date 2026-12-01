@@ -8,7 +8,7 @@ import com.twinkle.common.constant.Constants;
 import com.twinkle.common.core.domain.entity.SysUser;
 import com.twinkle.common.core.domain.model.LoginBody;
 import com.twinkle.common.core.domain.model.LoginUser;
-import com.twinkle.system.security.SysLoginService;
+import com.twinkle.framework.web.service.SysLoginService;
 import com.twinkle.system.service.ISysConfigService;
 import com.twinkle.web.controller.appService.SysLoginAppService;
 import com.twinkle.web.controller.common.CaptchaController;
@@ -186,7 +186,7 @@ class SessionResponseContractTest {
     var login = new LoginUser(52L, 7L, user, Set.of("read"), List.of());
     SecurityContextHolder.getContext()
         .setAuthentication(new UsernamePasswordAuthenticationToken(login, null, List.of()));
-    var permissions = mock(com.twinkle.system.security.SysPermissionService.class);
+    var permissions = mock(com.twinkle.framework.web.service.SysPermissionService.class);
     when(permissions.getRolePermission(user)).thenReturn(Set.of("role"));
     when(permissions.getMenuPermission(user)).thenReturn(Set.of("read"));
     var controller = new SysLoginController();

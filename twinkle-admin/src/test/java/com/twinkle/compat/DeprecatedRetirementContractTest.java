@@ -81,7 +81,7 @@ class DeprecatedRetirementContractTest {
   @Test
   void historicSchemaResourcesAreStillPresent() throws Exception {
     try (var input =
-        getClass().getClassLoader().getResourceAsStream("db/install/B29__twinkle_install.sql")) {
+        getClass().getClassLoader().getResourceAsStream("db/install/B28__twinkle_install.sql")) {
       assertNotNull(input);
       String sql = new String(input.readAllBytes(), StandardCharsets.UTF_8);
       assertTrue(sql.contains("CREATE TABLE `act_workflow_formdata`"));
