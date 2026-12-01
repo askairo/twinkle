@@ -7,12 +7,11 @@ import com.twinkle.common.annotation.RepeatSubmit;
 import com.twinkle.common.core.domain.ApiResult;
 import com.twinkle.common.exception.ServiceException;
 import com.twinkle.common.utils.MessageUtils;
-import com.twinkle.config.McpAsyncDisconnectHandler;
 import com.twinkle.framework.interceptor.RepeatSubmitInterceptor;
 import com.twinkle.framework.security.handle.AuthenticationEntryPointImpl;
+import com.twinkle.framework.security.handle.LogoutSuccessHandlerImpl;
 import com.twinkle.framework.web.exception.GlobalExceptionHandler;
 import com.twinkle.framework.web.service.TokenService;
-import com.twinkle.system.security.LogoutSuccessHandlerImpl;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -175,12 +174,10 @@ class FrameworkResponseContractTest {
             .getReturnType());
   }
 
-  /** MCP disconnects retain the no-body path via product AsyncDisconnectHandler SPI. */
+  /** MCP disconnects retain the no-body path rather than attempting a new JSON error. */
   @Test
   void mcpDisconnectRemainsAVoidHandler() throws Exception {
     var handler = new GlobalExceptionHandler();
-    ReflectionTestUtils.setField(
-        handler, "asyncDisconnectHandlers", List.of(new McpAsyncDisconnectHandler()));
     assertDoesNotThrow(
         () ->
             handler.handleAsyncRequestNotUsableException(

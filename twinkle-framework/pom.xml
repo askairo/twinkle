@@ -27,40 +27,20 @@
             <artifactId>spring-boot-starter-aspectj</artifactId>
         </dependency>
 
-        <!-- 获取系统信息 -->
+        <!-- SpringBoot 重试机制 -->
         <dependency>
-            <groupId>com.github.oshi</groupId>
-            <artifactId>oshi-core</artifactId>
+            <groupId>org.springframework.retry</groupId>
+            <artifactId>spring-retry</artifactId>
+            <version>2.0.12</version>
         </dependency>
 
-        <!-- Platform ordinary common jar (FQCN com.twinkle.common.*). Not folded into starter. -->
+        <!-- 阿里数据库连接池 -->
         <dependency>
-            <groupId>com.twinkle.platform</groupId>
-            <artifactId>twinkle-common</artifactId>
+            <groupId>com.alibaba</groupId>
+            <artifactId>druid-spring-boot-4-starter</artifactId>
         </dependency>
-        <!-- Platform security ordinary jar (FQCN com.twinkle.framework.* assemblies). Explicit;
-             not folded into aggregate twinkle-starter. Auto-config enters via admin's
-             twinkle-starter-security. -->
-        <dependency>
-            <groupId>com.twinkle.platform</groupId>
-            <artifactId>twinkle-security</artifactId>
-        </dependency>
-        <!-- Formerly transitive via product common; platform marks lombok optional and omits UserAgentUtils. -->
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>eu.bitwalker</groupId>
-            <artifactId>UserAgentUtils</artifactId>
-        </dependency>
-        <!--常用工具类 -->
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-lang3</artifactId>
-        </dependency>
-        <!-- Product-owned captcha compile/runtime dep for CaptchaConfig / CaptchaController.
-             Not assumed from the lean platform aggregate starter. -->
+
+        <!-- 验证码 -->
         <dependency>
             <groupId>pro.fessional</groupId>
             <artifactId>kaptcha</artifactId>
@@ -71,10 +51,22 @@
                 </exclusion>
             </exclusions>
         </dependency>
+
+        <!-- 获取系统信息 -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
+            <groupId>com.github.oshi</groupId>
+            <artifactId>oshi-core</artifactId>
+        </dependency>
+
+        <!-- 系统模块-->
+        <dependency>
+            <groupId>com.twinkle</groupId>
+            <artifactId>twinkle-system</artifactId>
+        </dependency>
+        <!--常用工具类 -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
         </dependency>
     </dependencies>
 

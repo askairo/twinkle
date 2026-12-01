@@ -49,8 +49,6 @@
         <angus.mail.version>2.0.4</angus.mail.version>
         <mysql.connector.j.version>9.7.0</mysql.connector.j.version>
         <springdoc.version>3.0.3</springdoc.version>
-        <!-- Platform foundation BOM / aggregate starter (askairo/twinkle-platform). Not a Release. -->
-        <twinkle.platform.version>0.0.1-SNAPSHOT</twinkle.platform.version>
 
         <spring-ai.version>2.0.1</spring-ai.version>
         <spotless.version>3.10.4</spotless.version>
@@ -61,15 +59,7 @@
     <dependencyManagement>
         <dependencies>
 
-            <!-- Boot parent owns the Spring platform BOM; no mixed Spring 6/Boot 3 imports. -->
-            <!-- Twinkle platform foundation BOM (aggregate starter + plain HTTP jar versions). -->
-            <dependency>
-                <groupId>com.twinkle.platform</groupId>
-                <artifactId>twinkle-platform-bom</artifactId>
-                <version>${twinkle.platform.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
+            <!-- Boot parent owns the platform BOM; no mixed Spring 6/Boot 3 imports. -->
 
             <dependency>
                 <groupId>org.springframework.ai</groupId>
@@ -286,63 +276,11 @@
                 <version>${twinkle.version}</version>
             </dependency>
 
-            <!-- Product residual ordinary jar (email only after optional-capabilities consume).
-                 Migrated shared FQCNs resolve from com.twinkle.platform:twinkle-common via the BOM
-                 import above — not folded into starter. -->
+            <!-- 通用工具-->
             <dependency>
                 <groupId>com.twinkle</groupId>
                 <artifactId>twinkle-common</artifactId>
                 <version>${twinkle.version}</version>
-            </dependency>
-
-            <!-- Platform aggregate starter is packaging=pom (BOM may omit type=pom).
-                 Explicit version + type so consumers resolve starter:pom → autoconfigure → http-client.
-                 Do not reintroduce the retired twinkle-http-client-spring-boot-starter GAV.
-                 Do not fold twinkle-common or security into the aggregate starter. -->
-            <dependency>
-                <groupId>com.twinkle.platform</groupId>
-                <artifactId>twinkle-starter</artifactId>
-                <version>${twinkle.platform.version}</version>
-                <type>pom</type>
-            </dependency>
-            <!-- Optional security / exception / Redis session coordinates (BOM also manages these;
-                 explicit DM keeps type/version obvious for consumers). -->
-            <dependency>
-                <groupId>com.twinkle.platform</groupId>
-                <artifactId>twinkle-security</artifactId>
-                <version>${twinkle.platform.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.twinkle.platform</groupId>
-                <artifactId>twinkle-starter-security</artifactId>
-                <version>${twinkle.platform.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.twinkle.platform</groupId>
-                <artifactId>twinkle-redis</artifactId>
-                <version>${twinkle.platform.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.twinkle.platform</groupId>
-                <artifactId>twinkle-starter-redis</artifactId>
-                <version>${twinkle.platform.version}</version>
-            </dependency>
-            <!-- Optional DataSource / MyBatis coordinates (BOM also manages these;
-                 explicit DM keeps type/version obvious for consumers). -->
-            <dependency>
-                <groupId>com.twinkle.platform</groupId>
-                <artifactId>twinkle-datasource</artifactId>
-                <version>${twinkle.platform.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.twinkle.platform</groupId>
-                <artifactId>twinkle-starter-datasource</artifactId>
-                <version>${twinkle.platform.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.twinkle.platform</groupId>
-                <artifactId>twinkle-starter-mybatis</artifactId>
-                <version>${twinkle.platform.version}</version>
             </dependency>
 
             <dependency>
@@ -381,9 +319,6 @@
         <module>twinkle-framework</module>
         <module>twinkle-system</module>
         <module>twinkle-quartz</module>
-        <!-- In-repo twinkle-starter* / twinkle-http-client* trees stay for later extract;
-             not reactor modules. Conflicting com.twinkle.common.filter.* copies were removed
-             from the out-of-reactor autoconfigure tree in Phase 3. -->
         <module>twinkle-common</module>
         <module>twinkle-activiti</module>
         <module>twinkle-biz</module>
@@ -460,11 +395,6 @@
     </build>
 
     <repositories>
-        <repository>
-            <id>github</id>
-            <name>Twinkle GitHub Packages</name>
-            <url>https://maven.pkg.github.com/askairo/twinkle</url>
-        </repository>
         <repository>
             <id>public</id>
             <name>aliyun nexus</name>

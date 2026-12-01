@@ -13,7 +13,7 @@
 | twinkle-admin | 启动、HTTP、环境、Flyway、首次管理员/流程、存储健康 |
 | twinkle-framework | JWT、无状态 Spring Security、方法权限、数据源、缓存、Web |
 | twinkle-system | 人员、组织、岗位、角色、菜单、字典、配置、文件元数据 |
-| twinkle-common | 产品 residual：邮件发送工具（`EmailUtil` 等）；已迁出的 `com.twinkle.common.*` 改自 `com.twinkle.platform:twinkle-common` |
+| twinkle-common | 通用模型、异常、上下文并发、文件/Excel 基础工具 |
 | twinkle-activiti | 统一审批、授权、历史目标筛选、流程定义管理 |
 | twinkle-quartz | 任务定义、执行与日志（内存调度器） |
 | twinkle-mcp | Spring AI MCP Server：目录只读查询与待办统计（无消息发送） |
@@ -52,7 +52,7 @@ BPMN `processes/twinkle-application.bpmn20.xml` 与单人 key 保持；多人另
 
 侧栏 **示例**组（`examples-group`）下挂含流程业务功能示例与无流程备忘；已去掉一级「协作」。表 `biz_memo` / `biz_example*` 与 Memo 包保留。
 
-独立 `com.twinkle.example` 模块：主从资料/联系人、公共资质关联与两级 `twinkleBizExampleOnboarding` 定义，仍继承 AbstractWorkflowService。公开 AppService **仅四件**：写 `ExampleAppService`、Query(+export) `ExampleQueryAppService`、Workflow/审批前后 `ExampleWorkflowAppService`、Todo `ExampleTodoAppService`；禁止碎片 Policy/Gate/空壳 Attachment AppService；审批推进/驳回/作废只走通用 `/activiti/workflow`，无业务专用审批/作废 API。编号经公开 `CodeReferenceAppService.generate`。**KEEP**：表/列 `biz_example*`、节点 `task_biz_example_*`、流程 key `twinkleBizExampleOnboarding`。业务读策略仅注册业务功能示例；通用 HTTP 默认不接受任意流程变量；共享读取不开放历史补写或作废。参与者权限、上一历史节点驳回及 all/any 保留。细节与配置见 [example-onboarding.md](example-onboarding.md)。相关结构已纳入 tip **B29≡install**；已有库须 wipe 再装。
+独立 `com.twinkle.example` 模块：主从资料/联系人、公共资质关联与两级 `twinkleBizExampleOnboarding` 定义，仍继承 AbstractWorkflowService。公开 AppService **仅四件**：写 `ExampleAppService`、Query(+export) `ExampleQueryAppService`、Workflow/审批前后 `ExampleWorkflowAppService`、Todo `ExampleTodoAppService`；禁止碎片 Policy/Gate/空壳 Attachment AppService；审批推进/驳回/作废只走通用 `/activiti/workflow`，无业务专用审批/作废 API。编号经公开 `CodeReferenceAppService.generate`。**KEEP**：表/列 `biz_example*`、节点 `task_biz_example_*`、流程 key `twinkleBizExampleOnboarding`。业务读策略仅注册业务功能示例；通用 HTTP 默认不接受任意流程变量；共享读取不开放历史补写或作废。参与者权限、上一历史节点驳回及 all/any 保留。细节与配置见 [example-onboarding.md](example-onboarding.md)。相关结构已纳入 tip **B28≡install**；已有库须 wipe 再装。
 
 ## 本人导出中心
 

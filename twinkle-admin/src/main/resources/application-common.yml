@@ -8,55 +8,6 @@ twinkle:
   profile: ${TWINKLE_STORAGE_PATH:./.twinkle/storage}
   addressEnabled: false
   captchaType: math
-  workflow:
-    grant-activiti-user-role: true
-  datasource:
-    enabled: true
-  mybatis:
-    enabled: true
-  springdoc:
-    enabled: true
-  xss:
-    enabled: true
-    excludes: ""
-    url-patterns: /system/*,/monitor/*
-  filter:
-    repeatable:
-      enabled: true
-  easyexcel:
-    enabled: true
-  mail:
-    enabled: false
-  security:
-    permit-all:
-      - /login
-      - /captchaImage
-      - /register
-      - /actuator/health
-      - /error
-      - /swagger-ui.html
-      - /swagger-ui/**
-      - /doc.html
-      - /webjars/**
-      - /v3/api-docs/**
-  integration:
-    alioss:
-      enabled: true
-    dingtalk:
-      enabled: true
-  redis:
-    cache:
-      enabled: true
-      allowed-subtypes:
-        - "com.twinkle."
-        - "org.activiti.spring.process.model."
-      nullable-cache-names:
-        - processExtensionsById
-    template:
-      enabled: true
-      auto-type-prefixes:
-        - org.springframework
-        - com.twinkle
   bootstrap:
     enabled: ${TWINKLE_BOOTSTRAP_ENABLED:false}
     username: ${TWINKLE_ADMIN_USERNAME:admin}
@@ -193,6 +144,10 @@ http:
   client:
     connect-timeout: 5000
     read-timeout: 10000
+xss:
+  enabled: true
+  excludes: ""
+  urlPatterns: /system/*,/monitor/*
 management:
   endpoints:
     web:

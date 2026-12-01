@@ -5,7 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
 
 /**
- * 服务相关配置。产品 ordinary framework 持有，不依赖 platform.starter.web。
+ * 服务相关配置
  *
  * @author twinkle
  */
@@ -21,10 +21,6 @@ public class ServerConfig {
     return getDomain(request);
   }
 
-  /**
-   * @param request current HTTP request
-   * @return base URL including context path
-   */
   public static String getDomain(HttpServletRequest request) {
     StringBuffer url = request.getRequestURL();
     String contextPath = request.getServletContext().getContextPath();
